@@ -27,40 +27,17 @@ K_IMPORTANT = 5
 GRACE = 900          # s after the deadline before running games are stopped
 EST0 = [90, 300, 450]  # first guesses of seconds per game per stage (measured values replace them)
 
-# Declared ranges, from each setting's meaning in kittens-auto.js. kind: mul (weights/times), int (counts), add (shares,
-# with step). The range widens past lo/hi only when the best variant already sits at that edge (never past HARD).
-SPACE = {
-    'housingWeight': ('mul', 2, 32), 'techWeight': ('mul', 0.75, 12), 'upgradeWeight': ('mul', 0.75, 12),
-    'policyWeight': ('mul', 0.75, 12), 'demandBoost': ('mul', 1.5, 24), 'sideBoost': ('mul', 0.25, 4),
-    'paybackMaxSec': ('mul', 3600, 57600), 'investAfterSec': ('mul', 225, 3600), 'maxWaitSec': ('mul', 75, 1200),
-    'minStaySec': ('mul', 50, 800), 'bootstrapFieldPayback': ('mul', 30, 480),
-    'storageMaxSec': ('mul', 10000, 160000), 'storageOtherShare': ('mul', 0.015, 0.24), 'maxShips': ('int', 15, 240), 'nonJobShare': ('add', 0.05, 0.5, 0.05),
-    'usefulFloor': ('add', 0.1, 0.9, 0.1), 'researchShare': ('add', 0.1, 0.6, 0.05),
-    'supportShareMax': ('add', 0.05, 0.4, 0.05), 'foodShareMax': ('add', 0.3, 0.7, 0.05),
-    'foodMargin': ('add', 0.0, 0.2, 0.025), 'luxuryHunterMaxShare': ('add', 0.0, 0.3, 0.03),
-    'consumerBudget': ('add', 0.2, 0.8, 0.1), 'capTrigger': ('add', 0.85, 0.99, 0.02),
-    'baseJobWeights.woodcutter': ('mul', 0.5, 8), 'baseJobWeights.miner': ('mul', 0.25, 4),
-    'baseJobWeights.scholar': ('mul', 0.25, 4),
-    'support.workshop': ('mul', 0.3, 4.8), 'support.library': ('mul', 0.2, 3.2), 'support.mine': ('mul', 0.2, 3.2),
-}
-# The script has no fixed opening list: the early build order comes from the bootstrap (fields -> refine -> huts) and
-# the payback/valuation settings below, plus the start of techPath. These are swept first (user, 2026-12-04): y50 is
-# the cheapest stage and early gains compound; they still must pass y200/y400 to count.
-OPENING = ['housingWeight', 'bootstrapFieldPayback', 'paybackMaxSec', 'usefulFloor', 'baseJobWeights.woodcutter',
-           'baseJobWeights.miner', 'baseJobWeights.scholar', 'foodShareMax', 'foodMargin', 'minStaySec', 'maxWaitSec',
-           'investAfterSec', 'supportShareMax', 'support.workshop', 'support.library', 'support.mine', 'techWeight',
-           'demandBoost', 'sideBoost', 'luxuryHunterMaxShare', 'capTrigger']
-HARD = {'capTrigger': (0.5, 0.99), 'chainSlackYears': (0.0, 30.0)}   # add kinds default to 0..1; mul kinds to lo/4..hi*4
+# Search space: fill in from the current script's settings. kinds: mul (weights/times), int (counts), add (shares, with
+# step): 'key': ('mul', lo, hi) / ('add', lo, hi, step). DEFAULTS holds the current value of each key.
+SPACE = {}
+DEFAULTS = {}
+OPENING = []   # keys swept first (early gains compound)
+HARD = {}      # key -> (lo, hi) limit the range never widens past; default: add 0..1, mul lo/4..hi*4
 
 # --t130 mode (BACKLOG 1, 2026-12-11): score = year of 130 kittens on the simulator (`--sim --sim-shim --jump 300`) from a
 # y300 fixture; a game that does not reach 130 by y750 counts 750; any death = out. The score m is stored as the NEGATIVE
 # mean year (res['k'] = -year, techs 0), so "higher m is better" and every gain printed is years saved.
-T130 = {
-    't130K': ('mul', 1, 16), 't130ScaleYears': ('mul', 3, 40), 't130MinKittens': ('int', 10, 120),
-    'chainSlackYears': ('add', 0, 10, 2), 'storageMaxSec': SPACE['storageMaxSec'], 'storageOtherShare': SPACE['storageOtherShare'],
-    'housingWeight': SPACE['housingWeight'], 'paybackMaxSec': SPACE['paybackMaxSec'],
-    'luxuryHunterMaxShare': SPACE['luxuryHunterMaxShare'], 'nonJobShare': SPACE['nonJobShare'],
-}
+T130 = {}   # search space of this mode (same format as SPACE)
 T130_END, T130_CHUNK = 750, 100          # last year played; years per game chunk (stops early once 130 is reached)
 T130_EVAL = "(()=>{const sp=window.kgAuto.state; return {ms:sp.msYears||{}, k:game.village.getKittens()}})()"
 
@@ -77,18 +54,8 @@ def short(k): return k.split('.')[-1] if '.' in k else k
 
 
 def defaults():
-    txt = SRC.read_text(encoding='utf-8')
-    block = txt[txt.index('const DEFAULTS'):txt.index('function deepMerge')]
-    block = re.sub(r'//[^\n]*', '', block)
-    out = {}
-    for key in SPACE:
-        parts, b = key.split('.'), block
-        if len(parts) == 2:
-            m = re.search(r'\b' + parts[0] + r':\s*\{([^}]*)\}', b); b = m.group(1) if m else ''
-        m = re.search(r'(?<![\w.])' + parts[-1] + r':\s*(-?[\d.]+(?:e\d+)?)', b)
-        if m: out[key] = float(m.group(1))
-    m = re.search(r'techPath:\s*\[(.*?)\]', block, re.S)
-    return out, re.findall(r"'(\w+)'", m.group(1)) if m else []
+    """(current value of each SPACE key, tech order to try moves on)."""
+    return dict(DEFAULTS), []
 
 
 def tech_prereqs():
@@ -126,6 +93,7 @@ class Tuner:
         import ka
         self.a, self.ka = a, ka
         self.t130 = bool(getattr(a, 't130', False))
+        if not (T130 if self.t130 else SPACE): sys.exit('tune: search space is empty; declare SPACE/DEFAULTS in tune.py first')
         if self.t130:
             SPACE.clear(); SPACE.update(T130)
             a.stages = a.stages or [T130_END]; a.seeds = a.seeds or [1, 2, 3, 4, 5, 6]; a.unseen = a.unseen or [11, 12, 13, 14]

@@ -14,7 +14,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 - Código: `kittens-auto.js` (esqueleto vazio). `loader.user.js`: ainda baixa o script **antigo** do GitHub; trocar antes de jogar com o v2.
 - Fonte do jogo: `../nuclear-unicorn/kittensgame` (fora deste repositório; confirme mecânicas nele).
 - `tools/core/`: simulador rápido em Node. `tools/harness/`: testes (`python tools/harness/ka.py <sub>`).
-- **Não use como referência de arquitetura:** `tools/harness/probes/`, `refs/`, `variants/` e `tune.py` são do script antigo (nomes internos antigos; `probes/elec.js` altera configurações do script).
+- `tools/harness/tune.py`: o espaço de busca está vazio; declare `SPACE`/`DEFAULTS` antes de usar. `cmaes.py` e os pares L6 em `ka.py` ainda esperam opções do script antigo.
 
 ## Como rodar
 - Python: o `python` do Bash não tem Playwright. Use `C:\Users\Paulo\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe`.

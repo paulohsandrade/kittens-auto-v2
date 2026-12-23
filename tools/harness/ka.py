@@ -434,6 +434,7 @@ def l6_t130(path, a):
 
 def l6_run(a, rep):
     refs = H / 'refs'
+    refs.mkdir(exist_ok=True)
     sides = {'both': ['core', 'real'], 'none': []}.get(a.side, [a.side])
     jobs = []
     for side in sides:
