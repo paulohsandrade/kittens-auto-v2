@@ -1,6 +1,7 @@
 # Conhecimento do Kittens Game
 
-Fatos do jogo, achados empíricos e o contrato externo. Não descreve nenhuma solução: a arquitetura é livre.
+Fatos do jogo, achados empíricos e o contrato externo. A solução proposta está em `docs/ARCHITECTURE.md`.
+Partes: **A** mecânicas (A2 = números conferidos no código em 2026-12-23), **B** achados de estratégia, **C** contrato externo, testes e pegadinhas da API.
 Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira lá antes de confiar neste texto ou no wiki.
 
 ## Objetivo (decisão do dono)
@@ -18,7 +19,7 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 
 ### Comida e mortes
 - Catnip/tick = (campos × clima da estação + trabalho dos farmers × (1+bônus de job)) × multiplicadores globais (ratios, religião, paragon, poluição) + produção automática.
-- **Inverno = 0.25x só nos campos.** Farmers rendem igual o ano todo. Primavera = 1.5x nos campos. Campo base 0.125/tick.
+- **Inverno = 0.25x só nos campos, ou 0.10x se for frio** (ver A2, "Clima"). Farmers rendem igual o ano todo. Primavera = 1.5x nos campos. Campo base 0.125/tick.
 - Cada gatinho come 0.85 catnip/tick. Em 10 anos, ~400k comidos contra ~85k gastos no resto: o início é uma economia de COMIDA (cerca de metade da vila planta).
 - Fome: se catnip + produção < 0, morre no máximo 1 gatinho a cada 5 s; a vila não cresce enquanto passa fome. O contador real é `game.deadKittens`.
 - **Mortes no ano 0** são o risco clássico: numa partida nova, reagindo só a cada 20 ticks, observou-se ~6 gatinhos mortos no ano 0 (primeiro inverno). Verifique mortes sempre, em todas as seeds.
@@ -68,6 +69,65 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 ### Retornos decrescentes
 - O jogo usa duas curvas (`getLimitedDR` com limite; `getUnlimitedDR` tipo raiz quadrada). Vários bônus (harbors por navio, teto por manuscript, paragon, poluição) passam por elas: calcule com a função do jogo, não com regra linear.
 - Preços de prédios crescem exponencialmente (razões 1.15, 2.5 etc.).
+
+## A2. Números conferidos no código (2026-12-23)
+
+### Clima (`calendar.js`, `getWeatherMod`)
+- Depois do ano 3, cada estação nova tem 17.5% de chance de ser fria (-0.15) e 17.5% de ser quente (+0.15). Soma no modificador da estação e só afeta catnip.
+- **Pior inverno = 0.10x.** Piores outras estações: primavera 1.35, verão e outono 0.85. Planeje sempre com o frio.
+- Com Communism, inverno frio zera os campos.
+
+### Previsão de catnip
+- `calcResourcePerTick(res, estação)` **ignora a estação pedida** e usa o clima atual: não serve para prever o inverno.
+- Conta fechada, só com leituras baratas (E = `game.getEffect`):
+  1. `E(catnipPerTickBase) × clima + village.getResProduction().catnip × (1 + E(catnipJobRatio))`
+  2. multiplicar por `1 +` cada um: `E(catnipGlobalRatio)`, `E(catnipRatio)`, `E(catnipRatioReligion)`, `E(catnipSuperRatio)`, `prestige.getParagonProductionRatio()`, `bld.pollutionEffects.catnipPollutionRatio`, Solar Revolution (× `1 + solarRevolutionPollution`), `getCMBRBonus()`
+  3. somar `E(catnipPerTickProd) + E(catnipPerTick)` e o consumo dos gatinhos (negativo)
+- Bateu com o jogo em 5 saves (anos 50, 100, 200, 300, 600). Ficaram de fora espaço, steamworks e ciclos: inclua se passarem a existir.
+- Mesmos saves, saldo na primavera -> inverno normal -> inverno frio, com os farmers da hora: y50 +12.6 -> -4.9 -> -7.0; y300 +13.9 -> -8.8 -> -11.5; y600 (primavera fria) +14.8 -> -6.2 -> -9.1.
+
+### Consumo, fome e crescimento
+- Acima de 100% de felicidade o consumo sobe: × `1 + (felicidade - 1) × (1 + catnipDemandWorkerRatioGlobal) × (1 - livres/gatinhos)`. Pasture reduz a demanda em 0.5% cada.
+- Luxos por gatinho por tick: furs 0.01, ivory 0.007, spice 0.001. Stoicism corta metade.
+- A espera entre mortes (25 ticks) começa zerada: **o primeiro tick de fome já pode matar**.
+- Vaga livre enche a 0.01 gatinho/tick (1 a cada 100 ticks); festival dobra, poluição atrasa.
+- Farmer sem bônus rende 1 catnip/tick × felicidade e come 0.85: **abaixo de 85% de felicidade não se sustenta**. A proteção tem de agir antes de comprar a casa.
+
+### Felicidade e trabalho
+- 100 - 2 × (gatinhos - 5) × (1 + unhappinessRatio) + efeitos + 10 por recurso não comum em estoque + 30 no festival - 2 por gatinho sem casa. Mínimo 25%.
+- Sem luxos, o trabalho total da vila (n × felicidade) **tem pico em ~27-28 gatinhos**: dali em diante mais gente sem felicidade não produz mais.
+- Bônus de habilidade por experiência: <100 0; <500 1.25%; <1200 2.5%; <2500 4.5%; <5000 7.5%; <9000 12.5%; acima 18.75%. Ganha 0.01/tick no emprego atual (100 = 2.5 anos) e esquece as outras a 0.001/tick.
+- Líder de rank 0 não multiplica; rank r: (r + 1) / 1.4 (Autocracy dobra). Theocracy derruba líder com o emprego errado.
+- Emprego acima do limite é esvaziado pelo próprio jogo. Limite de engineers = número de Factories.
+
+### Preços
+- `preço = val × razão^(quantidade) × (1 - reduções)`. Reduções passam por `getLimitedDR`: os primeiros 75% do limite valem inteiros, o resto rende cada vez menos.
+- Razão do hut com os quatro upgrades, em ordem: 2.5 -> 2.0 -> 1.7 -> 1.45 -> ~1.35. Poluição alta encarece huts: conta como `nível - 8` huts a mais.
+- Hut 5 wood, +2 gatinhos. Log House 200 wood + 250 minerals, 1.15, +1. Mansion 1.15, +1. Campo 10 catnip, 1.12.
+- Barn 50 wood, 1.75: catnip +5000, wood +200, minerals +250, coal +60, iron +50, titanium +2, gold +10.
+- Warehouse 1.5 beam + 2 slab, 1.15: wood +150, minerals +200, coal +30, iron +25, titanium +10, gold +5; catnip só com Silos (+750).
+- Harbor 50 slab + 75 plate + 5 scaffold, 1.15: catnip +2500, wood +700, minerals +950, coal +100, iron +150. Os tetos ainda recebem multiplicadores de upgrades.
+
+### Políticas (custo em culture, salvo indicação; não encarecem entre si fora do desafio Pacifism)
+| Política | Custo | Efeito e bloqueios |
+|---|---|---|
+| Tradition / Liberty | 150 | excludentes. Tradition: manuscript por 20 parchment + 300 culture. Liberty: +1 gatinho |
+| Monarchy | 1500 | ouro -10%, traço do líder × 1.95; bloqueia Autocracy, Republic, Communism |
+| Republic | 1500 | bloqueia Fascism |
+| Diplomacy | 1600 | -5 catpower por troca; bloqueia Isolationism |
+| Stoicism | 2500 | metade do luxo; bloqueia Epicurianism; libera Mysticism, Rationality |
+| Mysticism | 3000 | +5% culture e fé; bloqueia Rationality |
+| Environmentalism | 2000 | +3 felicidade |
+| Clear Cutting | 2000 **science** | +30% wood, -2 felicidade, +5% poluição; bloqueia Strip Mining e Environmentalism |
+| Strip Mining | 2000 **science** | +30% minerals, -2 felicidade, +5% poluição |
+| Fascism | 15000 | log house -50%, sem infelicidade por gatinho |
+
+### Trocas e caça
+- Titânio por troca bem-sucedida: 0.225 sem navios, 2.25 com 100, ~8.8 com 243 (a chance chega a 100%). **Cresce ao quadrado até 243 navios e em linha reta depois**; ajuda a explicar por que lotes parciais perdem.
+- Não muda com estação, `tradeRatio` nem com o bônus de 1.25. O volume de troca multiplica também o preço em slabs.
+- Zebras também dão iron 300 (verão +15%, inverno -20%) e plate 2 (65% de chance). Qualquer troca: ~35% spice, ~10% blueprint.
+- Standing negativo = chance de a troca falhar; positivo = chance de bônus.
+- Caça (100 catpower menos desconto), média por saída: furs 40 + 32.5 × hunterRatio; ivory em 45% das saídas, 25 + 20 × hunterRatio; unicórnio 5%.
 
 ## B. Achados empíricos de estratégia
 Medidos com uma automação anterior. São pistas, não leis.
@@ -132,8 +192,28 @@ Agir como um jogador, pelos mesmos caminhos da interface:
 - `game.workshop.craft(nome, unidades)`, `game.village.assignJob/unassignJob/makeLeader`, `game.religion.praise()`, `game.calendar.observeHandler()`
 - O núcleo Node sem navegador só tem o que o harness simula: um acesso não portado lança erro (de propósito).
 
+### Pegadinhas da API
+- **Política pede confirmação:** sem `game.opts.noConfirm`, o controller abre uma janela e devolve `require-confirmation` sem comprar. O caminho da fila do jogo pula isso passando `{ boughtByQueue: true }` como evento. Resolver e testar no navegador antes de depender do Fascism.
+- `village.getEffectLeader(traço, objeto)` **altera o objeto passado** (scientist, wise): nunca passe dados do jogo.
+- `bld.getPrices` e `science.getPrices` criam listas novas (seguras, mas a de tecnologia é lenta: guarde em cache).
+- `game.getEffect` e `game.getResourcePerTick(res, true)` são leituras em cache, baratas; o cache atrasa até 5 ticks.
+- `game.updateCaches()` muda o estado e custa ~0.25 ms: nunca chamar do script.
+- `workshop.craft(res, n)` arredonda n para cima, rende n × (1 + craftRatio) e devolve `false` se faltar recurso.
+- `diplomacy.tradeMultiple(raça, n)` confere os recursos; `trade(raça)` não confere.
+- `buyItem` devolve `{ itemBought, reason }`: sempre conferir.
+
+### Ferramentas: o que saber antes de usar
+- `corerun.js` com o script vazio: 8000 ticks sem erros. Em saves do script antigo, `deaths` já vem com 3: use `deaths - startDeaths`.
+- O núcleo rápido (`integrate.js`) recalcula os caches só quando algo muda ou a cada 20 ticks; `wake.js` usa `state.target.prices` se existir.
+- `race.py` (`ka.py tune --core`) joga do zero até 130, mas o padrão é `--cycle-every 100`: passe 20.
+- `tune.py --t130` parte de um save do ano 300 do script antigo, não do zero.
+- `cmaes.py` lê os pesos de um bloco `pw: { ... },` do `kittens-auto.js` por expressão regular.
+- `tune.py`: `'chave': ('mul', min, max)`, `('int', min, max)` ou `('add', min, max, passo)`; ponto na chave = grupo aninhado. `HARD` é o limite que a busca nunca passa.
+
 ### Referências de desempenho
 - **T(130) de referência: ~580-605 anos.** Exatos: 605.8 (desvio 42.5, 24 seeds, núcleo rápido) e 608.7 (desvio 52, 12 seeds, jogo real no navegador), 0 mortes, janela Eldermass. Com pesos ajustados chegou a ~571 no jogo real.
 - **Velocidade de referência: 159 partidas/h reais** (partida nova até 130, núcleo rápido em Node, 11 em paralelo, 6 núcleos físicos); ~556 "equivalentes" com corrida de seeds (descartar cedo as variantes ruins).
 - Núcleo Node: igual ao navegador em 5 de 5 comparações A/B (mesmo sinal, tamanho 0.7-1.4x). Triagem sim, veredito final no jogo real.
 - Custo por ciclo da automação antiga: ~1-2.5 ms no Chromium; o motor do jogo ~0.25 ms/tick. A automação é o gargalo (65% do tempo), não o motor.
+- Motor com script vazio (2026-12-23): 159 mil ticks/s com 46 gatinhos, 117 mil com 73, 104 mil com 117.
+- Leituras: todos os recursos direto ~1 µs; `getResourcePerTick` de todos ~8 µs; preços de todos os prédios 1-2 µs com fórmula própria contra 18-29 µs com `bld.getPrices`.
