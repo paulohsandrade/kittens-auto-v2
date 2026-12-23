@@ -25,3 +25,16 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Git
 - Commit a cada mudança terminada. Autor: `paulohsandrade`.
+
+<!-- claude-kit:start -->
+## Docs workflow (claude-kit)
+- Current state: `docs/HANDOVER.md`. Next step: top section "Next step" of `docs/HANDOVER.md` (written by /finish; /next reads only it). Backlog: `docs/BACKLOG.md`.
+- Never read whole: docs/CHANGELOG.md, docs/DECISIONS.md, kittens-auto.js and tools/harness/*.py (grep first). Use grep or the summary at the top.
+- Verification before /finish: the quick test in "Como rodar"; `python tools/harness/gate.py` must pass before releasing a script for real play.
+- Security review: none.
+- Finish checklist (what /finish updates): DECISIONS (new user decisions, dated), CHANGELOG (finished items, benchmark numbers), BACKLOG, HANDOVER 'Now'.
+- Extra rules: none yet.
+
+# Compact instructions
+Keep: job commands and result paths, the latest benchmark numbers, branch, user decisions not yet in DECISIONS. Plus the generic list in ~/.claude/CLAUDE.md.
+<!-- claude-kit:end -->
