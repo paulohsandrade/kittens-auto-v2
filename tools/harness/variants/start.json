@@ -1,0 +1,10 @@
+{
+  "base": {},
+  "field60": {"bootstrapFieldPayback": 60}, "field240": {"bootstrapFieldPayback": 240},
+  "pb7200": {"paybackMaxSec": 7200}, "pb28800": {"paybackMaxSec": 28800},
+  "floor0.2": {"usefulFloor": 0.2}, "floor0.7": {"usefulFloor": 0.7},
+  "farm0.4": {"foodShareMax": 0.4}, "farm0.6": {"foodShareMax": 0.6},
+  "invest300": {"investAfterSec": 300}, "invest2400": {"investAfterSec": 2400},
+  "research0.2": {"researchShare": 0.2},
+  "house2": {"housingWeight": 2}, "house8": {"housingWeight": 8}
+}

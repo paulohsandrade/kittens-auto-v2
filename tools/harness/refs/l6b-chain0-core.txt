@@ -1,0 +1,75 @@
+# ref side=core fp=7725fd2648b8 eldermass=1 ticks=400000
+s1 y100 kittens 51 techs 16 dead 0 mansion 0 ship 0 tiy 0 target logHouse idle% 6.3
+s1 y200 kittens 70 techs 20 dead 0 mansion 0 ship 43 tiy 6 target manuscript idle% 10.7
+s1 y300 kittens 75 techs 22 dead 0 mansion 2 ship 183 tiy 64 target ship idle% 14.9
+s1 y400 kittens 86 techs 22 dead 0 mansion 2 ship 373 tiy 166 target logHouse idle% 17.2
+s1 y500 kittens 117 techs 25 dead 0 mansion 26 ship 403 tiy 220 target chapel idle% 10.9 ms indu:489
+s1 y600 kittens 137 techs 29 dead 0 mansion 27 ship 403 tiy 289 target library idle% 9.4 ms indu:pre,mech:527,fact:547,conc:560,fasc:578,k130:579
+s2 y100 kittens 50 techs 16 dead 0 mansion 0 ship 0 tiy 0 target academy idle% 6.9
+s2 y200 kittens 68 techs 20 dead 0 mansion 0 ship 30 tiy 4 target ship idle% 11.7
+s2 y300 kittens 77 techs 22 dead 0 mansion 0 ship 159 tiy 51 target ship idle% 11.6
+s2 y400 kittens 104 techs 22 dead 0 mansion 20 ship 370 tiy 170 target ship idle% 14.8
+s2 y500 kittens 118 techs 25 dead 0 mansion 27 ship 401 tiy 237 target chapel idle% 10.9 ms indu:485
+s2 y600 kittens 137 techs 30 dead 0 mansion 28 ship 401 tiy 217 target observatory idle% 10.3 ms indu:pre,mech:532,fact:543,conc:558,fasc:571,k130:572
+s3 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target academy idle% 6.4
+s3 y200 kittens 69 techs 20 dead 0 mansion 0 ship 25 tiy 4 target observatory idle% 10.5
+s3 y300 kittens 72 techs 22 dead 0 mansion 1 ship 170 tiy 57 target ship idle% 13.7
+s3 y400 kittens 104 techs 23 dead 0 mansion 20 ship 374 tiy 162 target ship idle% 14.6
+s3 y500 kittens 113 techs 24 dead 0 mansion 23 ship 403 tiy 221 target harbor idle% 16.7
+s3 y600 kittens 130 techs 29 dead 0 mansion 24 ship 403 tiy 265 target chapel idle% 7.8 ms indu:507,mech:535,fact:555,conc:567,k130:595
+s4 y100 kittens 51 techs 16 dead 0 mansion 0 ship 0 tiy 0 target logHouse idle% 6.1
+s4 y200 kittens 69 techs 20 dead 0 mansion 0 ship 29 tiy 3 target manuscript idle% 9.8
+s4 y300 kittens 78 techs 22 dead 0 mansion 0 ship 177 tiy 64 target ship idle% 14.1
+s4 y400 kittens 105 techs 22 dead 0 mansion 20 ship 373 tiy 169 target mansion idle% 24.5
+s4 y500 kittens 117 techs 25 dead 0 mansion 26 ship 403 tiy 435 target basilica idle% 14.5 ms indu:482
+s4 y600 kittens 134 techs 29 dead 0 mansion 28 ship 403 tiy 247 target observatory idle% 14.2 ms indu:pre,mech:523,fact:541,conc:576,fasc:577,k130:582
+s6 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target library idle% 6.7
+s6 y200 kittens 68 techs 19 dead 0 mansion 0 ship 42 tiy 6 target observatory idle% 10.7
+s6 y300 kittens 79 techs 21 dead 0 mansion 0 ship 180 tiy 32 target logHouse idle% 10.9
+s6 y400 kittens 108 techs 22 dead 0 mansion 23 ship 361 tiy 161 target ship idle% 22.5
+s6 y500 kittens 120 techs 25 dead 0 mansion 29 ship 404 tiy 229 target chapel idle% 14.6 ms indu:490
+s6 y600 kittens 134 techs 29 dead 0 mansion 30 ship 404 tiy 266 target chapel idle% 13.1 ms indu:pre,mech:531,fact:554,conc:580,k130:584
+s5 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target warehouse idle% 6.3
+s5 y200 kittens 69 techs 20 dead 0 mansion 0 ship 36 tiy 5 target harbor idle% 9.7
+s5 y300 kittens 80 techs 22 dead 0 mansion 2 ship 191 tiy 70 target logHouse idle% 12.5
+s5 y400 kittens 107 techs 22 dead 0 mansion 22 ship 403 tiy 181 target electricity idle% 14.9
+s5 y500 kittens 118 techs 25 dead 0 mansion 27 ship 403 tiy 453 target temple idle% 10 ms indu:466
+s5 y600 kittens 138 techs 30 dead 0 mansion 28 ship 403 tiy 490 target temple idle% 9.7 ms indu:pre,mech:502,fact:523,conc:532,fasc:559,k130:562
+s7 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target barn idle% 6.6
+s7 y200 kittens 68 techs 20 dead 0 mansion 0 ship 46 tiy 7 target logHouse idle% 10.7
+s7 y300 kittens 74 techs 22 dead 0 mansion 0 ship 200 tiy 78 target ship idle% 14
+s7 y400 kittens 106 techs 22 dead 0 mansion 21 ship 401 tiy 150 target mansion idle% 18.1
+s7 y500 kittens 117 techs 25 dead 0 mansion 27 ship 401 tiy 41 target None idle% 20.3 ms indu:464
+s7 y600 kittens 134 techs 30 dead 0 mansion 28 ship 401 tiy 289 target observatory idle% 10.5 ms indu:pre,mech:526,fact:537,conc:551,fasc:578,k130:579
+s9 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target warehouse idle% 6
+s9 y200 kittens 68 techs 20 dead 0 mansion 0 ship 48 tiy 7 target observatory idle% 11.2
+s9 y300 kittens 76 techs 23 dead 0 mansion 0 ship 180 tiy 65 target mine idle% 11.9
+s9 y400 kittens 84 techs 24 dead 0 mansion 0 ship 391 tiy 188 target logHouse idle% 14
+s9 y500 kittens 112 techs 25 dead 0 mansion 21 ship 403 tiy 307 target temple idle% 11.6 ms indu:462
+s9 y600 kittens 135 techs 29 dead 0 mansion 26 ship 403 tiy 251 target logHouse idle% 8.9 ms indu:pre,mech:518,fact:523,conc:550,k130:576,fasc:590
+s10 y100 kittens 52 techs 16 dead 0 mansion 0 ship 0 tiy 0 target warehouse idle% 6.2
+s10 y200 kittens 69 techs 20 dead 0 mansion 0 ship 32 tiy 5 target manuscript idle% 10.2
+s10 y300 kittens 72 techs 22 dead 0 mansion 0 ship 187 tiy 67 target lumberMill idle% 14.1
+s10 y400 kittens 104 techs 23 dead 0 mansion 20 ship 384 tiy 168 target mansion idle% 18.7
+s10 y500 kittens 117 techs 25 dead 0 mansion 26 ship 403 tiy 253 target observatory idle% 18.5 ms indu:477
+s10 y600 kittens 136 techs 29 dead 0 mansion 26 ship 403 tiy 525 target mansion idle% 10.9 ms indu:pre,mech:540,fact:550,conc:566,fasc:573,k130:579
+s8 y100 kittens 51 techs 16 dead 0 mansion 0 ship 0 tiy 0 target amphitheatre idle% 6.6
+s8 y200 kittens 68 techs 19 dead 0 mansion 0 ship 19 tiy 3 target ship idle% 11.1
+s8 y300 kittens 78 techs 23 dead 0 mansion 1 ship 152 tiy 49 target logHouse idle% 11
+s8 y400 kittens 87 techs 23 dead 0 mansion 1 ship 382 tiy 178 target harbor idle% 15.4
+s8 y500 kittens 94 techs 25 dead 0 mansion 3 ship 402 tiy 33 target None idle% 14.1 ms indu:475
+s8 y600 kittens 126 techs 29 dead 0 mansion 22 ship 402 tiy 238 target chapel idle% 11.7 ms indu:pre,mech:559,fact:572,conc:582
+s8 y700 kittens 141 techs 31 dead 0 mansion 30 ship 402 tiy 903 target transcendence idle% 12.3 ms indu:pre,mech:pre,fact:pre,conc:pre,fasc:603,k130:610
+s11 y100 kittens 51 techs 16 dead 0 mansion 0 ship 0 tiy 0 target amphitheatre idle% 6.4
+s11 y200 kittens 69 techs 19 dead 0 mansion 0 ship 36 tiy 4 target manuscript idle% 11.9
+s11 y300 kittens 80 techs 21 dead 0 mansion 2 ship 168 tiy 56 target mine idle% 14.3
+s11 y400 kittens 104 techs 22 dead 0 mansion 20 ship 368 tiy 160 target mansion idle% 16.9
+s11 y500 kittens 114 techs 24 dead 0 mansion 24 ship 403 tiy 40 target None idle% 15.4
+s11 y600 kittens 114 techs 24 dead 0 mansion 24 ship 403 tiy 42 target None idle% 18.1
+s11 y700 kittens 136 techs 29 dead 0 mansion 26 ship 403 tiy 359 target concreteBarns idle% 9.8 ms indu:625,mech:647,fact:653,conc:669,fasc:669,k130:677
+s12 y100 kittens 51 techs 16 dead 0 mansion 0 ship 0 tiy 0 target amphitheatre idle% 6.3
+s12 y200 kittens 69 techs 19 dead 0 mansion 0 ship 31 tiy 3 target aqueduct idle% 11.4
+s12 y300 kittens 86 techs 21 dead 0 mansion 8 ship 178 tiy 58 target mine idle% 14
+s12 y400 kittens 100 techs 22 dead 0 mansion 15 ship 401 tiy 152 target mansion idle% 15.4
+s12 y500 kittens 118 techs 25 dead 0 mansion 28 ship 401 tiy 191 target chapel idle% 11.8 ms indu:487
+s12 y600 kittens 135 techs 29 dead 0 mansion 29 ship 401 tiy 264 target concreteWarehouses idle% 9.8 ms indu:pre,mech:537,fact:553,conc:567,k130:570,fasc:589

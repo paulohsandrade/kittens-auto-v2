@@ -1,0 +1,15 @@
+{
+  "base": {},
+  "farm0.35": {"foodShareMax": 0.35}, "farm0.65": {"foodShareMax": 0.65},
+  "margin0.0": {"foodMargin": 0.0}, "margin0.15": {"foodMargin": 0.15},
+  "house2": {"housingWeight": 2}, "house10": {"housingWeight": 10},
+  "wait60": {"maxWaitSec": 60}, "wait1800": {"maxWaitSec": 1800},
+  "share0.05": {"supportShareMax": 0.05}, "share0.4": {"supportShareMax": 0.4},
+  "research0.15": {"researchShare": 0.15}, "research0.45": {"researchShare": 0.45},
+  "boost3": {"demandBoost": 3}, "boost12": {"demandBoost": 12},
+  "tech1": {"techWeight": 1}, "tech8": {"techWeight": 8},
+  "upg1": {"upgradeWeight": 1}, "upg8": {"upgradeWeight": 8},
+  "invest300": {"investAfterSec": 300}, "investOff": {"investAfterSec": 1e12},
+  "fieldPay60": {"bootstrapFieldPayback": 60}, "fieldPay300": {"bootstrapFieldPayback": 300},
+  "noPolicies": {"policyMode": "off"}, "noReligion": {"religion": {"weight": 0}}
+}
