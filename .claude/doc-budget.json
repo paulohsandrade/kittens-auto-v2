@@ -1,5 +1,7 @@
 {
   "ignore": [],
   "max": {},
-  "class": {}
+  "class": {
+    "docs/GAME_KNOWLEDGE.md": "reference"
+  }
 }

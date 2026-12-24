@@ -4,6 +4,15 @@ Fatos do jogo, achados empíricos e o contrato externo. A solução proposta est
 Partes: **A** mecânicas (A2 = números conferidos no código em 2026-12-23), **B** achados de estratégia, **C** contrato externo, testes e pegadinhas da API.
 Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira lá antes de confiar neste texto ou no wiki.
 
+## Resumo
+- **Comida é o risco.** O inverno pode render só 0.10x nos campos; o primeiro tick de fome já pode matar. Decidir antes de comprar a casa (A2, "Clima" e "Previsão de catnip").
+- Sem luxos, a vila para de ganhar produção por volta de 27-28 gatinhos (A2, "Felicidade e trabalho").
+- Maiores alavancas: Concrete Huts, primeira Factory e Fascism; planejar a cadeia inteira (B, "Alavancas grandes").
+- Titânio vem das Zebras e cresce ao quadrado até 243 navios: avaliar lotes inteiros (A2, "Trocas e caça").
+- Armazém demais atrasa (B, "Armazenamento").
+- Diferenças de 20-30 anos com poucas seeds são ruído (B, "Armadilhas de métricas").
+- Antes de programar: C, "Contrato externo" e "Pegadinhas da API".
+
 ## Objetivo (decisão do dono)
 - Minimizar o tempo total até 130 gatinhos, **T(130)**, em anos do jogo, com **0 mortes**.
 - Gatinhos ou tecnologias em anos intermediários são só sinais. Mudança que perde gatinhos no ano 400 mas chega antes a 130 é vitória.

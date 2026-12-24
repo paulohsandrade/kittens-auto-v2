@@ -31,4 +31,4 @@ Ask me before: mudar a arquitetura, afrouxar a segurança da comida ou acrescent
 - Até 31/12 o jogo dá +10 de felicidade (Eldermass): não compare com medições de outras datas.
 
 ## Open questions
-- `docs/GAME_KNOWLEDGE.md` passou do limite de palavras: `/cleanup` ou classificar como "referência"?
+- <none>
