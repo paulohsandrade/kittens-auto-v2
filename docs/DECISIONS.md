@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-24 - Busca da Fase 4: campeã com ganho em seeds novas e 0 mortes pode ir para os DEFAULTS e commit em `dev`, sem merge na `main`.
 - 2026-12-24 - Plano de velocidade aprovado; ciclo 40 na triagem (final sempre 20, 0 mortes); a régua `fresh` do `gate` só é ajustada ao promover a campeã da Fase 4 para `main`.
 - Fase 3b-4: meta é Navigation em 18/20 seeds até o ano 380 (0 mortes).
 - Fase 3b-3: meta é Astronomy em 18/20 seeds até o ano 160 (0 mortes).

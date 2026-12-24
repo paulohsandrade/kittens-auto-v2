@@ -1,8 +1,9 @@
 # CHANGELOG (finished work, newest first; one line per change)
 ## Summary (max 12 lines: what the project can do now)
-- No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 679), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
+- No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-24 v2 Fase 4 rodada 1 (`faithShare` 0,05 -> 0,02; `tools/harness/validate.py`; script 0.18.1): 24 seeds novas (101-124), ciclo 20 = 663,5 anos vs 684,2 (24/24 vs 23/24), 0 mortes; busca 168 partidas em 1h18 (38be876). Gate não rodado.
 - 2026-12-24 v2 Velocidade antes da Fase 4: cache por ciclo no script (saves idênticos em 5/5 seeds, script 21% mais rápido); busca (`race.py`/`tune.py`/`cmaes.py`) no núcleo Node com o genoma v2; triagem com ciclo 40 (mesma ordem de 4 variantes que o 20, 24 seeds, 0 mortes); 192 partidas em 1h41 = ~114/hora (61e8788, ed285d8).
 - 2026-12-24 v2 Ferro e carvão no final (Archeology, geólogos, Pyrolysis, Geodesy, Electrolytic Smelting, smelters ligados na falta de carvão; `seeds.py --timeline/--ship-max`; script 0.18.0): 24 seeds, teto 800 = 130 em 24/24 (média 678,6; 649-782; antes 19/24, 772,2), 0 mortes, 0 erros, ~89 partidas/hora (11 workers), pior ciclo 0,97 ms. Teto de navios em 8 seeds: 130 = 0/8 chegam; 180 = 722; 243 = 678; 300 = 678 (fica 243). Gate `fresh` 28,0 FAIL (conhecida), `late` 61,0 (9a7aeb8).
 - 2026-12-24 v2 Fase 3d + fim do platô de 103 (Monarchy, Factory, Cargo Ships, teto de science, concrete, coal; `seeds.py --detail`): 24 seeds, teto 800 = 130 gatinhos em 19/24 (média 772,2; 754-796; as outras 128-129), 0 mortes, 0 erros, Concrete Huts 24/24, pior ciclo 0,88 ms; gate `fresh` 28,0 FAIL (conhecida), `late` 61,0 (fd3324a).

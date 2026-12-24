@@ -1,10 +1,11 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. Fase 4: rodar a busca da campeã (`race.py`, depois `cmaes.py`) - medium - pronto quando: ganho confirmado em seeds novas, ciclo 20, 0 mortes.
+1. Fase 4 rodada 2: baixar T(130) de ~663 para menos de 605,8 (`race.py` sobre a nova base, testar `shipW`=2; depois `cmaes.py`) - medium - pronto quando: ganho confirmado em seeds novas, ciclo 20, 24/24 e 0 mortes.
 2. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 1; baselines só com ok do dono.
 3. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
 - Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
 - Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
 - Fase 3d + platô de 103 (2026-12-24): T(130) em 19/24 seeds, média 772,2 (antigo ~605,8), 0 mortes; `fresh` 28,0 aceito como falha conhecida.
