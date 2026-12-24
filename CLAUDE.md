@@ -11,6 +11,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Mapa
 - Leia primeiro: `docs/GAME_KNOWLEDGE.md` (mecânicas, achados, contrato com o simulador).
+- Como o v2, a simulação e a busca funcionam: `docs/HOW_V2_WORKS.md`.
 - Código: `kittens-auto.js` (esqueleto vazio). `loader.user.js`: ainda baixa o script **antigo** do GitHub; trocar antes de jogar com o v2.
 - Fonte do jogo: `../nuclear-unicorn/kittensgame` (fora deste repositório; confirme mecânicas nele).
 - `tools/core/`: simulador rápido em Node. `tools/harness/`: testes (`python tools/harness/ka.py <sub>`).
