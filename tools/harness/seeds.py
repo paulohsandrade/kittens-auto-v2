@@ -14,7 +14,9 @@ def run(seed, ticks):
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
            + '["tradition", "monarchy"].filter(n => game.science.getPolicy(n).researched).join("+"), '
            + 'game.bld.get("smelter").val, game.workshop.get("goldOre").researched, '
-           + 'game.diplomacy.races.filter(r => r.unlocked).map(r => r.name).join("+"), game.stats.getStat("totalTrades").val]']
+           + 'game.diplomacy.races.filter(r => r.unlocked).map(r => r.name).join("+"), game.stats.getStat("totalTrades").val, '
+           + 'game.science.get("theology").researched, game.village.getJob("priest").value, '
+           + 'game.resPool.get("manuscript").value, kgAuto.state.msYears.theology || 0]']
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'seed': seed, 'crash': p.stderr[-300:]}
@@ -36,12 +38,16 @@ def main():
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades {o['eval']}")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear {o['eval']}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (ticks / CYCLE) for o in ok)
         err = [e for o in ok for e in o['errors']]
         print(f"goldOre in {sum(1 for o in ok if json.loads(o['eval'])[4])}/{len(ok)}, traded in {sum(1 for o in ok if json.loads(o['eval'])[6] > 0)}/{len(ok)}")
+        ev = [json.loads(o['eval']) for o in ok]
+        years = sorted(e[10] for e in ev if e[7])
+        print(f"theology in {sum(1 for e in ev if e[7])}/{len(ok)}, 1+ priest in {sum(1 for e in ev if e[8])}/{len(ok)}, "
+              f"theology year min/median/max {(years[0], years[len(years) // 2], years[-1]) if years else '-'}")
         print(f"SUMMARY year {a.years}: {len(ok)}/{a.seeds} runs, kittens mean {sum(k) / len(k):.1f} "
               f"(min {min(k)}, max {max(k)}), deaths {sum(o['deaths'] - o['startDeaths'] for o in ok)}, "
               f"errors {len(err)}{' ' + err[0] if err else ''}, worst {ms:.3f} ms/cycle")
