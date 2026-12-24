@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.10.0';
+  const VERSION = '0.11.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -32,12 +32,12 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology', 'astronomy'];
   const LATE_TECHS = ['metal', 'currency'];   // cheap, but never ahead of an earlier pending one
   const TRADE_RACES = ['lizards', 'griffins'];   // sharks would turn iron into a one-off pile of catnip
   const TRADE_GOODS = ['wood', 'iron'];
   const POLICIES = ['tradition', 'monarchy'];   // the fixed path to fascism; both are paid in culture
-  const DEEP_TECHS = ['philosophy', 'theology'];   // far above the science cap: libraries and academies first
+  const DEEP_TECHS = ['philosophy', 'theology', 'astronomy'];   // far above the science cap: libraries and academies first
   const HUNT_GEAR = ['bolas', 'compositeBow', 'huntingArmor'];   // bought on the way to theology's manuscripts
   const FURS_KEPT = 20;      // parchment is made one hunt at a time; this much stays as a luxury
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
@@ -60,6 +60,9 @@
   // the first temple, raised after theology
   const templeWanted = game => game.science.get('theology').researched && game.bld.get('temple').unlocked
     && !game.bld.get('temple').val && !game.challenges.isActive('atheism');
+  // astronomy's manuscripts come after the temple's
+  const astronomyWanted = game => game.science.get('astronomy').unlocked && !game.science.get('astronomy').researched
+    && !templeWanted(game);
   // iron is only worth what the goal, the temple's plates or a reachable pending tool still asks for
   function ironWanted(game, goal) {
     let wanted = goal ? priceOf(goal.prices, 'iron') : 0;
@@ -667,7 +670,9 @@
     const res = n => game.resPool.get(n), have = n => res(n).value - (spent[n] || 0);
     const chain = inChain(game);
     const temple = templeWanted(game);
+    const astronomy = astronomyWanted(game);
     const scripts = chain && game.science.getPolicy('tradition').researched ? manuscriptNeed(game, 0)
+      : astronomy ? manuscriptNeed(game, 0, priceOf(game.science.getPrices(game.science.get('astronomy')), 'manuscript'))
       : temple ? manuscriptNeed(game, 0, priceOf(game.bld.getPrices('temple'), 'manuscript')) : null;
     const bld = game.bld.get('amphitheatre');
     // monarchy would eat the culture the manuscripts are made of
@@ -710,7 +715,7 @@
     const n = Math.max(0, Math.min(wanted, Math.floor((have('furs') - FURS_KEPT) / furs)));
     if (n > 0) { actions.push({ type: 'craft', name: 'parchment', n }); pay([{ name: 'furs', val: n * furs }], spent); }
     // on the way to theology the whole need is named, so catpower is spent in big lots
-    return n < wanted ? (chain || temple ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
+    return n < wanted ? (chain || temple || astronomy ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
   }
 
   function planJobs(game, food, actions, goal) {
