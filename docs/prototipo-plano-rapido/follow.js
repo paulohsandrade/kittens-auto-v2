@@ -53,7 +53,7 @@ function cycle(){
    const full=n=>R(n).value>=.97*lim(n);const chain=n=>CRAFTS.has(n)?(ws.getCraft(n).unlocked&&ws.getCraftPrice(ws.getCraft(n)).some(p=>chain(p.name))):full(n);let go=chain(q.name);if(q.name==='compedium'&&full('culture'))go=true;if(q.name==='ship'&&(full('wood')||full('iron')))go=true;if(go)craftFor(q.name,q.val);}}
  // recompute what is still missing after crafting
  need={};{const stk={catnip:Math.max(0,cat.value-foodRes)};let first=true;for(const x of win){const n2={};for(const q of prices(x))expand(q.name,q.val,stk,n2);if(n2.titanium&&R('ship').value<1&&ws.getCraft('ship').unlocked)expand('ship',1,stk,n2);if(Object.keys(n2).length){for(const z in n2)need[z]=(need[z]||0)+n2[z]*(first?1:.25);first=false;}}}
- for(const z of['wood','minerals','science','coal','iron','gold','titanium'])if(need[z]&&R(z).value>=lim(z)*.9999)need[z]=0;
+ for(const z of['catnip','wood','minerals','science','coal','iron','gold','titanium'])if(need[z]&&R(z).value>=lim(z)*.9999)need[z]=0;
  // refine
  if(need.wood>0&&(k<12||cat.value>.97*cat.maxValue)){const keep=Math.max(foodRes,k?.55*cat.maxValue:0);const pr=U.advancedRefinement.researched?50:100;const n=Math.min(Math.ceil(need.wood/cr('wood')),Math.floor((cat.value-keep)/pr),1000);if(n>0&&(k>0||cat.value>600||true)){const C=new classes.game.ui.RefineCatnipButtonController(game);for(let i=0;i<Math.min(n,60);i++)if(!C.buyItem(C.fetchModel({name:'refine',prices:[{name:'catnip',val:pr}],handler:()=>bld.refineCatnip()}),{}).itemBought)break;}}
  // religion
@@ -81,6 +81,8 @@ function cycle(){
   const ls=Object.keys(mult).filter(un).map(j=>({j,d:dem[j],p:mult[j]*1.05,b:j==='hunter'?0:j==='farmer'?Math.max(0,F.base*.85-F.cons):game.getResourcePerTick(resOf[j],true)-cj(j)*mult[j]*1.05}));
   const lab=T0=>{let n=0;for(const l of ls)n+=Math.max(0,(l.d/T0-l.b)/l.p);return n;};let lo=1,hi=1e8;for(let i=0;i<26;i++){const m=Math.sqrt(lo*hi);if(lab(m)>av)lo=m;else hi=m;}
   const fr=[];let used=0;for(const l of ls){const x=l.d>0||l.b<0?Math.max(0,(l.d/hi-l.b)/l.p):0;const fl=Math.min(av-used,Math.floor(x));J[l.j]+=fl;used+=fl;fr.push([x-fl,l.j]);}
+  // a needed resource with no passive income gets at least one worker, or a tiny shortfall stalls the plan forever
+  for(const l of ls)if(l.d>0&&l.b<=0&&!J[l.j]&&used<av){J[l.j]=1;used++;}
   fr.sort((a,b)=>b[0]-a[0]);let left=av-used;for(const [x,j] of fr){if(left<=0||x<.3)break;J[j]++;left--;}
   if(left>0&&need.catnip>0&&un('farmer')){const n=Math.ceil(left*.5);J.farmer+=n;left-=n;}if(left>0){const a=un('miner')&&R('minerals').value<lim('minerals')*.999,s=un('scholar')&&R('science').value<lim('science')*.999;const ns=s?Math.floor(left*.3):0;const nm=a?Math.floor(left*.4):0;if(ns)J.scholar+=ns;if(nm)J.miner+=nm;J.woodcutter+=left-ns-nm;}
   const urgent=J.farmer>cj('farmer');const free=vil.getFreeKittens();let diff=0;for(const j in J)if(un(j))diff+=Math.abs(J[j]-cj(j));
