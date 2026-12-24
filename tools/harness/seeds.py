@@ -15,7 +15,12 @@ DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round
           '["iron", "science", "culture", "manpower", "minerals", "wood", "gold", "starchart", "ship", "titanium"].map(n => n + " " + Math.round(game.resPool.get(n).value) + "/" '
           '+ Math.round(game.resPool.get(n).maxValue)).join(), ["beam", "slab", "scaffold", "plate", "manuscript", "parchment", "compedium"]'
           '.map(n => n + " " + Math.round(game.resPool.get(n).value)).join(), ["library", "academy", "warehouse", "barn", "smelter", "mine", "lumberMill", "workshop"]'
-          '.map(n => n + " " + game.bld.get(n).val).join()]')
+          '.map(n => n + " " + game.bld.get(n).val).join(), '
+          '["hut", "logHouse", "mansion", "factory"].map(n => n + " " + game.bld.get(n).val + ": " + game.bld.getPrices(n).map(p => p.name + " " + Math.round(p.val)).join("+")).join("; "), '
+          '["concrate", "blueprint", "alloy", "steel", "oil"].map(n => n + " " + Math.round(game.resPool.get(n).value)).join(), '
+          '["concreteHuts", "concreteBarns", "concreteWarehouses", "steelAxe", "printingPress"].map(n => game.workshop.get(n)).filter(u => u && u.unlocked && !u.researched).map(u => u.name + ": " + u.prices.map(p => p.name + " " + p.val).join("+")).join("; "), '
+          '"zebras " + game.diplomacy.get("zebras").unlocked + ", factory unlocked " + game.bld.get("factory").unlocked + ", mechanization " + game.science.get("mechanization").researched, '
+          'JSON.stringify((p => ({goal: p.goal, key: p.key, food: p.food, actions: p.actions}))(window.kgAuto.planejar()))]')
 
 
 def run(seed, ticks, extra=None, stop=''):
