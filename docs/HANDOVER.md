@@ -22,6 +22,7 @@ Ask me before: mudar a arquitetura ou acrescentar parâmetros.
 ## Now
 - Fase 1 pronta em `kittens-auto.js` (0.1.0): 20 seeds, 0 mortes, 14 gatinhos em todas, ≤ 0,027 ms por ciclo. Não testada no jogo real.
 - Trava em 14: cabana 8 pede 3051 de madeira e celeiro 7 pede 1436, teto 1400. No fim todos viram farmers.
+- Runner de testes em `tools/runner/` (uso no CLAUDE.md); só aceita scripts `python tools/harness/*.py`.
 - Testes: `tools/core/zeroprobe.js`; `corerun.js` mede `recalcMs` à parte.
 
 ## Gotchas
