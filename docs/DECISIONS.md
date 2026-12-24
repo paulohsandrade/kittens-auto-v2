@@ -13,3 +13,4 @@
 - 2026-12-23 - ≤ 0,15 ms vale como média por ciclo do script, com o recálculo do jogo medido à parte - cada compra faz o jogo gastar ~0,25 ms sozinho.
 - 2026-12-23 - Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
 - 2026-12-23 - GAME_KNOWLEDGE.md classificado como referência em vez de encurtado.
+- 2026-12-23 - Só o teste rápido de 1 seed roda direto no chat; todos os demais (gate, bench, várias seeds) vão pelo runner.
