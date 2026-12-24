@@ -27,19 +27,39 @@ K_IMPORTANT = 5
 GRACE = 900          # s after the deadline before running games are stopped
 EST0 = [90, 300, 450]  # first guesses of seconds per game per stage (measured values replace them)
 
-# Search space: fill in from the current script's settings. kinds: mul (weights/times), int (counts), add (shares, with
-# step): 'key': ('mul', lo, hi) / ('add', lo, hi, step). DEFAULTS holds the current value of each key.
-SPACE = {}
-DEFAULTS = {}
-OPENING = []   # keys swept first (early gains compound)
-HARD = {}      # key -> (lo, hi) limit the range never widens past; default: add 0..1, mul lo/4..hi*4
+# Search space: the v2 genome (kittens-auto.js DEFAULTS.params; only the keys the script reads). kinds: mul
+# (weights/times), int (counts), add (shares, with step): 'key': ('mul', lo, hi) / ('add', lo, hi, step).
+SPACE = {
+    'params.foodReserve': ('add', 0.05, 0.30, 0.05), 'params.farmerMax': ('add', 0.30, 0.80, 0.10),
+    'params.jobDwell': ('int', 50, 800), 'params.jobDeadband': ('add', 0.0, 0.25, 0.04),
+    'params.scienceFloor': ('add', 0.0, 0.40, 0.06), 'params.faithShare': ('add', 0.0, 0.20, 0.03),
+    'params.prodW': ('mul', 0.25, 4), 'params.enablerW': ('mul', 0.25, 4), 'params.luxW': ('mul', 0.25, 4),
+    'params.noJobPrice': ('mul', 0.25, 4), 'params.minGain': ('add', 1.0, 1.6, 0.10),
+    'params.switchMargin': ('add', 0.0, 0.50, 0.08), 'params.storageShare': ('add', 0.10, 0.70, 0.10),
+    'params.shipW': ('mul', 0.25, 4), 'params.shipMax': ('int', 60, 500),
+    'params.tradeReserve': ('add', 0.40, 1.0, 0.10),
+}
 
-# --t130 mode (BACKLOG 1, 2026-12-11): score = year of 130 kittens on the simulator (`--sim --sim-shim --jump 300`) from a
-# y300 fixture; a game that does not reach 130 by y750 counts 750; any death = out. The score m is stored as the NEGATIVE
-# mean year (res['k'] = -year, techs 0), so "higher m is better" and every gain printed is years saved.
-T130 = {}   # search space of this mode (same format as SPACE)
-T130_END, T130_CHUNK = 750, 100          # last year played; years per game chunk (stops early once 130 is reached)
-T130_EVAL = "(()=>{const sp=window.kgAuto.state; return {ms:sp.msYears||{}, k:game.village.getKittens()}})()"
+
+def script_value(key):
+    """Current value of 'params.x' in kittens-auto.js DEFAULTS."""
+    m = re.search(r'\b%s: (-?[\d.]+)' % key.split('.')[-1], SRC.read_text(encoding='utf-8'))
+    v = float(m.group(1))
+    return int(v) if SPACE[key][0] == 'int' else v
+
+
+DEFAULTS = {}   # filled from the script (below SRC), so it never goes stale
+OPENING = []    # keys swept first (early gains compound)
+HARD = {}       # key -> (lo, hi) limit the range never widens past; default: add 0..1, mul lo/4..hi*4
+CORE = ['node', str(ROOT / 'tools' / 'core' / 'corerun.js'), '--fast-core']   # plain Node, no browser
+DEFAULTS.update({k: script_value(k) for k in SPACE})
+
+# --t130 mode: score = year of 130 kittens, one fresh game per seed on the Node core; a game that does not reach 130
+# by y800 counts 800; any death = out. The score m is stored as the NEGATIVE mean year (res['k'] = -year, techs 0), so
+# "higher m is better" and every gain printed is years saved.
+T130 = SPACE
+T130_END, CYCLE_EVERY = 800, 40          # last year played; script cycle while screening (finalists: 20)
+T130_EVAL = "(()=>({k:(window.kgAuto.state.msYears||{}).k130}))()"
 
 
 def hard(key):
@@ -93,16 +113,13 @@ class Tuner:
         import ka
         self.a, self.ka = a, ka
         self.t130 = bool(getattr(a, 't130', False))
-        if not (T130 if self.t130 else SPACE): sys.exit('tune: search space is empty; declare SPACE/DEFAULTS in tune.py first')
         if self.t130:
-            SPACE.clear(); SPACE.update(T130)
             a.stages = a.stages or [T130_END]; a.seeds = a.seeds or [1, 2, 3, 4, 5, 6]; a.unseen = a.unseen or [11, 12, 13, 14]
             a.opening = a.opening or list(T130)
-            self.start = ka.start_args(argparse.Namespace(fixture=a.fixture, load=None))
         else:
             a.stages = a.stages or [50, 200, 400]; a.seeds = a.seeds or [1, 2, 3]; a.unseen = a.unseen or [11, 12]
         self.fp = ka.fingerprint()
-        self.dir = TUNE / (('t130-' if self.t130 else '') + self.fp); self.dir.mkdir(parents=True, exist_ok=True)
+        self.dir = TUNE / (('t130-' if self.t130 else '') + self.fp + f"-c{getattr(a, 'cycle_every', CYCLE_EVERY)}"); self.dir.mkdir(parents=True, exist_ok=True)
         self.sf = self.dir / 'state.json'
         self.defs, self.path0 = defaults()
         self.pre = tech_prereqs()
@@ -288,40 +305,31 @@ class Tuner:
         return [(v['id'], si, s) for s in v['seeds'] if str(s) not in v['partial']]
 
     def play_t130(self, task):
-        """Sim game from the fixture in chunks; stops when 130 kittens is reached. r['kittens'] = -year (see T130)."""
+        """One fresh game until 130 kittens. r['kittens'] = -year (see T130)."""
         vid, si, seed = task
-        v = self.V[vid]; t0 = time.time(); sdir = self.dir / 'saves' / vid; sdir.mkdir(parents=True, exist_ok=True)
-        start, y0, deaths, year = self.start, 300, 0, T130_END
-        r = {}
-        while y0 < T130_END:
-            y1 = min(T130_END, y0 + T130_CHUNK); sv = sdir / f's{seed}-y{y1}.txt'
-            args = [sys.executable, str(H / 'kg.py'), '--json', '--seed', str(seed), '--ticks', str((y1 - y0) * 4000), '--log', '0',
-                    '--settings', json.dumps(self.settings(v)), '--sim', '--sim-shim', '--jump', '300', '--eval', T130_EVAL,
-                    '--save-out', str(sv), '--stop-kittens', '130'] + start
-            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            with self.lock: self.procs.add(p)
-            try: out, err = p.communicate(timeout=1800)
-            except subprocess.TimeoutExpired: p.kill(); out, err = '', 'timeout'
-            with self.lock: self.procs.discard(p)
-            if self.stopping: return task, None, 0
-            try: r = json.loads(out.strip().splitlines()[-1])
-            except Exception: return task, {'crash': ((err or out or 'no output').strip().splitlines() or ['?'])[-1][-160:]}, time.time() - t0
-            deaths += r.get('deaths', 0) - r.get('startDeaths', 0)
-            ev = json.loads(r.get('eval') or '{}'); k = (ev.get('ms') or {}).get('k130')
-            if deaths: break
-            if isinstance(k, int): year = k; break
-            if k == 'pre': year = y0; break          # reached before this chunk's first cycle (should not happen)
-            start, y0 = ['--load', str(sv)], y1
-        for f in sdir.glob(f's{seed}-y*.txt'): f.unlink(missing_ok=True)   # only this seed's saves (other seeds of the variant still run)
-        return task, {'kittens': -year, 'techs': [], 'deaths': deaths}, time.time() - t0
+        args = CORE + ['--seed', str(seed), '--ticks', str(T130_END * 4000), '--log', '0', '--settings', json.dumps(self.settings(self.V[vid])),
+                       '--eval', T130_EVAL, '--stop-kittens', '130', '--cycle-every', str(getattr(self.a, 'cycle_every', CYCLE_EVERY))]
+        t0 = time.time()
+        p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        with self.lock: self.procs.add(p)
+        try: out, err = p.communicate(timeout=3600)
+        except subprocess.TimeoutExpired: p.kill(); out, err = '', 'timeout'
+        with self.lock: self.procs.discard(p)
+        if self.stopping: return task, None, 0
+        try:
+            r = json.loads(out.strip().splitlines()[-1])
+            year = json.loads(r.get('eval') or '{}').get('k')
+        except Exception: return task, {'crash': ((err or out or 'no output').strip().splitlines() or ['?'])[-1][-160:]}, time.time() - t0
+        return task, {'kittens': -(year if isinstance(year, int) else T130_END), 'techs': [],
+                      'deaths': r['deaths'] - r.get('startDeaths', 0)}, time.time() - t0
 
     def play(self, task):
         if self.t130: return self.play_t130(task)
         vid, si, seed = task
         v, y = self.V[vid], self.years[si]
         prev = self.years[si - 1] if si else 0
-        args = [sys.executable, str(H / 'kg.py'), '--json', '--seed', str(seed), '--ticks', str((y - prev) * 4000),
-                '--log', '0', '--settings', json.dumps(self.settings(v))]
+        args = CORE + ['--seed', str(seed), '--ticks', str((y - prev) * 4000), '--log', '0', '--settings', json.dumps(self.settings(v)),
+                       '--cycle-every', str(20 if v['kind'] == 'recheck' else getattr(self.a, 'cycle_every', CYCLE_EVERY))]
         if si: args += ['--load', str(self.save(vid, seed, prev))]
         if si < len(self.years) - 1:
             self.save(vid, seed, y).parent.mkdir(parents=True, exist_ok=True); args += ['--save-out', str(self.save(vid, seed, y))]

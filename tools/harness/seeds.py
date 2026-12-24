@@ -46,8 +46,8 @@ TIMELINE = '''(() => {
 })()'''
 
 
-def run(seed, ticks, extra=None, stop='', timeline=False, settings=''):
-    cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
+def run(seed, ticks, extra=None, stop='', timeline=False, settings='', every=CYCLE):
+    cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core', '--cycle-every', str(every),
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
            + 'game.science.policies.filter(p => p.researched).map(p => p.name).join("+"), '
            + 'game.bld.get("smelter").val, game.workshop.get("goldOre").researched, '
@@ -81,12 +81,17 @@ def main():
     ap.add_argument('--stop-when', default='', help='end each game at this goal (names in STOP, corerun.js); --years is the ceiling')
     ap.add_argument('--timeline', action='store_true', help='per-year line: iron/coal sources, ships, harbors, upgrades')
     ap.add_argument('--ship-max', type=int, help='try another ship cap (params.shipMax)')
+    ap.add_argument('--cycle-every', type=int, default=CYCLE, help='ticks between script cycles')
+    ap.add_argument('--settings', default='', help='settings JSON, e.g. {"params":{"luxW":2}}')
+    ap.add_argument('--set', nargs='+', default=[], help='params to change: name=value')
     a = ap.parse_args()
-    settings = json.dumps({'params': {'shipMax': a.ship_max}}) if a.ship_max is not None else ''
+    params = {k: float(v) for k, v in (x.split('=') for x in a.set)}
+    if a.ship_max is not None: params['shipMax'] = a.ship_max
+    settings = a.settings or (json.dumps({'params': params}) if params else '')
     ticks = a.years * 4000
     progress.plan(a.seeds)  # without it the runner bar only sees the games running now
     with ThreadPoolExecutor(a.jobs) as pool:
-        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None, a.stop_when, a.timeline, settings), range(1, a.seeds + 1)))
+        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None, a.stop_when, a.timeline, settings, a.cycle_every), range(1, a.seeds + 1)))
     ok = [o for o in out if 'crash' not in o]
     for o in out:
         if 'crash' in o:
@@ -98,7 +103,7 @@ def main():
             print(f"  seed {o['seed']} {line}")
     if ok:
         k = [o['kittens'] for o in ok]
-        ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / CYCLE) for o in ok)
+        ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / a.cycle_every) for o in ok)
         err = [e for o in ok for e in o['errors']]
         print(f"goldOre in {sum(1 for o in ok if json.loads(o['eval'])[4])}/{len(ok)}, traded in {sum(1 for o in ok if json.loads(o['eval'])[6] > 0)}/{len(ok)}")
         ev = [json.loads(o['eval']) for o in ok]
