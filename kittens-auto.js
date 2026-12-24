@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.14.0';
+  const VERSION = '0.15.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -32,7 +32,7 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology', 'astronomy', 'navigation'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology', 'astronomy', 'steel', 'navigation'];
   const LATE_TECHS = ['metal', 'currency'];   // cheap, but never ahead of an earlier pending one
   const TRADE_RACES = ['lizards', 'griffins'];   // sharks would turn iron into a one-off pile of catnip
   const TRADE_GOODS = ['wood', 'iron'];
@@ -67,6 +67,17 @@
     .find(n => game.science.get(n).unlocked && !game.science.get(n).researched);
   // the first trade ship, after navigation: it is what makes the zebras show up
   const shipWanted = game => game.workshop.getCraft('ship').unlocked && game.resPool.get('ship').value < 1;
+  // fixed path to Ironwood Huts, in order; starts after astronomy
+  const HOUSE_CHAIN = ['stoneBarns', 'reinforcedBarns', 'deepMining', 'coalFurnace', 'reinforcedWarehouses', 'ironwood'];
+  function chainStep(game) {
+    if (!game.science.get('astronomy').researched || !game.bld.get('workshop').val || !game.bld.get('smelter').val) return null;
+    const name = HOUSE_CHAIN.find(n => !game.workshop.get(n).researched);
+    const up = name && game.workshop.get(name);
+    if (!up || !up.unlocked) return null;
+    const store = storageFor(game, up.prices);   // null: science cap short, normal goals raise it
+    if (!store) return null;
+    return store.name ? { name: store.name, prices: store.prices } : { name, prices: up.prices, type: 'upgrade' };
+  }
   // one lucky trade proves the route; goals priced in titanium will raise this
   const titaniumWanted = game => game.diplomacy.get('zebras').unlocked && game.resPool.get('titanium').value < Math.min(TITANIUM_KEPT, game.resPool.get('titanium').maxValue);
   const shipPrices = game => game.workshop.getCraftPrice(game.workshop.getCraft('ship'));
@@ -88,12 +99,13 @@
       const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
       wanted = Math.max(wanted, Math.min(game.resPool.get('iron').maxValue, units * each));
     }
-    if (shipWanted(game)) {
-      const plates = priceOf(shipPrices(game), 'plate') + (goal ? priceOf(goal.prices, 'plate') : 0) - game.resPool.get('plate').value;
-      const units = Math.ceil(Math.max(0, plates) / (1 + game.getResCraftRatio('plate')));
-      const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
-      wanted = Math.min(game.resPool.get('iron').maxValue, wanted + units * each);
-    }
+    const ironFor = (name, total) => {
+      const units = Math.ceil(Math.max(0, total - game.resPool.get(name).value) / (1 + game.getResCraftRatio(name)));
+      return units * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), 'iron');
+    };
+    const ask = n => goal ? priceOf(goal.prices, n) : 0;
+    const extra = ironFor('plate', (shipWanted(game) ? priceOf(shipPrices(game), 'plate') : 0) + ask('plate')) + ironFor('steel', ask('steel'));
+    if (extra) wanted = Math.min(game.resPool.get('iron').maxValue, wanted + extra);
     return wanted;
   }
   function now(game) { const c = game.calendar; return (c.year * 400 + c.season * 100 + c.day) * 10; }
@@ -245,6 +257,9 @@
       return (0.05 * unitLabour(game, 'wood') + 0.1 * unitLabour(game, 'minerals'))
         / (game.bld.getBuildingExt('smelter').meta.effects.ironPerTickAutoprod || 0.02);
     }
+    if (name === 'plate' || name === 'steel') {
+      return priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), 'iron') * unitLabour(game, 'iron') / (1 + game.getResCraftRatio(name));
+    }
     const job = game.village.getJob(JOB[name]);
     return 1 / (job.modifiers[name] * (1 + game.getEffect(name + 'JobRatio')) * (1 + game.getEffect(name + 'Ratio')));
   }
@@ -355,7 +370,7 @@
     const light = options.filter(o => !o.heavy);
     const plain = (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
     const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse');
-    const chosen = chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+    const chosen = (!food.veto && chainStep(game)) || chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
     // one more smelter when smelting iron is what holds the goal back
     if (game.science.get('theology').researched && ironLate(game, food, chosen)) {
       const prices = bld.getPrices('smelter');
@@ -516,6 +531,7 @@
       const t = science.get(name);
       if (!t.unlocked || t.researched) continue;
       const prices = science.getPrices(t);
+      if (name === 'steel' && !science.get('astronomy').researched) continue;
       if (nextTech && LATE_TECHS.includes(name)) continue;
       if (affordable(game, prices, spent)) { actions.push({ type: 'tech', name }); pay(prices, spent); continue; }
       // civil only buys a leader: saved for when nothing else wants science, never a storage goal
@@ -529,6 +545,7 @@
       actions.push({ type: goal.type || 'build', name: goal.name }); pay(goal.prices, spent);
     }
     planCrafts(game, goal, spent, actions);
+    planSteel(game, goal, spent, actions);
     const gearScience = planGear(game, spent, need, actions);
     const fursWanted = planCulture(game, spent, need, actions);
     planTemple(game, goal, spent, need, actions);
@@ -597,6 +614,20 @@
       if (n > 0) { actions.push({ type: 'craft', name, n }); pay([{ name: raw, val: n * each }], spent); }
     }
     pay([{ name: 'gold', val: Math.max(0, Math.min(have('gold'), priceOf(prices, 'gold'))) }], spent);
+  }
+
+  // steel first (coal is the bottleneck), then plates, for a goal priced in them
+  function planSteel(game, goal, spent, actions) {
+    if (!goal || !game.bld.get('workshop').val) return;
+    const spare = n => game.resPool.get(n).value - (spent[n] || 0) - priceOf(goal.prices, n);
+    for (const name of ['steel', 'plate']) {
+      const short = priceOf(goal.prices, name) - game.resPool.get(name).value;
+      const craft = game.workshop.getCraft(name);
+      if (short <= 0 || !craft.unlocked) continue;
+      const prices = game.workshop.getCraftPrice(craft);
+      const n = Math.min(Math.ceil(short / (1 + game.getResCraftRatio(name))), ...prices.map(p => Math.floor(spare(p.name) / p.val)));
+      if (n > 0) { actions.push({ type: 'craft', name, n }); pay(prices.map(p => ({ name: p.name, val: p.val * n })), spent); }
+    }
   }
 
   // First trade ship: plates, scaffolds and beams from what the goal leaves over.
@@ -893,7 +924,7 @@
     upgrade(game, a) {
       const controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(game);
       const model = controller.fetchModel({ id: a.name });
-      if (controller.buyItem(model, {}).itemBought) log('upgrade ' + a.name);
+      if (controller.buyItem(model, {}).itemBought) { log('upgrade ' + a.name); state.msYears[a.name] = game.calendar.year; }
     },
     policy(game, a) {
       const controller = new classes.ui.PolicyBtnController(game);
