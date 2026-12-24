@@ -306,6 +306,9 @@
         prices = game.bld.getPrices(u.name);
       }
       if (prices.some(x => !PRICED.includes(x.name)) || priceOf(prices, 'catnip') > food.free) continue;
+      // nobody can produce it yet: waiting would freeze the village
+      if (prices.some(x => x.name !== 'catnip' && x.name !== 'wood' && !game.village.getJob(JOB[RAW[x.name] || x.name]).unlocked
+        && game.resPool.get(x.name).value < x.val)) continue;
       const store = storageFor(game, prices);
       if (!store) continue;
       if (!list) {
