@@ -1,9 +1,9 @@
-// Kittens Auto v2 — Phase 1: reading, food and early game (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
+// Kittens Auto v2 — Phase 2a: food, labour prices, one housing goal with its chain, storage (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
 // planejar() only reads and returns actions; agir() is the only code that touches the game.
 (function () {
   'use strict';
 
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -31,7 +31,7 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0 };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction'];
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
@@ -140,6 +140,110 @@
   }
   function pay(prices, spent) { for (const p of prices) spent[p.name] = (spent[p.name] || 0) + p.val; }
 
+  // ------------------------------------------------------------------ prices and goal
+  const RAW = { beam: 'wood', slab: 'minerals' };          // crafted resources and what they are made of
+  const JOB = { wood: 'woodcutter', minerals: 'miner', science: 'scholar' };
+
+  // v[r]: kitten-ticks per unit (happiness cancels between resources, so it is left out)
+  function unitLabour(game, name) {
+    if (name === 'catnip') return 0;
+    if (RAW[name]) return craftCost(game, name) * unitLabour(game, RAW[name]) / (1 + game.getResCraftRatio(name));
+    const job = game.village.getJob(JOB[name]);
+    return 1 / (job.modifiers[name] * (1 + game.getEffect(name + 'JobRatio')) * (1 + game.getEffect(name + 'Ratio')));
+  }
+  const craftCost = (game, name) => priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), RAW[name]);
+  const labour = (game, prices) => prices.reduce((sum, p) => sum + p.val * unitLabour(game, p.name), 0);
+
+  // raw wood and minerals still missing for a price list, crafted items expanded
+  function rawNeed(game, prices, spent) {
+    const need = { wood: 0, minerals: 0 };
+    for (const p of prices) {
+      let short = p.val - (game.resPool.get(p.name).value - (spent[p.name] || 0));
+      if (short <= 0) continue;
+      let name = p.name;
+      if (RAW[name]) {
+        short = Math.ceil(short / (1 + game.getResCraftRatio(name))) * craftCost(game, name)
+          - (game.resPool.get(RAW[name]).value - (spent[RAW[name]] || 0));
+        name = RAW[name];
+      }
+      if (short > 0 && name in need) need[name] += short;
+    }
+    return need;
+  }
+
+  const metaOf = (game, name) => game.bld.getBuildingExt(name).getMeta();
+  const overCap = (game, prices) => prices.filter(p => {
+    const max = game.resPool.get(p.name).maxValue;
+    return !RAW[p.name] && max > 0 && p.val > max;
+  });
+
+  // cheapest single storage type that makes `prices` fit: how much labour, and which building comes first
+  function storageFor(game, prices) {
+    const blocked = overCap(game, prices);
+    if (!blocked.length) return { cost: 0 };
+    let best = null;
+    for (const name of ['warehouse', 'barn']) {
+      if (!game.bld.get(name).unlocked || (name === 'warehouse' && !game.bld.get('workshop').val)) continue;
+      const own = game.bld.getPrices(name), meta = metaOf(game, name);
+      if (overCap(game, own).length) continue;
+      let count = 0;
+      for (const p of blocked) {
+        const inc = meta.effects[p.name + 'Max'];
+        count = Math.max(count, inc > 0 ? Math.ceil((p.val - game.resPool.get(p.name).maxValue) / inc) : Infinity);
+      }
+      if (count > 60) continue;
+      const cost = labour(game, own) * (Math.pow(meta.priceRatio, count) - 1) / (meta.priceRatio - 1);
+      if (!best || cost < best.cost) best = { name, prices: own, cost };
+    }
+    return best;
+  }
+
+  // the cheapest in labour of: next kitten slot (with its storage) and the buildings its chain needs
+  function chooseGoal(game, food, nextTech, techPrice) {
+    const bld = game.bld, options = [];
+    const option = (name, per) => {
+      const prices = bld.getPrices(name), store = storageFor(game, prices);
+      if (!store) return;
+      const price = labour(game, prices);
+      options.push({
+        name: store.name || name, prices: store.prices || prices, cost: (price + store.cost) / per,
+        heavy: store.cost > settings.params.storageShare * price,
+      });
+    };
+    let needBarn = false;
+    if (!food.veto) {
+      for (const name of ['hut', 'logHouse']) {
+        if (!bld.get(name).unlocked) continue;
+        const kittens = metaOf(game, name).effects.maxKittens;
+        const gate = food.gate(kittens);
+        if (gate.safe) option(name, kittens);
+        else if (gate.clamped) needBarn = true;                      // the catnip cap is what blocks winter
+      }
+    }
+    if (needBarn && bld.get('barn').unlocked) option('barn', 2);
+    for (const name of ['mine', 'workshop']) if (bld.get(name).unlocked && !bld.get(name).val) option(name, 1);
+    if (bld.get('library').unlocked && (!bld.get('library').val || (nextTech && techPrice > game.resPool.get('science').maxValue))) {
+      option('library', 1);
+    }
+    const light = options.filter(o => !o.heavy);
+    return (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
+  }
+
+  // beams and slabs: first what the goal asks for, then whatever is about to overflow
+  function planCrafts(game, goal, spent, actions) {
+    if (!game.bld.get('workshop').val) return;
+    for (const name in RAW) {
+      const raw = game.resPool.get(RAW[name]), price = craftCost(game, name);
+      const have = raw.value - (spent[RAW[name]] || 0);
+      const wanted = goal ? priceOf(goal.prices, name) : 0;
+      let n = 0;
+      if (wanted) n = Math.ceil((wanted - game.resPool.get(name).value) / (1 + game.getResCraftRatio(name)));
+      else if (game.bld.get('warehouse').unlocked && raw.value >= 0.98 * raw.maxValue) n = Math.ceil(0.1 * raw.maxValue / price);
+      n = Math.min(n, Math.floor((have - (goal ? priceOf(goal.prices, RAW[name]) : 0)) / price));
+      if (n > 0) { actions.push({ type: 'craft', name, n }); pay([{ name: RAW[name], val: n * price }], spent); }
+    }
+  }
+
   function planejar() {
     const game = window.gamePage, actions = [];
     const food = analyseFood(game), village = game.village, bld = game.bld, science = game.science;
@@ -163,35 +267,13 @@
       if (!nextTech) { nextTech = name; techPrice = priceOf(prices, 'science'); }
     }
 
-    const woodMax = res('wood').maxValue;
-    let woodTarget = 0;          // wood the next purchase needs
-    const build = (name, prices) => { actions.push({ type: 'build', name }); pay(prices, spent); };
-    const want = (name, prices) => {
-      if (affordable(game, prices, spent)) build(name, prices);
-      else if (!woodTarget) woodTarget = priceOf(prices, 'wood');
-    };
-
+    const goal = chooseGoal(game, food, nextTech, techPrice);
+    const need = goal ? rawNeed(game, goal.prices, spent) : { wood: 0, minerals: 0 };
+    if (goal && affordable(game, goal.prices, spent)) { actions.push({ type: 'build', name: goal.name }); pay(goal.prices, spent); }
+    planCrafts(game, goal, spent, actions);
     // the first hut only shows up once there is some wood
-    if (!food.kittens && !unlocked('hut')) woodTarget = priceOf(bld.getPrices('hut'), 'wood');
-
-    // housing, only through the food gate
-    let needBarn = false;
-    if (unlocked('hut') && !food.veto) {
-      const prices = bld.getPrices('hut');
-      const gate = food.gate(bld.getBuildingExt('hut').meta.effects.maxKittens);
-      if (!gate.safe) needBarn = gate.clamped;                       // the catnip cap is what blocks winter
-      else if (priceOf(prices, 'wood') > woodMax) needBarn = true;   // the hut does not fit in the wood cap
-      else want('hut', prices);
-    }
-    if (needBarn && unlocked('barn')) {
-      const prices = bld.getPrices('barn');
-      if (priceOf(prices, 'wood') <= woodMax) want('barn', prices);
-    }
-    // library: the first one, then only when the next tech does not fit in the science cap
-    if (unlocked('library') && (!bld.get('library').val || (nextTech && techPrice > res('science').maxValue))) {
-      const prices = bld.getPrices('library');
-      if (priceOf(prices, 'wood') <= woodMax) want('library', prices);
-    }
+    if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
+    const woodTarget = need.wood > 0 ? Math.min(res('wood').maxValue, res('wood').value + need.wood) : 0;
 
     // catnip: refine while nobody cuts wood (or the store is about to overflow), fields with the rest
     let catnip = food.free - (spent.catnip || 0);
@@ -211,8 +293,8 @@
       for (let i = 0; i < count; i++) actions.push({ type: 'build', name: 'field' });
     }
 
-    planJobs(game, food, actions, { nextTech, techPrice, woodTarget });
-    return { actions, food };
+    planJobs(game, food, actions, { nextTech, techPrice, need });
+    return { actions, food, goal: goal && goal.name };
   }
 
   function planJobs(game, food, actions, goal) {
@@ -220,45 +302,51 @@
     if (!n) return;
     const job = name => village.getJob(name);
     const res = name => game.resPool.get(name);
-    const names = ['farmer', 'woodcutter', 'scholar'];
+    const names = ['farmer', 'woodcutter', 'miner', 'scholar'];
     const have = names.map(x => job(x).value);
     const farmers = food.farmers, rest = n - farmers;
 
-    const wood = res('wood'), sci = res('science');
-    const canWood = job('woodcutter').unlocked && wood.value < wood.maxValue;
-    const canSci = job('scholar').unlocked && sci.value < sci.maxValue && !!goal.nextTech;
-    let scholars = 0, cutters = 0;
-    if (canWood && canSci) {
-      // split so that the next tech and the next building are ready at about the same time
-      const tS = Math.max(0, goal.techPrice - sci.value) / 0.035;
-      const tW = Math.max(0, (goal.woodTarget || wood.maxValue) - wood.value) / 0.018;
-      const share = Math.max(settings.params.scienceFloor, tS + tW > 0 ? tS / (tS + tW) : 0.5);
-      scholars = Math.min(rest, Math.max(tS > 0 && rest > 1 ? 1 : 0, Math.round(rest * share)));
-      cutters = rest - scholars;
-    } else if (canWood) cutters = rest;
-    else if (canSci) scholars = rest;
-    const want = [n - cutters - scholars, cutters, scholars];
+    // hands in proportion to missing amount x labour price, so everything is ready at about the same time
+    const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.nextTech ? goal.techPrice - res('science').value : 0 };
+    const open = r => job(JOB[r]).unlocked && res(r).value < res(r).maxValue;
+    const list = ['wood', 'minerals', 'science'];
+    let weight = list.map(r => open(r) && missing[r] > 0 ? missing[r] * unitLabour(game, r) : 0);
+    if (!weight.some(w => w > 0)) weight = list.map(r => r !== 'science' && open(r) ? 1 : 0);
+    const total = weight[0] + weight[1] + weight[2];
+    const share = weight.map(w => total ? w / total : 0);
+    if (share[2] > 0 && share[2] < settings.params.scienceFloor && total > weight[2]) {
+      const k = (1 - settings.params.scienceFloor) / (1 - share[2]);
+      share[0] *= k; share[1] *= k; share[2] = settings.params.scienceFloor;
+    }
+    const exact = share.map(x => x * rest), count = exact.map(Math.floor);
+    let left = total ? rest - count[0] - count[1] - count[2] : 0;
+    while (left-- > 0) {
+      let top = -1;
+      for (let i = 0; i < 3; i++) if (share[i] > 0 && (top < 0 || exact[i] - count[i] > exact[top] - count[top])) top = i;
+      count[top]++;
+    }
+    const want = [n - count[0] - count[1] - count[2], count[0], count[1], count[2]];
     if (!food.canFarm) want[0] = 0;
 
     const idle = village.getFreeKittens();
     const emergency = food.canFarm && have[0] < farmers;
     let moved = 0;
-    for (let i = 0; i < 3; i++) moved += Math.abs(want[i] - have[i]);
+    for (let i = 0; i < names.length; i++) moved += Math.abs(want[i] - have[i]);
     const due = now(game) - mem.lastMoveAt >= settings.params.jobDwell && moved / 2 / n > settings.params.jobDeadband;
 
     const removes = [], assigns = [];
     let pool = idle;
     if (due) {
-      for (let i = 0; i < 3; i++) if (have[i] > want[i]) { removes.push([names[i], have[i] - want[i]]); pool += have[i] - want[i]; }
+      for (let i = 0; i < names.length; i++) if (have[i] > want[i]) { removes.push([names[i], have[i] - want[i]]); pool += have[i] - want[i]; }
     } else if (emergency) {
       // food cannot wait: pull just enough hands from the other jobs
       let short = farmers - have[0] - pool;
-      for (let i = 1; i < 3 && short > 0; i++) {
+      for (let i = 1; i < names.length && short > 0; i++) {
         const k = Math.min(short, have[i]);
         if (k > 0) { removes.push([names[i], k]); pool += k; short -= k; }
       }
     }
-    for (let i = 0; i < 3 && pool > 0; i++) {
+    for (let i = 0; i < names.length && pool > 0; i++) {
       let k = Math.min(pool, want[i] - have[i]);
       if (i === 0 && emergency) k = Math.min(pool, Math.max(k, farmers - have[0]));
       if (k > 0) { assigns.push([names[i], k]); pool -= k; }
@@ -296,6 +384,7 @@
     build(game, a) {
       if (buyBuilding(game, a.name).itemBought && a.name !== 'field') log('build ' + a.name);
     },
+    craft(game, a) { game.workshop.craft(a.name, a.n); },
     jobs(game, a) {
       for (const [name, k] of a.removes) game.village.sim.removeJob(name, k);
       for (const [name, k] of a.assigns) game.village.assignJob(game.village.getJob(name), k);
@@ -309,6 +398,7 @@
       console.error('[KG Auto] catnip forecast off: formula ' + f.mine.toFixed(3) + ' game ' + f.theirs.toFixed(3));
     }
     mem.diverged = f.diverged ? mem.diverged + 1 : 0;
+    state.target = plan.goal ? { name: plan.goal } : null;
     for (const a of plan.actions) {
       try { DO[a.type](game, a); }
       catch (e) { console.error('[KG Auto] ' + a.type + ' ' + (a.name || '') + ': ' + (e && e.stack || e)); }
