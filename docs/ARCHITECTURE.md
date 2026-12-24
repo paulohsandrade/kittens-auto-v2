@@ -138,7 +138,7 @@ O titânio por troca cresce mais que proporcionalmente com os navios até 243. A
 - Exceção de comida: barn pode entrar quando é o teto de catnip que impede o inverno seguro.
 
 ### Religião, líder e festivais
-- Priests recebem `faithShare`; upgrades de religião entram pela nota.
+- Priests recebem `faithShare`. Upgrades de religião são comprados assim que dá para pagar (fé e ouro não têm outro uso até as trocas; rever na Fase 3); praise quando a fé vai estourar.
 - Líder após Civil Service, pela lista `leaderTraits` (engineer = "Artisan", scientist, merchant, wise). Civil Service não vira meta: só junta ciência quando nada mais pede.
 - Sem festivais e sem Stained Glass na run 1.
 
