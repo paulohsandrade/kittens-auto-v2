@@ -5,9 +5,13 @@
 - Descontar o bônus dos compendiums no teto de science (Fases 2 e 3).
 - `docs/GAME_KNOWLEDGE.md` é "referência" (até 5000 palavras): não encurtar.
 - PR: sempre fazer o merge na `main`, a não ser que o dono diga o contrário.
+- No ano 50 só reprovam mortes ou erros, não pequenas quedas de população.
+- Traço do líder: lista de prioridade `leaderTraits` no genoma.
 
 ## Log
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
+- 2026-12-23 - No ano 50 só reprovam mortes ou erros; pequena variação de população intermediária não trava melhoria de médio/longo prazo - aceito: 35,9 contra 36,2 no líder.
+- 2026-12-23 - Traço do líder é uma lista de prioridade no genoma (`leaderTraits`: engineer ("Artisan"), scientist, merchant, wise) - substitui o wise fixo: craft e ciência pesam a corrida toda.
 - 2026-12-23 - Sempre fazer o merge do PR na `main`, a não ser quando o dono especificar o contrário.
 - 2026-12-23 - Arquitetura do v2 e genoma inicial de 20 parâmetros aprovados - alternativas descartadas na seção 9 de ARCHITECTURE.
 - 2026-12-23 - ≤ 0,15 ms vale como média por ciclo do script, com o recálculo do jogo medido à parte - cada compra faz o jogo gastar ~0,25 ms sozinho.
