@@ -8,9 +8,9 @@ import progress
 ROOT = Path(__file__).resolve().parents[2]
 CYCLE = 20  # ticks between script cycles
 DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round(p.val)).join(), '
-          '["iron", "science", "culture", "catpower", "minerals", "wood"].map(n => n + " " + Math.round(game.resPool.get(n).value) + "/" '
+          '["iron", "science", "culture", "manpower", "minerals", "wood", "gold", "starchart", "ship", "titanium"].map(n => n + " " + Math.round(game.resPool.get(n).value) + "/" '
           '+ Math.round(game.resPool.get(n).maxValue)).join(), ["beam", "slab", "scaffold", "plate", "manuscript", "parchment", "compedium"]'
-          '.map(n => n + " " + Math.round(game.resPool.get(n).value)).join(), ["library", "academy", "warehouse", "barn", "smelter", "mine", "workshop"]'
+          '.map(n => n + " " + Math.round(game.resPool.get(n).value)).join(), ["library", "academy", "warehouse", "barn", "smelter", "mine", "lumberMill", "workshop"]'
           '.map(n => n + " " + game.bld.get(n).val).join()]')
 
 

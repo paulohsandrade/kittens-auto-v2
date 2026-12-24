@@ -27,3 +27,6 @@
 - 2026-12-23 - Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
 - 2026-12-23 - GAME_KNOWLEDGE.md classificado como referência em vez de encurtado.
 - 2026-12-23 - Só o teste rápido de 1 seed roda direto no chat; todos os demais (gate, bench, várias seeds) vão pelo runner.
+- 2026-12-23 - Fase 3c dividida em 3c-1 (produção), 3c-2 (navio e Zebras), 3c-3 (Ironwood Huts) e 3c-4 (lotes de Ship) - não cabe num chat.
+- 2026-12-23 - A meta da 3c troca Concrete Huts por Ironwood Huts - Concrete é inviável até o ano 500 e Ironwood reduz mais o preço das casas.
+- 2026-12-23 - Na 3c-2, se o ouro da fundição de ferro não bastar para as trocas com as Zebras, a fundição pode rodar também por ouro - medir antes.

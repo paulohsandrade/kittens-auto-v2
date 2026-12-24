@@ -1,11 +1,14 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. Fase 3c: navios, Zebras e titânio (lotes de Ship, tradeReserve, Concrete Huts) - medium - pronto quando: 0 mortes; Zebras e titânio em todas; Concrete Huts em 18/20; goldOre e 1+ troca em 18/20 (vindo da 3a); `late` do gate.py melhora.
+1. Fase 3c-2: 1º navio, Zebras e 1º titânio - medium - pronto quando: 500 anos, 0 mortes; Zebras e titânio em 20/20; goldOre e 1+ troca em 18/20.
+   - 3c-3: aço, carvão, reinforcedWarehouses, Ironwood Huts - medium - pronto quando: 0 mortes, `late` do gate.py melhora.
+   - 3c-4: lotes de Ship, teto de titânio - big (dividir depois). Concrete Huts saiu da 3c (dono, 2026-12-23).
 2. Fase 3d: Monarchy, 1ª Factory, Fascism e medir T(130) - big - pronto quando: 0 mortes, nenhuma política proibida, gate.py passa, T(130) em 24 seeds contra ~606.
 3. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
 4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Fase 3c-1: produção de ferro (2026-12-23): 20 seeds, 0 mortes, 0 erros; Navigation mediana no ano 197 (antes 367), 47 gatinhos; ano 50 em 24,9; gate `late` 55 (igual), `fresh` 24,25.
 - Fase 3b-4: Navigation (2026-12-23): 20 seeds até o ano 450, 0 mortes, 0 erros, Navigation em 20/20 (anos 364 a 372; meta: 18/20 até o ano 380), 45 gatinhos.
 - Fase 3b-3: Astronomy (2026-12-23): 20 seeds até o ano 200, 0 mortes, 0 erros, Astronomy em 20/20 (anos 153 a 157; meta: 18/20 até o ano 160), 45 gatinhos.
 - Fase 3b-2: 1º templo e gasto de religião (2026-12-23): 20 seeds até o ano 150, 0 mortes, 0 erros, templo e theology em 20/20 (ano mediano 99), 42 gatinhos; gate reprova `fresh` e `late` como antes (esperado).
