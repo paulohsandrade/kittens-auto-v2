@@ -3,6 +3,8 @@
 - 2026-12-24, protótipo do plano otimizado, só seed 1: ano 438 (janela 25) e 453 (janela 12) contra 640 da V2, 0 mortes; modelo previu 407. Fora do runner; detalhes em `CAMINHO_RAPIDO.md`.
 - 2026-12-24, Fase 4 rodada 1: `faithShare` 0,05 -> 0,02 aplicado (0.18.1). 24 seeds novas: 663,5 vs 684,2 anos, 0 mortes.
 
+- 2026-12-24, Fase 1 aprovada: sim.h corrigido (clearCutting/stripMining x1,3 e -2 felicidade; zebras falham 30% das trocas; ouro/cultura/fé com bônus de política/solar; catpower sem +900). Modelo/real (seeds 1,101,102): best1 453,0/453,4; mid1 599,1/597,5; mid2 544,4/529,7; mid3 483,5/485,5; lista V2 769/não chega; mesma ordem, 0 mortes.
+
 ## Wake 200 x ciclo 20: REPROVADO para triagem (2026-12-24, job `wake200ord`, b022a2b)
 4 variantes x seeds 1-24, 0 mortes. Ano médio até 130 (ciclo 20 / wake 200): atual 664,1 / 670,2; farm30-dwell800 658,6 / 685,1; storage70-gain15 656,8 / 680,6; ships60 não chega.
 Ordem trocada além do erro (atual x storage70: -7,3 no ciclo 20, +10,3 no wake). Wake 200 só separa variantes muito ruins.

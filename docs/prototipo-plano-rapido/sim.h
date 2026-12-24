@@ -17,7 +17,8 @@ static const Craft CR[]={{R_beam,1,{R_wood},{175}},{R_slab,1,{R_minerals},{250}}
 {R_compedium,2,{R_science,R_manuscript},{9000,55}},{R_blueprint,2,{R_science,R_compedium},{25000,25}},{R_megalith,3,{R_beam,R_slab,R_plate},{25,50,5}},{R_plastic,1,{R_oil},{1000}}};
 static int cidx[NR];static bool cinit=[]{for(int i=0;i<NR;i++)cidx[i]=-1;for(int i=0;i<(int)(sizeof(CR)/sizeof(CR[0]));i++)cidx[CR[i].out]=i;return true;}();
 enum{J_wood,J_farm,J_sci,J_hunt,J_mine,J_priest,J_geo,NJ};
-struct Opt{int window=12;double hap0=10;bool verbose=false;int shipGoal=0;double tmax=1000*4000.;double lux=1;double luxShare=.12;double skillCap=.14;double cal=1;};
+struct Sim;
+struct Opt{void(*hook)(const Sim&,double dt,double trades)=nullptr;int window=12;double hap0=10;bool verbose=false;int shipGoal=0;double tmax=1000*4000.;double lux=1;double luxShare=.12;double skillCap=.14;double cal=1;};
 struct Gene{short item;short n;};
 struct Sim{
  double r[NR],cap[NR],rate[NR];short c[NI];double t=0,k=0,worship=0;double mk=0;int steps=0;double winterDef=0;double job[NJ];double hap=1;bool stuck=false;
@@ -40,7 +41,7 @@ struct Sim{
   cap[R_wood]=200+(200*B+150*W+700*H)*(1+barnR)*whR;cap[R_minerals]=250+(250*B+200*W+950*H)*(1+barnR)*whR;
   cap[R_iron]=50+(50*B+25*W+150*H)*(1+barnR)*whR;cap[R_coal]=60+(60*B+30*W+100*H*(h(I_u_barges)?1.5:1))*whR;
   cap[R_titanium]=2+(2*B+10*W+50*H)*whR;cap[R_gold]=10+(10*B+5*W+25*H+100*c[I_b_mint])*whR;cap[R_oil]=1500+1500*c[I_b_oilWell];cap[R_uranium]=250;
-  cap[R_manpower]=100+75*c[I_b_hut]+50*c[I_b_logHouse]+50*c[I_b_mansion]+(h(I_u_compositeBow)?100:0)+(h(I_u_bolas)?200:0)+(h(I_u_huntingArmor)?600:0);
+  cap[R_manpower]=100+75*c[I_b_hut]+50*c[I_b_logHouse]+50*c[I_b_mansion];
   double obs=c[I_b_observatory],sch=c[I_r_scholasticism];
   double sm=250+c[I_b_library]*250*(1+(h(I_u_titaniumMirrors)?.02*obs:0))+500*c[I_b_academy]+obs*(h(I_u_astrolabe)?1500:1000)+1500*c[I_b_biolab]+(sch?c[I_b_temple]*(400+100*sch):0);
   cap[R_science]=sm+min(sm,10*r[R_compedium]);
@@ -55,14 +56,14 @@ struct Sim{
   double unh=1-ldr(.048*c[I_b_amphitheatre],1);if(h(I_p_fascism))unh=0;
   double kk=floor(k);double lux=(keep&&r[R_furs]>0)+(keep&&r[R_ivory]>0)+(r[R_spice]>0)+(r[R_unicorns]>=1);
   hap=100+o.hap0-(kk>5?2*(kk-5)*unh:0)+10*lux+(h(I_p_environmentalism)?3:0)+(c[I_r_sunAltar]?c[I_b_temple]*(.4+.1*c[I_r_sunAltar]):0);
-  if(h(I_u_steelAxe))hap+=0;hap=max(25.,hap)/100;
+  if(h(I_p_clearCutting))hap-=2;if(h(I_p_stripMining))hap-=2;hap=max(25.,hap)/100;
   double hm=hap+(h(I_p_liberty)?(hap-1)*.1:0);double wm=hm*(1+skill)*o.cal;
   double solar=h(I_r_solarRevolution)?1+ldr((sqrt(1+8*worship/1000)-1)/200,10):1;
   double wj=1+(h(I_u_mineralAxes)?.7:0)+(h(I_u_ironAxes)?.5:0)+(h(I_u_steelAxe)?.5:0)+(h(I_u_titaniumAxe)?.5:0)+(h(I_u_alloyAxe)?.5:0);
   double lm=1+(h(I_u_reinforcedSaw)?.2:0)+(h(I_u_steelSaw)?.2:0)+(h(I_u_titaniumSaw)?.15:0)+(h(I_u_alloySaw)?.15:0);
-  mulW=.018*wm*wj*(1+.1*lm*c[I_b_lumberMill]+(h(I_p_clearCutting)?.3:0))*solar;
-  mulM=.05*wm*(1+.2*c[I_b_mine]+.35*c[I_b_quarry]+(h(I_p_stripMining)?.3:0))*solar;
-  sciR=.1*c[I_b_library]+.2*c[I_b_academy]+.25*obs+.35*c[I_b_biolab];mulS=.035*wm*(1+sciR)*solar;
+  mulW=.018*wm*wj*(1+.1*lm*c[I_b_lumberMill])*(1+(h(I_p_clearCutting)?.3:0)+(h(I_p_openWoodlands)?.125:0))*solar;
+  mulM=.05*wm*(1+.2*c[I_b_mine]+.35*c[I_b_quarry])*(1+(h(I_p_stripMining)?.3:0)+(h(I_p_openWoodlands)?.125:0))*solar;
+  sciR=.1*c[I_b_library]+.2*c[I_b_academy]+.25*obs+.35*c[I_b_biolab];mulS=.035*wm*(1+sciR)*(1+(h(I_p_knowledgeSharing)?.05:0)+(h(I_p_rationality)?.05:0))*solar;
   mulH=.06*wm*(1+(h(I_u_compositeBow)?.5:0)+(h(I_u_crossbow)?.25:0))*solar;
   catMul=(1+.03*c[I_b_aqueduct])*solar;basecat=.125*c[I_b_field]*catMul;catFarm=wm*(1+(h(I_u_mineralHoes)?.5:0)+(h(I_u_ironHoes)?.3:0))*catMul;
   double dem=.85*(1-ldr(.005*c[I_b_pasture]+.0015*c[I_b_unicornPasture],1));cons=dem*kk*(hap>1?hap:1);
@@ -71,10 +72,18 @@ struct Sim{
   starRate=h(I_t_calendar)?(.0025+.002*obs)/10:0;
   double sm_=c[I_b_smelter];smWood=.05*sm_;smMin=.1*sm_;
   biron=.02*sm_*(h(I_u_electrolyticSmelting)?1.95:1)*solar;bgold=(h(I_u_goldOre)?.001*sm_:0);bcoal=((h(I_u_deepMining)?.003*c[I_b_mine]:0)+.015*c[I_b_quarry]+(h(I_u_coalFurnace)?.005*sm_:0))*(1+(h(I_u_pyrolysis)?.2:0));
-  bcul=.005*c[I_b_amphitheatre]+.05*c[I_b_chapel]+c[I_b_temple]*(.1+(c[I_r_basilica]?.2:0));bfaith=(h(I_t_theology)?.0015*c[I_b_temple]:0)+.005*c[I_b_chapel];
-  double shp=r[R_ship];double ch=min(1.,.15+.0035*shp);tiT=shp>=1&&yrs>20&&h(I_t_currency)?ch*(1.5+.03*shp)*.9:0;tmp_=h(I_p_diplomacy)?45:50;
+  double comm=h(I_p_communism)?.25:0,myst=h(I_p_mysticism)?.05:0;biron*=1+comm+(h(I_p_rationality)?.05:0);bcoal*=1+comm;
+  goldMul=solar*(1-(h(I_p_monarchy)?.1:0)-(h(I_p_zebraRelationsAppeasement)?.05:0));bgold*=goldMul;
+  faithMul=solar*(1+(c[I_r_solarchant]?.1:0))*(1+myst+(h(I_p_theocracy)?.2:0));
+  bcul=.005*c[I_b_amphitheatre]+.05*c[I_b_chapel]+c[I_b_temple]*(.1+(c[I_r_basilica]?.2:0));bcul*=solar*(1+myst+(h(I_p_culturalExchange)?.05:0));bfaith=(h(I_t_theology)?.0015*c[I_b_temple]:0)+.005*c[I_b_chapel];bfaith*=faithMul;
+  double shp=r[R_ship];double ch=min(1.,.15+.0035*shp);double ph=(h(I_p_zebraRelationsAppeasement)?15:0)-(h(I_p_zebraRelationsBellicosity)?10:0);double tp_=c[I_b_tradepost]+ph;
+  trOk=1-max(0.,.3-(h(I_u_caravanserai)?.0035*tp_:0));trRatio=1+.015*tp_;spiceT=trOk*.35*(25+25*trRatio);
+  tiT=shp>=1&&yrs>20&&h(I_t_currency)?trOk*ch*(1.5+.03*shp)*(1+.015*ph):0;tmp_=h(I_p_diplomacy)?45:50;
  }
- double tiT=0,tmp_=50;
+ double tiT=0,tmp_=50,trOk=.7,trRatio=1,spiceT=12,goldMul=1,faithMul=1;
+ // expected zebra yield per trade by season (spring..winter multipliers from the game)
+ double ironT(int s)const{static const double m[4]={0,.15,-.1,-.2};return 300*trOk*trRatio*(1+m[s]);}
+ double plateT(int s)const{static const double m[4]={.05,-.15,.05,.25};return 2*.65*trOk*trRatio*(1+m[s]);}
  bool open(int i)const{const ID&d=IT[i];if(d.ratio<=1&&c[i])return false;if(i>=I_r_solarchant&&i<I_x_ship){if(c[i]||worship<RELW[i-I_r_solarchant])return false;return true;}if(i>=I_p_liberty&&i<I_u_mineralHoes)for(int b=0;b<NBL;b++)if(BL[b][0]==i&&c[BL[b][1]])return false;
   if(i==I_p_fascism)return h(I_b_factory)&&(h(I_p_monarchy)||h(I_p_authocracy));
   if(d.start)return true;for(int j=0;j<d.npre;j++)if(c[d.pre[j]])return true;return false;}
@@ -148,7 +157,7 @@ static Result run(const vector<Gene>&g,const Opt&o,Sim*outS=nullptr,vector<pair<
   if(dem[R_furs]>0){manNeed+=dem[R_furs]/s.furU*100;}
   if(dem[R_ivory]>0){manNeed+=dem[R_ivory]/s.ivU*100;}
   double trades=0;if(dem[R_titanium]>0&&s.tiT>0)trades=dem[R_titanium]/s.tiT;
-  if(dem[R_spice]>0&&s.h(I_t_currency)&&s.t>80000)trades=max(trades,dem[R_spice]/17.5);
+  if(dem[R_spice]>0&&s.h(I_t_currency)&&s.t>80000)trades=max(trades,dem[R_spice]/s.spiceT);
   double goldNeed=dem[R_gold]+trades*15;
   manNeed+=trades*s.tmp_;dem[R_minerals]+=trades*50*250/(1+s.cr);
   manNeed=max(0.,manNeed-s.r[R_manpower]*(manNeed>0));
@@ -168,15 +177,15 @@ static Result run(const vector<Gene>&g,const Opt&o,Sim*outS=nullptr,vector<pair<
   // rates
   double*R=s.rate;memset(R,0,sizeof s.rate);
   R[R_catnip]=s.basecat*Sim::seasonMul(season)+s.job[J_farm]*s.catFarm-s.cons;
-  R[R_wood]=s.job[J_wood]*pw+b[R_wood];R[R_minerals]=s.job[J_mine]*pm+b[R_minerals];R[R_science]=s.job[J_sci]*ps+b[R_science];R[R_iron]=b[R_iron];R[R_gold]=b[R_gold]+s.job[J_geo]*(s.h(I_u_geodesy)?.0008:0);
-  R[R_coal]=b[R_coal]+s.job[J_geo]*pg;R[R_culture]=b[R_culture];R[R_faith]=b[R_faith]+s.job[J_priest]*.0015*s.hap;R[R_starchart]=b[R_starchart];R[R_oil]=b[R_oil];
+  R[R_wood]=s.job[J_wood]*pw+b[R_wood];R[R_minerals]=s.job[J_mine]*pm+b[R_minerals];R[R_science]=s.job[J_sci]*ps+b[R_science];R[R_iron]=b[R_iron];R[R_gold]=b[R_gold]+s.job[J_geo]*(s.h(I_u_geodesy)?.0008*s.goldMul:0);
+  R[R_coal]=b[R_coal]+s.job[J_geo]*pg;R[R_culture]=b[R_culture];R[R_faith]=b[R_faith]+s.job[J_priest]*.0015*s.hap*s.faithMul;R[R_starchart]=b[R_starchart];R[R_oil]=b[R_oil];
   R[R_unicorns]=.001*s.c[I_b_unicornPasture];
   double mpr=s.job[J_hunt]*ph;double red=s.h(I_p_stoicism)?.5:1;double tp=1-min(.9,.04*s.c[I_b_tradepost]);
   // split catpower: trades first when titanium/spice wanted, rest hunts (as flows)
   double tr=0;if(trades>0){double mpT=max(0.,mpr-luxH*ph)+s.r[R_manpower]/1000;tr=min(mpT/s.tmp_,(R[R_gold]+s.r[R_gold]/1000)/15);double ms=(R[R_minerals]+s.r[R_minerals]/1000)*(1+s.cr)/250/50;tr=min(tr,max(0.,ms+s.r[R_slab]/50/1000));if(tr<0)tr=0;}
   double hu=hunt&&s.t>0?max(0.,mpr-tr*s.tmp_)/100:0;if(dem[R_manpower]-manNeed>0)hu=min(hu,luxH*ph/100);
   R[R_manpower]=mpr-tr*s.tmp_-hu*100;R[R_gold]-=tr*15;{double sl=tr*50;double fromStock=min(sl,s.r[R_slab]/1000);R[R_slab]-=fromStock;R[R_minerals]-=(sl-fromStock)*250/(1+s.cr);}
-  R[R_titanium]+=tr*s.tiT;R[R_spice]+=tr*17.5-.001*kk*red*tp;R[R_iron]+=tr*300;R[R_plate]+=tr*1.3;R[R_blueprint]+=tr*.1;
+  R[R_titanium]+=tr*s.tiT;R[R_spice]+=tr*s.spiceT-.001*kk*red*tp;R[R_iron]+=tr*s.ironT(season);R[R_plate]+=tr*s.plateT(season);R[R_blueprint]+=tr*.1*s.trOk;
   R[R_furs]+=hu*s.furU-(s.keep?.01*kk*red*tp:0);R[R_ivory]+=hu*s.ivU-(s.keep?.007*kk*red*tp:0);R[R_unicorns]+=hu*.05;
   // step length
   double dt=1000-fmod(s.t,1000);if(dt<1)dt=1000;
@@ -192,6 +201,7 @@ static Result run(const vector<Gene>&g,const Opt&o,Sim*outS=nullptr,vector<pair<
   if(s.t<2000)s.r[R_catnip]=min(s.cap[R_catnip],s.r[R_catnip]+dt*.5); // hand gathering in the first half year
   // refine surplus early
   if(kk<12&&need[R_wood]>0&&s.r[R_catnip]>(kk>0?.55*s.cap[R_catnip]:600)){double u=min(s.r[R_catnip]-(kk>0?.55*s.cap[R_catnip]:600),need[R_wood]*100);s.r[R_catnip]-=u;s.r[R_wood]=min(s.cap[R_wood],s.r[R_wood]+u/100);}
+  if(o.hook)o.hook(s,dt,tr); // read-only observer (snap_model.cpp)
   s.t+=dt;
   if(s.steps%64==0)s.derive(o);
  }
