@@ -22,6 +22,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 - **Todos os demais testes** (`gate.py`, `coretest`, `bench`, `long`, `tune` e qualquer bateria de múltiplas seeds): **sempre** pelo runner abaixo (`tools/runner/run.sh`, delegado ao subagente `quick`), nunca direto no Bash do chat.
 - `tools/harness/saves/local/` é gerado e não vai para o git. O teste L5 precisa de `saves/local/long-s1/y*.txt`.
 - `tools/harness/baselines.json` são os números do script antigo: referência a bater, atualize só à mão.
+- Medições: sempre com `--stop-when <marco>` (`navigation`, `titanium`, `ironwood`, `concrete`, `k130`) quando houver critério; `--years` é só o teto.
 
 ## Runner (`tools/runner/`)
 Uma janela no PC executa os testes em fila, **1 job por vez**, e mostra o progresso. Rode os comandos a partir da raiz do projeto.

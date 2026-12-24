@@ -3,13 +3,13 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.13.0';
+  const VERSION = '0.14.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
   const STORAGE_KEY = 'kgAuto.settings.v2';
   const DEFAULTS = {
-    enabled: false, intervalMs: 4000, modules: { observe: false },
+    enabled: false, intervalMs: 4000, modules: { observe: true },
     params: {   // ARCHITECTURE section 6; those for goals, storage and ships are only read from Phase 2 on
       foodReserve: 0.10, farmerMax: 0.50, jobDwell: 200, jobDeadband: 0.08, scienceFloor: 0.12, faithShare: 0.05,
       growthW: 1, prodW: 1, enablerW: 1, cultureW: 1, luxW: 1, noJobPrice: 1, minGain: 1.15, switchMargin: 0.15,
@@ -40,6 +40,7 @@
   const DEEP_TECHS = ['philosophy', 'theology', 'astronomy', 'navigation'];   // far above the science cap: cap buildings first
   const HUNT_GEAR = ['bolas', 'compositeBow', 'huntingArmor'];   // bought on the way to theology's manuscripts
   const FURS_KEPT = 20;      // parchment is made one hunt at a time; this much stays as a luxury
+  const TITANIUM_KEPT = 1;  // trades with the zebras stop here until a goal is priced in titanium
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
@@ -64,6 +65,11 @@
   // the manuscripts of the later techs come after the temple's; returns the pending one
   const scriptTech = game => !templeWanted(game) && ['astronomy', 'navigation']
     .find(n => game.science.get(n).unlocked && !game.science.get(n).researched);
+  // the first trade ship, after navigation: it is what makes the zebras show up
+  const shipWanted = game => game.workshop.getCraft('ship').unlocked && game.resPool.get('ship').value < 1;
+  // one lucky trade proves the route; goals priced in titanium will raise this
+  const titaniumWanted = game => game.diplomacy.get('zebras').unlocked && game.resPool.get('titanium').value < Math.min(TITANIUM_KEPT, game.resPool.get('titanium').maxValue);
+  const shipPrices = game => game.workshop.getCraftPrice(game.workshop.getCraft('ship'));
   // iron is only worth what the goal, the temple's plates or a reachable pending tool still asks for
   function ironWanted(game, goal) {
     let wanted = goal ? priceOf(goal.prices, 'iron') : 0;
@@ -81,6 +87,12 @@
       const units = Math.ceil(Math.max(0, plates) / (1 + game.getResCraftRatio('plate')));   // whole crafts
       const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
       wanted = Math.max(wanted, Math.min(game.resPool.get('iron').maxValue, units * each));
+    }
+    if (shipWanted(game)) {
+      const plates = priceOf(shipPrices(game), 'plate') + (goal ? priceOf(goal.prices, 'plate') : 0) - game.resPool.get('plate').value;
+      const units = Math.ceil(Math.max(0, plates) / (1 + game.getResCraftRatio('plate')));
+      const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
+      wanted = Math.min(game.resPool.get('iron').maxValue, wanted + units * each);
     }
     return wanted;
   }
@@ -520,6 +532,7 @@
     const gearScience = planGear(game, spent, need, actions);
     const fursWanted = planCulture(game, spent, need, actions);
     planTemple(game, goal, spent, need, actions);
+    planShip(game, goal, spent, need, actions);
     planReligion(game, spent, actions);
     const trade = planTrade(game, goal, spent, need, actions);
     if (!trade.saving && huntNow(game, fursWanted, spent)) actions.push({ type: 'hunt' });
@@ -586,6 +599,25 @@
     pay([{ name: 'gold', val: Math.max(0, Math.min(have('gold'), priceOf(prices, 'gold'))) }], spent);
   }
 
+  // First trade ship: plates, scaffolds and beams from what the goal leaves over.
+  function planShip(game, goal, spent, need, actions) {
+    if (!shipWanted(game)) return;
+    const spare = n => game.resPool.get(n).value - (spent[n] || 0) - (goal ? priceOf(goal.prices, n) : 0);
+    const prices = shipPrices(game);
+    if (prices.every(p => spare(p.name) >= p.val)) { actions.push({ type: 'craft', name: 'ship', n: 1 }); pay(prices, spent); return; }
+    const make = (name, raw, short) => {
+      if (short <= 0) return 0;
+      const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), raw);
+      const units = Math.ceil(short / (1 + game.getResCraftRatio(name)));
+      const n = Math.max(0, Math.min(units, Math.floor(spare(raw) / each)));
+      if (n > 0) { actions.push({ type: 'craft', name, n }); pay([{ name: raw, val: n * each }], spent); }
+      return (units - n) * each;
+    };
+    make('plate', 'iron', priceOf(prices, 'plate') - spare('plate'));
+    const beams = make('scaffold', 'beam', priceOf(prices, 'scaffold') - spare('scaffold'));
+    need.wood = Math.max(0, need.wood) + make('beam', 'wood', beams - Math.max(0, spare('beam')));
+  }
+
   // Every religion upgrade is bought as soon as it can be paid, with the gold the temple leaves
   // (not Stained Glass). Praise when faith is about to overflow and nothing under the cap is being saved for.
   function planReligion(game, spent, actions) {
@@ -607,6 +639,10 @@
   function planTrade(game, goal, spent, need, actions) {
     const res = n => game.resPool.get(n), have = n => res(n).value - (spent[n] || 0);
     const out = { science: 0, saving: false };
+    const explore = () => {
+      if (have('manpower') >= 1000) { actions.push({ type: 'explore' }); pay([{ name: 'manpower', val: 1000 }], spent); }
+      else out.saving = true;
+    };
     const ore = game.workshop.get('goldOre');
     if (ore.unlocked && !ore.researched && game.bld.get('smelter').on && !overCap(game, ore.prices).length) {
       if (affordable(game, ore.prices, spent)) { actions.push({ type: 'upgrade', name: 'goldOre' }); pay(ore.prices, spent); }
@@ -616,8 +652,26 @@
       }
     }
     const d = game.diplomacy, goldCost = d.getGoldCost(), catpower = d.getManpowerCost();
-    // with zebras around, most of the gold waits for them
-    const gold = have('gold') * (d.get('zebras').unlocked ? 1 - settings.params.tradeReserve : 1);
+    // zebras only show up to an explorer once there is a ship; their titanium has no labour price, so they
+    // come before the graded trades and, while titanium is wanted, most of the gold waits for them
+    const zebras = d.get('zebras'), zebraTime = titaniumWanted(game);
+    if (!zebras.unlocked && res('ship').value >= 1 && res('manpower').maxValue >= 1000) { explore(); return out; }
+    if (zebraTime) {
+      const buy = zebras.buys[0], price = buy.val * d.getTradeVolume();
+      const short = price + (goal ? priceOf(goal.prices, 'slab') : 0) - have('slab');
+      if (short > 0) {
+        const each = craftCost(game, 'slab'), units = Math.ceil(Math.min(price, short) / (1 + game.getResCraftRatio('slab')));
+        const n = Math.max(0, Math.min(units, Math.floor(have('minerals') / each)));
+        if (n > 0) { actions.push({ type: 'craft', name: 'slab', n }); pay([{ name: 'minerals', val: n * each }], spent); }
+        need.minerals = Math.max(0, need.minerals) + (units - n) * each;
+      } else if (have('gold') >= goldCost) {
+        if (have('manpower') >= catpower) {
+          actions.push({ type: 'trade', name: 'zebras', n: 1 });
+          pay([{ name: 'gold', val: goldCost }, { name: 'manpower', val: catpower }, { name: 'slab', val: price }], spent);
+        } else out.saving = true;
+      }
+    }
+    const gold = have('gold') * (zebraTime ? 1 - settings.params.tradeReserve : 1);
     if (!res('gold').unlocked || gold < goldCost) return out;
 
     const wanted = ironWanted(game, goal);
@@ -648,10 +702,7 @@
         return out;
       }
     }
-    if (TRADE_RACES.some(n => !d.get(n).unlocked) && res('manpower').maxValue >= 1000) {
-      if (have('manpower') >= 1000) { actions.push({ type: 'explore' }); pay([{ name: 'manpower', val: 1000 }], spent); }
-      else out.saving = true;
-    }
+    if (TRADE_RACES.some(n => !d.get(n).unlocked) && res('manpower').maxValue >= 1000) explore();
     return out;
   }
 

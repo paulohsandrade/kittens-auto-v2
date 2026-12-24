@@ -1,5 +1,5 @@
 """Run corerun.js on many seeds (from zero) and print one summary line.
-Usage: python tools/harness/seeds.py [--seeds 20] [--years 50] [--jobs 8]"""
+Usage: python tools/harness/seeds.py [--seeds 20] [--years 50] [--jobs 8] [--stop-when titanium]"""
 import argparse, json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,7 +14,7 @@ DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round
           '.map(n => n + " " + game.bld.get(n).val).join()]')
 
 
-def run(seed, ticks, extra=None):
+def run(seed, ticks, extra=None, stop=''):
     cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
            + '["tradition", "monarchy"].filter(n => game.science.getPolicy(n).researched).join("+"), '
@@ -23,8 +23,11 @@ def run(seed, ticks, extra=None):
            + 'game.science.get("theology").researched, game.village.getJob("priest").value, '
            + 'game.resPool.get("manuscript").value, kgAuto.state.msYears.theology || 0, game.bld.get("temple").val, '
            + 'kgAuto.state.msYears.astronomy || 0, kgAuto.state.msYears.navigation || 0, '
-           + 'Math.round(game.resPool.get("science").maxValue), game.bld.get("observatory").val'
+           + 'Math.round(game.resPool.get("science").maxValue), game.bld.get("observatory").val, '
+           + 'game.resPool.get("titanium").value, game.resPool.get("ship").value, Math.round(game.resPool.get("gold").value)'
            + (', ' + extra if extra else '') + ']']
+    if stop:
+        cmd += ['--stop-when', stop]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'seed': seed, 'crash': p.stderr[-300:]}
@@ -37,20 +40,21 @@ def main():
     ap.add_argument('--years', type=int, default=50)
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument('--detail', action='store_true', help='also print stocks and caps')
+    ap.add_argument('--stop-when', default='', help='end each game at this goal (names in STOP, corerun.js); --years is the ceiling')
     a = ap.parse_args()
     ticks = a.years * 4000
     progress.plan(a.seeds)  # without it the runner bar only sees the games running now
     with ThreadPoolExecutor(a.jobs) as pool:
-        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None), range(1, a.seeds + 1)))
+        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None, a.stop_when), range(1, a.seeds + 1)))
     ok = [o for o in out if 'crash' not in o]
     for o in out:
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories {o['eval']}")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
     if ok:
         k = [o['kittens'] for o in ok]
-        ms = max(o['timing']['cycleMs'] / (ticks / CYCLE) for o in ok)
+        ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / CYCLE) for o in ok)
         err = [e for o in ok for e in o['errors']]
         print(f"goldOre in {sum(1 for o in ok if json.loads(o['eval'])[4])}/{len(ok)}, traded in {sum(1 for o in ok if json.loads(o['eval'])[6] > 0)}/{len(ok)}")
         ev = [json.loads(o['eval']) for o in ok]
@@ -64,6 +68,11 @@ def main():
         nav = sorted(e[13] for e in ev if e[13])
         print(f"navigation in {len(nav)}/{len(ok)}, year min/median/max "
               f"{(nav[0], nav[len(nav) // 2], nav[-1]) if nav else '-'}, by year {' '.join(map(str, nav))}")
+        print(f"zebras in {sum(1 for e in ev if 'zebras' in e[5].split('+'))}/{len(ok)}, titanium in {sum(1 for e in ev if e[16] > 0)}/{len(ok)}, lowest gold {min(e[18] for e in ev)}")
+        if a.stop_when:
+            end = sorted(o['year'] for o in ok if o['stopped'])
+            print(f"stop-when {a.stop_when}: reached in {len(end)}/{len(ok)}, year min/median/max "
+                  f"{(end[0], end[len(end) // 2], end[-1]) if end else '-'}")
         print(f"SUMMARY year {a.years}: {len(ok)}/{a.seeds} runs, kittens mean {sum(k) / len(k):.1f} "
               f"(min {min(k)}, max {max(k)}), deaths {sum(o['deaths'] - o['startDeaths'] for o in ok)}, "
               f"errors {len(err)}{' ' + err[0] if err else ''}, worst {ms:.3f} ms/cycle")

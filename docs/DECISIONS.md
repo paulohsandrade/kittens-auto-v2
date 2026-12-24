@@ -11,8 +11,12 @@
 - No ano 50 só reprovam mortes ou erros, não pequenas quedas de população.
 - Traço do líder: lista de prioridade `leaderTraits` no genoma.
 - Início mais lento por causa da theology (3b-1) é aceito; `gate.py` pode reprovar `fresh` e `late` até a Fase 3 terminar.
+- Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-23 - Toda corrida de medição (seeds.py/corerun.js) usa `--stop-when <critério>` e encerra ao atingir o marco da fase; `--years` é só o teto de segurança. Vale para todas as próximas sessões (dono). Mortes após o marco: medir também uma rodada curta sem parada.
+- 2026-12-23 - Concrete Huts volta à meta da 3c-4 ("cadeia até Concrete Huts", pedido do dono; substitui a saída dele da 3c).
+- 2026-12-23 - 3c-2: fundição por ouro para trocas não ligada (ouro do ferro basta: mínimo 47-75 em 20 seeds); meta atual tem prioridade, navio usa a sobra.
 - 2026-12-23 - Fase 3b-4: limite de Navigation fixado em até o ano 380 (medido: 20/20 seeds, anos 364 a 372, 0 mortes, 0 erros).
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
 - 2026-12-23 - Aceito o início mais lento da 3b-1 (24,25 gatinhos no ano 50 vs 32,5; theology em 20/20, ano mediano 99) - recusado começar theology mais tarde (regra nova).

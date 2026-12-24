@@ -3,6 +3,7 @@
 - No simulador, chega a theology (~ano 99), 1º templo, Astronomy (~ano 155) e Navigation (~ano 197), 47 gatinhos, com 0 mortes; 24,9 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-23 v2 Fase 3c-2 (1º navio, Zebras, titânio, flag `--stop-when` em seeds.py/corerun.js; script 0.14.0): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 = 24,9; gate reprova `fresh` 24,75 e `late` 55.
 - 2026-12-23 v2 Fase 3c-1 (produção de ferro: minas, serrarias e fundições extras só depois de theology; script 0.13.0): 20 seeds até ano 450 = Navigation 20/20 (mediana 197; antes 367), 47 gatinhos, 0 mortes, 0 erros; ano 50 = 24,9 (sem o bloqueio por theology caía para 11,0); gate reprova `fresh` 24,25 e `late` 55, sem mudança (8597e9a).
 - 2026-12-23 v2 Fase 3b-4 (Navigation; observatórios no teto de science, scaffolds; script 0.12.0): 20 seeds até ano 450 = Navigation 20/20 (ano 364/367/372), 45 gatinhos, 0 mortes, 0 erros, 0,49 ms/ciclo no pior (20 em paralelo), zeroprobe OK; gate reprova `fresh` 24,25 e `late` 55, sem mudança (490183c).
 - 2026-12-23 v2 Fase 3b-3 (Astronomy depois do templo; bibliotecas e academias para o teto; script 0.11.0): 20 seeds até ano 200 = Astronomy 20/20 (ano 153/155/157), 45 gatinhos, 0 mortes, 0 erros, 0,43 ms/ciclo no pior (20 em paralelo), zeroprobe OK; gate reprova `fresh` 24,25 e `late` 55, sem mudança (90c4cd0).
