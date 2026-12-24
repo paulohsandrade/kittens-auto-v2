@@ -38,7 +38,7 @@ class Writer:
     """kg.py: report(done, year) between chunks; cheap no-op when not under the runner."""
     def __init__(self, seed, ticks):
         d = os.environ.get('KA_PROGRESS')
-        self.path = Path(d) / f'{os.getpid()}.json' if d else None
+        self.path = Path(d) / f'{os.getpid()}-{seed}.json' if d else None  # seed: Windows reuses pids
         self.last = 0.0
         self.data = {'seed': seed, 'part': os.environ.get('KA_PART', ''), 'ticks': ticks, 'done': 0, 'year': None,
                      'start': time.time(), 'updated': time.time()}
@@ -85,13 +85,13 @@ def job_state(d, now=None):
     if n:
         p = min(1.0, sum(frac(g) for g in games) / n)
         t0 = pl.get('start') or min((g['start'] for g in games), default=now)
-        head = f"game {min(n, sum(1 for g in games if frac(g) >= 1) + 1)}/{n}"
+        head = f"{min(n, sum(1 for g in games if frac(g) >= 1))}/{n} games done"
     else:
         if not running: return None, None, 'starting...', ''
         p = sum(frac(g) for g in running) / len(running)
         t0 = min(g['start'] for g in running)
         head = f'{len(running)} running'
-    eta = (now - t0) * (1 - p) / p if p > 0.01 else None
+    eta = (now - t0) * (1 - p) / p if p > 0.05 else None  # too early to guess below 5%
     parts = ', '.join(f"s{g.get('seed')}{' ' + g['part'] if g.get('part') else ''} y{g.get('year')}"
                       for g in sorted(running, key=lambda g: (str(g.get('part')), g.get('seed') or 0))[:4])
     return p, eta, head, parts

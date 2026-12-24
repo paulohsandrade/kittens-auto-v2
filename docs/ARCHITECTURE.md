@@ -72,7 +72,7 @@ Hipóteses sempre pessimistas, fora do alcance do otimizador:
 4. **Emergência.** Se a simulação falhar, os farmers sobem na hora, ignorando `jobDwell`; refino e consumidores de catnip param.
 
 ### Autoconferência
-A cada ciclo, a fórmula com o clima atual é comparada com a taxa em cache do jogo (`getResourcePerTick('catnip', true)`). Se divergir mais de 1% **em dois ciclos seguidos** (o cache do jogo atrasa até 5 ticks), o script registra erro, bloqueia moradia e usa a menor das duas taxas. Assim uma mecânica esquecida para o crescimento em vez de matar.
+A cada ciclo, a fórmula com o clima atual é comparada com a taxa em cache do jogo (`getResourcePerTick('catnip', true)`); se não bater, confirma com o cálculo ao vivo do jogo (`calcResourcePerTick`, só leitura), porque o cache atrasa quando um luxo acaba. Se divergir mais de 1% **em dois ciclos seguidos** (o cache do jogo atrasa até 5 ticks), o script registra erro, bloqueia moradia e usa a menor das duas taxas. Assim uma mecânica esquecida para o crescimento em vez de matar.
 
 ### Ano 0
 - Coletar catnip e comprar campos até o portão liberar o primeiro hut.

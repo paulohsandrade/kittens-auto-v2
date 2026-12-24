@@ -3,6 +3,7 @@ Usage: python tools/harness/seeds.py [--seeds 20] [--years 50] [--jobs 8]"""
 import argparse, json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import progress
 
 ROOT = Path(__file__).resolve().parents[2]
 CYCLE = 20  # ticks between script cycles
@@ -23,6 +24,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = ap.parse_args()
     ticks = a.years * 4000
+    progress.plan(a.seeds)  # without it the runner bar only sees the games running now
     with ThreadPoolExecutor(a.jobs) as pool:
         out = list(pool.map(lambda s: run(s, ticks), range(1, a.seeds + 1)))
     ok = [o for o in out if 'crash' not in o]

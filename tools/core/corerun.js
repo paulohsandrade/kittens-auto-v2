@@ -25,7 +25,7 @@ function parse(argv) {
 function progress(seed, ticks) {
   const dir = process.env.KA_PROGRESS;
   if (!dir) return () => {};
-  const file = path.join(dir, process.pid + '.json'), start = Date.now() / 1000;
+  const file = path.join(dir, `${process.pid}-${seed}.json`), start = Date.now() / 1000;
   let last = 0;
   return (done, year, end) => {
     const now = Date.now() / 1000;
