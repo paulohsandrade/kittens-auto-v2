@@ -1,9 +1,10 @@
 # CHANGELOG (finished work, newest first; one line per change)
 ## Summary (max 12 lines: what the project can do now)
-- No simulador, joga o início até 36 gatinhos (ano 50) com 0 mortes; ainda não testado no jogo real.
+- No simulador, joga o início até 34 gatinhos (ano 50), com ferro e fundição com 0 mortes; ainda não testado no jogo real.
 
 ## Log
 <!-- - YYYY-MM-DD - <what changed, in plain words> (PR/commit) -->
+- 2026-12-23 v2 Fase 3a (ferro, Currency, fundição só ligada enquanto falta ferro, Gold Ore e trocas; script 0.8.0): 20 seeds até ano 50 = 0 mortes, 0 erros, 34,3 gatinhos (33–36; com a fundição sempre ligada 31,4); 0 trocas (não compensam); zeroprobe OK; `gate.py` reprova só `late` (ano 200: 55 vs 62,5) (bb8b539).
 - 2026-12-23 v2 Fase 2c-4 (priests com `faithShare`, upgrades de religião, praise; script 0.7.0): 20 seeds até ano 50 = 0 mortes, 0 erros, 33,5 gatinhos; zeroprobe OK; `gate.py` reprova só `late` (ano 200: 55 vs 62,5), igual à 0.6.0; priests só em saves com Theology (10ae5e3).
 - 2026-12-23 v2 Fase 2c-3 (Tradition comprada: Writing, anfiteatro, caçadores e caça em lote para pergaminho): 20 seeds até ano 50 = 20/20 com Tradition, 0 mortes, 0 erros, 33,5 gatinhos (33–34; antes 36,0), zeroprobe OK; Monarchy ainda não (7d9c020).
 - 2026-12-23 v2 Fase 2c-2 (líder por lista `leaderTraits`, Civil Service): 20 seeds até ano 50 = 0 mortes, 0 erros, 36,0 gatinhos (34–37); regra nova: no ano 50 só reprovam mortes ou erros (09d15f2, 353b452). Políticas testadas e não entraram: 0 compradas, média 34,6 (5122937).
