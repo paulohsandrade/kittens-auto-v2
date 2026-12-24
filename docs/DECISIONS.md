@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- Fase 3b-3: meta é Astronomy em 18/20 seeds até o ano 160 (0 mortes).
 - 2026-12-23 - Comprar Gold Ore e ligar a fundição por ouro para o 1º templo (est. ~2,5k madeira + 5k minerais) - exceção só para o templo; fora dele, fundição por ouro continua sem valer.
 - Arquitetura do v2 e 20 parâmetros iniciais aprovados (`docs/ARCHITECTURE.md`).
 - ≤ 0,15 ms é a média por ciclo do script; o recálculo do jogo nas compras é medido à parte.
@@ -18,6 +19,7 @@
 - 2026-12-23 - No ano 50 só reprovam mortes ou erros; pequena variação de população intermediária não trava melhoria de médio/longo prazo - aceito: 35,9 contra 36,2 no líder.
 - 2026-12-23 - Traço do líder é uma lista de prioridade no genoma (`leaderTraits`: engineer ("Artisan"), scientist, merchant, wise) - substitui o wise fixo: craft e ciência pesam a corrida toda.
 - 2026-12-23 - Sempre fazer o merge do PR na `main`, a não ser quando o dono especificar o contrário.
+- 2026-12-23 - Fase 3b-3: meta fixada em Astronomy em 18/20 seeds até o ano 160 - 1ª medição (20 seeds): anos 153 a 157.
 - 2026-12-23 - Arquitetura do v2 e genoma inicial de 20 parâmetros aprovados - alternativas descartadas na seção 9 de ARCHITECTURE.
 - 2026-12-23 - ≤ 0,15 ms vale como média por ciclo do script, com o recálculo do jogo medido à parte - cada compra faz o jogo gastar ~0,25 ms sozinho.
 - 2026-12-23 - Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
