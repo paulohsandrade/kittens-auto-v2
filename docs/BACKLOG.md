@@ -1,10 +1,9 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. Velocidade: `wake.js` lê os preços da meta do v2; validar `wake 200` em 4 variantes x 24 seeds - small - pronto quando: 0 mortes e mesma ordem do ciclo 20.
-2. Velocidade: eliminar os ticks lentos por estoque baixo de madeira/minério no `fastcore.js` - medium - pronto quando: saves idênticos no `same_game.py`.
-3. Fase 4 rodada 2: conectar `growthW`, `cultureW`, `sideDelay`, `storageSlack` e otimizar (testar `shipW`=2); baixar T(130) de ~663 para menos de 605,8 - medium - pronto quando: ganho em seeds novas, ciclo 20, 24/24, 0 mortes.
-4. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 3; baselines só com ok do dono.
-5. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+1. Velocidade: eliminar os ticks lentos por estoque baixo de madeira/minério no `fastcore.js` - medium - pronto quando: saves idênticos no `same_game.py`.
+2. Fase 4 rodada 2: conectar `growthW`, `cultureW`, `sideDelay`, `storageSlack` e otimizar (testar `shipW`=2); baixar T(130) de ~663 para menos de 605,8 - medium - pronto quando: ganho em seeds novas, ciclo 20, 24/24, 0 mortes.
+3. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 2; baselines só com ok do dono.
+4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
 - Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
@@ -33,3 +32,4 @@
 
 ## Open questions for the user
 - <none>
+Done: validar `wake 200` (reprovado, ver EXPERIMENTS).

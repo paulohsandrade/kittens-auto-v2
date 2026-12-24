@@ -1,6 +1,11 @@
 # EXPERIMENTS (buscas e validações; resumo no topo)
 - 2026-12-24, Fase 4 rodada 1: `faithShare` 0,05 -> 0,02 aplicado (0.18.1). 24 seeds novas: 663,5 vs 684,2 anos, 0 mortes.
 
+## Wake 200 x ciclo 20: REPROVADO para triagem (2026-12-24, job `wake200ord`, b022a2b)
+4 variantes x seeds 1-24, 0 mortes. Ano médio até 130 (ciclo 20 / wake 200): atual 664,1 / 670,2; farm30-dwell800 658,6 / 685,1; storage70-gain15 656,8 / 680,6; ships60 não chega.
+Ordem trocada além do erro (atual x storage70: -7,3 no ciclo 20, +10,3 no wake). Wake 200 só separa variantes muito ruins.
+Achado a confirmar em seeds novas: `storageShare`=0,7 + `minGain`=1,5 ganha 7,3 (+-3,8) anos da atual no ciclo 20.
+
 ## Rodada 1 (2026-12-24)
 Todas as partidas: núcleo Node, do zero até 130 gatinhos, teto 800, eldermass=1. Anos = média do ano em que chega a 130.
 
