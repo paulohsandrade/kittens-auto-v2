@@ -2,7 +2,7 @@
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 1. Fase 3c-2: 1º navio, Zebras e 1º titânio - medium - pronto quando: 500 anos, 0 mortes; Zebras e titânio em 20/20; goldOre e 1+ troca em 18/20.
    - 3c-3: aço, carvão, reinforcedWarehouses, Ironwood Huts - medium - pronto quando: 0 mortes, `late` do gate.py melhora.
-   - 3c-4: lotes de Ship, teto de titânio, Concrete Huts - big (dividir depois) - meta original: Concrete Huts em 18/20 (planner: inviável até o ano 500; dono decide).
+   - 3c-4: lotes de Ship, teto de titânio - big (dividir depois). Concrete Huts saiu da 3c (dono, 2026-12-23).
 2. Fase 3d: Monarchy, 1ª Factory, Fascism e medir T(130) - big - pronto quando: 0 mortes, nenhuma política proibida, gate.py passa, T(130) em 24 seeds contra ~606.
 3. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
 4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
