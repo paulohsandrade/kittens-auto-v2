@@ -4,6 +4,7 @@
 
 ## Log
 <!-- - YYYY-MM-DD - <what changed, in plain words> (PR/commit) -->
+- 2026-12-23 v2 Fase 2c-4 (priests com `faithShare`, upgrades de religião, praise; script 0.7.0): 20 seeds até ano 50 = 0 mortes, 0 erros, 33,5 gatinhos; zeroprobe OK; `gate.py` reprova só `late` (ano 200: 55 vs 62,5), igual à 0.6.0; priests só em saves com Theology (10ae5e3).
 - 2026-12-23 v2 Fase 2c-3 (Tradition comprada: Writing, anfiteatro, caçadores e caça em lote para pergaminho): 20 seeds até ano 50 = 20/20 com Tradition, 0 mortes, 0 erros, 33,5 gatinhos (33–34; antes 36,0), zeroprobe OK; Monarchy ainda não (7d9c020).
 - 2026-12-23 v2 Fase 2c-2 (líder por lista `leaderTraits`, Civil Service): 20 seeds até ano 50 = 0 mortes, 0 erros, 36,0 gatinhos (34–37); regra nova: no ano 50 só reprovam mortes ou erros (09d15f2, 353b452). Políticas testadas e não entraram: 0 compradas, média 34,6 (5122937).
 - 2026-12-23 v2 Fase 2c-1 (caça e luxos): 20 seeds até ano 50 = 0 mortes, 0 erros, 36,2 gatinhos (36–37; antes 34), ~0,13 ms/ciclo sozinho (até 0,30 em paralelo), zeroprobe OK (2c4058a).

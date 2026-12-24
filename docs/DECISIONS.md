@@ -10,6 +10,7 @@
 
 ## Log
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
+- 2026-12-23 `gate.py` reprovar `late` (55 vs 62,5) é esperado enquanto a Fase 3 (trocas, titânio, Fascism) não existe no v2: a Fase 2c fecha assim.
 - 2026-12-23 - No ano 50 só reprovam mortes ou erros; pequena variação de população intermediária não trava melhoria de médio/longo prazo - aceito: 35,9 contra 36,2 no líder.
 - 2026-12-23 - Traço do líder é uma lista de prioridade no genoma (`leaderTraits`: engineer ("Artisan"), scientist, merchant, wise) - substitui o wise fixo: craft e ciência pesam a corrida toda.
 - 2026-12-23 - Sempre fazer o merge do PR na `main`, a não ser quando o dono especificar o contrário.
