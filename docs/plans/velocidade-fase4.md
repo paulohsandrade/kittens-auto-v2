@@ -39,3 +39,10 @@ Não fazer agora: agrupar fabricações pequenas (beam, slab). Muda decisões e 
 ## Decisões do dono
 1. Primeiro o `gate` (`fresh` 28,0, precisa 31) ou este plano?
 2. Aceita ciclo 40 na triagem, com a final em 20?
+
+## Resultados (2026-12-24)
+- Dono aprovou o plano inteiro: régua do `gate` (`fresh` 28,0) só ao promover a campeã da Fase 4; triagem com ciclo 40, final sempre em 20.
+- Passo 1 feito: 5/5 seeds com saves iguais; script 21% mais rápido (commit 61e8788).
+- Passo 2 feito: `tune.py`/`race.py`/`cmaes.py` no Node com o genoma v2; teste 2 variantes passou sem navegador (ed285d8). `cmaes`/`tune` ainda não rodados de ponta a ponta.
+- Passo 3 feito (24 seeds, 0 mortes): mesma ordem em 40 e 20 (atual 676,1/678,6; farm30 680,5/680,8; storage70 681,0/681,5; ships60 não chega a 130). As três primeiras estão empatadas dentro do erro.
+- Passo 4 (motor): não feito (opcional).
