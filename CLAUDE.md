@@ -18,8 +18,8 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Como rodar
 - Python: o `python` do Bash não tem Playwright. Use `C:\Users\Paulo\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe`.
-- Teste rápido: `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`.
-- Corridas longas (benchmark, L5, tune): sempre pelo runner abaixo.
+- Teste rápido (só 1 seed): `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`.
+- **Todos os demais testes** (`gate.py`, `coretest`, `bench`, `long`, `tune` e qualquer bateria de múltiplas seeds): **sempre** pelo runner abaixo (`tools/runner/run.sh`, delegado ao subagente `quick`), nunca direto no Bash do chat.
 - `tools/harness/saves/local/` é gerado e não vai para o git. O teste L5 precisa de `saves/local/long-s1/y*.txt`.
 - `tools/harness/baselines.json` são os números do script antigo: referência a bater, atualize só à mão.
 
