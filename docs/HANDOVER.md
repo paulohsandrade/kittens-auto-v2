@@ -2,28 +2,27 @@
 Updated: 2026-12-23 by /finish
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG 1, **Fase 1** do `kittens-auto.js` v2: leitura, comida e início de jogo, com 0 mortes até o ano 50.
+Goal: BACKLOG 1, **Fase 2** do v2 (preços, metas, empregos, armazéns). Item `big`: dividir em 2–4 partes e fazer só a primeira.
 Route: sonnet+quick
-Read first: `docs/ARCHITECTURE.md` (inteiro, aprovado); em `docs/GAME_KNOWLEDGE.md`, as partes A2 e C; `kittens-auto.js` (20 linhas, só o esqueleto).
+Read first: `docs/ARCHITECTURE.md` (preços, metas, empregos, "Armazéns"); `kittens-auto.js`; em `docs/GAME_KNOWLEDGE.md`, buscar `warehouse` e `compendium`.
 Do:
-1. `planejar()` só lê e devolve ações; `agir()` é o único que toca no jogo. Expor `planejar` em `window.kgAuto`.
-2. Declarar os 20 parâmetros com os valores iniciais da seção 6, com mescla profunda das configurações.
-3. Comida (seção 1): previsão fechada, 5 estações com clima frio, portão de moradia, farmers mínimos, catnip livre, emergência, autoconferência.
-4. Início simples: coletar, campos, huts pelo portão, library, primeiras tecnologias, lenhadores e scholars, barn se o teto de catnip travar. Metas, armazéns e trocas ficam para as Fases 2 e 3.
-5. Teste "zero sondas" em `tools/core/`: estado e `Math.random` iguais antes e depois de `planejar()`, em partida nova e nos saves `long-s1`.
-6. 20 seeds até o ano 50 (segundos com script vazio), no Bash:
+1. Dividir o item no `BACKLOG.md`, cada parte com "done when".
+2. Primeira parte: soltar o teto de madeira (armazéns) para passar de 14 gatinhos; preços e metas conforme a arquitetura.
+3. `node tools/core/zeroprobe.js`
+4. 20 seeds até o ano 50, no Bash:
    `seq 1 20 | xargs -P 6 -I{} node tools/core/corerun.js --ticks 200000 --seed {} --fast-core --log 0`
-Done when: nas 20 seeds, `deaths - startDeaths` = 0 e `errors` vazio; teste "zero sondas" passa; `timing.cycleMs / (ticksRun / 20)` ≤ 0,15 ms, com o recálculo do jogo medido à parte no `corerun.js`; gatinhos por seed informados.
-Do NOT: aceitar "0 mortes" com vila parada (script vazio também dá 0 mortes, com 0 gatinhos; o antigo tinha média 32,5 no ano 50); usar `calcResourcePerTick(res, estação)` para prever o inverno; chamar `updateCaches`; pôr regra de segurança no genoma; começar a Fase 2.
-Ask me before: mudar a arquitetura, afrouxar a segurança da comida ou acrescentar parâmetros.
+Done when: 20 seeds com 0 mortes e `errors` vazio; zeroprobe OK; ≤ 0,15 ms por ciclo; gatinhos acima de 14 (referência do script antigo no ano 50: 32,5).
+Do NOT: afrouxar a segurança da comida; pôr regra de segurança no genoma; chamar `updateCaches`; começar a Fase 3.
+Ask me before: mudar a arquitetura ou acrescentar parâmetros.
 
 ## After that
-- BACKLOG 2, Fase 2: preços, metas, empregos e armazéns. **Descontar o bônus dos compendiums no teto de science** (ARCHITECTURE, "Armazéns").
-- BACKLOG 3 a 5: ARCHITECTURE, seção 8.
+- BACKLOG 2 a 4: ARCHITECTURE, seção 8.
+- Fase 2: **descontar o bônus dos compendiums no teto de science** (ARCHITECTURE, "Armazéns").
 
 ## Now
-- Arquitetura, 20 parâmetros e regra do tempo (média ≤ 0,15 ms por ciclo do script) aprovados em 2026-12-23.
-- `kittens-auto.js` ainda não decide nada. Branch `dev`.
+- Fase 1 pronta em `kittens-auto.js` (0.1.0): 20 seeds, 0 mortes, 14 gatinhos em todas, ≤ 0,027 ms por ciclo. Não testada no jogo real.
+- Trava em 14: cabana 8 pede 3051 de madeira e celeiro 7 pede 1436, teto 1400. No fim todos viram farmers.
+- Testes: `tools/core/zeroprobe.js`; `corerun.js` mede `recalcMs` à parte.
 
 ## Gotchas
 - Política pede confirmação; no núcleo Node ela falha em silêncio (GAME_KNOWLEDGE, "Pegadinhas da API").
