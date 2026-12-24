@@ -7,9 +7,11 @@
 - PR: sempre fazer o merge na `main`, a não ser que o dono diga o contrário.
 - No ano 50 só reprovam mortes ou erros, não pequenas quedas de população.
 - Traço do líder: lista de prioridade `leaderTraits` no genoma.
+- Início mais lento por causa da theology (3b-1) é aceito; `gate.py` pode reprovar `fresh` e `late` até a Fase 3 terminar.
 
 ## Log
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
+- 2026-12-23 - Aceito o início mais lento da 3b-1 (24,25 gatinhos no ano 50 vs 32,5; theology em 20/20, ano mediano 99) - recusado começar theology mais tarde (regra nova).
 - 2026-12-23 - O requisito de Gold Ore e 1+ troca em 18/20 passa da Fase 3a para a 3c - sem as Zebras, manter a fundição por ouro custa mais do que rende (31,4 vs 34,3).
 - 2026-12-23 `gate.py` reprovar `late` (55 vs 62,5) é esperado enquanto a Fase 3 (trocas, titânio, Fascism) não existe no v2: a Fase 2c fecha assim.
 - 2026-12-23 - No ano 50 só reprovam mortes ou erros; pequena variação de população intermediária não trava melhoria de médio/longo prazo - aceito: 35,9 contra 36,2 no líder.
