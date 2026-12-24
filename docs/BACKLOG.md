@@ -1,7 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Fase 1, modelo fiel: 5 planos diferentes no modelo e no jogo; corrigir as maiores diferenças - medium - segue se erro <= 5% e mesma ordem; para se a ordem sair errada.
+1. Fase 1, modelo fiel: 5 planos diferentes no modelo e no jogo; corrigir as maiores diferenças - medium - segue se erro <= 5% e mesma ordem; para se a ordem sair errada. Parcial (2026-12-24): ordem certa nos 5; erro 1,5-10,4% (`tools/harness/fase1.py`); falta calibrar ouro/trocas no fim.
 2. Fase 2, busca longa: buscas de 1 h; os 10 melhores planos vão ao jogo real - medium - segue se o melhor real <= ano 420; para se 3 rodadas sem ganho.
 3. Fase 3, script V3: seguidor limpo + lista embutida, 0 mortes, retomar save no meio - large - passa nos testes e no navegador.
 4. Fase 4, depois dos 130: mesmo método para a próxima meta - medium - definir a meta com o dono.
