@@ -1,6 +1,7 @@
 """Run corerun.js on many seeds (from zero) and print one summary line.
 Usage: python tools/harness/seeds.py [--seeds 20] [--years 50] [--jobs 8] [--stop-when titanium]"""
-import argparse, json, os, subprocess
+import argparse, json, os, statistics, subprocess
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import progress
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CYCLE = 20  # ticks between script cycles
 MILESTONES = ['architecture', 'physics', 'electricity', 'industrialization', 'mechanization', 'concreteHuts']
 COUNTED = ['harbor', 'mansion', 'temple', 'ship']
+ALLOWED = ('tradition', 'monarchy', 'fascism')  # any other policy bought is forbidden
 DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round(p.val)).join(), '
           '["iron", "science", "culture", "manpower", "minerals", "wood", "gold", "starchart", "ship", "titanium"].map(n => n + " " + Math.round(game.resPool.get(n).value) + "/" '
           '+ Math.round(game.resPool.get(n).maxValue)).join(), ["beam", "slab", "scaffold", "plate", "manuscript", "parchment", "compedium"]'
@@ -19,7 +21,7 @@ DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round
 def run(seed, ticks, extra=None, stop=''):
     cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
-           + '["tradition", "monarchy"].filter(n => game.science.getPolicy(n).researched).join("+"), '
+           + 'game.science.policies.filter(p => p.researched).map(p => p.name).join("+"), '
            + 'game.bld.get("smelter").val, game.workshop.get("goldOre").researched, '
            + 'game.diplomacy.races.filter(r => r.unlocked).map(r => r.name).join("+"), game.stats.getStat("totalTrades").val, '
            + 'game.science.get("theology").researched, game.village.getJob("priest").value, '
@@ -28,7 +30,7 @@ def run(seed, ticks, extra=None, stop=''):
            + 'Math.round(game.resPool.get("science").maxValue), game.bld.get("observatory").val, '
            + 'game.resPool.get("titanium").value, game.resPool.get("ship").value, Math.round(game.resPool.get("gold").value), '
            + '["' + '", "'.join(MILESTONES) + '"].map(n => kgAuto.state.msYears[n] || 0), '
-           + '["harbor", "mansion", "temple"].map(n => game.bld.get(n).val).concat(game.resPool.get("ship").value)'
+           + '["harbor", "mansion", "temple"].map(n => game.bld.get(n).val).concat(game.resPool.get("ship").value), game.bld.get("workshop").val'
            + (', ' + extra if extra else '') + ']']
     if stop:
         cmd += ['--stop-when', stop]
@@ -55,13 +57,16 @@ def main():
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold/msYears/harbor-mansion-temple-ship {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold/msYears/harbor-mansion-temple-ship/workshops {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / CYCLE) for o in ok)
         err = [e for o in ok for e in o['errors']]
         print(f"goldOre in {sum(1 for o in ok if json.loads(o['eval'])[4])}/{len(ok)}, traded in {sum(1 for o in ok if json.loads(o['eval'])[6] > 0)}/{len(ok)}")
         ev = [json.loads(o['eval']) for o in ok]
+        bought = Counter(n for e in ev for n in e[2].split('+') if n)
+        print(f"policies bought: {', '.join(f'{n} {c}' for n, c in sorted(bought.items())) or '-'}; "
+              f"forbidden {sum(c for n, c in bought.items() if n not in ALLOWED)}")
         years = sorted(e[10] for e in ev if e[7])
         print(f"theology in {sum(1 for e in ev if e[7])}/{len(ok)}, 1+ priest in {sum(1 for e in ev if e[8])}/{len(ok)}, "
               f"theology year min/median/max {(years[0], years[len(years) // 2], years[-1]) if years else '-'}, "
@@ -78,10 +83,13 @@ def main():
             print(f"{name} in {len(got)}/{len(ok)}, median year {got[len(got) // 2] if got else '-'}")
         print('buildings (seeds with 1+ / total): ' + ', '.join(
             f"{name} {sum(1 for e in ev if e[20][i])}/{sum(e[20][i] for e in ev)}" for i, name in enumerate(COUNTED)))
+        print(f"median workshops {statistics.median(e[21] for e in ev):g}, median observatories {statistics.median(e[15] for e in ev):g}")
         if a.stop_when:
             end = sorted(o['year'] for o in ok if o['stopped'])
             print(f"stop-when {a.stop_when}: reached in {len(end)}/{len(ok)}, year min/median/max "
                   f"{(end[0], end[len(end) // 2], end[-1]) if end else '-'}")
+            spread = f"mean {statistics.mean(end):.1f}, sd {statistics.pstdev(end):.1f}" if end else '-'
+            print(f"stop-when year {spread}; {a.seeds - len(end)} of {a.seeds} seeds did not get there")
         print(f"SUMMARY year {a.years}: {len(ok)}/{a.seeds} runs, kittens mean {sum(k) / len(k):.1f} "
               f"(min {min(k)}, max {max(k)}), deaths {sum(o['deaths'] - o['startDeaths'] for o in ok)}, "
               f"errors {len(err)}{' ' + err[0] if err else ''}, worst {ms:.3f} ms/cycle")
