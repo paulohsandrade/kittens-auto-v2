@@ -1,8 +1,8 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-23
+Updated: 2026-12-23 by /finish
 
 ## Next step (read ONLY this section when /next runs)
-Goal: **Fase 1** do `kittens-auto.js` v2: leitura, comida e início de jogo, com 0 mortes até o ano 50.
+Goal: BACKLOG 1, **Fase 1** do `kittens-auto.js` v2: leitura, comida e início de jogo, com 0 mortes até o ano 50.
 Route: sonnet+quick
 Read first: `docs/ARCHITECTURE.md` (inteiro, aprovado); em `docs/GAME_KNOWLEDGE.md`, as partes A2 e C; `kittens-auto.js` (20 linhas, só o esqueleto).
 Do:
@@ -18,8 +18,8 @@ Do NOT: aceitar "0 mortes" com vila parada (script vazio também dá 0 mortes, c
 Ask me before: mudar a arquitetura, afrouxar a segurança da comida ou acrescentar parâmetros.
 
 ## After that
-- Fase 2: preços, metas, empregos e armazéns. **Descontar o bônus dos compendiums no teto de science** (ARCHITECTURE, "Armazéns").
-- Fases 3 a 5: ARCHITECTURE, seção 8.
+- BACKLOG 2, Fase 2: preços, metas, empregos e armazéns. **Descontar o bônus dos compendiums no teto de science** (ARCHITECTURE, "Armazéns").
+- BACKLOG 3 a 5: ARCHITECTURE, seção 8.
 
 ## Now
 - Arquitetura, 20 parâmetros e regra do tempo (média ≤ 0,15 ms por ciclo do script) aprovados em 2026-12-23.
