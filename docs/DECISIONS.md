@@ -38,3 +38,4 @@
 - 2026-12-23 - Na 3c-2, se o ouro da fundição de ferro não bastar para as trocas com as Zebras, a fundição pode rodar também por ouro - medir antes.
 - 2026-12-24 - Fase 3d não aprovada após 2 correções do `fresh`: trabalho guardado em `wip/fase-3d`, `dev` fica na 3c-4 (regra do dono: reverter e parar). Na branch, Fascism só é comprado se compensar.
 - 2026-12-24 - Dono: 3d entra na `dev` com o `fresh` do `gate.py` (28,0 no ano 50) como falha conhecida temporária; `main` intacta.
+- 2026-12-24 - Dono: próximo alvo é a demora de ferro e carvão, checando se o excesso de navios tira ferro dos Harbors.

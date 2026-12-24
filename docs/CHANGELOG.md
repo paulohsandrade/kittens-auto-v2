@@ -1,8 +1,9 @@
 # CHANGELOG (finished work, newest first; one line per change)
 ## Summary (max 12 lines: what the project can do now)
-- No simulador, chega a theology (~ano 99), 1º templo, Astronomy (~ano 155) e Navigation (~ano 197), 47 gatinhos, com 0 mortes; 24,9 no ano 50; ainda não testado no jogo real.
+- No simulador, chega a 130 gatinhos em 19/24 seeds (média no ano 772), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-24 v2 Fase 3d + fim do platô de 103 (Monarchy, Factory, Cargo Ships, teto de science, concrete, coal; `seeds.py --detail`): 24 seeds, teto 800 = 130 gatinhos em 19/24 (média 772,2; 754-796; as outras 128-129), 0 mortes, 0 erros, Concrete Huts 24/24, pior ciclo 0,88 ms; gate `fresh` 28,0 FAIL (conhecida), `late` 61,0 (fd3324a).
 - 2026-12-23 v2 Fase 3c-4 (lotes de navios, harbor como armazém, compendiums, cadeia até Concrete Huts; script 0.16.0): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 = 24,9; gate `late` 62,0, `fresh` 24,75; pior ciclo 0,87 ms (meta 0,15 estourada). Concrete Huts: cadeia provada a partir de save (ano 613); do zero não alcançada até 800 (82 gatinhos).
 - 2026-12-23 v2 Fase 3c-3 (aço, carvão, Ironwood Huts; cadeia fixa depois de astronomy e antes de navigation, com stoneBarns e reinforcedBarns; script 0.15.0): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174), Navigation 20/20 (189-194), titânio 19/20; no ano 300 = 64 gatinhos (antes 46); ano 50 = 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
 - 2026-12-23 v2 Fase 3c-2 (1º navio, Zebras, titânio, flag `--stop-when` em seeds.py/corerun.js; script 0.14.0): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 = 24,9; gate reprova `fresh` 24,75 e `late` 55.

@@ -1,23 +1,28 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-23 (3d parada na noite)
+Updated: 2026-12-24 (platô de 103 destravado; T(130) medido)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: **decidir com o dono a Fase 3d** (parada em 2026-12-24).
-Pergunta: trazer `wip/fase-3d` para a `dev`, mantendo o `fresh` do `gate.py` como falha conhecida? (Recomendado: sim; na 3d há 103 gatinhos contra ~75 da 3c-4.)
-Depois: destravar o platô de 103. Provável, não medido: Concrete Huts pede 125k de science e o teto para em ~116k; `factoryStep` espera `!concreteOn`, então nunca há Factory/Fascism. Confirmar em um save do ano 900.
-Do NOT: mudar baselines; fazer merge na `main` com o gate falhando; comprar Liberty, Autocracy, Republic, Liberalism ou Communism.
+Goal: **baixar o T(130) atacando a demora de ferro e carvão** no final do jogo (BACKLOG item 1).
+Route: sonnet+quick (planner só se a 1ª correção falhar).
+Read first: `kittens-auto.js` (grep `fleetTarget`, `planSteel`, `planCrafts`, `coal`); `tools/harness/seeds.py` (grep `detail`).
+Do:
+1. Medir, só leitura, em 2 seeds: navios ao longo dos anos, ferro gasto em navios contra ferro pedido pelos Harbors, produção e uso de coal. Hipótese não medida: navios demais (~246) gastam o ferro (plates) dos Harbors.
+2. Corrigir o gargalo medido; `node tools/core/zeroprobe.js`.
+3. `bash tools/runner/run.sh k130x "python tools/harness/seeds.py --seeds 2 --years 800 --stop-when k130 --detail"`; depois 24 seeds e `python tools/harness/gate.py`.
+Done when: 0 mortes, 24/24 chegam a 130 antes do ano 800 e a média cai abaixo de 772.
+Do NOT: mudar baselines; sondas que mutam o jogo; merge na `main` com o gate falhando; comprar Liberty, Autocracy, Republic, Liberalism ou Communism.
+Ask me before: merge na `main`, mudar baselines, jogo real.
 
-## 3d: o que aconteceu
-- Parte guardada em `wip/fase-3d` (8c237aa; tentativas 4c4b18b e c2f46bc). Não aprovada; a `dev` segue na 3c-4.
-- 24 seeds, 900 anos (8c237aa): 0 mortes, 0 erros, **T(130) não atingido em 0/24** (platô 103-104). Electricity 367, industrialization 428, mechanization 657; Concrete Huts 0/24; sem Fascism.
-- Frota para 10 mansões: medida e descartada (piorou).
-- `gate.py`: `fresh` 24,75 -> 26,25 -> 28,0 (precisa >= 31) FAIL; `late` 61,0 ok.
+## After that
+- `gate.py` 100%: `fresh` 28,0 no ano 50 (precisa >= 31), falha aceita pelo dono (BACKLOG item 2).
+- Fase 4 (genoma) e Fase 5 (jogo real).
 
 ## Now
-- `kittens-auto.js` 0.16.0 (Fase 3c-4): 20 seeds até o ano 500, 75 gatinhos, 0 mortes, 0 erros. Não testada no jogo real.
-- Concrete Huts não foi alcançada do zero (cadeia provada só a partir de save).
-- Pior ciclo ~0,87 ms (meta de média 0,15 já estourada).
-- Runner em `tools/runner/` (uso no CLAUDE.md). `dev` tem commits não enviados ao GitHub.
+- `dev`: `kittens-auto.js` com a 3d e a correção do platô (Cargo Ships, teto de science, concrete, coal). `main` intacta.
+- T(130), 24 seeds, teto 800: 19/24 chegam, média 772,2 (754-796); 5 param em 128-129. 0 mortes, 0 erros, Concrete Huts 24/24. Script antigo: ~605,8.
+- `gate.py`: `fresh` 28,0 FAIL (conhecida), `late` 61,0 ok.
+- Pior ciclo 0,88 ms (meta de média 0,15 estourada). Não testada no jogo real.
+- Runner em `tools/runner/` (uso no CLAUDE.md).
 
 ## Gotchas
 - Política pede confirmação; no núcleo Node ela falha em silêncio (GAME_KNOWLEDGE, "Pegadinhas da API").
@@ -25,4 +30,4 @@ Do NOT: mudar baselines; fazer merge na `main` com o gate falhando; comprar Libe
 - Até 31/12 o jogo dá +10 de felicidade (Eldermass): não compare com medições de outras datas.
 
 ## Open questions
-- A pergunta do "Next step".
+- Nenhuma.
