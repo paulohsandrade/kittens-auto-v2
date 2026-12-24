@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-24 - C++/Rust/WASM descartado; ordem: `wake 200`, depois ticks lentos, depois Rodada 2.
 - 2026-12-24 - Busca da Fase 4: campeã com ganho em seeds novas e 0 mortes pode ir para os DEFAULTS e commit em `dev`, sem merge na `main`.
 - 2026-12-24 - Plano de velocidade aprovado; ciclo 40 na triagem (final sempre 20, 0 mortes); a régua `fresh` do `gate` só é ajustada ao promover a campeã da Fase 4 para `main`.
 - Fase 3b-4: meta é Navigation em 18/20 seeds até o ano 380 (0 mortes).
@@ -41,3 +42,4 @@
 - 2026-12-24 - Fase 3d não aprovada após 2 correções do `fresh`: trabalho guardado em `wip/fase-3d`, `dev` fica na 3c-4 (regra do dono: reverter e parar). Na branch, Fascism só é comprado se compensar.
 - 2026-12-24 - Dono: 3d entra na `dev` com o `fresh` do `gate.py` (28,0 no ano 50) como falha conhecida temporária; `main` intacta.
 - 2026-12-24 - Dono: próximo alvo é a demora de ferro e carvão, checando se o excesso de navios tira ferro dos Harbors.
+- 2026-12-24 - Dono: descartar a reescrita em C++/Rust/WASM. Próximos passos, nesta ordem: corrigir o `wake.js` e validar o `wake 200`; eliminar os ticks lentos por estoque baixo no `fastcore.js`; conectar os 4 parâmetros desligados e rodar a Rodada 2 (antes dela vinha a Rodada 2 direto).

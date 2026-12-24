@@ -1,21 +1,20 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-24 (rodada 1 da Fase 4 feita; faithShare 0,02)
+Updated: 2026-12-24 (perfil de velocidade feito; próximo é o wake 200)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: **acelerar a busca e depois rodar a Rodada 2** (decisão do dono, 2026-12-24; C++/Rust/WASM descartado).
+Goal: fazer o `wake 200` funcionar com o v2 e validá-lo para a triagem (BACKLOG item 1).
 Route: sonnet+quick (planner só se falhar 1 vez).
-Read first: `docs/PERF_PROFILE.md`.
-Do, nesta ordem:
-1. Corrigir o `tools/core/wake.js` para ler os preços da meta do v2 e validar `wake 200` em 4 variantes x 24 seeds.
-2. Eliminar os ticks lentos por estoque baixo de madeira/minério no `tools/core/fastcore.js`.
-3. Conectar os 4 parâmetros desligados (`growthW`, `cultureW`, `sideDelay`, `storageSlack`) e rodar a Rodada 2 de otimização.
-Done when: (1) 0 mortes e mesma ordem das variantes do ciclo 20; (2) saves idênticos no `same_game.py`; (3) campeã melhor que a atual em seeds novas (não 101-124), 24/24, 0 mortes.
-Do NOT: aceitar ganho só nas seeds da busca; mudar baselines; sondas que mutam o jogo; merge na `main` com o gate falhando.
+Read first: `docs/PERF_PROFILE.md`, `tools/core/wake.js`; grep "4 variantes" em `docs/EXPERIMENTS.md`; `tools/harness/speedprof_hook.js` (como o teste passou os preços).
+Do:
+1. Corrigir o `tools/core/wake.js` para ler os preços da meta do v2 (o script não muda).
+2. Rodar as 4 variantes x 24 seeds com `wake 200` e comparar a ordem com a do ciclo 20, pelo runner, 1 job por vez.
+Done when: 0 mortes e mesma ordem das variantes do ciclo 20.
+Do NOT: usar wake 1000 (reprovado); usar wake como resultado final (a final é ciclo 20); sondas que mutam o jogo; merge na `main` com o gate falhando.
 Ask me before: merge na `main`, mudar baselines, jogo real.
 
 ## After that
-- Meta da Rodada 2: T(130) de ~663 para menos de 605,8.
-- Promover a campeã (ajuste do `gate`) e Fase 5 (jogo real).
+- BACKLOG 2: ticks lentos por estoque baixo (saves idênticos no `same_game.py`).
+- BACKLOG 3: 4 parâmetros desligados + Rodada 2 (T(130) de ~663 para menos de 605,8).
 
 ## Now
 - `dev`: `kittens-auto.js` 0.18.1 (`faithShare` 0,02), sem push/merge (PR #16 aberto, gate falha).

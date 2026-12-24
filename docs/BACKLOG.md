@@ -1,10 +1,13 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. Fase 4 rodada 2: baixar T(130) de ~663 para menos de 605,8 (`race.py` sobre a nova base, testar `shipW`=2; depois `cmaes.py`) - medium - pronto quando: ganho confirmado em seeds novas, ciclo 20, 24/24 e 0 mortes.
-2. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 1; baselines só com ok do dono.
-3. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+1. Velocidade: `wake.js` lê os preços da meta do v2; validar `wake 200` em 4 variantes x 24 seeds - small - pronto quando: 0 mortes e mesma ordem do ciclo 20.
+2. Velocidade: eliminar os ticks lentos por estoque baixo de madeira/minério no `fastcore.js` - medium - pronto quando: saves idênticos no `same_game.py`.
+3. Fase 4 rodada 2: conectar `growthW`, `cultureW`, `sideDelay`, `storageSlack` e otimizar (testar `shipW`=2); baixar T(130) de ~663 para menos de 605,8 - medium - pronto quando: ganho em seeds novas, ciclo 20, 24/24, 0 mortes.
+4. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 3; baselines só com ok do dono.
+5. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
 - Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
 - Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
 - Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
