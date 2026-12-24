@@ -139,7 +139,7 @@ O titânio por troca cresce mais que proporcionalmente com os navios até 243. A
 
 ### Religião, líder e festivais
 - Priests recebem `faithShare`; upgrades de religião entram pela nota.
-- Líder após Civil Service, de preferência com o traço wise.
+- Líder após Civil Service, pela lista `leaderTraits` (engineer = "Artisan", scientist, merchant, wise). Civil Service não vira meta: só junta ciência quando nada mais pede.
 - Sem festivais e sem Stained Glass na run 1.
 
 ## 4. Empregos

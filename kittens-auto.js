@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.5.0';
+  const VERSION = '0.5.1';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -14,6 +14,7 @@
       foodReserve: 0.10, farmerMax: 0.50, jobDwell: 200, jobDeadband: 0.08, scienceFloor: 0.12, faithShare: 0.05,
       growthW: 1, prodW: 1, enablerW: 1, cultureW: 1, luxW: 1, noJobPrice: 1, minGain: 1.15, switchMargin: 0.15,
       sideDelay: 0.03, storageShare: 0.35, storageSlack: 1.05, shipW: 1, shipMax: 243, tradeReserve: 0.80,
+      leaderTraits: ['engineer', 'scientist', 'merchant', 'wise'],   // best first; engineer = "Artisan"
     },
   };
   function merge(base, over) {
@@ -449,18 +450,17 @@
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
   }
 
-  // Civil Service allows a leader; wise discounts religion prices, so take the best ranked wise kitten.
+  // Civil Service allows a leader: the earliest trait of params.leaderTraits, then the highest rank.
   function chooseLeader(game) {
-    const village = game.village, leader = village.leader;
-    if (!game.science.get('civil').researched || leader && leader.trait.name === 'wise') return null;
+    const village = game.village, leader = village.leader, list = settings.params.leaderTraits;
+    if (!game.science.get('civil').researched) return null;
     if (game.challenges.isActive('anarchy') || game.science.getPolicy('theocracy').researched) return null;
-    let best = null, wise = false;
+    const place = k => { const i = list.indexOf(k.trait.name); return i < 0 ? list.length : i; };
+    let best = leader;
     for (const k of village.sim.kittens) {
-      const w = k.trait.name === 'wise';
-      if (!best || w > wise || w === wise && (k.rank || 0) > (best.rank || 0)) { best = k; wise = w; }
+      if (!best || place(k) < place(best) || !leader && place(k) === place(best) && (k.rank || 0) > (best.rank || 0)) best = k;
     }
-    // without a wise kitten any leader will do, so keep the one there is
-    return best && (!leader || wise) ? best : null;
+    return best && best !== leader ? best : null;
   }
 
   function planJobs(game, food, actions, goal) {
