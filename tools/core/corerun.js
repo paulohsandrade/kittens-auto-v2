@@ -87,7 +87,17 @@ async function main() {
 
   const integ = a.engine === 'ref' ? null : require('./integrate').createIntegrator(game);
   const every = a['cycle-every'];
-  let cycleMs = 0, cycles = 0;
+  let cycleMs = 0, cycles = 0, recalcMs = 0, depth = 0, inCycle = false;
+  // the game's own recalculation (triggered by purchases) is timed apart from the script
+  for (const name of ['updateCaches', 'calculateAllEffects', 'upgrade', 'unlock', 'render']) {
+    const orig = game[name];
+    game[name] = function () {
+      if (!inCycle || depth) return orig.apply(this, arguments);
+      depth++;
+      const c = process.hrtime.bigint();
+      try { return orig.apply(this, arguments); } finally { depth--; recalcMs += Number(process.hrtime.bigint() - c) / 1e6; }
+    };
+  }
   const waker = ka && a.wake > 0 ? require('./wake').createWaker(game, ka, a.wake) : null;
   const start = Date.now();
   const prog = progress(a.seed, a.ticks);
@@ -98,7 +108,7 @@ async function main() {
     if (integ) integ.run(step); else for (let n = 0; n < step; n++) game.tick();
     i += step;
     done = i;
-    if (ka && i % every === 0 && (!waker || waker.wake(i))) { const c = process.hrtime.bigint(); ka.cycle(); cycleMs += Number(process.hrtime.bigint() - c) / 1e6; cycles++; if (waker) waker.done(); }
+    if (ka && i % every === 0 && (!waker || waker.wake(i))) { const c = process.hrtime.bigint(); inCycle = true; ka.cycle(); inCycle = false; cycleMs += Number(process.hrtime.bigint() - c) / 1e6; cycles++; if (waker) waker.done(); }
     if (i % 2000 < every) prog(i, game.calendar.year);
     if (stopAt && game.village.getKittens() >= stopAt) break;
   }
@@ -111,7 +121,7 @@ async function main() {
   if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); }
   Object.assign(out, {
     scriptVersion: ka ? ka.VERSION : null, startDeaths, errors: errors.slice(0, 5), log, eval: evald,
-    timing: { ticksMs, cycleMs: Math.round(cycleMs), totalMs: Date.now() - t0, ticksPerS: Math.round(done * 1000 / Math.max(1, ticksMs)) },
+    timing: { ticksMs, cycleMs: Math.round(cycleMs - recalcMs), recalcMs: Math.round(recalcMs),totalMs: Date.now() - t0, ticksPerS: Math.round(done * 1000 / Math.max(1, ticksMs)) },
     ticksRun: done,
   });
   if (waker) Object.assign(out, { wake: { max: a.wake, cycles, why: waker.why, deadKittens: game.deadKittens } });
