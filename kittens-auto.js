@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.0';
+  const VERSION = '0.10.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -57,7 +57,10 @@
   function log(text) { logLines.unshift(text); if (logLines.length > 200) logLines.pop(); }
   // the stretch from Writing to Theology: its storage, manuscripts and furs
   const inChain = game => game.science.get('writing').researched && !game.science.get('theology').researched;
-  // iron is only worth what the goal or a reachable pending tool still asks for
+  // the first temple, raised after theology
+  const templeWanted = game => game.science.get('theology').researched && game.bld.get('temple').unlocked
+    && !game.bld.get('temple').val && !game.challenges.isActive('atheism');
+  // iron is only worth what the goal, the temple's plates or a reachable pending tool still asks for
   function ironWanted(game, goal) {
     let wanted = goal ? priceOf(goal.prices, 'iron') : 0;
     for (const u of UPGRADES) {
@@ -68,6 +71,12 @@
     for (const name of inChain(game) ? HUNT_GEAR : []) {
       const up = game.workshop.get(name);
       if (up.unlocked && !up.researched && !overCap(game, up.prices).length) wanted = Math.max(wanted, priceOf(up.prices, 'iron'));
+    }
+    if (templeWanted(game)) {
+      const plates = priceOf(game.bld.getPrices('temple'), 'plate') - game.resPool.get('plate').value;
+      const units = Math.ceil(Math.max(0, plates) / (1 + game.getResCraftRatio('plate')));   // whole crafts
+      const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
+      wanted = Math.max(wanted, Math.min(game.resPool.get('iron').maxValue, units * each));
     }
     return wanted;
   }
@@ -270,9 +279,9 @@
     return best;
   }
 
-  // what theology's manuscripts still ask for, with `extra` craft ratio on top of today's
-  function manuscriptNeed(game, extra) {
-    const missing = priceOf(game.science.getPrices(game.science.get('theology')), 'manuscript') - game.resPool.get('manuscript').value;
+  // what `total` manuscripts (default: theology's) still ask for, with `extra` craft ratio on top of today's
+  function manuscriptNeed(game, extra, total = priceOf(game.science.getPrices(game.science.get('theology')), 'manuscript')) {
+    const missing = total - game.resPool.get('manuscript').value;
     const price = game.workshop.getCraftPrice(game.workshop.getCraft('manuscript'));
     const n = missing > 0 ? Math.ceil(missing / (1 + game.getResCraftRatio('manuscript') + extra)) : 0;
     const parchment = n * priceOf(price, 'parchment');
@@ -477,6 +486,7 @@
     planCrafts(game, goal, spent, actions);
     const gearScience = planGear(game, spent, need, actions);
     const fursWanted = planCulture(game, spent, need, actions);
+    planTemple(game, goal, spent, need, actions);
     planReligion(game, spent, actions);
     const trade = planTrade(game, goal, spent, need, actions);
     if (!trade.saving && huntNow(game, fursWanted, spent)) actions.push({ type: 'hunt' });
@@ -504,7 +514,10 @@
 
     // a smelter burns wood and minerals: it only runs while iron is short
     const smelter = bld.get('smelter');
-    const melt = ironWanted(game, goal) > res('iron').value;
+    // while the temple is short of gold, the smelter also runs for it
+    const goldShort = templeWanted(game) && game.workshop.get('goldOre').researched
+      && res('gold').value < priceOf(bld.getPrices('temple'), 'gold');
+    const melt = goldShort || ironWanted(game, goal) > res('iron').value;
     if (smelter.val && melt !== smelter.on > 0) actions.push({ type: 'smelter', on: melt });
     // smelters stall without a season of their input in stock
     const smelters = melt ? smelter.val : 0;
@@ -521,7 +534,26 @@
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
   }
 
-  // Faith and gold have no other use yet, so every religion upgrade is bought as soon as it can be paid
+  // Temple: slabs and plates from what the goal leaves over; its gold is held back from religion and trades.
+  function planTemple(game, goal, spent, need, actions) {
+    if (!templeWanted(game)) return;
+    const have = n => game.resPool.get(n).value - (spent[n] || 0);
+    const prices = game.bld.getPrices('temple');
+    if (affordable(game, prices, spent)) { actions.push({ type: 'build', name: 'temple' }); pay(prices, spent); return; }
+    for (const [name, raw] of [['slab', 'minerals'], ['plate', 'iron']]) {
+      const short = priceOf(prices, name) - have(name);
+      if (short <= 0) continue;
+      const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), raw);
+      const units = Math.ceil(short / (1 + game.getResCraftRatio(name)));
+      const keep = goal ? priceOf(goal.prices, raw) : 0;
+      if (raw in need) need[raw] = Math.max(need[raw], keep + units * each - have(raw));
+      const n = Math.min(units, Math.floor((have(raw) - keep) / each));
+      if (n > 0) { actions.push({ type: 'craft', name, n }); pay([{ name: raw, val: n * each }], spent); }
+    }
+    pay([{ name: 'gold', val: Math.max(0, Math.min(have('gold'), priceOf(prices, 'gold'))) }], spent);
+  }
+
+  // Every religion upgrade is bought as soon as it can be paid, with the gold the temple leaves
   // (not Stained Glass). Praise when faith is about to overflow and nothing under the cap is being saved for.
   function planReligion(game, spent, actions) {
     const religion = game.religion, faith = game.resPool.get('faith');
@@ -634,7 +666,9 @@
   function planCulture(game, spent, need, actions) {
     const res = n => game.resPool.get(n), have = n => res(n).value - (spent[n] || 0);
     const chain = inChain(game);
-    const scripts = chain && game.science.getPolicy('tradition').researched ? manuscriptNeed(game, 0) : null;
+    const temple = templeWanted(game);
+    const scripts = chain && game.science.getPolicy('tradition').researched ? manuscriptNeed(game, 0)
+      : temple ? manuscriptNeed(game, 0, priceOf(game.bld.getPrices('temple'), 'manuscript')) : null;
     const bld = game.bld.get('amphitheatre');
     // monarchy would eat the culture the manuscripts are made of
     const name = POLICIES.find(n => !game.science.getPolicy(n).researched && (!chain || n === 'tradition'));
@@ -676,7 +710,7 @@
     const n = Math.max(0, Math.min(wanted, Math.floor((have('furs') - FURS_KEPT) / furs)));
     if (n > 0) { actions.push({ type: 'craft', name: 'parchment', n }); pay([{ name: 'furs', val: n * furs }], spent); }
     // on the way to theology the whole need is named, so catpower is spent in big lots
-    return n < wanted ? (chain ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
+    return n < wanted ? (chain || temple ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
   }
 
   function planJobs(game, food, actions, goal) {

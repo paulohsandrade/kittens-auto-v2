@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-23 - Comprar Gold Ore e ligar a fundição por ouro para o 1º templo (est. ~2,5k madeira + 5k minerais) - exceção só para o templo; fora dele, fundição por ouro continua sem valer.
 - Arquitetura do v2 e 20 parâmetros iniciais aprovados (`docs/ARCHITECTURE.md`).
 - ≤ 0,15 ms é a média por ciclo do script; o recálculo do jogo nas compras é medido à parte.
 - Descontar o bônus dos compendiums no teto de science (Fases 2 e 3).
