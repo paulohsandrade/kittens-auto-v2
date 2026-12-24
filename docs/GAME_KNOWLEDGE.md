@@ -187,13 +187,13 @@ Medidos com uma automação anterior. São pistas, não leis.
 ### Controllers e ações do jogo
 Agir como um jogador, pelos mesmos caminhos da interface:
 - `classes.ui.btn.BuildingBtnModernController` / `StagingBldBtnController` (prédios e estágios)
-- `classes.ui.btn.TechButtonController`, `UpgradeButtonController`, `classes.ui.PolicyBtnController`
+- `com.nuclearunicorn.game.ui.TechButtonController` e `UpgradeButtonController` (mesmo caminho); `classes.ui.PolicyBtnController`
 - `com.nuclearunicorn.game.ui.ReligionBtnController`
 - `game.workshop.craft(nome, unidades)`, `game.village.assignJob/unassignJob/makeLeader`, `game.religion.praise()`, `game.calendar.observeHandler()`
 - O núcleo Node sem navegador só tem o que o harness simula: um acesso não portado lança erro (de propósito).
 
 ### Pegadinhas da API
-- **Política pede confirmação:** sem `game.opts.noConfirm`, o controller abre uma janela e devolve `require-confirmation` sem comprar. O caminho da fila do jogo pula isso passando `{ boughtByQueue: true }` como evento. Resolver e testar no navegador antes de depender do Fascism.
+- **Política pede confirmação:** sem `game.opts.noConfirm`, o controller abre uma janela e devolve `require-confirmation` sem comprar. No núcleo Node essa janela é uma função vazia: a política nunca é comprada e não aparece erro. O caminho da fila do jogo pula isso passando `{ boughtByQueue: true }` como evento. Resolver e testar no navegador antes de depender do Fascism.
 - `village.getEffectLeader(traço, objeto)` **altera o objeto passado** (scientist, wise): nunca passe dados do jogo.
 - `bld.getPrices` e `science.getPrices` criam listas novas (seguras, mas a de tecnologia é lenta: guarde em cache).
 - `game.getEffect` e `game.getResourcePerTick(res, true)` são leituras em cache, baratas; o cache atrasa até 5 ticks.

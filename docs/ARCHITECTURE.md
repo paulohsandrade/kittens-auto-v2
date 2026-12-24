@@ -1,6 +1,6 @@
 # Arquitetura do `kittens-auto.js` v2
 
-**Estado (2026-12-23): proposta, ainda sem o "aprovado" do dono. Nenhum código escrito.** Não implemente a v1 antes da aprovação.
+**Estado: APROVADA pelo dono em 2026-12-23** (desenho, 20 parâmetros iniciais e regra do tempo por ciclo). Nenhum código escrito ainda; próxima etapa: Fase 1 (seção 8).
 Fatos do jogo: `docs/GAME_KNOWLEDGE.md`. Os pontos marcados *(estimativa)* não foram medidos.
 
 ## Resumo
@@ -14,7 +14,7 @@ Fatos do jogo: `docs/GAME_KNOWLEDGE.md`. Os pontos marcados *(estimativa)* não 
 ## Requisitos (do dono)
 - Zero sondas que mudam o jogo. Só leitura; agir só na decisão real.
 - 0 mortes. Qualquer morte reprova a mudança.
-- Menos de 0,15 ms por ciclo, para rodar centenas ou milhares de partidas por hora com `--core`.
+- No máximo 0,15 ms por ciclo **em média**, contando só o script (seção 7), para rodar centenas ou milhares de partidas por hora com `--core`.
 - Exatamente o mesmo arquivo no Tampermonkey e no núcleo Node.
 
 ## Fluxo de um ciclo
@@ -133,6 +133,7 @@ O titânio por troca cresce mais que proporcionalmente com os navios até 243. A
 - Só entram se o preço da meta (× `storageSlack`) não cabe no teto.
 - Escolhe a combinação mais barata que faz a meta caber, e só a quantidade exata.
 - O custo é somado à meta. Se passar de `storageShare` do custo dela, a meta perde a vez.
+- **Lembrete do dono (Fases 2 e 3): descontar o bônus dos compendiums no teto de science.** O teto do jogo já inclui `min(10 × compendiums, limite dos prédios)`, e gastar compendiums (tecnologia, blueprint) derruba esse teto. Ao checar se a meta cabe, contar só os compendiums que ainda estarão guardados quando a science for paga; nunca somar o bônus duas vezes.
 - Não fabricar "reforços" (compendium, manuscript, navio) só para subir teto.
 - Exceção de comida: barn pode entrar quando é o teto de catnip que impede o inverno seguro.
 
@@ -205,7 +206,7 @@ Medido no núcleo Node, 2026-12-23, saves dos anos 100, 300 e 600:
 | `game.updateCaches()` completo | 230–254 µs |
 
 - As leituras e contas básicas somam 10–20 µs. A média de 0,15 ms parece viável *(estimativa)*.
-- Cada compra obriga o jogo a recalcular os efeitos (~0,25 ms). Proposta: 0,15 ms é a **média por ciclo do script**, com o custo do jogo informado à parte. **Falta o dono confirmar.**
+- Cada compra obriga o jogo a recalcular os efeitos (~0,25 ms). **Regra aprovada: ≤ 0,15 ms é a média por ciclo do script; o recálculo do jogo nas compras é medido e informado à parte.** Medir na ferramenta (`corerun.js`), não no script: hoje `timing.cycleMs` soma os dois.
 - Motor do jogo com script vazio: 159 mil ticks/s com 46 gatinhos, 117 mil com 73, 104 mil com 117.
 - Partida de 600 anos ≈ 2,4 milhões de ticks ≈ 120 mil ciclos: ~20 s de motor + até 18 s de script *(estimativa)*. Dá algumas centenas de partidas por hora em paralelo. Milhares só descartando cedo as variantes ruins.
 
@@ -215,10 +216,10 @@ Regras de código: vetores reaproveitados, sem criar objetos no caminho quente; 
 
 | Fase | Entrega | Só avança se |
 |---|---|---|
-| 0 | Documentos; dono aprova | aprovação explícita |
+| 0 | Documentos; dono aprova | **feito em 2026-12-23** |
 | 1 | Leitura, comida, início de jogo; teste "zero sondas" | 0 mortes até o ano 50 em 20 seeds |
-| 2 | Preços, metas, empregos, armazéns | 0 mortes; `gate.py` passa |
-| 3 | Trocas, navios, religião, cadeia do Fascism | 0 mortes; T(130) medido em 24 seeds |
+| 2 | Preços, metas, empregos, armazéns (com o desconto dos compendiums) | 0 mortes; `gate.py` passa |
+| 3 | Trocas, navios, religião, cadeia do Fascism (rever o desconto dos compendiums nas blueprints) | 0 mortes; T(130) medido em 24 seeds |
 | 4 | Genoma ligado a `tune.py`, `cmaes.py`, `race.py` | ganho confirmado em seeds novas |
 | 5 | Jogo real no navegador; `loader.user.js` apontando para o v2 | dono autoriza |
 
@@ -233,6 +234,7 @@ Referência a bater: T(130) ≈ 606 anos (desvio 42,5). O ruído entre seeds é 
 - **`calcResourcePerTick(res, estação)` para prever o inverno:** ignora a estação pedida.
 - **Ciclo de 100 ticks ou só por evento:** mais rápido no simulador, pior ou diferente no jogo real.
 
-## 10. Decisões pendentes do dono
-1. Aprovar esta arquitetura.
-2. Aceitar que 0,15 ms seja média por ciclo do script, sem o recálculo do jogo nas compras.
+## 10. Decisões do dono (2026-12-23)
+1. Arquitetura e genoma inicial de 20 parâmetros: aprovados.
+2. ≤ 0,15 ms como média por ciclo do script, com o recálculo do jogo medido à parte: aprovado.
+3. Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
