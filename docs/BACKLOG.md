@@ -1,13 +1,13 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
-1. Fase 3b-3: Astronomy - medium - pronto quando: 0 mortes, Astronomy em 18/20 até um ano fixado após a 1ª medição.
-2. Fase 3b-4: Navigation (observatórios para o teto) - medium - pronto quando: 0 mortes, Navigation em 18/20 até um ano fixado após a 1ª medição.
+1. Fase 3b-4: Navigation (observatórios para o teto) - medium - pronto quando: 0 mortes, Navigation em 18/20 até um ano fixado após a 1ª medição.
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-3. Fase 3c: navios, Zebras e titânio (lotes de Ship, tradeReserve, Concrete Huts) - medium - pronto quando: 0 mortes; Zebras e titânio em todas; Concrete Huts em 18/20; goldOre e 1+ troca em 18/20 (vindo da 3a); `late` do gate.py melhora.
-4. Fase 3d: Monarchy, 1ª Factory, Fascism e medir T(130) - big - pronto quando: 0 mortes, nenhuma política proibida, gate.py passa, T(130) em 24 seeds contra ~606.
-5. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
-6. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+2. Fase 3c: navios, Zebras e titânio (lotes de Ship, tradeReserve, Concrete Huts) - medium - pronto quando: 0 mortes; Zebras e titânio em todas; Concrete Huts em 18/20; goldOre e 1+ troca em 18/20 (vindo da 3a); `late` do gate.py melhora.
+3. Fase 3d: Monarchy, 1ª Factory, Fascism e medir T(130) - big - pronto quando: 0 mortes, nenhuma política proibida, gate.py passa, T(130) em 24 seeds contra ~606.
+4. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
+5. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Fase 3b-3: Astronomy (2026-12-23): 20 seeds até o ano 200, 0 mortes, 0 erros, Astronomy em 20/20 (anos 153 a 157; meta: 18/20 até o ano 160), 45 gatinhos.
 - Fase 3b-2: 1º templo e gasto de religião (2026-12-23): 20 seeds até o ano 150, 0 mortes, 0 erros, templo e theology em 20/20 (ano mediano 99), 42 gatinhos; gate reprova `fresh` e `late` como antes (esperado).
 - Fase 3b-1: theology e priests (2026-12-23): 20 seeds até o ano 150, 0 mortes, 0 erros, theology e priest em 20/20 (ano mediano 99), 42 gatinhos; ano 50 caiu para 24,9 (aceito pelo dono).
 - Fase 3a: ferro e primeiras trocas (2026-12-23): fundição só ligada enquanto falta ferro; 20 seeds até o ano 50, 0 mortes, 0 erros, 34,3 gatinhos; gate só reprova `late` (55). Requisito de Gold Ore e trocas passou para a 3c por decisão do dono.
