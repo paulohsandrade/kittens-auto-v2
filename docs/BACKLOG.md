@@ -1,5 +1,5 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
-1. Fase 2c-3: políticas (inclui a confirmação da compra) - medium - política comprada no simulador e no navegador.
+1. Fase 2c-3: políticas (inclui a confirmação da compra) - medium - política comprada no simulador e no navegador. Rascunho no ramo `wip/politicas` (2026-12-23): Writing é pesquisado, mas peles nunca chegam a 175 (1 pergaminho); falta juntar catpower e caçar em lote. Sem isso a média cai 36,0 -> 34,6 sem ganho.
 2. Fase 2c-4: priests e upgrades de religião - small - `gate.py` passa com 0 mortes.
 3. Fase 3: trocas, navios, religião e cadeia do Fascism - big - medir T(130) em 24 seeds contra ~606.
 4. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
