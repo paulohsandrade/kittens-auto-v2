@@ -3,6 +3,7 @@
 1. `gate.py` 100%: `fresh` 28,0 no ano 50 (precisa >= 31) - medium - pronto quando: gate passa; só então merge na `main`.
 2. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
 3. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+4. Velocidade antes da Fase 4: plano em `docs/plans/velocidade-fase4.md` - small - espera o ok do dono.
 
 ## Done
 - Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
