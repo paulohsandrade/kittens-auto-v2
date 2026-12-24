@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.12.0';
+  const VERSION = '0.13.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -48,6 +48,7 @@
   // improvements graded by the time they save; `food` ones also unblock the housing gate
   const UPGRADES = [
     { name: 'pasture', food: true }, { name: 'aqueduct', food: true }, { name: 'academy' },
+    { name: 'mine' }, { name: 'lumberMill' },
     { name: 'mineralHoes', food: true, tool: true }, { name: 'ironHoes', food: true, tool: true },
     { name: 'mineralAxes', tool: true }, { name: 'ironAxes', tool: true },
     { name: 'bolas', tool: true, hunt: true },
@@ -342,7 +343,23 @@
     const light = options.filter(o => !o.heavy);
     const plain = (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
     const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse');
-    return chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+    const chosen = chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+    // one more smelter when smelting iron is what holds the goal back
+    if (ironLate(game, food, chosen)) {
+      const prices = bld.getPrices('smelter');
+      if (!overCap(game, prices).length) return { name: 'smelter', prices, key: chosen.key };
+    }
+    return chosen;
+  }
+
+  // does the missing iron take longer to smelt than the village takes to work for the whole goal?
+  function ironLate(game, food, goal) {
+    const smelter = game.bld.get('smelter');
+    if (!goal || !smelter.val || !food.kittens) return false;
+    const short = ironWanted(game, goal) - game.resPool.get('iron').value;
+    if (short <= 0) return false;
+    const each = game.bld.getBuildingExt('smelter').meta.effects.ironPerTickAutoprod || 0.02;
+    return short / (smelter.val * each) > labour(game, goal.prices) / workers(food, game.bld.get('field').val, food.kittens);
   }
 
   // ------------------------------------------------------------------ time left to 130
@@ -376,21 +393,23 @@
     return n * (1 - share);
   }
 
-  function timeLeft(list, f, fields, woodScale) {
+  function timeLeft(list, f, fields, woodScale, mineralScale) {
     let t = 0;
-    for (const [pop, wood, minerals] of list) t += (wood * woodScale + minerals) / workers(f, fields, Math.max(pop, 1));
+    for (const [pop, wood, minerals] of list) t += (wood * woodScale + minerals * mineralScale) / workers(f, fields, Math.max(pop, 1));
     return t;
   }
 
   // the food numbers and price scales as they would be with one more of this upgrade
   function effectOf(game, f, name) {
-    const E = n => game.getEffect(n), with_ = { food: Object.assign({}, f), wood: 1, science: 1 };
+    const E = n => game.getEffect(n), with_ = { food: Object.assign({}, f), wood: 1, minerals: 1, science: 1 };
     const meta = UPGRADES.find(u => u.name === name).tool ? game.workshop.get(name) : metaOf(game, name);
     const e = meta.effects;
     if (e.catnipDemandRatio) with_.food.perKitten *= (1 + E('catnipDemandRatio') + e.catnipDemandRatio) / (1 + E('catnipDemandRatio'));
     if (e.catnipRatio) with_.food.mult *= (1 + E('catnipRatio') + e.catnipRatio) / (1 + E('catnipRatio'));
     if (e.catnipJobRatio) with_.food.jobRatio += e.catnipJobRatio;
-    if (e.woodJobRatio) with_.wood = (1 + E('woodJobRatio')) / (1 + E('woodJobRatio') + e.woodJobRatio);
+    if (e.woodRatio) with_.wood *= (1 + E('woodRatio')) / (1 + E('woodRatio') + e.woodRatio);
+    if (e.mineralsRatio) with_.minerals *= (1 + E('mineralsRatio')) / (1 + E('mineralsRatio') + e.mineralsRatio);
+    if (e.woodJobRatio) with_.wood *= (1 + E('woodJobRatio')) / (1 + E('woodJobRatio') + e.woodJobRatio);
     if (e.scienceRatio) with_.science = (1 + E('scienceRatio')) / (1 + E('scienceRatio') + e.scienceRatio);
     return with_;
   }
@@ -402,6 +421,7 @@
     let list = null, base = 0, science = 0, now_ = 0;
     for (const u of UPGRADES) {
       let prices;
+      if (u.name === 'mine' && !game.bld.get('mine').val) continue;   // the first one is part of the opening
       if (u.tool) {
         const up = game.workshop.get(u.name);
         if (!up.unlocked || up.researched || !game.bld.get('workshop').val) continue;
@@ -419,7 +439,7 @@
       if (!store) continue;
       if (!list) {
         list = houses(game);
-        base = timeLeft(list, food, fields, 1);
+        base = timeLeft(list, food, fields, 1, 1);
         now_ = workers(food, fields, food.kittens);
         science = nextScience * (game.village.getJob('scholar').unlocked ? unitLabour(game, 'science') : 0);
       }
@@ -427,7 +447,7 @@
       // hunting gear is worth the extra output the village gets out of its hunters
       const better = u.hunt ? base * (1 - luxury(game, food, 0).gain / luxury(game, food, game.workshop.get(u.name).effects.hunterRatio).gain) : 0;
       // science is not part of a house: its saving is what the pending research would cost less
-      const saved = better + base - timeLeft(list, e.food, fields, e.wood) + science * (1 - e.science) / now_;
+      const saved = better + base - timeLeft(list, e.food, fields, e.wood, e.minerals) + science * (1 - e.science) / now_;
       const price = labour(game, prices);
       if (saved <= 0 || store.cost > p.storageShare * price) continue;
       const score = saved * (u.hunt ? p.luxW : u.food ? p.enablerW : p.prodW) / ((price + store.cost + 1) / now_);
