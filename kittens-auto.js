@@ -835,7 +835,10 @@
       need[r] = need[r] > 0 ? need[r] + keep : Math.max(0, keep - res(r).value);
     }
     // what cannot be stored yet must not pull scholars
-    const techBill = DEEP_TECHS.includes(nextTech) ? Math.min(techPrice, scienceCap(game, science.getPrices(science.get(nextTech)))) : nextTech ? techPrice : 0;
+    // before theology, a tech over the science cap is no reason to fill the cap
+    const cap = nextTech ? scienceCap(game, science.getPrices(science.get(nextTech))) : 0;
+    const waits = DEEP_TECHS.includes(nextTech) && techPrice > cap && !science.get('theology').researched;
+    const techBill = waits ? 0 : DEEP_TECHS.includes(nextTech) ? Math.min(techPrice, cap) : nextTech ? techPrice : 0;
     const bill = Math.max(techBill, goal ? priceOf(goal.prices, 'science') : 0, trade.science, gearScience) || civilPrice;
     planJobs(game, food, actions, { science: bill, need, furs: fursWanted, paper: paperLots(game) > 0 });
     const kitten = chooseLeader(game);
