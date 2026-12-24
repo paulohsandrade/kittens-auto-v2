@@ -1,8 +1,9 @@
 # CHANGELOG (finished work, newest first; one line per change)
 ## Summary (max 12 lines: what the project can do now)
-- No simulador, chega a theology (~ano 99), 1º templo e 42 gatinhos (ano 150) com 0 mortes; 24,9 no ano 50; ainda não testado no jogo real.
+- No simulador, chega a theology (~ano 99), 1º templo e Astronomy (~ano 155), 45 gatinhos (ano 200), com 0 mortes; 24,9 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-23 v2 Fase 3b-3 (Astronomy depois do templo; bibliotecas e academias para o teto; script 0.11.0): 20 seeds até ano 200 = Astronomy 20/20 (ano 153/155/157), 45 gatinhos, 0 mortes, 0 erros, 0,43 ms/ciclo no pior (20 em paralelo), zeroprobe OK; gate reprova `fresh` 24,25 e `late` 55, sem mudança (90c4cd0).
 - 2026-12-23 v2 Fase 3b-2 (1º templo depois de theology; ouro reservado antes de religião e trocas; script 0.10.0): 20 seeds até ano 150 = templo 20/20, theology mediana 99, 42 gatinhos, 0 mortes, 0 erros, 0,42 ms/ciclo no pior (20 em paralelo), zeroprobe OK; gate reprova `fresh` 24,25 e `late` 55, sem mudança (626389f).
 <!-- - YYYY-MM-DD - <what changed, in plain words> (PR/commit) -->
 - 2026-12-23 v2 Fase 3b-1 (philosophy, theology, manuscripts, melhorias de caça, academias para o teto; script 0.9.0): 20 seeds até ano 150 = theology e 1+ priest em 20/20 (ano 93/99/103), 0 mortes, 0 erros, 42,0 gatinhos; ano 50 = 0 mortes, 24,9; `gate.py` reprova `fresh` (24,25 vs 32,5) e `late` (55 vs 62,5), aceito pelo dono (a4d53c8).
