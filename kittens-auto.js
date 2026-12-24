@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.5.1';
+  const VERSION = '0.6.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -32,7 +32,9 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering', 'civil'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering', 'civil', 'writing'];
+  const POLICIES = ['tradition', 'monarchy'];   // the fixed path to fascism; both are paid in culture
+  const FURS_KEPT = 20;      // parchment is made one hunt at a time; this much stays as a luxury
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
@@ -152,7 +154,7 @@
   // `gain` is village output with that choice against no hunters at all.
   function luxury(game, f, extraRatio) {
     const n = f.kittens, job = game.village.getJob('hunter');
-    const none = { hunters: 0, gain: 1 };
+    const none = { hunters: 0, gain: 1, floor: 0 };
     if (n <= 5 || !job.unlocked) return none;
     const E = x => game.getEffect(x), res = x => game.resPool.get(x);
     const bonus = (10 + E('luxuryHappinessBonus') + E('consumableLuxuryHappiness')) / 100;
@@ -168,14 +170,12 @@
       const k = Math.min(n, Math.ceil(need));
       const h = h0 + settings.params.luxW * bonus * (Math.min(1, k / needFurs) + Math.min(1, k / needIvory));
       const gain = (n - k) * eff(h) / (n * eff(h0));
-      if (gain > best.gain) best = { hunters: k, gain };
+      if (gain > best.gain) best = { hunters: k, gain, floor: 0 };
     }
-    // no unicorn yet: keep as many hunters as a permanent +10 pays for until one shows up
-    if (res('unicorns').value <= 0) {
-      const k = Math.ceil(settings.params.luxW * n * bonus / (eff(h0) + bonus));
-      if (k > best.hunters) best = { hunters: k, gain: best.gain };
-    }
-    return best;
+    // as many hunters as a permanent +10 pays for: kept until a unicorn shows up, and while furs are wanted
+    const floor = Math.ceil(settings.params.luxW * n * bonus / (eff(h0) + bonus));
+    if (res('unicorns').value <= 0 && floor > best.hunters) best = { hunters: floor, gain: best.gain };
+    return Object.assign({}, best, { floor });
   }
 
   // ------------------------------------------------------------------ planning (reads only)
@@ -420,7 +420,8 @@
       actions.push({ type: goal.type || 'build', name: goal.name }); pay(goal.prices, spent);
     }
     planCrafts(game, goal, spent, actions);
-    if (res('manpower').value >= 100 - game.getEffect('huntCatpowerDiscount')) actions.push({ type: 'hunt' });
+    const fursWanted = planCulture(game, spent, need, actions);
+    if (huntNow(game, fursWanted)) actions.push({ type: 'hunt' });
     // the first hut only shows up once there is some wood
     if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
     const woodTarget = need.wood > 0 ? Math.min(res('wood').maxValue, res('wood').value + need.wood) : 0;
@@ -444,7 +445,7 @@
     }
 
     const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0) || civilPrice;
-    planJobs(game, food, actions, { science: bill, need });
+    planJobs(game, food, actions, { science: bill, need, furs: fursWanted });
     const kitten = chooseLeader(game);
     if (kitten) actions.push({ type: 'leader', kitten });
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
@@ -463,6 +464,41 @@
     return best && best !== leader ? best : null;
   }
 
+  // Hunt as soon as one squad can go. While parchment waits for furs, the catpower is kept and spent
+  // in one lot, so the furs reach the price before the kittens wear them out.
+  function huntNow(game, fursWanted) {
+    const catpower = game.resPool.get('manpower'), price = 100 - game.getEffect('huntCatpowerDiscount');
+    if (catpower.value < price) return false;
+    if (!fursWanted || catpower.value >= 0.95 * catpower.maxValue) return true;
+    const haul = Math.floor(catpower.value / price) * (40 + 32.5 * game.getEffect('hunterRatio'));
+    return game.resPool.get('furs').value + haul >= fursWanted;
+  }
+
+  // Culture for the policy path: buy the next one, and until it fits the culture cap put up amphitheatres
+  // whenever it can be paid (the goal is bought first). Returns the furs still missing for the next parchment, if any.
+  function planCulture(game, spent, need, actions) {
+    const res = n => game.resPool.get(n);
+    const name = POLICIES.find(n => !game.science.getPolicy(n).researched);
+    if (!name) return;
+    const policy = game.science.getPolicy(name);
+    if (!policy.unlocked || policy.blocked) return;
+    if (affordable(game, policy.prices, spent)) { actions.push({ type: 'policy', name }); pay(policy.prices, spent); return; }
+    const bld = game.bld.get('amphitheatre');
+    if (!bld.unlocked || bld.val && priceOf(policy.prices, 'culture') <= res('culture').maxValue) return;
+    const prices = game.bld.getPrices('amphitheatre');
+    const short = priceOf(prices, 'parchment') - res('parchment').value;
+    if (short > 0 && game.workshop.getCraft('parchment').unlocked && game.bld.get('workshop').val) {
+      const wanted = Math.ceil(short / (1 + game.getResCraftRatio('parchment')));
+      const furs = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('parchment')), 'furs');
+      const n = Math.min(wanted, Math.floor((res('furs').value - FURS_KEPT) / furs));
+      if (n > 0) actions.push({ type: 'craft', name: 'parchment', n });
+      return n < wanted ? furs + FURS_KEPT : 0;
+    }
+    // the rest of the price is mined and cut even if the goal does not ask for it
+    for (const r in need) need[r] = Math.max(need[r], priceOf(prices, r) - (res(r).value - (spent[r] || 0)));
+    if (affordable(game, prices, spent)) { actions.push({ type: 'build', name: 'amphitheatre' }); pay(prices, spent); }
+  }
+
   function planJobs(game, food, actions, goal) {
     const village = game.village, n = food.kittens;
     if (!n) return;
@@ -470,7 +506,8 @@
     const res = name => game.resPool.get(name);
     const names = ['farmer', 'woodcutter', 'miner', 'scholar', 'hunter'];
     const have = names.map(x => job(x).value);
-    const farmers = food.farmers, hunters = Math.min(luxury(game, food, 0).hunters, n - farmers), rest = n - farmers - hunters;
+    const lux = luxury(game, food, 0), farmers = food.farmers;
+    const hunters = Math.min(goal.furs ? Math.max(lux.hunters, lux.floor) : lux.hunters, n - farmers), rest = n - farmers - hunters;
 
     // hands in proportion to missing amount x labour price, so everything is ready at about the same time
     const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.science ? goal.science - res('science').value : 0 };
@@ -554,6 +591,12 @@
       const controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(game);
       const model = controller.fetchModel({ id: a.name });
       if (controller.buyItem(model, {}).itemBought) log('upgrade ' + a.name);
+    },
+    policy(game, a) {
+      const controller = new classes.ui.PolicyBtnController(game);
+      const model = controller.fetchModel({ id: a.name });
+      // boughtByQueue skips the "are you sure?" window, as the game's own queue does
+      if (controller.buyItem(model, { boughtByQueue: true }).itemBought) log('policy ' + a.name);
     },
     leader(game, a) { game.village.makeLeader(a.kitten); log('leader ' + a.kitten.trait.name); },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
