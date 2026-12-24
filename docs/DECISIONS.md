@@ -17,6 +17,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-24 - Retomada de save no V3 (decidido pelo planner/Opus, execução autônoma): modo de retomada só se o jogo já tem moradia; um lugar na janela por construção, faixa de moradia segura, resgate de armazém/ciência; sem replanejar. Gate: load/deaths/stall nunca relaxam; se late/fresh (números do script antigo) falharem, reportar e não mexer em `baselines.json` (decisão é do dono).
 - 2026-12-23 - 3c-4: harbor entra como armazém; fundição por ouro liberada após navigation quando falta blueprint ou titânio; blueprints por troca; Concrete Huts só entra se o ganho de tempo compensar (do zero não é comprado até o ano 800; comprado no ano 613 a partir de um save antigo y600).
 - 2026-12-23 - 3c-3: cadeia fixa até Ironwood Huts depois de astronomy e antes de navigation; stoneBarns e reinforcedBarns entram porque sem eles 15k wood e 3k iron não cabem; sem parâmetro novo.
 - 2026-12-23 - Toda corrida de medição (seeds.py/corerun.js) usa `--stop-when <critério>` e encerra ao atingir o marco da fase; `--years` é só o teto de segurança. Vale para todas as próximas sessões (dono). Mortes após o marco: medir também uma rodada curta sem parada.

@@ -1,0 +1,14 @@
+[
+ {
+  "round": 1,
+  "minutes": 45,
+  "window": 25,
+  "eldermass": 1,
+  "gained": true,
+  "previous": 441.3,
+  "champion": "1923de4b04",
+  "mean": 408.9,
+  "model": 384.7,
+  "deaths": 0
+ }
+]

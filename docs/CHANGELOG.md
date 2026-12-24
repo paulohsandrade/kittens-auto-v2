@@ -3,6 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-24 v2 Fase 2 aprovada na rodada 1 (busca SA 45 min, 449k partidas; `docs/prototipo-plano-rapido/fase2/`): campeão 1923de chega a 130 no ano 408,9 (11 seeds 201-211, 0 mortes); best1 441,3 nas mesmas seeds; meta <= 420.
 - 2026-12-24 v2 Fase 1 APROVADA (`tools/harness/fase1.py`, seeds 1,101,102): sim.h corrigido (clearCutting/stripMining x1,3 e -2 felicidade; zebras falham 30% das trocas; ouro/cultura/fé com bônus de política/solar; catpower sem +900); modelo/real best1 453,0/453,4, mid1 599,1/597,5, mid2 544,4/529,7, mid3 483,5/485,5 (até 2,8%); mesma ordem, 0 mortes.
 - 2026-12-24 v2 Fase 1 parcial (`tools/harness/fase1.py`, seeds 1,101,102, janela 25): ano modelo/real best1 423/453 (-6,7%), mid1 588/598 (-1,5%), mid2 505/530 (-4,6%), mid3 435/486 (-10,4%); lista da V2 não chega a 130 até 900; mesma ordem nos 5, 0 mortes. Corrigidas 2 travas do `follow.js` (f591620).
 - 2026-12-24 v2 Fase 0 do caminho rápido APROVADA (`tools/harness/fase0.py`, seeds 101-112, teto 800, janela 25, mesmo dia, bônus Eldermass nos dois lados): 130 gatinhos no ano médio 444,1 (436-466) vs V2 0.18.1 667,0 (648-697), ganho +222,9, 12/12 nos dois, 0 mortes, 0 erros, 694 s no runner; só no núcleo Node (588e720).
