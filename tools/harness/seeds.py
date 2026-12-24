@@ -10,7 +10,8 @@ CYCLE = 20  # ticks between script cycles
 
 
 def run(seed, ticks):
-    cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core']
+    cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
+           '--eval', 'game.village.leader && game.village.leader.trait.name']
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'seed': seed, 'crash': p.stderr[-300:]}
@@ -32,7 +33,7 @@ def main():
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader {o['eval']}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (ticks / CYCLE) for o in ok)

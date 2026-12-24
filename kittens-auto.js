@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.4.0';
+  const VERSION = '0.5.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -31,7 +31,7 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering', 'civil'];
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
@@ -402,13 +402,15 @@
       actions.push({ type: 'gather', n: MAX_CLICKS });
     }
 
-    let nextTech = null, techPrice = 0;
+    let nextTech = null, techPrice = 0, civilPrice = 0;
     for (const name of TECHS) {
       const t = science.get(name);
       if (!t.unlocked || t.researched) continue;
       const prices = science.getPrices(t);
       if (affordable(game, prices, spent)) { actions.push({ type: 'tech', name }); pay(prices, spent); continue; }
-      if (!nextTech) { nextTech = name; techPrice = priceOf(prices, 'science'); }
+      // civil only buys a leader: saved for when nothing else wants science, never a storage goal
+      if (name === 'civil') civilPrice = priceOf(prices, 'science');
+      else if (!nextTech) { nextTech = name; techPrice = priceOf(prices, 'science'); }
     }
 
     const goal = chooseGoal(game, food, nextTech, techPrice);
@@ -440,9 +442,25 @@
       for (let i = 0; i < count; i++) actions.push({ type: 'build', name: 'field' });
     }
 
-    const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0);
+    const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0) || civilPrice;
     planJobs(game, food, actions, { science: bill, need });
+    const kitten = chooseLeader(game);
+    if (kitten) actions.push({ type: 'leader', kitten });
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
+  }
+
+  // Civil Service allows a leader; wise discounts religion prices, so take the best ranked wise kitten.
+  function chooseLeader(game) {
+    const village = game.village, leader = village.leader;
+    if (!game.science.get('civil').researched || leader && leader.trait.name === 'wise') return null;
+    if (game.challenges.isActive('anarchy') || game.science.getPolicy('theocracy').researched) return null;
+    let best = null, wise = false;
+    for (const k of village.sim.kittens) {
+      const w = k.trait.name === 'wise';
+      if (!best || w > wise || w === wise && (k.rank || 0) > (best.rank || 0)) { best = k; wise = w; }
+    }
+    // without a wise kitten any leader will do, so keep the one there is
+    return best && (!leader || wise) ? best : null;
   }
 
   function planJobs(game, food, actions, goal) {
@@ -537,6 +555,7 @@
       const model = controller.fetchModel({ id: a.name });
       if (controller.buyItem(model, {}).itemBought) log('upgrade ' + a.name);
     },
+    leader(game, a) { game.village.makeLeader(a.kitten); log('leader ' + a.kitten.trait.name); },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
     hunt(game) { game.village.huntAll(); },
     jobs(game, a) {
