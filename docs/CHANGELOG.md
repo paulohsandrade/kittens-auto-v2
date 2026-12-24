@@ -4,6 +4,7 @@
 
 ## Log
 <!-- - YYYY-MM-DD - <what changed, in plain words> (PR/commit) -->
+- 2026-12-23 v2 Fase 2c-2 (líder por lista `leaderTraits`, Civil Service): 20 seeds até ano 50 = 0 mortes, 0 erros, 36,0 gatinhos (34–37); regra nova: no ano 50 só reprovam mortes ou erros (09d15f2, 353b452). Políticas testadas e não entraram: 0 compradas, média 34,6 (5122937).
 - 2026-12-23 v2 Fase 2c-1 (caça e luxos): 20 seeds até ano 50 = 0 mortes, 0 erros, 36,2 gatinhos (36–37; antes 34), ~0,13 ms/ciclo sozinho (até 0,30 em paralelo), zeroprobe OK (2c4058a).
 - 2026-12-23 Runner: barra de progresso e ETA passam a contar todos os jogos do job (seeds e gate) (55dd14d).
 - 2026-12-23 v2 Fase 2b (pasture, aqueduct, academy, enxadas e machados por T(130); `tools/harness/seeds.py`): 20 seeds até ano 50 = 0 mortes, 0 erros, 34 gatinhos (antes 18; script antigo 32,5), ~0,1 ms/ciclo sozinho (até 0,27 em paralelo), zeroprobe OK (9a18560, 05fd46c).
