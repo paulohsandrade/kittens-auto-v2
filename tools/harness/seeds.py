@@ -46,7 +46,7 @@ TIMELINE = '''(() => {
 })()'''
 
 
-def run(seed, ticks, extra=None, stop='', timeline=False, settings='', every=CYCLE):
+def run(seed, ticks, extra=None, stop='', timeline=False, settings='', every=CYCLE, wake=0):
     cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core', '--cycle-every', str(every),
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
            + 'game.science.policies.filter(p => p.researched).map(p => p.name).join("+"), '
@@ -60,6 +60,8 @@ def run(seed, ticks, extra=None, stop='', timeline=False, settings='', every=CYC
            + '["' + '", "'.join(MILESTONES) + '"].map(n => kgAuto.state.msYears[n] || 0), '
            + '["harbor", "mansion", "temple"].map(n => game.bld.get(n).val).concat(game.resPool.get("ship").value), game.bld.get("workshop").val'
            + (', ' + extra if extra else '') + ']']
+    if wake:
+        cmd += ['--wake', str(wake)]
     if settings:
         cmd += ['--settings', settings]
     if stop:

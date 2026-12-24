@@ -14,7 +14,16 @@ function createWaker(game, ka, max) {
   };
   const hard = () => village.sim.kittens.length + '|' + village.maxKittens + '|' + cal.season + '|' + cal.year + '|' +
     (cal.festivalDays > 0) + '|' + game.deadKittens;
-  const affordable = t => !!t && (t.prices || []).length > 0 && t.prices.every(p => game.resPool.get(p.name).value >= p.val);
+  // the script exposes only the goal's name (a building, tech or workshop upgrade): read its price from the game
+  const prices = n => {
+    if (game.bld.buildingsData.some(b => b.name === n)) return game.bld.getPrices(n);
+    const t = game.science.techs.find(x => x.name === n) || game.workshop.upgrades.find(x => x.name === n);
+    return t ? t.prices : [];
+  };
+  const affordable = t => {
+    const list = t ? prices(t.name) : [];
+    return list.length > 0 && list.every(p => game.resPool.get(p.name).value >= p.val);
+  };
   const full = (r, v) => v >= r.maxValue * 0.999;
 
   function reason(i) {

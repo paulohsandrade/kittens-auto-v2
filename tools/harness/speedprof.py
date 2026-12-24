@@ -5,7 +5,7 @@ solo  : full game to --year, one at a time, for each --every; --prof adds a --cp
 why   : reasons for the slow ticks (speedprof_why.js)
 eras  : chain of saves every 83 years; from each save 5 years with no script = engine alone in that state
 scale : 1, 6 and 11 equal processes at once from --load, with and without script
-batch : --seeds games to 130 kittens at --par, with --wake/--prices/--node-args; prints games/hour, years, deaths"""
+batch : --seeds games to 130 kittens at --par, with --wake/--node-args; prints games/hour, years, deaths"""
 import argparse, json, os, shutil, statistics as st, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -16,7 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('mode'); ap.add_argument('--seed', type=int, default=1); ap.add_argument('--year', type=int, default=664)
 ap.add_argument('--every', type=int, nargs='+', default=[20, 40]); ap.add_argument('--prof', action='store_true')
 ap.add_argument('--load', default=''); ap.add_argument('--par', type=int, default=11); ap.add_argument('--seeds', type=int, default=11)
-ap.add_argument('--wake', type=int, default=0); ap.add_argument('--prices', action='store_true'); ap.add_argument('--node-args', default='')
+ap.add_argument('--wake', type=int, default=0); ap.add_argument('--node-args', default='')
 a = ap.parse_args()
 
 
@@ -80,10 +80,10 @@ elif a.mode == 'batch':
         args = ['--ticks', str(800 * 4000), '--stop-when', 'k130', '--cycle-every', str(e)] + (['--wake', str(a.wake)] if a.wake else [])
         t = time.perf_counter()
         with ThreadPoolExecutor(a.par) as ex:
-            rs = list(ex.map(lambda s: run(['--seed', str(s), *args], a.node_args.split(), {'SP_WAKE_PRICES': '1'} if a.prices else None), range(1, a.seeds + 1)))
+            rs = list(ex.map(lambda s: run(['--seed', str(s), *args], a.node_args.split()), range(1, a.seeds + 1)))
         w = time.perf_counter() - t; js = [r['j'] for r in rs]; m = lambda k: st.mean(r[k] for r in rs)
         busy = sum(r['wall'] for r in rs) / a.par
-        print(f"every {e} wake {a.wake}{' +prices' if a.prices else ''} {a.node_args} par {a.par}: {a.seeds} games in {w:.0f} s = {3600 * a.seeds / w:.0f}/h (full queue {3600 * a.seeds / busy:.0f}/h) | "
+        print(f"every {e} wake {a.wake} {a.node_args} par {a.par}: {a.seeds} games in {w:.0f} s = {3600 * a.seeds / w:.0f}/h (full queue {3600 * a.seeds / busy:.0f}/h) | "
               f"per game wall {m('wall'):.1f} cpu {m('cpu'):.1f} engine {m('engine'):.1f} script {m('script'):.1f} recalc {m('recalc'):.1f} other {m('other'):.1f} | "
               f"mean year {st.mean(j['year'] for j in js):.1f}, 130 in {sum(j['kittens'] >= 130 for j in js)}/{len(js)}, deaths {sum(j['deaths'] - j['startDeaths'] for j in js)}, errors {sum(len(j['errors']) for j in js)}, "
               f"cycles {st.mean((j.get('wake') or {}).get('cycles', j['ticksRun'] / e) for j in js):.0f}", flush=True)
