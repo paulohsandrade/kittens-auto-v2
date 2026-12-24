@@ -12,7 +12,9 @@ CYCLE = 20  # ticks between script cycles
 def run(seed, ticks):
     cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
-           + '["tradition", "monarchy"].filter(n => game.science.getPolicy(n).researched).join("+")]']
+           + '["tradition", "monarchy"].filter(n => game.science.getPolicy(n).researched).join("+"), '
+           + 'game.bld.get("smelter").val, game.workshop.get("goldOre").researched, '
+           + 'game.diplomacy.races.filter(r => r.unlocked).map(r => r.name).join("+"), game.stats.getStat("totalTrades").val]']
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'seed': seed, 'crash': p.stderr[-300:]}
@@ -34,11 +36,12 @@ def main():
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amphitheatres/policies {o['eval']}")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades {o['eval']}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (ticks / CYCLE) for o in ok)
         err = [e for o in ok for e in o['errors']]
+        print(f"goldOre in {sum(1 for o in ok if json.loads(o['eval'])[4])}/{len(ok)}, traded in {sum(1 for o in ok if json.loads(o['eval'])[6] > 0)}/{len(ok)}")
         print(f"SUMMARY year {a.years}: {len(ok)}/{a.seeds} runs, kittens mean {sum(k) / len(k):.1f} "
               f"(min {min(k)}, max {max(k)}), deaths {sum(o['deaths'] - o['startDeaths'] for o in ok)}, "
               f"errors {len(err)}{' ' + err[0] if err else ''}, worst {ms:.3f} ms/cycle")
