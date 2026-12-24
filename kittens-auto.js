@@ -345,7 +345,7 @@
     const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse');
     const chosen = chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
     // one more smelter when smelting iron is what holds the goal back
-    if (ironLate(game, food, chosen)) {
+    if (game.science.get('theology').researched && ironLate(game, food, chosen)) {
       const prices = bld.getPrices('smelter');
       if (!overCap(game, prices).length) return { name: 'smelter', prices, key: chosen.key };
     }
@@ -421,6 +421,8 @@
     let list = null, base = 0, science = 0, now_ = 0;
     for (const u of UPGRADES) {
       let prices;
+      // more production waits for theology: earlier it slows the village down
+      if ((u.name === 'mine' || u.name === 'lumberMill') && !game.science.get('theology').researched) continue;
       if (u.name === 'mine' && !game.bld.get('mine').val) continue;   // the first one is part of the opening
       if (u.tool) {
         const up = game.workshop.get(u.name);
