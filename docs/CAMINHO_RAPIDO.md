@@ -1,6 +1,6 @@
 # Caminho rápido: planejar em um modelo pequeno, executar no jogo real
 
-Data: 2026-12-24. Estado: **pesquisa com protótipo descartável; nada do script foi alterado.** Próximo: Fase 0.
+Data: 2026-12-24. Estado: **pesquisa com protótipo descartável; nada do script foi alterado.** Fase 0 aprovada (seeds 101-112: 444 vs 667, 0 mortes); próximo: Fase 1.
 
 ## Resumo
 - **O problema não era a máquina, era o método.** V1 e V2 ajustam *regras* e precisam jogar o jogo inteiro para cada tentativa (~120-160 partidas/h).

@@ -1,19 +1,19 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Fase 0, prova: plano otimizado x V2 0.18.1 em 12 seeds, pelo runner, mesmo dia - small - segue se média >= 100 anos melhor e 0 mortes; para se ganho < 50 ou mortes sem solução; entre 50 e 100: uma correção no seguidor e repetir uma vez.
-2. Fase 1, modelo fiel: 5 planos diferentes no modelo e no jogo; corrigir as maiores diferenças - medium - segue se erro <= 5% e mesma ordem; para se a ordem sair errada.
-3. Fase 2, busca longa: buscas de 1 h; os 10 melhores planos vão ao jogo real - medium - segue se o melhor real <= ano 420; para se 3 rodadas sem ganho.
-4. Fase 3, script V3: seguidor limpo + lista embutida, 0 mortes, retomar save no meio - large - passa nos testes e no navegador.
-5. Fase 4, depois dos 130: mesmo método para a próxima meta - medium - definir a meta com o dono.
+1. Fase 1, modelo fiel: 5 planos diferentes no modelo e no jogo; corrigir as maiores diferenças - medium - segue se erro <= 5% e mesma ordem; para se a ordem sair errada.
+2. Fase 2, busca longa: buscas de 1 h; os 10 melhores planos vão ao jogo real - medium - segue se o melhor real <= ano 420; para se 3 rodadas sem ganho.
+3. Fase 3, script V3: seguidor limpo + lista embutida, 0 mortes, retomar save no meio - large - passa nos testes e no navegador.
+4. Fase 4, depois dos 130: mesmo método para a próxima meta - medium - definir a meta com o dono.
 
-Em espera (só se a Fase 0 reprovar):
-6. Ticks lentos por estoque baixo no `fastcore.js`.
-7. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-8. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
-9. Jogo real no navegador e `loader.user.js` apontando para o v2 (só com autorização).
+Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
+5. Ticks lentos por estoque baixo no `fastcore.js`.
+6. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+7. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+8. Jogo real no navegador e `loader.user.js` apontando para o v2 (só com autorização).
 
 ## Done
+- Fase 0 do caminho rápido (2026-12-24): aprovada, ano 444 vs V2 667 em 12 seeds, 0 mortes (núcleo Node).
 - Pesquisa do caminho rápido (2026-12-24): protótipo chegou a 130 no ano 438 na seed 1 (V2: 640), 0 mortes; `docs/CAMINHO_RAPIDO.md`.
 - Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
 - Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
