@@ -7,6 +7,7 @@
 4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).
 - Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
 - Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
 - Fase 3c-1: produção de ferro (2026-12-23): 20 seeds, 0 mortes, 0 erros; Navigation mediana no ano 197 (antes 367), 47 gatinhos; ano 50 em 24,9; gate `late` 55 (igual), `fresh` 24,25.

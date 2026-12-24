@@ -7,6 +7,8 @@ import progress
 
 ROOT = Path(__file__).resolve().parents[2]
 CYCLE = 20  # ticks between script cycles
+MILESTONES = ['architecture', 'physics', 'electricity', 'industrialization', 'mechanization', 'concreteHuts']
+COUNTED = ['harbor', 'mansion', 'temple', 'ship']
 DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round(p.val)).join(), '
           '["iron", "science", "culture", "manpower", "minerals", "wood", "gold", "starchart", "ship", "titanium"].map(n => n + " " + Math.round(game.resPool.get(n).value) + "/" '
           '+ Math.round(game.resPool.get(n).maxValue)).join(), ["beam", "slab", "scaffold", "plate", "manuscript", "parchment", "compedium"]'
@@ -24,7 +26,9 @@ def run(seed, ticks, extra=None, stop=''):
            + 'game.resPool.get("manuscript").value, kgAuto.state.msYears.theology || 0, game.bld.get("temple").val, '
            + 'kgAuto.state.msYears.astronomy || 0, kgAuto.state.msYears.navigation || 0, '
            + 'Math.round(game.resPool.get("science").maxValue), game.bld.get("observatory").val, '
-           + 'game.resPool.get("titanium").value, game.resPool.get("ship").value, Math.round(game.resPool.get("gold").value)'
+           + 'game.resPool.get("titanium").value, game.resPool.get("ship").value, Math.round(game.resPool.get("gold").value), '
+           + '["' + '", "'.join(MILESTONES) + '"].map(n => kgAuto.state.msYears[n] || 0), '
+           + '["harbor", "mansion", "temple"].map(n => game.bld.get(n).val).concat(game.resPool.get("ship").value)'
            + (', ' + extra if extra else '') + ']']
     if stop:
         cmd += ['--stop-when', stop]
@@ -51,7 +55,7 @@ def main():
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
-            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold/msYears/harbor-mansion-temple-ship {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / CYCLE) for o in ok)
@@ -69,6 +73,11 @@ def main():
         print(f"navigation in {len(nav)}/{len(ok)}, year min/median/max "
               f"{(nav[0], nav[len(nav) // 2], nav[-1]) if nav else '-'}, by year {' '.join(map(str, nav))}")
         print(f"zebras in {sum(1 for e in ev if 'zebras' in e[5].split('+'))}/{len(ok)}, titanium in {sum(1 for e in ev if e[16] > 0)}/{len(ok)}, lowest gold {min(e[18] for e in ev)}")
+        for i, name in enumerate(MILESTONES):
+            got = sorted(e[19][i] for e in ev if e[19][i])
+            print(f"{name} in {len(got)}/{len(ok)}, median year {got[len(got) // 2] if got else '-'}")
+        print('buildings (seeds with 1+ / total): ' + ', '.join(
+            f"{name} {sum(1 for e in ev if e[20][i])}/{sum(e[20][i] for e in ev)}" for i, name in enumerate(COUNTED)))
         if a.stop_when:
             end = sorted(o['year'] for o in ok if o['stopped'])
             print(f"stop-when {a.stop_when}: reached in {len(end)}/{len(ok)}, year min/median/max "

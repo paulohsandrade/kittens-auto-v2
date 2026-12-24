@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.15.0';
+  const VERSION = '0.16.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -30,17 +30,21 @@
   const settings = merge(DEFAULTS, stored);
   const state = { target: null, spent: {}, msYears: {} };
   const logLines = [];
-  const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
+  const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null, fleet: 0, fleetNeed: 0 };
+  let concreteOn = false;   // worked out again at the start of every plan
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology', 'astronomy', 'steel', 'navigation'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency', 'philosophy', 'theology', 'astronomy', 'steel', 'navigation', 'architecture', 'physics', 'electricity', 'industrialization', 'mechanization'];
   const LATE_TECHS = ['metal', 'currency'];   // cheap, but never ahead of an earlier pending one
   const TRADE_RACES = ['lizards', 'griffins'];   // sharks would turn iron into a one-off pile of catnip
   const TRADE_GOODS = ['wood', 'iron'];
   const POLICIES = ['tradition', 'monarchy'];   // the fixed path to fascism; both are paid in culture
-  const DEEP_TECHS = ['philosophy', 'theology', 'astronomy', 'navigation'];   // far above the science cap: cap buildings first
+  const DEEP_TECHS = ['philosophy', 'theology', 'astronomy', 'navigation', 'architecture', 'physics', 'electricity', 'industrialization', 'mechanization'];   // far above the science cap: cap buildings first
   const HUNT_GEAR = ['bolas', 'compositeBow', 'huntingArmor'];   // bought on the way to theology's manuscripts
   const FURS_KEPT = 20;      // parchment is made one hunt at a time; this much stays as a luxury
-  const TITANIUM_KEPT = 1;  // trades with the zebras stop here until a goal is priced in titanium
+  const TITANIUM_KEPT = 1;  // at least one lucky trade is wanted even when nothing is priced in titanium
+  const PAPER_SHARE = 0.20;  // least share of hunters while a tech still needs compendiums
+  // upgrades bought after navigation when their titanium and starcharts are already there
+  const TITANIUM_CHAIN = ['steelArmor', 'titaniumMirrors', 'astrolabe', 'titaniumBarns', 'titaniumWarehouses'];
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
@@ -65,8 +69,74 @@
   // the manuscripts of the later techs come after the temple's; returns the pending one
   const scriptTech = game => !templeWanted(game) && ['astronomy', 'navigation']
     .find(n => game.science.get(n).unlocked && !game.science.get(n).researched);
-  // the first trade ship, after navigation: it is what makes the zebras show up
-  const shipWanted = game => game.workshop.getCraft('ship').unlocked && game.resPool.get('ship').value < 1;
+  // trade ships: the first one makes the zebras show up, the rest of the fleet (mem.fleet) brings titanium
+  const shipWanted = game => game.workshop.getCraft('ship').unlocked && game.resPool.get('ship').value < Math.max(1, mem.fleet);
+  const CONCRETE_CHAIN = ['strenghtenBuild', 'concreteHuts'];
+  const concreteLeft = game => CONCRETE_CHAIN.map(n => game.workshop.get(n)).filter(u => !u.researched);
+  // Concrete Huts are worth their chain when the houses left get cheaper by more than the chain costs
+  function concreteWorth(game, food) {
+    if (!game.science.get('mechanization').researched || game.workshop.get('concreteHuts').researched || !food.kittens) return false;
+    const fields = game.bld.get('field').val;
+    const saved = timeLeft(houses(game), food, fields, 1, 1) - timeLeft(houses(game, 0.3), food, fields, 1, 1);
+    const cost = concreteLeft(game).reduce((sum, u) => sum + labour(game, u.prices), 0);
+    return saved > cost / workers(food, fields, food.kittens);
+  }
+  // becomes a goal only with its concrete made and its titanium in stock (or the titanium store full)
+  function concreteStep(game) {
+    const up = concreteOn && concreteLeft(game)[0];
+    if (!up || !up.unlocked || game.resPool.get('concrate').value < priceOf(up.prices, 'concrate')) return null;
+    const ti = game.resPool.get('titanium');
+    if (ti.value < Math.min(priceOf(up.prices, 'titanium'), ti.maxValue)) return null;
+    const store = storageFor(game, up.prices);
+    if (!store) return null;
+    return store.name ? { name: store.name, prices: store.prices } : { name: up.name, prices: up.prices, type: 'upgrade' };
+  }
+  // concrete, and the steel in it, made bit by bit from what the goal leaves over
+  function planConcrete(game, goal, spent, actions) {
+    if (!concreteOn) return;
+    const res = n => game.resPool.get(n);
+    const spare = n => res(n).value - (spent[n] || 0) - (goal ? priceOf(goal.prices, n) : 0);
+    const missing = concreteLeft(game).reduce((sum, u) => sum + priceOf(u.prices, 'concrate'), 0) - res('concrate').value;
+    if (missing <= 0) return;
+    const make = (name, want) => {
+      const craft = game.workshop.getCraft(name);
+      if (want <= 0 || !craft.unlocked) return 0;
+      const prices = game.workshop.getCraftPrice(craft);
+      const units = Math.ceil(want / (1 + game.getResCraftRatio(name)));
+      const n = Math.max(0, Math.min(units, ...prices.map(p => Math.floor(spare(p.name) / p.val))));
+      if (n > 0) { actions.push({ type: 'craft', name, n }); pay(prices.map(p => ({ name: p.name, val: p.val * n })), spent); }
+      return units;
+    };
+    const units = Math.ceil(missing / (1 + game.getResCraftRatio('concrate')));
+    make('steel', units * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('concrate')), 'steel') - res('steel').value);
+    make('concrate', missing);
+  }
+  // how many ships to aim for: the lot whose building plus the titanium trades still needed costs the least work
+  function fleetTarget(game, food) {
+    const res = n => game.resPool.get(n), p = settings.params, s = res('ship').value, d = game.diplomacy;
+    const zebras = d.get('zebras');
+    if (s < 1 || !zebras.unlocked || !game.workshop.getCraft('ship').unlocked || !food.kittens) return null;
+    const need = titaniumNeed(game);
+    if (mem.fleet > s && Math.abs(need - mem.fleetNeed) <= 0.5 * mem.fleetNeed) return null;   // the lot stands
+    const hands = workers(food, game.bld.get('field').val, food.kittens);
+    const prices = shipPrices(game);
+    const hull = labour(game, prices.filter(x => x.name !== 'starchart'));
+    const chartIncome = (0.0025 + 0.002 * game.bld.get('observatory').val) / 10;
+    const goldIncome = 0.001 * Math.max(1, game.bld.get('smelter').val);
+    const buy = zebras.buys[0];
+    const trade = buy.val * unitLabour(game, buy.name) + d.getGoldCost() * p.noJobPrice * hands / goldIncome;
+    const short = Math.max(0, need - res('titanium').value);
+    let best = null;
+    for (const lot of [0, 5, 25, 60, p.shipMax - s]) {
+      if (lot < 0 || lot && s + lot > p.shipMax) continue;
+      const crafts = Math.ceil(lot / (1 + game.getResCraftRatio('ship'))), ships = s + lot;
+      const charts = Math.max(0, crafts * priceOf(prices, 'starchart') - res('starchart').value);
+      const perTrade = 0.7 * Math.min(1, 0.15 + 0.0035 * ships) * (1.5 + 0.03 * ships);
+      const cost = crafts * hull + charts * p.noJobPrice * hands / chartIncome + p.shipW * short / perTrade * trade;
+      if (!best || cost < best.cost) best = { cost, ships, need };
+    }
+    return best;
+  }
   // fixed path to Ironwood Huts, in order; starts after astronomy
   const HOUSE_CHAIN = ['stoneBarns', 'reinforcedBarns', 'deepMining', 'coalFurnace', 'reinforcedWarehouses', 'ironwood'];
   function chainStep(game) {
@@ -78,8 +148,66 @@
     if (!store) return null;
     return store.name ? { name: store.name, prices: store.prices } : { name, prices: up.prices, type: 'upgrade' };
   }
-  // one lucky trade proves the route; goals priced in titanium will raise this
-  const titaniumWanted = game => game.diplomacy.get('zebras').unlocked && game.resPool.get('titanium').value < Math.min(TITANIUM_KEPT, game.resPool.get('titanium').maxValue);
+  function chain2Step(game) {
+    if (!game.science.get('navigation').researched || !game.bld.get('workshop').val) return null;
+    for (const name of TITANIUM_CHAIN) {
+      const up = game.workshop.get(name);
+      if (!up.unlocked || up.researched) continue;
+      if (['titanium', 'starchart'].some(r => priceOf(up.prices, r) > game.resPool.get(r).value)) continue;
+      const store = storageFor(game, up.prices);   // null: also when its science is over the cap
+      if (!store) continue;
+      return store.name ? { name: store.name, prices: store.prices } : { name, prices: up.prices, type: 'upgrade' };
+    }
+    return null;
+  }
+  // a mansion only counts once steel can be made and its titanium is in stock
+  const mansionReady = game => game.bld.get('mansion').unlocked && game.workshop.getCraft('steel').unlocked
+    && game.resPool.get('titanium').value >= priceOf(game.bld.getPrices('mansion'), 'titanium');
+  // titanium that the released upgrades and the next mansion still ask for
+  function titaniumNeed(game) {
+    let need = game.bld.get('mansion').unlocked ? priceOf(game.bld.getPrices('mansion'), 'titanium') : 0;
+    for (const name of TITANIUM_CHAIN) {
+      const up = game.workshop.get(name);
+      if (up.unlocked && !up.researched) need += priceOf(up.prices, 'titanium');
+    }
+    if (concreteOn) need += priceOf(game.workshop.get('concreteHuts').prices, 'titanium');
+    return need;
+  }
+  const titaniumWanted = game => game.diplomacy.get('zebras').unlocked && game.resPool.get('titanium').value
+    < Math.max(TITANIUM_KEPT, Math.min(titaniumNeed(game), game.resPool.get('titanium').maxValue));
+  // what the first pending tech priced in `res` still misses of it
+  function techShort(game, res) {
+    for (const name of TECHS) {
+      const t = game.science.get(name);
+      if (!t.unlocked || t.researched) continue;
+      const price = priceOf(game.science.getPrices(t), res);
+      if (price > 0) return Math.max(0, price - game.resPool.get(res).value);
+    }
+    return 0;
+  }
+  // compendiums still to craft for the pending tech (after navigation)
+  const paperLots = game => game.science.get('navigation').researched && game.workshop.getCraft('compedium').unlocked
+    ? Math.ceil(techShort(game, 'compedium') / (1 + game.getResCraftRatio('compedium'))) : 0;
+  const paperManuscripts = game => paperLots(game) * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('compedium')), 'manuscript');
+  // one more temple pays when its culture gets the manuscripts (its own included) out sooner
+  function templeMore(game) {
+    const temple = game.bld.get('temple');
+    if (!paperLots(game) || !temple.unlocked || !temple.val || game.challenges.isActive('atheism')) return false;
+    const prices = game.bld.getPrices('temple');
+    if (overCap(game, prices).length) return false;
+    const c = game.getResourcePerTick('culture', true);
+    const f = game.getResourcePerTick('manpower', true) / 100 * (40 + 32.5 * game.getEffect('hunterRatio'));
+    if (!(c > 0 && f > 0)) return false;
+    const need = manuscriptNeed(game, 0, paperManuscripts(game));
+    const C = Math.max(0, need.culture - game.resPool.get('culture').value);
+    const F = Math.max(0, need.furs - game.resPool.get('furs').value);
+    const n = Math.ceil(priceOf(prices, 'manuscript') / (1 + game.getResCraftRatio('manuscript')));
+    const dC = n * priceOf(need.price, 'culture');
+    const dF = Math.ceil(n * priceOf(need.price, 'parchment') / (1 + game.getResCraftRatio('parchment')))
+      * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('parchment')), 'furs');
+    return Math.max((C + dC) / (c + 0.1), (F + dF) / f) < Math.max(C / c, F / f);
+  }
+  const templeNext = game => templeWanted(game) || templeMore(game);
   const shipPrices = game => game.workshop.getCraftPrice(game.workshop.getCraft('ship'));
   // iron is only worth what the goal, the temple's plates or a reachable pending tool still asks for
   function ironWanted(game, goal) {
@@ -93,7 +221,7 @@
       const up = game.workshop.get(name);
       if (up.unlocked && !up.researched && !overCap(game, up.prices).length) wanted = Math.max(wanted, priceOf(up.prices, 'iron'));
     }
-    if (templeWanted(game)) {
+    if (templeNext(game)) {
       const plates = priceOf(game.bld.getPrices('temple'), 'plate') - game.resPool.get('plate').value;
       const units = Math.ceil(Math.max(0, plates) / (1 + game.getResCraftRatio('plate')));   // whole crafts
       const each = priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('plate')), 'iron');
@@ -104,7 +232,8 @@
       return units * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), 'iron');
     };
     const ask = n => goal ? priceOf(goal.prices, n) : 0;
-    const extra = ironFor('plate', (shipWanted(game) ? priceOf(shipPrices(game), 'plate') : 0) + ask('plate')) + ironFor('steel', ask('steel'));
+    const extra = ironFor('plate', (shipWanted(game) && (game.resPool.get('ship').value < 1
+      || game.resPool.get('starchart').value >= priceOf(shipPrices(game), 'starchart')) ? priceOf(shipPrices(game), 'plate') : 0) + ask('plate')) + ironFor('steel', ask('steel'));
     if (extra) wanted = Math.min(game.resPool.get('iron').maxValue, wanted + extra);
     return wanted;
   }
@@ -260,6 +389,16 @@
     if (name === 'plate' || name === 'steel') {
       return priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), 'iron') * unitLabour(game, 'iron') / (1 + game.getResCraftRatio(name));
     }
+    if (name === 'concrate') {
+      return labour(game, game.workshop.getCraftPrice(game.workshop.getCraft(name))) / (1 + game.getResCraftRatio(name));
+    }
+    // titanium: the slabs of one zebra trade over the titanium it is expected to bring
+    if (name === 'titanium') {
+      const ships = game.resPool.get('ship').value, buy = game.diplomacy.get('zebras').buys[0];
+      return buy.val * unitLabour(game, buy.name) / (0.7 * Math.min(1, 0.15 + 0.0035 * ships) * (1.5 + 0.03 * ships));
+    }
+    // no job makes it: no labour price
+    if (!JOB[name]) return 0;
     const job = game.village.getJob(JOB[name]);
     return 1 / (job.modifiers[name] * (1 + game.getEffect(name + 'JobRatio')) * (1 + game.getEffect(name + 'Ratio')));
   }
@@ -284,8 +423,12 @@
   }
 
   const metaOf = (game, name) => game.bld.getBuildingExt(name).getMeta();
+  // science cap when `prices` is paid: a compendium adds 10, at most doubling what the buildings give
+  const scienceCap = (game, prices) => game.resPool.get('science').maxValue - (game.workshop.effectsBase.scienceMax || 0)
+    + Math.min(10 * Math.max(game.resPool.get('compedium').value, priceOf(prices, 'compedium')),
+      game.bld.getEffect('scienceMax') + game.bld.getEffect('scienceMaxCompendia'));
   const overCap = (game, prices) => prices.filter(p => {
-    const max = game.resPool.get(p.name).maxValue;
+    const max = p.name === 'science' ? scienceCap(game, prices) : game.resPool.get(p.name).maxValue;
     return !RAW[p.name] && max > 0 && p.val > max;
   });
 
@@ -294,8 +437,8 @@
     const blocked = overCap(game, prices);
     if (!blocked.length) return { cost: 0 };
     let best = null;
-    for (const name of ['warehouse', 'barn']) {
-      if (!game.bld.get(name).unlocked || (name === 'warehouse' && !game.bld.get('workshop').val)) continue;
+    for (const name of ['warehouse', 'barn', 'harbor']) {
+      if (!game.bld.get(name).unlocked || (name !== 'barn' && !game.bld.get('workshop').val)) continue;
       const own = game.bld.getPrices(name), meta = metaOf(game, name);
       if (overCap(game, own).length) continue;
       let count = 0;
@@ -345,8 +488,8 @@
     };
     let needBarn = false;
     if (!food.veto) {
-      for (const name of ['hut', 'logHouse']) {
-        if (!bld.get(name).unlocked) continue;
+      for (const name of ['hut', 'logHouse', 'mansion']) {
+        if (name === 'mansion' ? !mansionReady(game) : !bld.get(name).unlocked) continue;
         const kittens = metaOf(game, name).effects.maxKittens;
         const gate = food.gate(kittens);
         if (gate.safe) option(name, kittens);
@@ -355,7 +498,7 @@
     }
     if (needBarn && bld.get('barn').unlocked) option('barn', 2);
     for (const name of ['mine', 'workshop', 'smelter']) if (bld.get(name).unlocked && !bld.get(name).val && (name !== 'smelter' || game.village.getJob('miner').unlocked)) option(name, 1);
-    if (bld.get('library').unlocked && (!bld.get('library').val || (nextTech && techPrice > game.resPool.get('science').maxValue))) {
+    if (bld.get('library').unlocked && (!bld.get('library').val || (nextTech && techPrice > scienceCap(game, game.science.getPrices(game.science.get(nextTech)))))) {
       let name = 'library';
       if (DEEP_TECHS.includes(nextTech) && bld.get('library').val) {
         const each = n => {
@@ -369,8 +512,8 @@
     if (workshopSaves(game)) option('workshop', 1);
     const light = options.filter(o => !o.heavy);
     const plain = (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
-    const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse');
-    const chosen = (!food.veto && chainStep(game)) || chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+    const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse' || o.name === 'mansion');
+    const chosen = (!food.veto && (chainStep(game) || concreteStep(game) || chain2Step(game))) || chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
     // one more smelter when smelting iron is what holds the goal back
     if (game.science.get('theology').researched && ironLate(game, food, chosen)) {
       const prices = bld.getPrices('smelter');
@@ -391,20 +534,24 @@
 
   // ------------------------------------------------------------------ time left to 130
   // next houses up to TARGET as [kittens before, wood per slot, minerals per slot], cheapest first
-  function houses(game) {
-    const list = ['hut', 'logHouse'].map(name => {
+  function houses(game, hutCut = 0) {
+    const list = ['hut', 'logHouse'].concat(mansionReady(game) ? ['mansion'] : []).map(name => {
       const prices = game.bld.getPrices(name), meta = metaOf(game, name), per = meta.effects.maxKittens;
+      let ratio = meta.priceRatio + game.getEffect(name + 'PriceRatio'), cheaper = 1;
+      if (hutCut && name === 'hut') {   // the price of the next hut falls with the ratio, once per hut already up
+        cheaper = Math.pow((ratio - hutCut) / ratio, game.bld.get('hut').val);
+        ratio -= hutCut;
+      }
       return {
-        per, ratio: meta.priceRatio + game.getEffect(name + 'PriceRatio'),
-        wood: labour(game, prices.filter(p => p.name !== 'minerals')) / per,
-        minerals: labour(game, prices.filter(p => p.name === 'minerals')) / per,
+        per, ratio,
+        wood: cheaper * labour(game, prices.filter(p => p.name !== 'minerals')) / per,
+        minerals: cheaper * labour(game, prices.filter(p => p.name === 'minerals')) / per,
       };
     });
     const out = [];
     let pop = Math.max(game.village.getKittens(), game.village.maxKittens);
     while (pop < TARGET) {
-      const [a, b] = list;
-      const h = a.wood + a.minerals <= b.wood + b.minerals ? a : b;
+      const h = list.reduce((a, b) => (a.wood + a.minerals <= b.wood + b.minerals ? a : b));
       for (let i = 0; i < h.per && pop < TARGET; i++) out.push([pop++, h.wood, h.minerals]);
       h.wood *= h.ratio; h.minerals *= h.ratio;
     }
@@ -517,6 +664,9 @@
     const food = analyseFood(game), village = game.village, bld = game.bld, science = game.science;
     const spent = {};
     const res = n => game.resPool.get(n);
+    concreteOn = concreteWorth(game, food);
+    const fleet = fleetTarget(game, food);
+    if (fleet && (fleet.ships !== mem.fleet || fleet.need !== mem.fleetNeed)) actions.push({ type: 'fleet', ships: fleet.ships, need: fleet.need });
     const unlocked = n => bld.get(n).unlocked;
 
     if (settings.modules.observe && game.calendar.observeRemainingTime > 0) actions.push({ type: 'observe' });
@@ -547,9 +697,10 @@
     planCrafts(game, goal, spent, actions);
     planSteel(game, goal, spent, actions);
     const gearScience = planGear(game, spent, need, actions);
-    const fursWanted = planCulture(game, spent, need, actions);
+    const fursWanted = planCulture(game, goal, spent, need, actions);
     planTemple(game, goal, spent, need, actions);
     planShip(game, goal, spent, need, actions);
+    planConcrete(game, goal, spent, actions);
     planReligion(game, spent, actions);
     const trade = planTrade(game, goal, spent, need, actions);
     if (!trade.saving && huntNow(game, fursWanted, spent)) actions.push({ type: 'hunt' });
@@ -577,9 +728,11 @@
 
     // a smelter burns wood and minerals: it only runs while iron is short
     const smelter = bld.get('smelter');
-    // while the temple is short of gold, the smelter also runs for it
-    const goldShort = templeWanted(game) && game.workshop.get('goldOre').researched
-      && res('gold').value < priceOf(bld.getPrices('temple'), 'gold');
+    // while the temple or a trade for blueprints or titanium is short of gold, the smelter also runs for it
+    const goldShort = game.workshop.get('goldOre').researched
+      && (templeNext(game) && res('gold').value < priceOf(bld.getPrices('temple'), 'gold')
+        || science.get('navigation').researched && res('gold').value < 15
+          && (techShort(game, 'blueprint') > 0 || titaniumWanted(game)));
     const melt = goldShort || ironWanted(game, goal) > res('iron').value;
     if (smelter.val && melt !== smelter.on > 0) actions.push({ type: 'smelter', on: melt });
     // smelters stall without a season of their input in stock
@@ -589,9 +742,9 @@
       need[r] = need[r] > 0 ? need[r] + keep : Math.max(0, keep - res(r).value);
     }
     // what cannot be stored yet must not pull scholars
-    const techBill = DEEP_TECHS.includes(nextTech) ? Math.min(techPrice, res('science').maxValue) : nextTech ? techPrice : 0;
+    const techBill = DEEP_TECHS.includes(nextTech) ? Math.min(techPrice, scienceCap(game, science.getPrices(science.get(nextTech)))) : nextTech ? techPrice : 0;
     const bill = Math.max(techBill, goal ? priceOf(goal.prices, 'science') : 0, trade.science, gearScience) || civilPrice;
-    planJobs(game, food, actions, { science: bill, need, furs: fursWanted });
+    planJobs(game, food, actions, { science: bill, need, furs: fursWanted, paper: paperLots(game) > 0 });
     const kitten = chooseLeader(game);
     if (kitten) actions.push({ type: 'leader', kitten });
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
@@ -599,7 +752,7 @@
 
   // Temple: slabs and plates from what the goal leaves over; its gold is held back from religion and trades.
   function planTemple(game, goal, spent, need, actions) {
-    if (!templeWanted(game)) return;
+    if (!templeNext(game)) return;
     const have = n => game.resPool.get(n).value - (spent[n] || 0);
     const prices = game.bld.getPrices('temple');
     if (affordable(game, prices, spent)) { actions.push({ type: 'build', name: 'temple' }); pay(prices, spent); return; }
@@ -613,7 +766,8 @@
       const n = Math.min(units, Math.floor((have(raw) - keep) / each));
       if (n > 0) { actions.push({ type: 'craft', name, n }); pay([{ name: raw, val: n * each }], spent); }
     }
-    pay([{ name: 'gold', val: Math.max(0, Math.min(have('gold'), priceOf(prices, 'gold'))) }], spent);
+    // gold is not held for a price that does not fit the caps
+    if (!overCap(game, prices).length) pay([{ name: 'gold', val: Math.max(0, Math.min(have('gold'), priceOf(prices, 'gold'))) }], spent);
   }
 
   // steel first (coal is the bottleneck), then plates, for a goal priced in them
@@ -646,7 +800,9 @@
     };
     make('plate', 'iron', priceOf(prices, 'plate') - spare('plate'));
     const beams = make('scaffold', 'beam', priceOf(prices, 'scaffold') - spare('scaffold'));
-    need.wood = Math.max(0, need.wood) + make('beam', 'wood', beams - Math.max(0, spare('beam')));
+    const wood = make('beam', 'wood', beams - Math.max(0, spare('beam')));
+    // only the first ship sends out woodcutters; the rest of the fleet is built from what is left over
+    if (game.resPool.get('ship').value < 1) need.wood = Math.max(0, need.wood) + wood;
   }
 
   // Every religion upgrade is bought as soon as it can be paid, with the gold the temple leaves
@@ -723,6 +879,9 @@
       const score = cost > 0 ? gain * (1 + Math.min(race.standing, 0)) / cost : 0;
       if (score >= settings.params.minGain && (!best || score > best.score)) best = { name, score, buy };
     }
+    // blueprints come as a bonus of any trade: when only they are missing, one is made even if it grades low
+    const lizards = d.get('lizards');
+    if (!best && !zebraTime && lizards.unlocked && techShort(game, 'blueprint') > 0) best = { name: 'lizards', buy: lizards.buys[0] };
     if (best) {
       const name = best.buy.name, price = best.buy.val * volume;
       const short = price - (have(name) - (goal ? priceOf(goal.prices, name) : 0));
@@ -778,14 +937,17 @@
   // Culture for the policy path and theology's manuscripts: buy the next policy, and until it fits the culture
   // cap put up amphitheatres whenever it can be paid (the goal is bought first).
   // Returns the furs still missing for parchment, if any.
-  function planCulture(game, spent, need, actions) {
+  function planCulture(game, goal, spent, need, actions) {
     const res = n => game.resPool.get(n), have = n => res(n).value - (spent[n] || 0);
     const chain = inChain(game);
     const temple = templeWanted(game);
     const later = scriptTech(game);
+    const lots = temple ? 0 : paperLots(game);
+    const keep = lots && templeMore(game) ? priceOf(game.bld.getPrices('temple'), 'manuscript') : 0;
     const scripts = chain && game.science.getPolicy('tradition').researched ? manuscriptNeed(game, 0)
       : later ? manuscriptNeed(game, 0, priceOf(game.science.getPrices(game.science.get(later)), 'manuscript'))
-      : temple ? manuscriptNeed(game, 0, priceOf(game.bld.getPrices('temple'), 'manuscript')) : null;
+      : temple ? manuscriptNeed(game, 0, priceOf(game.bld.getPrices('temple'), 'manuscript'))
+      : lots ? manuscriptNeed(game, 0, paperManuscripts(game) + keep) : null;
     const bld = game.bld.get('amphitheatre');
     // monarchy would eat the culture the manuscripts are made of
     const name = POLICIES.find(n => !game.science.getPolicy(n).researched && (!chain || n === 'tradition'));
@@ -819,6 +981,30 @@
         pay(scripts.price.map(p => ({ name: p.name, val: p.val * n })), spent);
       }
     }
+    const freeScience = () => have('science') - (goal ? priceOf(goal.prices, 'science') : 0);
+    if (lots) {
+      const price = game.workshop.getCraftPrice(game.workshop.getCraft('compedium'));
+      const n = Math.min(lots, Math.floor((have('manuscript') - keep) / priceOf(price, 'manuscript')),
+        Math.floor(freeScience() / priceOf(price, 'science')));
+      if (n > 0 && craftable('compedium')) {
+        actions.push({ type: 'craft', name: 'compedium', n });
+        pay(price.map(p => ({ name: p.name, val: p.val * n })), spent);
+      }
+    }
+    // blueprints only from the compendiums no pending tech asks for: trading them is cheaper
+    const prints = techShort(game, 'blueprint');
+    if (prints && craftable('blueprint')) {
+      const price = game.workshop.getCraftPrice(game.workshop.getCraft('blueprint'));
+      const owed = TECHS.map(n => game.science.get(n)).filter(t => t.unlocked && !t.researched)
+        .reduce((sum, t) => sum + priceOf(game.science.getPrices(t), 'compedium'), 0);
+      const n = Math.min(Math.ceil(prints / (1 + game.getResCraftRatio('blueprint'))),
+        Math.floor((have('compedium') - owed) / priceOf(price, 'compedium')),
+        Math.floor(freeScience() / priceOf(price, 'science')));
+      if (n > 0) {
+        actions.push({ type: 'craft', name: 'blueprint', n });
+        pay(price.map(p => ({ name: p.name, val: p.val * n })), spent);
+      }
+    }
     // parchment made now is only used from the next cycle on
     const short = parchment + (scripts ? scripts.parchment : 0) - res('parchment').value;
     if (short <= 0 || !craftable('parchment')) return 0;
@@ -827,7 +1013,7 @@
     const n = Math.max(0, Math.min(wanted, Math.floor((have('furs') - FURS_KEPT) / furs)));
     if (n > 0) { actions.push({ type: 'craft', name: 'parchment', n }); pay([{ name: 'furs', val: n * furs }], spent); }
     // on the way to theology the whole need is named, so catpower is spent in big lots
-    return n < wanted ? (chain || temple || later ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
+    return n < wanted ? (chain || temple || later || lots ? (wanted - n) * furs : furs) + FURS_KEPT : 0;
   }
 
   function planJobs(game, food, actions, goal) {
@@ -838,7 +1024,8 @@
     const names = ['farmer', 'woodcutter', 'miner', 'scholar', 'hunter', 'priest'];
     const have = names.map(x => job(x).value);
     const lux = luxury(game, food, 0), farmers = food.farmers;
-    const hunters = Math.min(goal.furs ? Math.max(lux.hunters, lux.floor) : lux.hunters, n - farmers);
+    const hunters = Math.min(Math.max(goal.furs ? Math.max(lux.hunters, lux.floor) : lux.hunters,
+      goal.paper ? Math.round(PAPER_SHARE * n) : 0), n - farmers);
     const priests = job('priest').unlocked && !game.challenges.isActive('atheism')
       ? Math.min(n - farmers - hunters, Math.round(settings.params.faithShare * n)) : 0;
     const rest = n - farmers - hunters - priests;
@@ -901,6 +1088,7 @@
   }
 
   const DO = {
+    fleet(game, a) { mem.fleet = a.ships; mem.fleetNeed = a.need; },
     observe(game) { game.calendar.observeHandler(); },
     gather(game, a) {
       const controller = new classes.game.ui.GatherCatnipButtonController(game);
