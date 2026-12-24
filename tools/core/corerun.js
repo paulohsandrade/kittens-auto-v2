@@ -1,6 +1,7 @@
 // native-sim P7a: one full game on the plain-Node core with the real, unpatched kittens-auto.js.
 // Same arguments and JSON output as `kg.py --json`; one process = one game.
 // Usage: node tools/core/corerun.js [--ticks N] [--seed S] [--load SAVE] [--save-out F] [--settings JSON]
+//        [--script FILE]  (another version of kittens-auto.js, for same_game.py)
 //        [--eval JS] [--log N] [--cycle-every 20] [--no-script] [--engine fast|ref] [--fast-core]
 //        [--stop-kittens N]  (end the game at the first cycle boundary with N or more kittens; 0 = off)
 //        [--stop-when NAME[,NAME]]  (end the game once every named goal of STOP is reached; --ticks stays as the ceiling)
@@ -22,7 +23,7 @@ const STOP = {
 };
 
 function parse(argv) {
-  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '' };
+  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !(k in a)) throw new Error('unknown argument ' + argv[i]);
@@ -90,7 +91,7 @@ async function main() {
   if (!a['no-script']) {
     global.KGA_MANUAL = true;             // the script does not start its own timer
     localStorage.setItem('kgAuto.settings.v2', JSON.stringify(Object.assign({ enabled: true }, JSON.parse(a.settings))));
-    new Function(fs.readFileSync(path.join(ROOT, 'kittens-auto.js'), 'utf8'))();
+    new Function(fs.readFileSync(a.script || path.join(ROOT, 'kittens-auto.js'), 'utf8'))();
     for (let i = 0; i < 100 && !global.kgAuto; i++) await new Promise(r => setTimeout(r, 50));
     ka = global.kgAuto;
     if (!ka) throw new Error('kgAuto not ready');
