@@ -1,11 +1,11 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. `gate.py` 100%: `fresh` 28,0 no ano 50 (precisa >= 31) - medium - pronto quando: gate passa; só então merge na `main`.
-2. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
+1. Fase 4: rodar a busca da campeã (`race.py`, depois `cmaes.py`) - medium - pronto quando: ganho confirmado em seeds novas, ciclo 20, 0 mortes.
+2. Promover a campeã para `main`: ajustar a régua `fresh` do `gate.py` (hoje 28,0; precisa >= 31) e merge - medium - depois do item 1; baselines só com ok do dono.
 3. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
-4. Velocidade antes da Fase 4: plano em `docs/plans/velocidade-fase4.md` - small - espera o ok do dono.
 
 ## Done
+- Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
 - Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
 - Fase 3d + platô de 103 (2026-12-24): T(130) em 19/24 seeds, média 772,2 (antigo ~605,8), 0 mortes; `fresh` 28,0 aceito como falha conhecida.
 - Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).

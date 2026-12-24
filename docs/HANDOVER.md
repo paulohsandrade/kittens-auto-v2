@@ -1,27 +1,27 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-24 (ferro e carvão resolvidos; T(130) = ano 679)
+Updated: 2026-12-24 (velocidade pronta; próxima é a busca da Fase 4)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: **fazer o `gate.py` passar**: `fresh` dá 28,0 gatinhos no ano 50 e precisa >= 31 (BACKLOG item 1).
-Route: sonnet+quick (planner se a 1ª correção falhar).
-Read first: `tools/harness/gate.py` (grep `fresh`); `kittens-auto.js` (grep `planJobs`, `chooseGoal`, `HOUSE_CHAIN`); `docs/DECISIONS.md` (grep `fresh`).
+Goal: **Fase 4: achar parâmetros que chegam a 130 antes do ano 678,6** (BACKLOG item 1).
+Route: sonnet+quick (planner só se a busca falhar 1 vez).
+Read first: `tools/harness/race.py`; `tools/harness/tune.py` (grep `SPACE`); `docs/plans/velocidade-fase4.md` (grep `Resultados`).
 Do:
-1. Comparar, só leitura, 1 seed no ano 50 entre o que o script faz e o que trava o 29º gatinho em diante.
-2. Corrigir o medido; `node tools/core/zeroprobe.js`.
-3. `bash tools/runner/run.sh gateN "python tools/harness/gate.py"`; depois `bash tools/runner/run.sh k130n "python tools/harness/seeds.py --seeds 24 --years 800 --stop-when k130 --jobs 11"`.
-Done when: gate passa (`fresh` >= 31), 0 mortes, 24/24 chegam a 130 e a média não piora (678,6).
-Do NOT: mudar baselines; sondas que mutam o jogo; merge na `main` com o gate falhando; comprar Liberty, Autocracy, Republic, Liberalism ou Communism.
-Ask me before: merge na `main`, mudar baselines, jogo real.
+1. `bash tools/runner/run.sh race1 "python tools/harness/ka.py tune --core" 0` (triagem ciclo 40, final ciclo 20); esperar com `wait.sh race1 --max 20000` em segundo plano.
+2. Conferir a vencedora em seeds novas contra a atual (ciclo 20, 0 mortes), com `seeds.py --set`/`--settings` e `--stop-when k130 --years 800`.
+3. Se ganhar, propor ao dono; depois `ka.py tune --t130 --hours N` (`cmaes`, ainda não testado de ponta a ponta).
+Done when: campeã melhor que a atual em seeds novas, fora do erro, 24/24 e 0 mortes.
+Do NOT: aceitar ganho só nas seeds da busca; mudar baselines; sondas que mutam o jogo; merge na `main` com o gate falhando.
+Ask me before: gravar a campeã no script, merge na `main`, mudar baselines, jogo real.
 
 ## After that
-- Fase 4 (genoma) e Fase 5 (jogo real).
+- Promover a campeã (ajuste do `gate`) e Fase 5 (jogo real).
 
 ## Now
 - `dev`: `kittens-auto.js` 0.18.0 (PR #16 aberto para `main`, sem merge: gate falha).
-- T(130), 24 seeds, teto 800: 24/24, média 678,6 (649-782), 0 mortes, 0 erros. Script antigo: ~605,8.
-- Velocidade: ~89 partidas/hora com 11 workers.
-- `gate.py`: `fresh` 28,0 FAIL (conhecida), `late` 61,0 ok.
-- Pior ciclo 0,97 ms (meta de média 0,15 estourada). Não testada no jogo real.
+- T(130), 24 seeds, teto 800: 24/24, média 678,6 (ciclo 20) / 676,1 (ciclo 40), 0 mortes.
+- Velocidade: ~114 partidas/hora no teste misto (ciclos 40 e 20); antes ~89.
+- `gate.py`: `fresh` 28,0 FAIL (conhecida), `late` 61,0 ok. Não rodado após o cache (saves idênticos em 5 seeds).
+- Pior ciclo 0,97 ms (medido antes do cache). Não testada no jogo real.
 - Runner em `tools/runner/` (uso no CLAUDE.md).
 
 ## Gotchas
