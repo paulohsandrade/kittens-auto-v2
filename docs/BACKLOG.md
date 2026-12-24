@@ -6,6 +6,7 @@
 4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
 
 ## Done
+- Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
 - Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
 - Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
 - Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
@@ -32,4 +33,3 @@
 
 ## Open questions for the user
 - <none>
-Done: validar `wake 200` (reprovado, ver EXPERIMENTS).
