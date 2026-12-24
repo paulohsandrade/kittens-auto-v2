@@ -12,6 +12,7 @@ Checks (all games run in parallel):
 import argparse, json, subprocess, sys
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+import progress
 
 H = Path(__file__).resolve().parent
 KG, BASE = H / 'kg.py', H / 'baselines.json'
@@ -32,6 +33,7 @@ y200 = str(H / 'saves' / 'y200.txt')
 jobs = {f'fresh{s}': ['--ticks', str(a.ticks), '--seed', str(s)] for s in range(1, 5)}
 jobs.update({f'late{s}': ['--load', y200, '--ticks', str(a.ticks), '--seed', str(s)] for s in (1, 2)})
 jobs['lateStart'] = ['--load', y200, '--ticks', '0', '--no-script']
+progress.plan(sum(1 for j in jobs if j != 'lateStart'))  # lateStart runs 0 ticks
 with ThreadPoolExecutor(len(jobs)) as ex:
     res = dict(zip(jobs, ex.map(run, jobs.values())))
 
