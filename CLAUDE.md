@@ -19,12 +19,23 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 ## Como rodar
 - Python: o `python` do Bash não tem Playwright. Use `C:\Users\Paulo\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe`.
 - Teste rápido: `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`.
-- Corridas longas: comando em segundo plano.
+- Corridas longas (benchmark, L5, tune): sempre pelo runner abaixo.
 - `tools/harness/saves/local/` é gerado e não vai para o git. O teste L5 precisa de `saves/local/long-s1/y*.txt`.
 - `tools/harness/baselines.json` são os números do script antigo: referência a bater, atualize só à mão.
 
+## Runner (`tools/runner/`)
+Uma janela no PC executa os testes em fila, **1 job por vez**, e mostra o progresso. Rode os comandos a partir da raiz do projeto.
+- Ligar: o dono abre `tools\runner\start_runner.bat` e deixa a janela aberta. Só um runner aberto por vez (inclusive o do `kittens-auto` antigo).
+- `setup.bat`: instala o Playwright e grava `python.txt` (fora do git). Só se o `python.txt` não existir ou parar de funcionar.
+- Rodar: `bash tools/runner/run.sh NOME "python tools/harness/ka.py <sub> ..."` (só `python tools/harness/<script>.py` é aceito). Espera até 170 s; opcionais `[segundos] [linhas] --desc "o que testa" --base JOB_ANTERIOR`; segundos `0` = só enfileira.
+- Esperar: `bash tools/runner/wait.sh NOME1 NOME2 --max 170 --lines 12`. `STILL RUNNING` = chamar de novo depois.
+- Lote: `bash tools/runner/batch.sh "o que e por quê" NOME1 NOME2` antes de enfileirar.
+- Resultados: `tools/runner/results/NOME.txt` (pronto quando existe `NOME.txt.done`). `RUNNER CLOSED` = pedir ao dono para abrir o `start_runner.bat`.
+- Delegue `run.sh`/`wait.sh` ao subagente `quick`, que devolve só o resumo.
+
 ## Git
 - Commit a cada mudança terminada. Autor: `paulohsandrade`.
+- PR: fazer o merge na `main` sempre (decisão do dono, 2026-12-23), a não ser que ele diga o contrário. No `/finish`, depois de abrir o PR, conferir as checagens e fazer o merge; checagem falhando ou conflito: parar e avisar. A branch `dev` continua.
 
 <!-- claude-kit:start -->
 ## Docs workflow (claude-kit)

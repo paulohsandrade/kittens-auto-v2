@@ -7,6 +7,7 @@
 ## Done
 - Fase 0: arquitetura e genoma aprovados (2026-12-23).
 - Fase 1: leitura, comida, início e "zero sondas" (2026-12-23): 20 seeds até o ano 50, 0 mortes, 14 gatinhos.
+- Runner de testes no PC (`tools/runner/`, 1 job por vez) (2026-12-23).
 
 ## Open questions for the user
 - <none>
