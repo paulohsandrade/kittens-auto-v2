@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -42,6 +42,7 @@
     { name: 'pasture', food: true }, { name: 'aqueduct', food: true }, { name: 'academy' },
     { name: 'mineralHoes', food: true, tool: true }, { name: 'ironHoes', food: true, tool: true },
     { name: 'mineralAxes', tool: true }, { name: 'ironAxes', tool: true },
+    { name: 'bolas', tool: true, hunt: true },
   ];
   const PRICED = ['catnip', 'wood', 'minerals', 'science', 'beam', 'slab'];
 
@@ -122,8 +123,11 @@
     const prod = village.getResProduction().catnip || 0;
     const mine = rate(f, game.calendar.getWeatherMod(game.resPool.get('catnip')), prod * f.hg, f.base,
       eats(f, f.kittens, village.happiness, free));
-    const theirs = game.getResourcePerTick('catnip', true);
-    f.diverged = Math.abs(mine - theirs) > 0.01 * Math.max(Math.abs(theirs), 0.1);
+    let theirs = game.getResourcePerTick('catnip', true);
+    const off = () => Math.abs(mine - theirs) > 0.01 * Math.max(Math.abs(theirs), 0.1);
+    // the cached rate can trail a luxury running out: confirm with the game's live calculation (reads only)
+    if (off()) theirs = game.calcResourcePerTick('catnip') + game.getResourcePerTickConvertion('catnip');
+    f.diverged = off();
     f.veto = f.diverged && mem.diverged >= 1;          // two cycles in a row (the game cache lags 5 ticks)
     f.offset = f.veto ? Math.min(0, theirs - mine) : 0;
     f.mine = mine; f.theirs = theirs;
@@ -139,6 +143,38 @@
     // housing gate: would a full village with `extra` more kittens still get through?
     f.gate = extra => forecast(f, ahead, n + extra, f.canFarm ? Math.floor(settings.params.farmerMax * (n + extra)) : 0, 0, f.stock);
     return f;
+  }
+
+  // ------------------------------------------------------------------ hunting and luxuries
+  // How many hunters pay for themselves. Furs and ivory give their happiness only while in stock, so
+  // k hunters keep them up k / need of the time; unicorns are never consumed, one is enough forever.
+  // `gain` is village output with that choice against no hunters at all.
+  function luxury(game, f, extraRatio) {
+    const n = f.kittens, job = game.village.getJob('hunter');
+    const none = { hunters: 0, gain: 1 };
+    if (n <= 5 || !job.unlocked) return none;
+    const E = x => game.getEffect(x), res = x => game.resPool.get(x);
+    const bonus = (10 + E('luxuryHappinessBonus') + E('consumableLuxuryHappiness')) / 100;
+    const h0 = game.village.happiness - (res('furs').value > 0 ? bonus : 0) - (res('ivory').value > 0 ? bonus : 0);
+    const eff = h => h + (h - 1) * f.prodRatio;
+    const ratio = E('hunterRatio') + extraRatio;
+    const hunts = job.modifiers.manpower * (1 + E('manpowerJobRatio')) * eff(h0) / (100 - E('huntCatpowerDiscount'));
+    if (!(hunts > 0)) return none;
+    const needFurs = 0.01 * (1 + E('fursDemandRatio')) * n / (hunts * (40 + 32.5 * ratio));
+    const needIvory = 0.007 * (1 + E('ivoryDemandRatio')) * n / (hunts * (0.45 + 0.02 * ratio) * (25 + 20 * ratio));
+    let best = none;
+    for (const need of [needFurs, needIvory]) {
+      const k = Math.min(n, Math.ceil(need));
+      const h = h0 + settings.params.luxW * bonus * (Math.min(1, k / needFurs) + Math.min(1, k / needIvory));
+      const gain = (n - k) * eff(h) / (n * eff(h0));
+      if (gain > best.gain) best = { hunters: k, gain };
+    }
+    // no unicorn yet: keep as many hunters as a permanent +10 pays for until one shows up
+    if (res('unicorns').value <= 0) {
+      const k = Math.ceil(settings.params.luxW * n * bonus / (eff(h0) + bonus));
+      if (k > best.hunters) best = { hunters: k, gain: best.gain };
+    }
+    return best;
   }
 
   // ------------------------------------------------------------------ planning (reads only)
@@ -318,11 +354,13 @@
         science = nextScience * (game.village.getJob('scholar').unlocked ? unitLabour(game, 'science') : 0);
       }
       const e = effectOf(game, food, u.name);
+      // hunting gear is worth the extra output the village gets out of its hunters
+      const better = u.hunt ? base * (1 - luxury(game, food, 0).gain / luxury(game, food, game.workshop.get(u.name).effects.hunterRatio).gain) : 0;
       // science is not part of a house: its saving is what the pending research would cost less
-      const saved = base - timeLeft(list, e.food, fields, e.wood) + science * (1 - e.science) / now_;
+      const saved = better + base - timeLeft(list, e.food, fields, e.wood) + science * (1 - e.science) / now_;
       const price = labour(game, prices);
       if (saved <= 0 || store.cost > p.storageShare * price) continue;
-      const score = saved * (u.food ? p.enablerW : p.prodW) / ((price + store.cost + 1) / now_);
+      const score = saved * (u.hunt ? p.luxW : u.food ? p.enablerW : p.prodW) / ((price + store.cost + 1) / now_);
       found.push({
         key: u.name, score, name: store.name || u.name, prices: store.prices || prices,
         type: !store.name && u.tool ? 'upgrade' : 'build', food: u.food,
@@ -379,6 +417,7 @@
       actions.push({ type: goal.type || 'build', name: goal.name }); pay(goal.prices, spent);
     }
     planCrafts(game, goal, spent, actions);
+    if (res('manpower').value >= 100 - game.getEffect('huntCatpowerDiscount')) actions.push({ type: 'hunt' });
     // the first hut only shows up once there is some wood
     if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
     const woodTarget = need.wood > 0 ? Math.min(res('wood').maxValue, res('wood').value + need.wood) : 0;
@@ -411,9 +450,9 @@
     if (!n) return;
     const job = name => village.getJob(name);
     const res = name => game.resPool.get(name);
-    const names = ['farmer', 'woodcutter', 'miner', 'scholar'];
+    const names = ['farmer', 'woodcutter', 'miner', 'scholar', 'hunter'];
     const have = names.map(x => job(x).value);
-    const farmers = food.farmers, rest = n - farmers;
+    const farmers = food.farmers, hunters = Math.min(luxury(game, food, 0).hunters, n - farmers), rest = n - farmers - hunters;
 
     // hands in proportion to missing amount x labour price, so everything is ready at about the same time
     const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.science ? goal.science - res('science').value : 0 };
@@ -434,7 +473,7 @@
       for (let i = 0; i < 3; i++) if (share[i] > 0 && (top < 0 || exact[i] - count[i] > exact[top] - count[top])) top = i;
       count[top]++;
     }
-    const want = [n - count[0] - count[1] - count[2], count[0], count[1], count[2]];
+    const want = [n - hunters - count[0] - count[1] - count[2], count[0], count[1], count[2], hunters];
     if (!food.canFarm) want[0] = 0;
 
     const idle = village.getFreeKittens();
@@ -499,6 +538,7 @@
       if (controller.buyItem(model, {}).itemBought) log('upgrade ' + a.name);
     },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
+    hunt(game) { game.village.huntAll(); },
     jobs(game, a) {
       for (const [name, k] of a.removes) game.village.sim.removeJob(name, k);
       for (const [name, k] of a.assigns) game.village.assignJob(game.village.getJob(name), k);
