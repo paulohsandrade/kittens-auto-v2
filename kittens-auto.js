@@ -46,7 +46,7 @@
   const TITANIUM_KEPT = 1;  // at least one lucky trade is wanted even when nothing is priced in titanium
   const PAPER_SHARE = 0.20;  // least share of hunters while a tech still needs compendiums
   // upgrades bought after navigation when their titanium and starcharts are already there
-  const TITANIUM_CHAIN = ['steelArmor', 'titaniumMirrors', 'astrolabe', 'titaniumAxe', 'silos', 'titaniumBarns',
+  const TITANIUM_CHAIN = ['cargoShips', 'steelArmor', 'titaniumMirrors', 'astrolabe', 'titaniumAxe', 'silos', 'titaniumBarns',
     'titaniumWarehouses', 'titaniumSaw'];
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
@@ -77,11 +77,13 @@
     .find(n => game.science.get(n).unlocked && !game.science.get(n).researched);
   // trade ships: the first one makes the zebras show up, the rest of the fleet (mem.fleet) brings titanium
   const shipWanted = game => game.workshop.getCraft('ship').unlocked && game.resPool.get('ship').value < Math.max(1, mem.fleet);
-  const CONCRETE_CHAIN = ['strenghtenBuild', 'concreteHuts'];
+  const CONCRETE_CHAIN = ['strenghtenBuild', 'concreteHuts', 'concreteWarehouses', 'concreteBarns'];
   const concreteLeft = game => CONCRETE_CHAIN.map(n => game.workshop.get(n)).filter(u => !u.researched);
   // Concrete Huts are worth their chain when the houses left get cheaper by more than the chain costs
   function concreteWorth(game, food) {
-    if (!game.science.get('mechanization').researched || game.workshop.get('concreteHuts').researched || !food.kittens) return false;
+    if (!game.science.get('mechanization').researched || !food.kittens) return false;
+    // once the huts are cheap, the next ones only wait for the storage that the other two concretes give
+    if (game.workshop.get('concreteHuts').researched) return concreteLeft(game).length > 0;
     const fields = game.bld.get('field').val;
     const saved = timeLeft(houses(game), food, fields, 1, 1) - timeLeft(houses(game, 0.3), food, fields, 1, 1);
     const cost = concreteLeft(game).reduce((sum, u) => sum + labour(game, u.prices), 0);
@@ -136,6 +138,35 @@
     if (!store) return null;
     return store.name ? { name: store.name, prices: store.prices } : { name: 'factory', prices };
   }
+  // the building that raises the science cap for the least work (its storage counted)
+  function capBuilding(game) {
+    const bld = game.bld;
+    let best = null, least = Infinity;
+    for (const name of ['library', 'academy', 'observatory']) {
+      if (!bld.get(name).unlocked) continue;
+      const prices = bld.getPrices(name), store = storageFor(game, prices);
+      if (!store) continue;
+      const gain = name === 'observatory' ? observatoryGain(game) : metaOf(game, name).effects.scienceMax;
+      const each = (labour(game, prices) + store.cost) / gain;
+      if (each < least) { least = each; best = { name, prices, store }; }
+    }
+    return best;
+  }
+  // concrete huts cost more science than the cap holds: raise it first
+  function capStep(game) {
+    if (!concreteOn || concreteLeft(game).every(u => priceOf(u.prices, 'science') <= scienceCap(game, u.prices))) return null;
+    const best = capBuilding(game);
+    if (!best) return null;
+    return best.store.name ? { name: best.store.name, prices: best.store.prices } : { name: best.name, prices: best.prices };
+  }
+  // the steel that the goal and the concrete ask for still waits for coal
+  function coalShort(game, goal) {
+    const craft = game.workshop.getCraft('steel');
+    if (!craft.unlocked || !game.science.get('mechanization').researched) return false;
+    const steel = goal ? priceOf(goal.prices, 'steel') : 0;
+    const units = Math.ceil(Math.max(0, steel - game.resPool.get('steel').value) / (1 + game.getResCraftRatio('steel')));
+    return units * priceOf(game.workshop.getCraftPrice(craft), 'coal') > game.resPool.get('coal').value;
+  }
   // becomes a goal only with its concrete made and its titanium in stock (or the titanium store full)
   function concreteStep(game) {
     const up = concreteOn && concreteLeft(game)[0];
@@ -147,7 +178,7 @@
     return store.name ? { name: store.name, prices: store.prices } : { name: up.name, prices: up.prices, type: 'upgrade' };
   }
   // concrete, and the steel in it, made bit by bit from what the goal leaves over
-  function planConcrete(game, goal, spent, actions) {
+  function planConcrete(game, goal, spent, need, actions) {
     if (!concreteOn && !factoryWanted(game)) return;
     const res = n => game.resPool.get(n);
     const spare = n => res(n).value - (spent[n] || 0) - (goal ? priceOf(goal.prices, n) : 0);
@@ -164,7 +195,15 @@
       return units;
     };
     const units = Math.ceil(missing / (1 + game.getResCraftRatio('concrate')));
-    make('steel', units * priceOf(game.workshop.getCraftPrice(game.workshop.getCraft('concrate')), 'steel') - res('steel').value);
+    const price = game.workshop.getCraftPrice(game.workshop.getCraft('concrate'));
+    make('steel', units * priceOf(price, 'steel') - res('steel').value);
+    // slabs are only cut for the goal or at the cap: the concrete's own are asked for here
+    const slabs = units * priceOf(price, 'slab') - Math.max(0, spare('slab'));
+    if (slabs > 0) {
+      const made = make('slab', slabs) || 0;
+      const minerals = made * craftCost(game, 'slab') - Math.max(0, spare('minerals'));
+      if (minerals > 0) need.minerals = Math.max(need.minerals, Math.min(res('minerals').maxValue - res('minerals').value, minerals));
+    }
     make('concrate', missing);
   }
   // how many ships to aim for: the lot whose building plus the titanium trades still needed costs the least work
@@ -228,7 +267,7 @@
       const up = game.workshop.get(name);
       if (up.unlocked && !up.researched) need += priceOf(up.prices, 'titanium');
     }
-    if (concreteOn) need += priceOf(game.workshop.get('concreteHuts').prices, 'titanium');
+    if (concreteOn) for (const u of concreteLeft(game)) need += priceOf(u.prices, 'titanium');
     if (factoryWanted(game)) need += priceOf(game.bld.getPrices('factory'), 'titanium');
     return need;
   }
@@ -440,13 +479,23 @@
   function unitLabour(game, name) {
     if (name === 'catnip') return 0;
     if (RAW[name]) return craftCost(game, name) * unitLabour(game, RAW[name]) / (1 + game.getResCraftRatio(name) + craftExtra);
+    // late, iron and coal come at the pace of the buildings, whatever the hands: the village waits for them
+    if ((name === 'iron' || name === 'coal') && game.science.get('mechanization').researched) {
+      const smelters = game.bld.get('smelter').val;
+      const rate = name === 'iron' ? smelters * 0.02 : smelters * 0.005 + game.bld.get('mine').val * 0.003;
+      return game.village.getKittens() / Math.max(0.02, rate);
+    }
     // iron: what one smelter burns for what it makes
     if (name === 'iron') {
       return (0.05 * unitLabour(game, 'wood') + 0.1 * unitLabour(game, 'minerals'))
         / (game.bld.getBuildingExt('smelter').meta.effects.ironPerTickAutoprod || 0.02);
     }
     if (name === 'plate' || name === 'steel') {
-      return priceOf(game.workshop.getCraftPrice(game.workshop.getCraft(name)), 'iron') * unitLabour(game, 'iron') / (1 + game.getResCraftRatio(name) + craftExtra);
+      const price = game.workshop.getCraftPrice(game.workshop.getCraft(name));
+      let work = priceOf(price, 'iron') * unitLabour(game, 'iron');
+      // late, the mansions wait for coal: it is counted at what a geologist digs
+      if (game.science.get('mechanization').researched) work += priceOf(price, 'coal') * unitLabour(game, 'coal');
+      return work / (1 + game.getResCraftRatio(name) + craftExtra);
     }
     if (name === 'concrate') {
       return labour(game, game.workshop.getCraftPrice(game.workshop.getCraft(name))) / (1 + game.getResCraftRatio(name) + craftExtra);
@@ -506,7 +555,11 @@
         count = Math.max(count, inc > 0 ? Math.ceil((p.val - game.resPool.get(p.name).maxValue) / inc) : Infinity);
       }
       if (count > 60) continue;
-      const cost = labour(game, own) * (Math.pow(meta.priceRatio, count) - 1) / (meta.priceRatio - 1);
+      const lots = (Math.pow(meta.priceRatio, count) - 1) / (meta.priceRatio - 1);
+      // late, what already lies in stock is free
+      const cost = game.science.get('mechanization').researched
+        ? labour(game, own.map(p => ({ name: p.name, val: Math.max(0, p.val * lots - game.resPool.get(p.name).value) })))
+        : labour(game, own) * lots;
       if (!best || cost < best.cost) best = { name, prices: own, cost };
     }
     return best;
@@ -574,7 +627,8 @@
     let needBarn = false;
     if (!food.veto) {
       for (const name of ['hut', 'logHouse', 'mansion']) {
-        if (name === 'mansion' ? !mansionReady(game) : !bld.get(name).unlocked) continue;
+        // a mansion would eat the steel the concrete is waiting for
+        if (name === 'mansion' ? !mansionReady(game) || concreteOn : !bld.get(name).unlocked) continue;
         const kittens = metaOf(game, name).effects.maxKittens;
         const gate = food.gate(kittens);
         if (gate.safe) option(name, kittens);
@@ -586,20 +640,18 @@
     if (bld.get('library').unlocked && (!bld.get('library').val || (nextTech && techPrice > scienceCap(game, game.science.getPrices(game.science.get(nextTech)))))) {
       let name = 'library';
       if (DEEP_TECHS.includes(nextTech) && bld.get('library').val) {
-        const each = n => {
-          const prices = bld.getPrices(n), store = storageFor(game, prices);
-          const gain = n === 'observatory' ? observatoryGain(game) : metaOf(game, n).effects.scienceMax;
-          return store ? (labour(game, prices) + store.cost) / gain : Infinity;
-        };
-        for (const n of ['academy', 'observatory']) if (bld.get(n).unlocked && each(n) < each(name)) name = n;
+        const best = capBuilding(game);
+        if (best) name = best.name;
       }
       option(name, 1);
     }
     if (workshopSaves(game) || workshopPays(game)) option('workshop', 1);
     const light = options.filter(o => !o.heavy);
-    const plain = (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
+    const cheapest = list => list.reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
+    // late, a house behind more storage still beats a mansion that costs more work
+    const plain = !light.length || game.science.get('mechanization').researched ? cheapest(options) : cheapest(light);
     const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse' || o.name === 'mansion');
-    const chosen = (!food.veto && (chainStep(game) || concreteStep(game) || factoryStep(game) || chain2Step(game))) || chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+    const chosen = (!food.veto && (chainStep(game) || concreteStep(game) || factoryStep(game) || chain2Step(game) || capStep(game))) || chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
     // one more smelter when smelting iron is what holds the goal back
     if (game.science.get('theology').researched && ironLate(game, food, chosen)) {
       const prices = bld.getPrices('smelter');
@@ -793,7 +845,7 @@
     const fursWanted = planCulture(game, goal, spent, need, actions);
     planTemple(game, goal, spent, need, actions);
     planShip(game, goal, spent, need, actions);
-    planConcrete(game, goal, spent, actions);
+    planConcrete(game, goal, spent, need, actions);
     planReligion(game, spent, actions);
     const trade = planTrade(game, goal, spent, need, actions);
     if (!trade.saving && huntNow(game, fursWanted, spent)) actions.push({ type: 'hunt' });
@@ -826,7 +878,8 @@
       && (templeNext(game) && res('gold').value < priceOf(bld.getPrices('temple'), 'gold')
         || science.get('navigation').researched && res('gold').value < 15
           && (techShort(game, 'blueprint') > 0 || titaniumWanted(game)));
-    const melt = goldShort || ironWanted(game, goal) > res('iron').value;
+    const coal = coalShort(game, goal);   // smelters give coal as well
+    const melt = goldShort || coal || ironWanted(game, goal) > res('iron').value;
     if (smelter.val && melt !== smelter.on > 0) actions.push({ type: 'smelter', on: melt });
     // smelters stall without a season of their input in stock
     const smelters = melt ? smelter.val : 0;
