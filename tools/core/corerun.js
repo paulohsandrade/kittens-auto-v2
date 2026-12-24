@@ -5,6 +5,7 @@
 //        [--stop-kittens N]  (end the game at the first cycle boundary with N or more kittens; 0 = off)
 //        [--stop-when NAME[,NAME]]  (end the game once every named goal of STOP is reached; --ticks stays as the ceiling)
 //        [--wake N]  (P8: run the script only on change, at least every N ticks; 0 = off)
+//        [--snap-years 300,500 --snap JS]  (evaluate the read-only JS when each of those years starts)
 //        [--scenario NAME]  (tools/harness/scenarios/NAME.js, run after load and before the script, as in kg.py)
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
@@ -21,7 +22,7 @@ const STOP = {
 };
 
 function parse(argv) {
-  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false };
+  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !(k in a)) throw new Error('unknown argument ' + argv[i]);
@@ -115,6 +116,8 @@ async function main() {
   const stops = a['stop-when'].split(',').filter(Boolean).map(n => { if (!STOP[n]) throw new Error('unknown --stop-when ' + n); return STOP[n]; });
   let stopped = false;
   let done = 0;
+  const snapAt = a['snap-years'].split(',').filter(Boolean).map(Number), snaps = [];
+  const snapFn = a.snap ? new Function('game', 'return (' + a.snap + ')') : null;
   for (let i = 0; i < a.ticks;) {
     const step = Math.min(every - (i % every), a.ticks - i);
     if (integ) integ.run(step); else for (let n = 0; n < step; n++) game.tick();
@@ -122,6 +125,7 @@ async function main() {
     done = i;
     if (ka && i % every === 0 && (!waker || waker.wake(i))) { const c = process.hrtime.bigint(); inCycle = true; ka.cycle(); inCycle = false; cycleMs += Number(process.hrtime.bigint() - c) / 1e6; cycles++; if (waker) waker.done(); }
     if (i % 2000 < every) prog(i, game.calendar.year);
+    while (snapFn && snapAt.length && game.calendar.year >= snapAt[0]) { snapAt.shift(); snaps.push(snapFn(game)); }
     if (stopAt && game.village.getKittens() >= stopAt) break;
     if (stops.length && i % every === 0 && stops.every(f => f(game))) { stopped = true; break; }
   }
@@ -132,7 +136,9 @@ async function main() {
   const evald = a.eval ? JSON.stringify(new Function('game', 'return (' + a.eval + ')')(game)) : null;
   const log = ka ? ka.logLines.slice(0, a.log) : [];
   if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); }
+  if (snapFn) snaps.push(snapFn(game));   // and once at the end
   Object.assign(out, {
+    snaps,
     scriptVersion: ka ? ka.VERSION : null, startDeaths, errors: errors.slice(0, 5), log, eval: evald,
     timing: { ticksMs, cycleMs: Math.round(cycleMs - recalcMs), recalcMs: Math.round(recalcMs),totalMs: Date.now() - t0, ticksPerS: Math.round(done * 1000 / Math.max(1, ticksMs)) },
     ticksRun: done, stopped,

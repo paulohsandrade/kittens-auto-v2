@@ -23,7 +23,30 @@ DETAIL = ('[game.bld.getPrices("observatory").map(p => p.name + " " + Math.round
           'JSON.stringify((p => ({goal: p.goal, key: p.key, food: p.food, actions: p.actions}))(window.kgAuto.planejar()))]')
 
 
-def run(seed, ticks, extra=None, stop=''):
+# --timeline: one read-only line per game at each of these years and at the end
+TIMELINE_YEARS = '200,300,400,500,600,700'
+TIMELINE = '''(() => {
+  const b = n => game.bld.get(n).val, r = n => Math.round(game.resPool.get(n).value), m = n => Math.round(game.resPool.get(n).maxValue);
+  const done = n => (game.workshop.get(n).researched ? 1 : 0);
+  const paid = (n, res) => { const x = game.bld.get(n), now = game.bld.getPrices(n).find(p => p.name === res); const k = x.val, q = 1.15;
+    return now ? Math.round(now.val / Math.pow(q, k) * (Math.pow(q, k) - 1) / (q - 1)) : 0; };
+  const ships = r('ship'), shipPlate = game.workshop.getCraftPrice(game.workshop.getCraft('ship')).find(p => p.name === 'plate').val;
+  const shipIron = Math.round(ships / (1 + game.getResCraftRatio('ship')) * shipPlate * 125 / (1 + game.getResCraftRatio('plate')));
+  const harborIron = Math.round(paid('harbor', 'plate') * 125 / (1 + game.getResCraftRatio('plate')));
+  const plan = window.kgAuto.planejar();
+  return 'y' + game.calendar.year + ' kit ' + game.village.getKittens()
+    + ' | smelter ' + game.bld.get('smelter').on + '/' + b('smelter') + ' mine ' + b('mine') + ' quarry ' + b('quarry')
+    + ' geologists ' + game.village.getJob('geologist').value + ' ships ' + ships + ' harbor ' + b('harbor') + ' mansion ' + b('mansion')
+    + ' | iron ' + r('iron') + '/' + m('iron') + ' coal ' + r('coal') + '/' + m('coal') + ' steel ' + r('steel') + ' plate ' + r('plate')
+    + ' | /tick iron ' + game.getResourcePerTick('iron', true).toFixed(2) + ' coal ' + game.getResourcePerTick('coal', true).toFixed(2)
+    + ' | iron in ships ~' + shipIron + ' in harbors ~' + harborIron
+    + ' | ups coalFurnace ' + done('coalFurnace') + ' deepMining ' + done('deepMining') + ' pyrolysis ' + done('pyrolysis')
+    + ' geodesy ' + done('geodesy') + ' electrolytic ' + done('electrolyticSmelting') + ' archeology ' + (game.science.get('archeology').researched ? 1 : 0)
+    + ' | goal ' + plan.goal + ' (' + plan.key + ')';
+})()'''
+
+
+def run(seed, ticks, extra=None, stop='', timeline=False, settings=''):
     cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core',
            '--eval', '[game.village.leader && game.village.leader.trait.name, game.bld.get("amphitheatre").val, '
            + 'game.science.policies.filter(p => p.researched).map(p => p.name).join("+"), '
@@ -37,8 +60,12 @@ def run(seed, ticks, extra=None, stop=''):
            + '["' + '", "'.join(MILESTONES) + '"].map(n => kgAuto.state.msYears[n] || 0), '
            + '["harbor", "mansion", "temple"].map(n => game.bld.get(n).val).concat(game.resPool.get("ship").value), game.bld.get("workshop").val'
            + (', ' + extra if extra else '') + ']']
+    if settings:
+        cmd += ['--settings', settings]
     if stop:
         cmd += ['--stop-when', stop]
+    if timeline:
+        cmd += ['--snap-years', TIMELINE_YEARS, '--snap', TIMELINE]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'seed': seed, 'crash': p.stderr[-300:]}
@@ -52,17 +79,23 @@ def main():
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument('--detail', action='store_true', help='also print stocks and caps')
     ap.add_argument('--stop-when', default='', help='end each game at this goal (names in STOP, corerun.js); --years is the ceiling')
+    ap.add_argument('--timeline', action='store_true', help='per-year line: iron/coal sources, ships, harbors, upgrades')
+    ap.add_argument('--ship-max', type=int, help='try another ship cap (params.shipMax)')
     a = ap.parse_args()
+    settings = json.dumps({'params': {'shipMax': a.ship_max}}) if a.ship_max is not None else ''
     ticks = a.years * 4000
     progress.plan(a.seeds)  # without it the runner bar only sees the games running now
     with ThreadPoolExecutor(a.jobs) as pool:
-        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None, a.stop_when), range(1, a.seeds + 1)))
+        out = list(pool.map(lambda s: run(s, ticks, DETAIL if a.detail else None, a.stop_when, a.timeline, settings), range(1, a.seeds + 1)))
     ok = [o for o in out if 'crash' not in o]
     for o in out:
         if 'crash' in o:
             print(f"seed {o['seed']} CRASH {o['crash']}")
         else:
             print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors, leader/amph/policies/smelters/goldOre/races/trades/theology/priests/manuscripts/theologyYear/temples/astronomyYear/navigationYear/scienceCap/observatories/titanium/ships/gold/msYears/harbor-mansion-temple-ship/workshops {o['eval']}, ended year {o['year']}{' (goal)' if o['stopped'] else ''}")
+    for o in ok:
+        for line in o.get('snaps') or []:
+            print(f"  seed {o['seed']} {line}")
     if ok:
         k = [o['kittens'] for o in ok]
         ms = max(o['timing']['cycleMs'] / (o['ticksRun'] / CYCLE) for o in ok)
