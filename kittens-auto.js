@@ -1,9 +1,9 @@
-// Kittens Auto v2 — Phase 2c: food, goals graded by T(130), storage, hunting, leader, policy, religion (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
+// Kittens Auto v2 — Phase 3a: food, goals graded by T(130), storage, hunting, leader, policy, religion, iron, trades (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
 // planejar() only reads and returns actions; agir() is the only code that touches the game.
 (function () {
   'use strict';
 
-  const VERSION = '0.7.0';
+  const VERSION = '0.8.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -32,7 +32,10 @@
   const logLines = [];
   const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering', 'civil', 'writing'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'metal', 'math', 'engineering', 'civil', 'writing', 'currency'];
+  const LATE_TECHS = ['metal', 'currency'];   // cheap, but never ahead of an earlier pending one
+  const TRADE_RACES = ['lizards', 'griffins'];   // sharks would turn iron into a one-off pile of catnip
+  const TRADE_GOODS = ['wood', 'iron'];
   const POLICIES = ['tradition', 'monarchy'];   // the fixed path to fascism; both are paid in culture
   const FURS_KEPT = 20;      // parchment is made one hunt at a time; this much stays as a luxury
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
@@ -47,9 +50,19 @@
     { name: 'mineralAxes', tool: true }, { name: 'ironAxes', tool: true },
     { name: 'bolas', tool: true, hunt: true },
   ];
-  const PRICED = ['catnip', 'wood', 'minerals', 'science', 'beam', 'slab'];
+  const PRICED = ['catnip', 'wood', 'minerals', 'science', 'beam', 'slab', 'iron'];
 
   function log(text) { logLines.unshift(text); if (logLines.length > 200) logLines.pop(); }
+  // iron is only worth what the goal or a reachable pending tool still asks for
+  function ironWanted(game, goal) {
+    let wanted = goal ? priceOf(goal.prices, 'iron') : 0;
+    for (const u of UPGRADES) {
+      if (!u.tool) continue;
+      const up = game.workshop.get(u.name);
+      if (up.unlocked && !up.researched && !overCap(game, up.prices).length) wanted = Math.max(wanted, priceOf(up.prices, 'iron'));
+    }
+    return wanted;
+  }
   function now(game) { const c = game.calendar; return (c.year * 400 + c.season * 100 + c.day) * 10; }
 
   // ------------------------------------------------------------------ food
@@ -194,6 +207,11 @@
   function unitLabour(game, name) {
     if (name === 'catnip') return 0;
     if (RAW[name]) return craftCost(game, name) * unitLabour(game, RAW[name]) / (1 + game.getResCraftRatio(name));
+    // iron: what one smelter burns for what it makes
+    if (name === 'iron') {
+      return (0.05 * unitLabour(game, 'wood') + 0.1 * unitLabour(game, 'minerals'))
+        / (game.bld.getBuildingExt('smelter').meta.effects.ironPerTickAutoprod || 0.02);
+    }
     const job = game.village.getJob(JOB[name]);
     return 1 / (job.modifiers[name] * (1 + game.getEffect(name + 'JobRatio')) * (1 + game.getEffect(name + 'Ratio')));
   }
@@ -267,7 +285,7 @@
       }
     }
     if (needBarn && bld.get('barn').unlocked) option('barn', 2);
-    for (const name of ['mine', 'workshop']) if (bld.get(name).unlocked && !bld.get(name).val) option(name, 1);
+    for (const name of ['mine', 'workshop', 'smelter']) if (bld.get(name).unlocked && !bld.get(name).val && (name !== 'smelter' || game.village.getJob('miner').unlocked)) option(name, 1);
     if (bld.get('library').unlocked && (!bld.get('library').val || (nextTech && techPrice > game.resPool.get('science').maxValue))) {
       option('library', 1);
     }
@@ -344,7 +362,8 @@
       }
       if (prices.some(x => !PRICED.includes(x.name)) || priceOf(prices, 'catnip') > food.free) continue;
       // nobody can produce it yet: waiting would freeze the village
-      if (prices.some(x => x.name !== 'catnip' && x.name !== 'wood' && !game.village.getJob(JOB[RAW[x.name] || x.name]).unlocked
+      const made = n => n === 'iron' ? game.bld.get('smelter').val > 0 : game.village.getJob(JOB[RAW[n] || n]).unlocked;
+      if (prices.some(x => x.name !== 'catnip' && x.name !== 'wood' && !made(x.name)
         && game.resPool.get(x.name).value < x.val)) continue;
       const store = storageFor(game, prices);
       if (!store) continue;
@@ -408,6 +427,7 @@
       const t = science.get(name);
       if (!t.unlocked || t.researched) continue;
       const prices = science.getPrices(t);
+      if (nextTech && LATE_TECHS.includes(name)) continue;
       if (affordable(game, prices, spent)) { actions.push({ type: 'tech', name }); pay(prices, spent); continue; }
       // civil only buys a leader: saved for when nothing else wants science, never a storage goal
       if (name === 'civil') civilPrice = priceOf(prices, 'science');
@@ -421,8 +441,9 @@
     }
     planCrafts(game, goal, spent, actions);
     const fursWanted = planCulture(game, spent, need, actions);
-    if (huntNow(game, fursWanted)) actions.push({ type: 'hunt' });
     planReligion(game, spent, actions);
+    const trade = planTrade(game, goal, spent, need, actions);
+    if (!trade.saving && huntNow(game, fursWanted, spent)) actions.push({ type: 'hunt' });
     // the first hut only shows up once there is some wood
     if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
     const woodTarget = need.wood > 0 ? Math.min(res('wood').maxValue, res('wood').value + need.wood) : 0;
@@ -445,7 +466,17 @@
       for (let i = 0; i < count; i++) actions.push({ type: 'build', name: 'field' });
     }
 
-    const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0) || civilPrice;
+    // a smelter burns wood and minerals: it only runs while iron is short
+    const smelter = bld.get('smelter');
+    const melt = ironWanted(game, goal) > res('iron').value;
+    if (smelter.val && melt !== smelter.on > 0) actions.push({ type: 'smelter', on: melt });
+    // smelters stall without a season of their input in stock
+    const smelters = melt ? smelter.val : 0;
+    for (const [r, each] of [['wood', 50], ['minerals', 100]]) {
+      const keep = smelters * each;
+      need[r] = need[r] > 0 ? need[r] + keep : Math.max(0, keep - res(r).value);
+    }
+    const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0, trade.science) || civilPrice;
     planJobs(game, food, actions, { science: bill, need, furs: fursWanted });
     const kitten = chooseLeader(game);
     if (kitten) actions.push({ type: 'leader', kitten });
@@ -468,6 +499,59 @@
     if (!saving && faith.value >= 0.95 * faith.maxValue) actions.push({ type: 'praise' });
   }
 
+  // Gold Ore, then trades that are worth their labour, then explorers for the races still unmet.
+  // Returns the science still being saved for, and whether catpower is being kept for an exploration.
+  function planTrade(game, goal, spent, need, actions) {
+    const res = n => game.resPool.get(n), have = n => res(n).value - (spent[n] || 0);
+    const out = { science: 0, saving: false };
+    const ore = game.workshop.get('goldOre');
+    if (ore.unlocked && !ore.researched && game.bld.get('smelter').on && !overCap(game, ore.prices).length) {
+      if (affordable(game, ore.prices, spent)) { actions.push({ type: 'upgrade', name: 'goldOre' }); pay(ore.prices, spent); }
+      else {
+        need.minerals = Math.max(need.minerals, priceOf(ore.prices, 'minerals') - have('minerals'));
+        out.science = priceOf(ore.prices, 'science');
+      }
+    }
+    const d = game.diplomacy, goldCost = d.getGoldCost(), catpower = d.getManpowerCost();
+    // with zebras around, most of the gold waits for them
+    const gold = have('gold') * (d.get('zebras').unlocked ? 1 - settings.params.tradeReserve : 1);
+    if (!res('gold').unlocked || gold < goldCost) return out;
+
+    const wanted = ironWanted(game, goal);
+    const volume = d.getTradeVolume(), season = game.calendar.getCurSeason().name;
+    let best = null;
+    for (const name of TRADE_RACES) {
+      const race = d.get(name);
+      if (!race.unlocked) continue;
+      const buy = race.buys[0], cost = buy.val * volume * unitLabour(game, buy.name);
+      let gain = 0;
+      for (const sell of race.sells) {
+        if (!TRADE_GOODS.includes(sell.name)) continue;
+        const amount = sell.value * Math.min(1, d.getResourceTradeChance(sell, race))
+          * (1 + (sell.seasons ? sell.seasons[season] : 0)) * (1 + d.getTradeRatio()) * volume;
+        const room = (sell.name === 'iron' ? Math.min(wanted, res('iron').maxValue) : res(sell.name).maxValue) - res(sell.name).value;
+        gain += Math.max(0, Math.min(amount, room)) * unitLabour(game, sell.name);
+      }
+      const score = cost > 0 ? gain * (1 + Math.min(race.standing, 0)) / cost : 0;
+      if (score >= settings.params.minGain && (!best || score > best.score)) best = { name, score, buy };
+    }
+    if (best) {
+      const name = best.buy.name, price = best.buy.val * volume;
+      const short = price - (have(name) - (goal ? priceOf(goal.prices, name) : 0));
+      if (short > 0) need[name] = Math.max(need[name], Math.min(price, short));
+      else if (have('manpower') >= catpower) {
+        actions.push({ type: 'trade', name: best.name, n: 1 });
+        pay([{ name: 'gold', val: goldCost }, { name: 'manpower', val: catpower }, { name, val: price }], spent);
+        return out;
+      }
+    }
+    if (TRADE_RACES.some(n => !d.get(n).unlocked) && res('manpower').maxValue >= 1000) {
+      if (have('manpower') >= 1000) { actions.push({ type: 'explore' }); pay([{ name: 'manpower', val: 1000 }], spent); }
+      else out.saving = true;
+    }
+    return out;
+  }
+
   // Civil Service allows a leader: the earliest trait of params.leaderTraits, then the highest rank.
   function chooseLeader(game) {
     const village = game.village, leader = village.leader, list = settings.params.leaderTraits;
@@ -483,11 +567,12 @@
 
   // Hunt as soon as one squad can go. While parchment waits for furs, the catpower is kept and spent
   // in one lot, so the furs reach the price before the kittens wear them out.
-  function huntNow(game, fursWanted) {
+  function huntNow(game, fursWanted, spent) {
     const catpower = game.resPool.get('manpower'), price = 100 - game.getEffect('huntCatpowerDiscount');
-    if (catpower.value < price) return false;
-    if (!fursWanted || catpower.value >= 0.95 * catpower.maxValue) return true;
-    const haul = Math.floor(catpower.value / price) * (40 + 32.5 * game.getEffect('hunterRatio'));
+    const left = catpower.value - (spent.manpower || 0);
+    if (left < price) return false;
+    if (!fursWanted || left >= 0.95 * catpower.maxValue) return true;
+    const haul = Math.floor(left / price) * (40 + 32.5 * game.getEffect('hunterRatio'));
     return game.resPool.get('furs').value + haul >= fursWanted;
   }
 
@@ -621,6 +706,24 @@
     leader(game, a) { game.village.makeLeader(a.kitten); log('leader ' + a.kitten.trait.name); },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
     hunt(game) { game.village.huntAll(); },
+    trade(game, a) {
+      const race = game.diplomacy.get(a.name);
+      // tradeMultiple charges the price; trade() does not
+      if (!race.unlocked || !game.diplomacy.hasMultipleResources(race, a.n)) return;
+      game.diplomacy.tradeMultiple(race, a.n);
+      log('trade ' + a.name);
+    },
+    smelter(game, a) {
+      const controller = new classes.ui.btn.BuildingBtnModernController(game);
+      const model = controller.fetchModel({ building: 'smelter' });
+      if (a.on) controller.onAll(model); else controller.offAll(model);
+      log('smelter ' + (a.on ? 'on' : 'off'));
+    },
+    explore(game) {
+      const controller = new classes.trade.ui.SendExplorersButtonController(game);
+      const model = controller.fetchModel({ name: 'explore', prices: [{ name: 'manpower', val: 1000 }] });
+      if (controller.buyItem(model, {}).itemBought) log('explore');
+    },
     religion(game, a) {
       const controller = new com.nuclearunicorn.game.ui.ReligionBtnController(game);
       const model = controller.fetchModel({ id: a.name });
