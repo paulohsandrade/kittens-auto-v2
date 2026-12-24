@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- Fase 3b-4: meta é Navigation em 18/20 seeds até o ano 380 (0 mortes).
 - Fase 3b-3: meta é Astronomy em 18/20 seeds até o ano 160 (0 mortes).
 - 2026-12-23 - Comprar Gold Ore e ligar a fundição por ouro para o 1º templo (est. ~2,5k madeira + 5k minerais) - exceção só para o templo; fora dele, fundição por ouro continua sem valer.
 - Arquitetura do v2 e 20 parâmetros iniciais aprovados (`docs/ARCHITECTURE.md`).
@@ -12,6 +13,7 @@
 - Início mais lento por causa da theology (3b-1) é aceito; `gate.py` pode reprovar `fresh` e `late` até a Fase 3 terminar.
 
 ## Log
+- 2026-12-23 - Fase 3b-4: limite de Navigation fixado em até o ano 380 (medido: 20/20 seeds, anos 364 a 372, 0 mortes, 0 erros).
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
 - 2026-12-23 - Aceito o início mais lento da 3b-1 (24,25 gatinhos no ano 50 vs 32,5; theology em 20/20, ano mediano 99) - recusado começar theology mais tarde (regra nova).
 - 2026-12-23 - O requisito de Gold Ore e 1+ troca em 18/20 passa da Fase 3a para a 3c - sem as Zebras, manter a fundição por ouro custa mais do que rende (31,4 vs 34,3).
