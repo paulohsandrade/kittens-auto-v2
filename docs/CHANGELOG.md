@@ -3,6 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-24 v2 `wake 200` reprovado para triagem: `wake.js` lê os preços da meta, `cycle_order.py --wake`; 4 variantes x 24 seeds, 0 mortes, ordem diferente da do ciclo 20 (atual x armazém 70: -7,3 no ciclo 20, +10,3 no wake); 192 partidas em 1h25 (b022a2b).
 - 2026-12-24 v2 Perfil de velocidade (`docs/PERF_PROFILE.md`, `tools/harness/speedprof*`): motor 69-75% do tempo, script 22-29%; `wake 200` = 241 partidas/hora vs 99 (11 seeds, 0 mortes, teste com preços em memória); teto do motor ~850/h (e071367, ada1f6a).
 - 2026-12-24 v2 Fase 4 rodada 1 (`faithShare` 0,05 -> 0,02; `tools/harness/validate.py`; script 0.18.1): 24 seeds novas (101-124), ciclo 20 = 663,5 anos vs 684,2 (24/24 vs 23/24), 0 mortes; busca 168 partidas em 1h18 (38be876). Gate não rodado.
 - 2026-12-24 v2 Velocidade antes da Fase 4: cache por ciclo no script (saves idênticos em 5/5 seeds, script 21% mais rápido); busca (`race.py`/`tune.py`/`cmaes.py`) no núcleo Node com o genoma v2; triagem com ciclo 40 (mesma ordem de 4 variantes que o 20, 24 seeds, 0 mortes); 192 partidas em 1h41 = ~114/hora (61e8788, ed285d8).
