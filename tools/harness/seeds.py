@@ -1,0 +1,44 @@
+"""Run corerun.js on many seeds (from zero) and print one summary line.
+Usage: python tools/harness/seeds.py [--seeds 20] [--years 50] [--jobs 8]"""
+import argparse, json, os, subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CYCLE = 20  # ticks between script cycles
+
+
+def run(seed, ticks):
+    cmd = ['node', str(ROOT / 'tools/core/corerun.js'), '--ticks', str(ticks), '--seed', str(seed), '--fast-core']
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if p.returncode:
+        return {'seed': seed, 'crash': p.stderr[-300:]}
+    return dict(json.loads(p.stdout.strip().splitlines()[-1]), seed=seed)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--seeds', type=int, default=20)
+    ap.add_argument('--years', type=int, default=50)
+    ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    a = ap.parse_args()
+    ticks = a.years * 4000
+    with ThreadPoolExecutor(a.jobs) as pool:
+        out = list(pool.map(lambda s: run(s, ticks), range(1, a.seeds + 1)))
+    ok = [o for o in out if 'crash' not in o]
+    for o in out:
+        if 'crash' in o:
+            print(f"seed {o['seed']} CRASH {o['crash']}")
+        else:
+            print(f"seed {o['seed']}: {o['kittens']} kittens, {o['deaths'] - o['startDeaths']} deaths, {len(o['errors'])} errors")
+    if ok:
+        k = [o['kittens'] for o in ok]
+        ms = max(o['timing']['cycleMs'] / (ticks / CYCLE) for o in ok)
+        err = [e for o in ok for e in o['errors']]
+        print(f"SUMMARY year {a.years}: {len(ok)}/{a.seeds} runs, kittens mean {sum(k) / len(k):.1f} "
+              f"(min {min(k)}, max {max(k)}), deaths {sum(o['deaths'] - o['startDeaths'] for o in ok)}, "
+              f"errors {len(err)}{' ' + err[0] if err else ''}, worst {ms:.3f} ms/cycle")
+
+
+if __name__ == '__main__':
+    main()

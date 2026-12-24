@@ -1,9 +1,9 @@
-// Kittens Auto v2 — Phase 2a: food, labour prices, one housing goal with its chain, storage (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
+// Kittens Auto v2 — Phase 2b: food, labour prices, goals graded by T(130), storage (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
 // planejar() only reads and returns actions; agir() is the only code that touches the game.
 (function () {
   'use strict';
 
-  const VERSION = '0.2.0';
+  const VERSION = '0.3.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -29,12 +29,21 @@
   const settings = merge(DEFAULTS, stored);
   const state = { target: null, spent: {}, msYears: {} };
   const logLines = [];
-  const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0 };
+  const mem = { caches: {}, lastPlanAt: 0, lastMoveAt: -1e9, diverged: 0, goal: null };
 
-  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction'];
+  const TECHS = ['calendar', 'agriculture', 'archery', 'mining', 'animal', 'construction', 'math', 'engineering'];
   const SEASONS = 5;        // forecast: rest of this season plus this many whole ones
   const MAX_CLICKS = 20;    // gather clicks in one cycle (only before the first kitten)
   const MAX_REFINE = 100;
+  const TARGET = 130;
+  const YEAR_WEATHER = 0.79;                               // mean catnip weather of a cold year
+  // improvements graded by the time they save; `food` ones also unblock the housing gate
+  const UPGRADES = [
+    { name: 'pasture', food: true }, { name: 'aqueduct', food: true }, { name: 'academy' },
+    { name: 'mineralHoes', food: true, tool: true }, { name: 'ironHoes', food: true, tool: true },
+    { name: 'mineralAxes', tool: true }, { name: 'ironAxes', tool: true },
+  ];
+  const PRICED = ['catnip', 'wood', 'minerals', 'science', 'beam', 'slab'];
 
   function log(text) { logLines.unshift(text); if (logLines.length > 200) logLines.pop(); }
   function now(game) { const c = game.calendar; return (c.year * 400 + c.season * 100 + c.day) * 10; }
@@ -226,7 +235,104 @@
       option('library', 1);
     }
     const light = options.filter(o => !o.heavy);
-    return (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
+    const plain = (light.length ? light : options).reduce((a, b) => (!a || b.cost < a.cost ? b : a), null);
+    const gated = !food.veto && !options.some(o => o.name === 'hut' || o.name === 'logHouse');
+    return chooseUpgrade(game, food, nextTech ? techPrice : 0, gated && !plain) || plain;
+  }
+
+  // ------------------------------------------------------------------ time left to 130
+  // next houses up to TARGET as [kittens before, wood per slot, minerals per slot], cheapest first
+  function houses(game) {
+    const list = ['hut', 'logHouse'].map(name => {
+      const prices = game.bld.getPrices(name), meta = metaOf(game, name), per = meta.effects.maxKittens;
+      return {
+        per, ratio: meta.priceRatio + game.getEffect(name + 'PriceRatio'),
+        wood: labour(game, prices.filter(p => p.name !== 'minerals')) / per,
+        minerals: labour(game, prices.filter(p => p.name === 'minerals')) / per,
+      };
+    });
+    const out = [];
+    let pop = Math.max(game.village.getKittens(), game.village.maxKittens);
+    while (pop < TARGET) {
+      const [a, b] = list;
+      const h = a.wood + a.minerals <= b.wood + b.minerals ? a : b;
+      for (let i = 0; i < h.per && pop < TARGET; i++) out.push([pop++, h.wood, h.minerals]);
+      h.wood *= h.ratio; h.minerals *= h.ratio;
+    }
+    return out;
+  }
+
+  // kittens left to work at population n once enough of them farm all year
+  function workers(f, fields, n) {
+    const h = Math.max(25, 100 - (n > 5 ? (n - 5) * f.unhappy : 0) + f.happyFlat) / 100;
+    const each = f.perFarmer * f.hg * (h + (h - 1) * f.prodRatio) * (1 + f.jobRatio) * f.mult;
+    const short = -eats(f, n, h, 0) - fields * f.fieldBase * YEAR_WEATHER * f.mult - f.auto;
+    const share = each > 0 ? Math.min(0.9, Math.max(0, short / (n * each))) : 0;
+    return n * (1 - share);
+  }
+
+  function timeLeft(list, f, fields, woodScale) {
+    let t = 0;
+    for (const [pop, wood, minerals] of list) t += (wood * woodScale + minerals) / workers(f, fields, Math.max(pop, 1));
+    return t;
+  }
+
+  // the food numbers and price scales as they would be with one more of this upgrade
+  function effectOf(game, f, name) {
+    const E = n => game.getEffect(n), with_ = { food: Object.assign({}, f), wood: 1, science: 1 };
+    const meta = UPGRADES.find(u => u.name === name).tool ? game.workshop.get(name) : metaOf(game, name);
+    const e = meta.effects;
+    if (e.catnipDemandRatio) with_.food.perKitten *= (1 + E('catnipDemandRatio') + e.catnipDemandRatio) / (1 + E('catnipDemandRatio'));
+    if (e.catnipRatio) with_.food.mult *= (1 + E('catnipRatio') + e.catnipRatio) / (1 + E('catnipRatio'));
+    if (e.catnipJobRatio) with_.food.jobRatio += e.catnipJobRatio;
+    if (e.woodJobRatio) with_.wood = (1 + E('woodJobRatio')) / (1 + E('woodJobRatio') + e.woodJobRatio);
+    if (e.scienceRatio) with_.science = (1 + E('scienceRatio')) / (1 + E('scienceRatio') + e.scienceRatio);
+    return with_;
+  }
+
+  // score = time saved to reach 130 / time to pay for it
+  function chooseUpgrade(game, food, nextScience, gated) {
+    if (!food.kittens) return null;
+    const p = settings.params, fields = game.bld.get('field').val, found = [];
+    let list = null, base = 0, science = 0, now_ = 0;
+    for (const u of UPGRADES) {
+      let prices;
+      if (u.tool) {
+        const up = game.workshop.get(u.name);
+        if (!up.unlocked || up.researched || !game.bld.get('workshop').val) continue;
+        prices = up.prices;
+      } else {
+        if (!game.bld.get(u.name).unlocked) continue;
+        prices = game.bld.getPrices(u.name);
+      }
+      if (prices.some(x => !PRICED.includes(x.name)) || priceOf(prices, 'catnip') > food.free) continue;
+      // nobody can produce it yet: waiting would freeze the village
+      if (prices.some(x => x.name !== 'catnip' && x.name !== 'wood' && !game.village.getJob(JOB[RAW[x.name] || x.name]).unlocked
+        && game.resPool.get(x.name).value < x.val)) continue;
+      const store = storageFor(game, prices);
+      if (!store) continue;
+      if (!list) {
+        list = houses(game);
+        base = timeLeft(list, food, fields, 1);
+        now_ = workers(food, fields, food.kittens);
+        science = nextScience * (game.village.getJob('scholar').unlocked ? unitLabour(game, 'science') : 0);
+      }
+      const e = effectOf(game, food, u.name);
+      // science is not part of a house: its saving is what the pending research would cost less
+      const saved = base - timeLeft(list, e.food, fields, e.wood) + science * (1 - e.science) / now_;
+      const price = labour(game, prices);
+      if (saved <= 0 || store.cost > p.storageShare * price) continue;
+      const score = saved * (u.food ? p.enablerW : p.prodW) / ((price + store.cost + 1) / now_);
+      found.push({
+        key: u.name, score, name: store.name || u.name, prices: store.prices || prices,
+        type: !store.name && u.tool ? 'upgrade' : 'build', food: u.food,
+      });
+    }
+    // while no house is safe, any food gain is worth it
+    const ok = found.filter(o => o.score >= p.minGain || (gated && o.food));
+    const best = ok.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
+    const held = ok.find(o => o.key === mem.goal);
+    return held && held.score * (1 + p.switchMargin) >= best.score ? held : best;
   }
 
   // beams and slabs: first what the goal asks for, then whatever is about to overflow
@@ -269,7 +375,9 @@
 
     const goal = chooseGoal(game, food, nextTech, techPrice);
     const need = goal ? rawNeed(game, goal.prices, spent) : { wood: 0, minerals: 0 };
-    if (goal && affordable(game, goal.prices, spent)) { actions.push({ type: 'build', name: goal.name }); pay(goal.prices, spent); }
+    if (goal && affordable(game, goal.prices, spent) && priceOf(goal.prices, 'catnip') <= food.free) {
+      actions.push({ type: goal.type || 'build', name: goal.name }); pay(goal.prices, spent);
+    }
     planCrafts(game, goal, spent, actions);
     // the first hut only shows up once there is some wood
     if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
@@ -293,8 +401,9 @@
       for (let i = 0; i < count; i++) actions.push({ type: 'build', name: 'field' });
     }
 
-    planJobs(game, food, actions, { nextTech, techPrice, need });
-    return { actions, food, goal: goal && goal.name };
+    const bill = Math.max(nextTech ? techPrice : 0, goal ? priceOf(goal.prices, 'science') : 0);
+    planJobs(game, food, actions, { science: bill, need });
+    return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
   }
 
   function planJobs(game, food, actions, goal) {
@@ -307,7 +416,7 @@
     const farmers = food.farmers, rest = n - farmers;
 
     // hands in proportion to missing amount x labour price, so everything is ready at about the same time
-    const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.nextTech ? goal.techPrice - res('science').value : 0 };
+    const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.science ? goal.science - res('science').value : 0 };
     const open = r => job(JOB[r]).unlocked && res(r).value < res(r).maxValue;
     const list = ['wood', 'minerals', 'science'];
     let weight = list.map(r => open(r) && missing[r] > 0 ? missing[r] * unitLabour(game, r) : 0);
@@ -384,6 +493,11 @@
     build(game, a) {
       if (buyBuilding(game, a.name).itemBought && a.name !== 'field') log('build ' + a.name);
     },
+    upgrade(game, a) {
+      const controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(game);
+      const model = controller.fetchModel({ id: a.name });
+      if (controller.buyItem(model, {}).itemBought) log('upgrade ' + a.name);
+    },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
     jobs(game, a) {
       for (const [name, k] of a.removes) game.village.sim.removeJob(name, k);
@@ -399,6 +513,7 @@
     }
     mem.diverged = f.diverged ? mem.diverged + 1 : 0;
     state.target = plan.goal ? { name: plan.goal } : null;
+    mem.goal = plan.key;
     for (const a of plan.actions) {
       try { DO[a.type](game, a); }
       catch (e) { console.error('[KG Auto] ' + a.type + ' ' + (a.name || '') + ': ' + (e && e.stack || e)); }
