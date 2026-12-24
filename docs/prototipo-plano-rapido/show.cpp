@@ -1,0 +1,5 @@
+#include "sim.h"
+int main(int c,char**v){auto g=loadPlan(v[1]);Opt o;if(c>2)o.window=atoi(v[2]);Sim s;vector<pair<double,int>>lg;auto r=run(g,o,&s,&lg);printf("T %.1f\n",r.T);int cnt[NI]={0};size_t li=0;
+ for(int y=25;y<=1000&&li<lg.size();y+=25){string tt;while(li<lg.size()&&lg[li].first/4000<=y){int i=lg[li++].second;cnt[i]++;if(i>=I_t_calendar&&i<I_x_ship)tt+=string(" ")+(IT[i].name);}
+ printf("y%d k%d hut%d log%d man%d lib%d ac%d obs%d barn%d wh%d harb%d mine%d qu%d lm%d sm%d ws%d amph%d temp%d chap%d aq%d past%d fld%d ship%d |%s\n",y,2*cnt[I_b_hut]+cnt[I_b_logHouse]+cnt[I_b_mansion],cnt[I_b_hut],cnt[I_b_logHouse],cnt[I_b_mansion],cnt[I_b_library],cnt[I_b_academy],cnt[I_b_observatory],cnt[I_b_barn],cnt[I_b_warehouse],cnt[I_b_harbor],cnt[I_b_mine],cnt[I_b_quarry],cnt[I_b_lumberMill],cnt[I_b_smelter],cnt[I_b_workshop],cnt[I_b_amphitheatre],cnt[I_b_temple],cnt[I_b_chapel],cnt[I_b_aqueduct],cnt[I_b_pasture],cnt[I_b_field],cnt[I_x_ship],tt.c_str());}
+ for(int z=0;z<NR;z++)printf("%s %.0f/%.0f ",RN[z],s.r[z],min(s.cap[z],9e6));puts("");printf("hap %.2f farm %.1f\n",s.hap,s.job[J_farm]);}

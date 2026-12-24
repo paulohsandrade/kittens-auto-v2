@@ -1,4 +1,5 @@
 # EXPERIMENTS (buscas e validações; resumo no topo)
+- 2026-12-24, protótipo do plano otimizado, só seed 1: ano 438 (janela 25) e 453 (janela 12) contra 640 da V2, 0 mortes; modelo previu 407. Fora do runner; detalhes em `CAMINHO_RAPIDO.md`.
 - 2026-12-24, Fase 4 rodada 1: `faithShare` 0,05 -> 0,02 aplicado (0.18.1). 24 seeds novas: 663,5 vs 684,2 anos, 0 mortes.
 
 ## Wake 200 x ciclo 20: REPROVADO para triagem (2026-12-24, job `wake200ord`, b022a2b)
