@@ -25,6 +25,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Git
 - Commit a cada mudança terminada. Autor: `paulohsandrade`.
+- PR: fazer o merge na `main` sempre (decisão do dono, 2026-12-23), a não ser que ele diga o contrário. No `/finish`, depois de abrir o PR, conferir as checagens e fazer o merge; checagem falhando ou conflito: parar e avisar. A branch `dev` continua.
 
 <!-- claude-kit:start -->
 ## Docs workflow (claude-kit)
