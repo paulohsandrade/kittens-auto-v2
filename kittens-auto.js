@@ -276,7 +276,7 @@
       const up = game.workshop.get(u.name);
       if (up.unlocked && !up.researched && !overCap(game, up.prices).length) wanted = Math.max(wanted, priceOf(up.prices, 'iron'));
     }
-    for (const name of inChain(game) ? HUNT_GEAR : []) {
+    for (const name of inChain(game) && game.science.getPolicy('tradition').researched ? HUNT_GEAR : []) {
       const up = game.workshop.get(name);
       if (up.unlocked && !up.researched && !overCap(game, up.prices).length) wanted = Math.max(wanted, priceOf(up.prices, 'iron'));
     }
@@ -1019,7 +1019,7 @@
   // Hunting gear as side purchases on the way to theology; returns the science still being saved for.
   function planGear(game, spent, need, actions) {
     let science = 0;
-    if (!inChain(game) || !game.bld.get('workshop').val) return science;
+    if (!inChain(game) || !game.bld.get('workshop').val || !game.science.getPolicy('tradition').researched) return science;
     for (const name of HUNT_GEAR) {
       const up = game.workshop.get(name);
       if (!up.unlocked || up.researched || overCap(game, up.prices).length || actions.some(a => a.name === name)) continue;
