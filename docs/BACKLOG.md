@@ -1,5 +1,12 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
-1. <item> - <size: small/medium/big> - <why>
+1. Fase 1: leitura, comida, início de jogo e teste "zero sondas" - big - 0 mortes até o ano 50 em 20 seeds.
+2. Fase 2: preços, metas, empregos e armazéns, com o desconto dos compendiums - big - `gate.py` passa com 0 mortes.
+3. Fase 3: trocas, navios, religião e cadeia do Fascism - big - medir T(130) em 24 seeds contra ~606.
+4. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
+5. Fase 5: jogo real no navegador e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+
+## Done
+- Fase 0: arquitetura e genoma aprovados (2026-12-23).
 
 ## Open questions for the user
 - <none>

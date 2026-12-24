@@ -1,6 +1,13 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
-- <none yet>
+- Arquitetura do v2 e 20 parâmetros iniciais aprovados (`docs/ARCHITECTURE.md`).
+- ≤ 0,15 ms é a média por ciclo do script; o recálculo do jogo nas compras é medido à parte.
+- Descontar o bônus dos compendiums no teto de science (Fases 2 e 3).
+- `docs/GAME_KNOWLEDGE.md` é "referência" (até 5000 palavras): não encurtar.
 
 ## Log
 <!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
+- 2026-12-23 - Arquitetura do v2 e genoma inicial de 20 parâmetros aprovados - alternativas descartadas na seção 9 de ARCHITECTURE.
+- 2026-12-23 - ≤ 0,15 ms vale como média por ciclo do script, com o recálculo do jogo medido à parte - cada compra faz o jogo gastar ~0,25 ms sozinho.
+- 2026-12-23 - Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
+- 2026-12-23 - GAME_KNOWLEDGE.md classificado como referência em vez de encurtado.
