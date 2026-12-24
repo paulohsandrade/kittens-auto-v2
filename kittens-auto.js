@@ -1,9 +1,9 @@
-// Kittens Auto v2 — Phase 2b: food, labour prices, goals graded by T(130), storage (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
+// Kittens Auto v2 — Phase 2c: food, goals graded by T(130), storage, hunting, leader, policy, religion (docs/ARCHITECTURE.md; contract in GAME_KNOWLEDGE part C).
 // planejar() only reads and returns actions; agir() is the only code that touches the game.
 (function () {
   'use strict';
 
-  const VERSION = '0.6.0';
+  const VERSION = '0.7.0';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -422,6 +422,7 @@
     planCrafts(game, goal, spent, actions);
     const fursWanted = planCulture(game, spent, need, actions);
     if (huntNow(game, fursWanted)) actions.push({ type: 'hunt' });
+    planReligion(game, spent, actions);
     // the first hut only shows up once there is some wood
     if (!food.kittens && !unlocked('hut')) need.wood = priceOf(bld.getPrices('hut'), 'wood') - res('wood').value;
     const woodTarget = need.wood > 0 ? Math.min(res('wood').maxValue, res('wood').value + need.wood) : 0;
@@ -449,6 +450,22 @@
     const kitten = chooseLeader(game);
     if (kitten) actions.push({ type: 'leader', kitten });
     return { actions, food, goal: goal && goal.name, key: goal && goal.key || null };
+  }
+
+  // Faith and gold have no other use yet, so every religion upgrade is bought as soon as it can be paid
+  // (not Stained Glass). Praise when faith is about to overflow and nothing under the cap is being saved for.
+  function planReligion(game, spent, actions) {
+    const religion = game.religion, faith = game.resPool.get('faith');
+    if (game.challenges.isActive('atheism') || !(faith.value > 0)) return;
+    let saving = false;
+    for (const u of religion.religionUpgrades) {
+      if (u.name === 'stainedGlass' || religion.faith < u.faith || u.noStackable && u.val) continue;
+      const controller = new com.nuclearunicorn.game.ui.ReligionBtnController(game);
+      const prices = controller.getPrices(controller.initModel({ id: u.name }));
+      if (affordable(game, prices, spent)) { actions.push({ type: 'religion', name: u.name }); pay(prices, spent); return; }
+      if (prices.every(p => p.name === 'faith' ? p.val <= faith.maxValue : affordable(game, [p], spent))) saving = true;
+    }
+    if (!saving && faith.value >= 0.95 * faith.maxValue) actions.push({ type: 'praise' });
   }
 
   // Civil Service allows a leader: the earliest trait of params.leaderTraits, then the highest rank.
@@ -504,10 +521,13 @@
     if (!n) return;
     const job = name => village.getJob(name);
     const res = name => game.resPool.get(name);
-    const names = ['farmer', 'woodcutter', 'miner', 'scholar', 'hunter'];
+    const names = ['farmer', 'woodcutter', 'miner', 'scholar', 'hunter', 'priest'];
     const have = names.map(x => job(x).value);
     const lux = luxury(game, food, 0), farmers = food.farmers;
-    const hunters = Math.min(goal.furs ? Math.max(lux.hunters, lux.floor) : lux.hunters, n - farmers), rest = n - farmers - hunters;
+    const hunters = Math.min(goal.furs ? Math.max(lux.hunters, lux.floor) : lux.hunters, n - farmers);
+    const priests = job('priest').unlocked && !game.challenges.isActive('atheism')
+      ? Math.min(n - farmers - hunters, Math.round(settings.params.faithShare * n)) : 0;
+    const rest = n - farmers - hunters - priests;
 
     // hands in proportion to missing amount x labour price, so everything is ready at about the same time
     const missing = { wood: goal.need.wood, minerals: goal.need.minerals, science: goal.science ? goal.science - res('science').value : 0 };
@@ -528,7 +548,7 @@
       for (let i = 0; i < 3; i++) if (share[i] > 0 && (top < 0 || exact[i] - count[i] > exact[top] - count[top])) top = i;
       count[top]++;
     }
-    const want = [n - hunters - count[0] - count[1] - count[2], count[0], count[1], count[2], hunters];
+    const want = [n - hunters - priests - count[0] - count[1] - count[2], count[0], count[1], count[2], hunters, priests];
     if (!food.canFarm) want[0] = 0;
 
     const idle = village.getFreeKittens();
@@ -601,6 +621,12 @@
     leader(game, a) { game.village.makeLeader(a.kitten); log('leader ' + a.kitten.trait.name); },
     craft(game, a) { game.workshop.craft(a.name, a.n); },
     hunt(game) { game.village.huntAll(); },
+    religion(game, a) {
+      const controller = new com.nuclearunicorn.game.ui.ReligionBtnController(game);
+      const model = controller.fetchModel({ id: a.name });
+      if (controller.buyItem(model, {}).itemBought) log('religion ' + a.name);
+    },
+    praise(game) { game.religion.praise(); },
     jobs(game, a) {
       for (const [name, k] of a.removes) game.village.sim.removeJob(name, k);
       for (const [name, k] of a.assigns) game.village.assignJob(game.village.getJob(name), k);
