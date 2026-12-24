@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.18.0';
+  const VERSION = '0.18.1';
   if (window.__kgAutoLoaded) return;
   window.__kgAutoLoaded = VERSION;
 
@@ -11,7 +11,7 @@
   const DEFAULTS = {
     enabled: false, intervalMs: 4000, modules: { observe: true },
     params: {   // ARCHITECTURE section 6; those for goals, storage and ships are only read from Phase 2 on
-      foodReserve: 0.10, farmerMax: 0.50, jobDwell: 200, jobDeadband: 0.08, scienceFloor: 0.12, faithShare: 0.05,
+      foodReserve: 0.10, farmerMax: 0.50, jobDwell: 200, jobDeadband: 0.08, scienceFloor: 0.12, faithShare: 0.02,
       growthW: 1, prodW: 1, enablerW: 1, cultureW: 1, luxW: 1, noJobPrice: 1, minGain: 1.15, switchMargin: 0.15,
       sideDelay: 0.03, storageShare: 0.35, storageSlack: 1.05, shipW: 1, shipMax: 243, tradeReserve: 0.80,
       leaderTraits: ['engineer', 'scientist', 'merchant', 'wise'],   // best first; engineer = "Artisan"

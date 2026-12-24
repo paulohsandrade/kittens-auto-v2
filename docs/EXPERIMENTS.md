@@ -1,0 +1,21 @@
+# EXPERIMENTS (buscas e validações; resumo no topo)
+- 2026-12-24, Fase 4 rodada 1: `faithShare` 0,05 -> 0,02 aplicado (0.18.1). 24 seeds novas: 663,5 vs 684,2 anos, 0 mortes.
+
+## Rodada 1 (2026-12-24)
+Todas as partidas: núcleo Node, do zero até 130 gatinhos, teto 800, eldermass=1. Anos = média do ano em que chega a 130.
+
+Busca `race1` (`ka.py tune --core --race-seeds 3 8 16 --keep 5 2 --cycle-every 40`): 33 variantes, 168 partidas, 1,30 h, sem desclassificação por morte.
+- Etapa 3 (16 seeds, ciclo 20): `faithShare`=0,02 664,4; `shipW`=2 670,2; atual 679,8.
+
+Validação `val1` (`validate.py --set faithShare=0.02`, seeds 101-124, ciclo 20):
+| | média | chegou a 130 | mortes |
+|---|---|---|---|
+| atual (0,05) | 684,2 | 23/24 | 0 |
+| campeã (0,02) | 663,5 | 24/24 | 0 |
+Diferença pareada: -20,8 anos (erro padrão 7,3); melhor em 20 seeds, pior em 4.
+Referência do script antigo: 605,8 (outra medição); ainda faltam ~58 anos.
+
+## Decisões técnicas
+- `growthW`, `cultureW`, `sideDelay`, `storageSlack` estão nos DEFAULTS mas o script não os lê: fora da busca.
+- Corrida reduzida (3/8/16 seeds em vez de 4/12/36) para caber na janela de 2 h.
+- `shipW`=2 ficou em 2º e não foi combinado com a campeã: candidato para a próxima rodada.
