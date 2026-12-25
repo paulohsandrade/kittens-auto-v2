@@ -37,7 +37,9 @@ jogo (só leitura) -> [1 Leitor] -> snapshot -> [2 Modelo + regras] <-> [3 Plane
 3. **Planejador:** adapta e melhora planos.
 4. **Seguidor:** o atual (janela 13, caça, trocas, empregos), recebendo o plano de fora.
 5. **Guarda:** comida, energia, reservas, ações sem volta e pausa. Funciona **sem** o planejador e tem a palavra final.
-6. **Painel:** estado, próximo passo, motivo, tempo restante, alertas, chaves.
+6. **Painel:** estado, próximo passo, motivo, tempo restante, alertas, chaves e o seletor de ciclos.
+
+**Seletor de ciclos ("Next reset: recommended goals").** Lista ranqueada: "Metaphysics Target: Golden Ratio", "Paragon Farm", "Relic Engine", "Challenge: Winter Has Come". Cada linha traz ganho estimado, duração, confiança e motivo. **O usuário escolhe; o script nunca troca de objetivo sozinho.** A escolha vale até ele mudar. Ao cumprir o objetivo, o script continua jogando com segurança, mostra a lista nova e espera, mesmo com Auto-Reset ligada.
 
 **Texto do painel.** Tudo em inglês, com os nomes visíveis no jogo, nunca IDs. Os nomes vêm de `res/i18n/en.json`, gerados junto com as tabelas, e não do `$I` vivo, que segue o idioma do jogador. Os IDs enganam: `engeneering` = "Enlightenment", `singularity` = "Event Horizon", `winterIsComing` = "Winter Has Come". O motivo circula como código mais dados (`{motivo:'falta', item, recurso}`): o log escreve em português, o painel em inglês. Um teste percorre todos os motivos e reprova ID ou texto em português na tela.
 
@@ -122,7 +124,7 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 - **Respeitar o jogador:** se ele vender ou desligar algo, o script não refaz por 10 anos, salvo risco de morte.
 
 ## 7. Sistemas novos
-**Prestígio (F1, só leitura).** Paragon: +1% de produção por ponto, com retorno decrescente até 200%; armazenamento +0,1%. Burned paragon: teto de 100% na produção, armazenamento +0,05% (`prestige.js:557-576`); muda no "futuro sombrio". Razões de preço vêm vivas do jogo. Compras: ver a campanha abaixo.
+**Prestígio (F1, só leitura).** Paragon: +1% de produção por ponto, com retorno decrescente até 200%; armazenamento +0,1%. Burned paragon: teto de 100% na produção, armazenamento +0,05% (`prestige.js:557-576`). O armazenamento é **linear e sem teto**. A partir do ano 40.000 ("Dark Future"), burned paragon rende +0,2% de armazenamento por ponto (o dobro do paragon comum) e o teto de produção dele vai a 400%. No fim de jogo o gargalo é o armazenamento, e o paragon volta a valer muito (ver `ARCHITECTURE_V4_ENDGAME.md`). Razões de preço vêm vivas do jogo. Compras: ver a campanha abaixo.
 
 **Campanha de Metaphysics (F4b).** Alvo do dono: as dez abaixo em ~7-10 partidas (130 → 170 → 220+), mais Adjustment Bureau.
 
@@ -137,12 +139,12 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 | 250 | Vitruvian Feline (Divine Proportion) |
 | 750 | Renaissance (Vitruvian Feline) |
 
-- **A conta** [fonte]: as dez somam 1.370 (1.375 com Adjustment Bureau). Um reset rende `gatinhos - 70`: 130 → 60, 170 → 100, 220 → 150; fora isso, só 1 por milênio. Para pagar tudo, a **média** precisa ser 207 gatinhos em 10 partidas ou 266 em 7; subindo de 130 em linha reta, a última teria ~284 ou ~401. Sem Renaissance faltam só 620: média 132 em 10 partidas ou 159 em 7.
+- **A conta** [fonte]: as dez somam 1.370 (1.375 com Adjustment Bureau). Um reset rende `gatinhos - 70`: 130 → 60, 170 → 100, 220 → 150; fora isso, só 1 por milênio. **Renaissance é obrigatória** (decisão do dono) e cabe: com 130 e 170 nas duas primeiras, as demais precisam de média ~221 gatinhos para fechar em 10 partidas, ~272 em 8 ou ~312 em 7. O dono espera passar de 220 a partir do 3º reset, com preços menores e moradias espaciais (Space Station: 2 gatinhos). Isso fecha 10 partidas; 7 exigem subir bem mais [a medir].
 - **Trava** [fonte]: só se compra Metaphysics **depois de pesquisar a técnica "Metaphysics" naquela partida** (55 mil science e 5 unobtainium). O unobtainium regular começa no Lunar Outpost, aonde o plano atual não chega. Por isso a Lua vem antes da campanha, e não dá para comprar no início da partida.
 - **Gastar não é queimar** [fonte]: comprar apenas consome paragon. "Burn your paragon" converte **todo** o saldo em burned paragon, sem volta, e ele não compra mais nada. Só avaliar a queima quando nenhuma compra próxima precisar do saldo.
 - **Quando comprar:** o plano trata cada Metaphysics como item com momento livre, e a busca testa todos: assim que der, terço final, última hora ou guardar. Sem "terço final" fixo. Exemplo com 60 paragon: Golden Ratio corta 31% da produção e só compensa na próxima Mansion com ~27 já feitas (~16, com 150 paragon) [aproximação]. Isso apoia comprar tarde, como o dono sugeriu; mas o armazenamento também cai, e a casa pode deixar de caber.
 - O paragon ganho no reset só pode ser gasto na partida seguinte.
-- **Dois níveis de planejamento.** *De dentro:* a busca atual, que em uma simulação já dá a curva "ticks até N gatinhos" para vários N. *De fora:* escolhe N e compras de cada partida, guardando as melhores sequências por estado `(paragon, burned, Metaphysics, karma, epifania, TT, bens herdados)`. Recalcula a cada reset.
+- **Dois níveis de planejamento.** *De dentro:* a busca atual, que em uma simulação já dá a curva "ticks até N gatinhos" para vários N. *De fora:* compara N, compras e ciclos, e **recomenda**; quem escolhe é o usuário (seletor, seção 2). Guarda as melhores sequências por estado `(paragon, burned, Metaphysics, karma, epifania, TT, bens herdados, reservas)`. Recalcula a cada reset.
 - **Outras candidatas**, pela mesma conta: Codex Vox (25), Logos (50) e Agrum (75), para craft; Ambassadors (100) e zebras, para comércio.
 - **Sefirots (depois):** cada uma dá +5% no efeito do paragon. Vale a partir do **paragon mínimo P** em que `1,05 × bônus(P - custo) ≥ bônus(P)`. Para Malkuth (500): ~800 para a produção, mas 10.500 para o armazenamento [calculado]. Usar o que estiver limitando a partida. Exige antes Carnivals, Numerology e Numeromancy (325).
 
@@ -162,6 +164,9 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 - Sorteios (alicórnios, visitas, trocas) entram pela média, com verificação em várias seeds.
 - Leviathans: a visita dura 5 anos + 1 por energia e não acumula (`diplomacy.js:705`). Alimentar sem necrocórnio os manda embora.
 - **Shatter ou guardar:** comparar a produção ganha por cristal com a de uma Chronosphere, que custa 1 TC (razão 1,25) mais 2.500 unobtainium, e gasta 20 de energia. Shatter só rende recursos com `shatterTCGain > 0`; acima do limite de calor, fica mais caro. Num reset, TC só passa com Anachronomancy.
+- **Void e Temporal Paradox:** custo **e** fonte. A cada estação, a chance é a soma das Chronospheres (1% cada). Durante o paradoxo (10 dias + Chronocontrol) a produção comum para e cada dia rende em média `(1 + Void Hoovers) / 2` de Void (`resources.js:1115`). Fração do tempo em paradoxo: `D / (D + 100 × max(1, 1/chance))` (`calendar.js:872`).
+- **O que o Void compra:** Void Hoover (+Void por dia), Chronocontrol (paradoxo mais longo), Void Rift (+2% de todo armazenamento), Void Resonator (Shatter passa a render Worship; +10% cada), Cryochamber (salva 1 gatinho; limite = Chronospheres ligadas). Void passa no reset × ρ, arredondado para baixo.
+- **Chrono Furnace não gera Void** (`time.js`, `blastFurnace`): acumula calor e faz **Shatter de graça** a cada 100. Shatter pula os dias, e o Void só sai em dias jogados. São motores concorrentes: Void e Relic Station pedem relógio normal; TC e Worship, Shatter.
 - **Pactos:** apenas alerta. Déficit de necrocórnio zera as habilidades dos gatinhos.
 
 **Desafios (F6).**
@@ -177,11 +182,14 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 | Unicorn Tears | 1 necrocórnio | unicórnios |
 | Post-Apocalypse | poluição zero | fim de jogo |
 
-- **Iniciar um desafio reseta o jogo**, zera as Chronospheres e guarda bens em reserva.
+- **Iniciar um desafio reseta o jogo** e zera as Chronospheres, mas os bens vão para a **reserva** (`challenges.js:683-760`) já multiplicados por ρ. Sem Chronosphere, a reserva é zero; craft só entra com Flux Condensator.
+- **Devolução:** não é automática (o trecho está desativado, `challenges.js:663`). É o botão "Reclaim reserves", só sem desafio ativo e fora de Iron Will. Recurso com teto vira `max(atual, reserva)`, não soma: gastar o estoque antes de clicar. Chave nova: Auto-Reclaim Reserves.
+- **Time Crystals não vão para a reserva:** só passam com Anachronomancy, e ficam à mão no desafio. Guardar o bastante para refazer as Chronospheres.
+- **Efeito no ciclo positivo:** os vencidos dentro da partida (Winter Has Come, Anarchy, Energy, Black Sky, 1000 Years, Unicorn Tears) devolvem o estoque a tempo de refazer as Chronospheres. Atheism e Pacifism vencem no reset: a reserva sobrevive (`game.js:5756`), mas só volta na partida seguinte, e o que foi produzido no desafio se perde sem Chronospheres novas. Custo: uma partida a mais fora do ciclo.
 - **Retorno:** `(ticks poupados nas próximas 10 e 20 partidas) - (ticks a mais desta partida)`. Mostrar os dois horizontes; decidir por 10 e desempatar por 20. O ganho de cada repetição é marginal, porque quase todos os bônus têm retorno decrescente.
 - **Só três motivos para descartar:** (1) lento demais para pouco ganho; (2) teto de repetições; (3) menos prioritário que o gargalo da fase: paragon no começo, motor de relíquias no fim de jogo, ciclo positivo de Chronospheres depois. O painel mostra qual.
 - **Teto** [fonte]: não achei limite de vitórias nos desafios que li; o que satura é o efeito (`LDRLimit`, `capMagnitude`). "Teto" vira: a próxima vitória melhora menos de 1% do efeito.
-- **Quando sugerir:** só no momento do reset, e só o melhor.
+- **Quando sugerir:** perto do reset, dentro da lista ranqueada do seletor (seção 2).
 
 ## 8. Ações sem volta: uma chave para cada
 | Chave no painel | Início | Observação |
@@ -192,12 +200,13 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 | Auto-Shatter, Auto-Refine Time Crystals, Auto-Sacrifice | desligadas | F7 |
 | Auto-Cryptotheology, Auto-Pacts, Auto-Feed Leviathans | desligadas | F7 |
 | Auto-Policies | desligada | só para políticas fora do plano aprovado |
-| Auto-Reset, Auto-Start Challenge | desligadas | só agem com a meta da partida cumprida |
+| Auto-Reclaim Reserves | desligada | F6 |
+| Auto-Reset, Auto-Start Challenge | desligadas | só com a meta cumprida e só para o objetivo que o usuário escolheu |
 
 - **Reset antes dos 130: o script pode sugerir, nunca clica**, mesmo com Auto-Reset ligada.
 - Desligada = o painel sugere, com motivo e ganho. O plano é calculado **com as chaves como estão**.
 - Antes de cada ação dessas (menos Praise), o script guarda uma cópia do save. Adore tem "desfazer" por 20 s; Transcend não tem.
-- **Testes internos:** a campanha em Node recebe `autorizacoes` com tudo ligado, inclusive reset antecipado, e joga várias partidas sozinha. Essa opção vem de fora do script; o gate reprova a versão se ela estiver embutida ou se algum padrão mudar.
+- **Testes internos:** a campanha em Node recebe `autorizacoes` com tudo ligado, inclusive reset antecipado, e joga várias partidas sozinha. Só ali o topo da lista de ciclos é escolhido sozinho. Essa opção vem de fora do script; o gate reprova a versão se ela estiver embutida ou se algum padrão mudar.
 
 ## 9. Validação
 **Corpus de saves** (jogos próprios em Node, nunca o save de um jogador):
@@ -242,15 +251,15 @@ Tamanho: P = 1-2 tarefas; M = 3-5; G = 6 ou mais.
 **F4 - Energia e Lua (M/G).** Energia, óleo, urânio, Orbital Launch, Moon Mission, Lunar Outpost, técnica Metaphysics.
 *Pronto:* 0 dias em déficit causado pelo script; Metaphysics pesquisada em 20/20 seeds. *Risco:* oscilar liga/desliga; o inverno; aumento da lista de itens.
 
-**F4b - Campanha de Metaphysics (G).** Planejador de fora, compra dentro da partida, tabela de custo por partida.
+**F4b - Campanha de Metaphysics (G).** Planejador de fora, seletor de ciclos, compra dentro da partida, tabela de custo por partida.
 *Pronto:* no modelo, vence "sempre 130" e "sempre 170" no tempo somado; previsão de cada partida confirmada no motor real com erro ≤ 5%; 0 mortes. *Risco:* o erro do modelo se soma entre partidas; recalcular a cada reset. Acima de ~170 gatinhos nada foi medido.
 
 **F5 - Resto do espaço (G).** *Pronto:* Helios em 20/20 seeds; previsão p90 ≤ 8%. *Risco:* a lista de itens cresce e deixa a busca lenta; compensar com marcos.
 
-**F6 - Desafios (M).** Winter, Anarchy, Energy, Black Sky e Pacifism.
+**F6 - Desafios (M).** Winter, Anarchy, Energy, Black Sky e Pacifism; reservas e devolução.
 *Pronto:* cada um vencido em 10/10 seeds; adicionar um desafio não mexe no planejador. *Risco:* exceções espalhadas pelo jogo (79 linhas do código).
 
-**F7 - Unicórnios, Leviathans, Time Crystals (G).** Dividir em três: unicórnios; TC e Shatter; Leviathans e relíquias. Depois, Atheism, 1000 Years e Unicorn Tears. Pactos: chave da seção 8.
+**F7 - Unicórnios, Leviathans, Time Crystals (G).** Dividir em quatro: unicórnios; TC, Shatter e Void; Leviathans e relíquias; ciclos de fim de jogo (`ARCHITECTURE_V4_ENDGAME.md`: Holy Genocide, Dark Paracosm, ciclo positivo). Depois, Atheism, 1000 Years e Unicorn Tears. Pactos: chave da seção 8.
 *Pronto:* definir ao chegar lá, com saves reais. *Risco:* muito sorteio e pouca referência.
 
 ## 11. O que faltou na lista
@@ -262,7 +271,7 @@ Tamanho: P = 1-2 tarefas; M = 3-5; G = 6 ou mais.
 6. **Bônus de dezembro:** o +10 de felicidade acaba em 31/12. Os 406 anos (~90 horas reais) foram medidos com ele; falta referência sem ele.
 7. **Políticas já escolhidas** podem impedir o plano campeão; a biblioteca precisa de variantes.
 
-Embaixadas e novas raças: F5. Fora por enquanto: mapa, Dark Paracosm, Holy Genocide e Sefirots.
+Embaixadas e novas raças: F5. Fora por enquanto: mapa e Sefirots.
 
 ## 12. Decisões do dono (2026-12-25)
 1. Painel em inglês, com nomes do jogo; o resto em português (seção 2).
@@ -270,41 +279,11 @@ Embaixadas e novas raças: F5. Fora por enquanto: mapa, Dark Paracosm, Holy Geno
 3. Desafios: retorno em 10 a 20 partidas; três motivos para descartar (seção 7).
 4. Reset antes dos 130: sugerir, nunca clicar. Religião com três chaves; toda ação sem volta tem chave; testes internos usam todas (seção 8).
 5. Depois da F2: ligar no save real e seguir para a F3 (seção 10).
+6. Auto-Reset e Auto-Start Challenge existem, desligadas de início, e só valem com a meta cumprida (seção 8).
+7. Renaissance é necessária para fechar a campanha do começo de jogo (seção 7).
+8. O script não troca de ciclo sozinho: mostra uma lista ranqueada, e o usuário escolhe (seção 2).
+9. Desafio não destrói o ciclo positivo: a reserva devolve o estoque (seção 7).
+10. No fim de jogo o paragon vale pelo armazenamento; Void é produto, não só custo (seção 7).
 
-**Ainda a confirmar**
-- Auto-Reset e Auto-Start Challenge existem, desligadas, e só valem com a meta cumprida? (padrão: sim)
-- Renaissance (750) conta para fechar a campanha em 7-10 partidas, ou fica logo depois? (padrão: o planejador compara as duas e mostra)
-
-## 13. Fim de jogo: como modelar três mecânicas
-Fonte: código do jogo. Nada foi simulado.
-
-**Base comum.** As três são ciclos que se repetem. O modelo simula uma volta e mede ganho por **tick real**, não por ano, porque Shatter avança anos sem gastar tempo.
-
-**1. Relic Engines**
-- Fontes no modelo: (a) refinar 25 Time Crystals (TC) → `1 + BN × BP` relíquias (BN = Black Nexus; BP = Black Pyramid, efetivo); (b) Space Beacon: `0,01/dia × (1 + 0,1 × BN × BP) × (1 + 0,25 × nível do Entangler)`, reduzido na proporção se o teto de antimatéria for menor que 5.000; (c) Leviathans, 5% por troca, tratados pela média.
-- O motor é BN × BP: o retorno é multiplicativo, então os dois sobem juntos. Uma BN a mais rende `BP` por refino; uma BP a mais rende `BN`. Compro a de menor `custo em ticks / ganho marginal` (BN custa relíquias; BP, unobtainium).
-- BP pede 5 sorrow e some no reset; BN fica, e relíquias guardadas passam só × ρ (item 2). Logo, BN é investimento permanente, BP é custo de cada partida, e relíquias se gastam antes do reset se ρ < 1.
-- Combustível de TC: unobtainium → Leviathans (5.000 por troca, ~0,25 TC). Com Resource Retrieval, cada Shatter devolve recursos de uma fração do ano. O ciclo fecha quando `(1 + calor por Shatter/100) × TC por Shatter > 1`, conta do próprio jogo (`diplomacy.js:1410`).
-- Limites: calor (10 por Shatter, 5 após 1000 years; acima do máximo, +1% de custo por unidade), energia, teto de unobtainium, duração da visita. Shatter não parece render relíquia de Beacon [a confirmar].
-- Otimização: taxa de crescimento do ciclo. Em cada passo, comparo refinar agora com investir o TC (Resource Retrieval, Chrono Furnace, Chronosphere) pelo tempo de retorno. Perto da meta, paro de investir e só refino.
-- Destino das relíquias: a próxima melhoria de Cryptotheology que reduz mais ticks até a meta; cada uma ainda exige o TT mínimo.
-
-**2. Positive-Material Resets**
-- Retenção `ρ = 0,015 × Chronospheres`: acima de 1 com 67. Recurso bruto passa como `valor × ρ`. Produto de craft passa como `√valor × ρ × 100`, e só com Flux Condensator pesquisado na partida. TC não usa ρ: passa inteiro com Anachronomancy ou some. Sorrow passa inteiro.
-- As Chronospheres somem no reset. A condição real não é só ρ > 1, e sim `ρ × (S - R + G) ≥ S`: S = estoque inicial, R = custo de reconstruir (inclusive as 67), G = produção da partida. Verifico **por recurso**; vale o pior.
-- Se G < R, existe um estoque mínimo `S* = ρ(R - G)/(ρ - 1)`. Abaixo dele o ciclo encolhe; acima, cresce. Pouco acima de 67, S* é enorme, então o ótimo costuma ficar mais alto.
-- Craft tem ponto fixo: sem gastar nem produzir, o estoque tende a `(100ρ)²`; acima, encolhe. Antes do reset, gasto o excesso de craft ou paro de converter recurso bruto.
-- As reduções de preço são o maior multiplicador: a 67ª Chronosphere custa ~113x menos com Enlightenment até Renaissance (razão 1,25 → ~1,164). Logo, vem depois da campanha.
-- Estoque herdado acima do teto pode ser gasto, mas não recebe produção até baixar.
-- Custo escondido: cada Chronosphere dá 1% de chance por estação de Temporal Paradox, que para a produção comum por 10 dias ou mais (rende Void). Usar a média.
-- Otimização: para cada quantidade n de Chronospheres, simulo o ciclo e escolho n e a hora do reset pelo maior `ln(S_final/S_inicial) / ticks`. Iniciar desafio zera as Chronospheres e quebra o ciclo: o custo do desafio inclui refazê-lo.
-
-**3. Fast Paragon Farming**
-- Ganho por partida: `P = gatinhos × (1 + bônus de Holy Genocide) - 70`, mais 1 por milênio atravessado. Os primeiros 70 gatinhos são custo fixo.
-- Maximizo `P / T` na média de muitas partidas, com T em ticks reais, incluindo a subida. Resetar quando o próximo gatinho render menos paragon por tick que a média do ciclo. Método: chutar a taxa λ, maximizar `P - λT`, corrigir λ e repetir.
-- Uma simulação dá a curva `T(gatinhos)` inteira: o ponto de reset sai barato; caro é o plano, que muda com λ.
-- Aceleradores: bens herdados (Chronospheres), gatinhos herdados (Cryochambers, 1 cada, até o número de Chronospheres), reduções de preço das casas.
-- Milênios por Shatter são uma segunda fonte: comparo `TC por 1.000 anos` com o valor desse TC em relíquias. Com ciclo de TC positivo, ela pode superar os resets.
-- O valor do paragon cai: até 150 o bônus de produção é linear, depois satura em 200%; o armazenamento segue linear. Então a meta é "paragon até a compra X", nunca "o máximo possível".
-
-**Ligação entre as três:** o planejador de fora (seção 7) decide qual ciclo rodar pelo maior ganho de tempo até a meta: Paragon → Metaphysics de preço → Chronospheres → ciclo positivo → TC → relíquias.
+## 13. Fim de jogo
+Em `docs/ARCHITECTURE_V4_ENDGAME.md`: Relic Engines, resets positivos, Hoggla, Holy Genocide e farm de paragon.

@@ -18,6 +18,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-25 - V4 (dono): Auto-Reset e Auto-Start Challenge como chaves desligadas, só com a meta cumprida; Renaissance é obrigatória para fechar a campanha do early game; o planejador nunca troca de ciclo sozinho: mostra lista ranqueada (em inglês) e o dono escolhe.
 - 2026-12-25 - V3.5/V4 (dono): UI 100% em inglês com nomes do jogo; campanha de Metaphysics em ~7-10 runs, compra permitida no meio da run; desafios avaliados em 10-20 runs; chave própria para cada ação sem volta (só Auto-Praise ligada); reset < 130 só sugerido; após a F2 nas métricas, ligar no save real e seguir para a F3. Detalhes em `ARCHITECTURE_V4.md`.
 - 2026-12-24 - Seguidor do V3 (decidido pelo planner/Opus, execução autônoma): progresso do seguidor salvo em localStorage `kgAuto.progress` e validado contra o jogo; modo de retomada só liga após 5 anos de jogo sem casa em save estranho.
 - 2026-12-24 - Retomada de save no V3 (decidido pelo planner/Opus, execução autônoma): modo de retomada só se o jogo já tem moradia; um lugar na janela por construção, faixa de moradia segura, resgate de armazém/ciência; sem replanejar. Gate: load/deaths/stall nunca relaxam; se late/fresh (números do script antigo) falharem, reportar e não mexer em `baselines.json` (decisão é do dono).
