@@ -3,7 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
-- 2026-12-25 v2 Fechamento da Fase 3: PR 16 leva o V3 para a `main`; gate `late` segue reprovado, loader inalterado; próximo: retomada.
+- 2026-12-25 v2 Fechamento da Fase 3: V3 na `dev`, PR 16 sem merge porque o gate `late` segue reprovado, loader inalterado; próximo: retomada.
 - 2026-12-24 v2 Fase 3: V3 3.0.0 (seguidor + plano campeão embutido, `tools/embed_plan.js`, `tools/harness/v3test.py`). 24 seeds 301-324: 406,1 médio, pior 420,5, 0 mortes; navegador seed 301: 411; reload y100 -1,0 / y250 +2,7 anos; gate só reprova `late` (52 vs 62,5); retomada de save de outra estratégia cresce devagar. Não liberado (loader inalterado).
 - 2026-12-24 v2 Fase 2 aprovada na rodada 1 (busca SA 45 min, 449k partidas; `docs/prototipo-plano-rapido/fase2/`): campeão 1923de chega a 130 no ano 408,9 (11 seeds 201-211, 0 mortes); best1 441,3 nas mesmas seeds; meta <= 420.
 - 2026-12-24 v2 Fase 1 APROVADA (`tools/harness/fase1.py`, seeds 1,101,102): sim.h corrigido (clearCutting/stripMining x1,3 e -2 felicidade; zebras falham 30% das trocas; ouro/cultura/fé com bônus de política/solar; catpower sem +900); modelo/real best1 453,0/453,4, mid1 599,1/597,5, mid2 544,4/529,7, mid3 483,5/485,5 (até 2,8%); mesma ordem, 0 mortes.

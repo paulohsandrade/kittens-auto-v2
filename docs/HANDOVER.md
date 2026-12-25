@@ -21,7 +21,7 @@ Ask me before: reset; liberar o script no jogo real.
 - V3 3.0.0 (`kittens-auto.js`, plano campeão em `docs/prototipo-plano-rapido/fase2/champion.plan`): 24 seeds 301-324, média 406,1 (pior 420,5), 0 mortes, 0 erros. Navegador seed 301: 411. Reload: y100 -1,0; y250 +2,7 anos.
 - Retomada de save de outra estratégia cresce devagar.
 - `gate.py`: load, deaths, fresh (42,75 vs 32,5) e stall passam; `late` reprovado (52 vs 62,5).
-- V3 vai para a `main` pelo PR 16; loader inalterado, o jogo real segue no script antigo.
+- PR 16 (`dev` -> `main`) aberto, sem merge até o gate passar (decisão de 2026-12-24); loader inalterado, o jogo real segue no script antigo.
 
 ## Gotchas
 - Medições usam o bônus de Eldermass de dezembro (+10 felicidade); `follow.js` aplica pela data real e `sim.h` assume (`hap0=10`). Depois de 31/12, ajustar.
@@ -32,4 +32,4 @@ Ask me before: reset; liberar o script no jogo real.
 - `HOW_V2_WORKS.md` está em `docs/failed attempts/` (acima do tamanho); o Mapa do CLAUDE.md aponta o caminho antigo.
 
 ## Open questions
-- Meta da Fase 4; reset automático (recomendado: não); aceitar resetar com menos de 130.
+- Merge do PR 16 mesmo com o gate `late` reprovado? Meta da Fase 4; reset automático (recomendado: não); aceitar resetar com menos de 130.
