@@ -1,29 +1,24 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-25 (projeto V3.5/V4 pronto; próxima é a F0)
+Updated: 2026-12-25 (F0, F1 e F2 parcial feitas; V4 no dev, nada na main)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: F0 parte 1 do V4: o V3 crescer bem mais rápido ao retomar saves avançados de outra estratégia (BACKLOG 1).
-Route: planner (opus) para o diagnóstico, depois sonnet+quick.
-Read first: `kittens-auto.js` (grep `resume|rescue|fallback|progress`), `tools/harness/v3test.py` (modo `resume`), `docs/DECISIONS.md` (grep `retomada`).
+Goal: fechar as pendências de F1/F2 antes de ligar no save real (BACKLOG 3-4).
 Do:
-1. Planner mede o que trava o crescimento em +50 anos em `saves/y200.txt` e `long-s1` y50/y150/y250 (só leitura, cargas curtas do `corerun.js`) e propõe o menor conserto.
-2. Implementar em `kittens-auto.js`.
-3. Pelo runner: `python tools/harness/v3test.py resume`, depois `fresh24`, `reload` e `python tools/harness/gate.py`; depois `node tools/core/zeroprobe.js`.
-Pistas medidas: y50 sem casa na janela (próxima `logHouse` na entrada 387); y200 com 20/25 vagas em aqueduct; y150/y250 sem casa que caiba no armazém.
-Done when: gate `late` >= 61, 24 seeds novas sem piora (média ~406), reload até +10 anos, 0 mortes.
-Do NOT: mudar `baselines.json`; alterar o estado do jogo para medir; liberar o loader; mais de 2 rodadas de ajuste (replanejar dentro do script é outro projeto).
-Ask me before: reset; liberar o script no jogo real.
+1. F1: previsão de +50 anos com p90 7,8% (meta 6%): ver a faixa `bad` (p90 12,5%) e o saves de jogador parado (modelo não cobre). Decidir se entra no modelo ou se a meta muda (dono).
+2. F2: o replanejamento ainda não provou ganho (0/12 saves melhores que a base; `req 0`). Descobrir por que o pedido não dispara antes de ligar `replan`.
+3. Remover ou manter a regra opcional `socorro` do `tools/model/model.js` (desligada).
+4. Depois: `gate.py`, `zeroprobe.js` e 0 mortes; só então pensar no save real (ainda não liberado).
+Ask me before: ligar o replanejamento por padrão; alterar `loader.user.js`; ligar no save real.
 
 ## After that
-- F0 parte 2 (BACKLOG 2): leitor, painel em inglês com pausa e "só observar", cópia do save, avisos.
-- F1 e F2 (BACKLOG 3-4); plano em `docs/ARCHITECTURE_V4.md` (ler só a fase em curso). Após F2 nas métricas: save real e F3.
+- F3 a F7 (`docs/ARCHITECTURE_V4.md`), depois das pendências.
 
 ## Now
-- V3 3.0.0 (`kittens-auto.js`, plano campeão em `docs/prototipo-plano-rapido/fase2/champion.plan`): 24 seeds 301-324, média 406,1 (pior 420,5), 0 mortes, 0 erros. Navegador seed 301: 411. Reload: y100 -1,0; y250 +2,7 anos.
-- Retomada de save de outra estratégia cresce devagar.
-- `gate.py`: load, deaths, fresh (42,75 vs 32,5) e stall passam; `late` reprovado (52 vs 62,5).
-- V4: só projeto (`ARCHITECTURE_V4.md` + `ARCHITECTURE_V4_ENDGAME.md`), nada implementado nem simulado.
-- V3 na `main` (PR 16, merge aprovado pelo dono com o gate `late` reprovado); loader inalterado, o jogo real segue no script antigo.
+- F0 (`3fda2fb`): leitor, guarda, painel em inglês, "Observe only" (0 ações em 50 anos). Gate: late 61,5; fresh24 406,1; reload -1,0 / +2,7; 0 mortes.
+- F1 (`07e5dfc`): modelo JS, paridade com `sim.h` 0,0000% (2,6x mais rápido que C++); previsão +50 anos: mediana 0,0%, p90 7,8% (meta 6%); champion 6,2, bad 12,5, prestige 3,9. Ajuste sem ganho.
+- F2 parcial (`50a5585`, desligado por padrão): planejamento em Web Worker; primeiro plano p95 449 ms; bloco do script p95 31 ms; teste de navegador 60 min sem bloco acima de 50 ms; 0 mortes.
+- F2 valor (`plannervalue`, 12 saves, 15 min): replanejamento não melhorou (0/12); extra vs busca offline 0,0% mediana.
+- Corpus: 1 morte no `modelpredict` (jogo com script desligado, ver CHANGELOG).
 
 ## Gotchas
 - Medições usam o bônus de Eldermass de dezembro (+10 felicidade); `follow.js` aplica pela data real e `sim.h` assume (`hap0=10`). Depois de 31/12, ajustar.
