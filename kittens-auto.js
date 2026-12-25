@@ -43,7 +43,7 @@
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
-  const pl = { id: 0, req: null, link: null, mode: 'worker', tries: 0, status: '', policy: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, unsure: false, stats: { requests: 0, adopted: 0 } };
+  const pl = { id: 0, req: null, link: null, mode: 'worker', tries: 0, status: '', policy: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, unsure: false, stats: { requests: 0, evaluations: 0, adopted: 0 } };
   const PROGRESS_KEY = 'kgAuto.progress';
   const HOUSE_WAIT = 20000;   // a game the follower did not build: resume rules after 5 years without a house
   const STEP = 20;          // game ticks one cycle stands for
@@ -640,9 +640,10 @@ function goal(meta) {
 
 function avancar(s, plano, o, meta) {
   o = opts(o); const done = goal(meta);
-  const q = plano.map(g => ({ item: g[0], n: g[1] })); let head = 0;
+  // `plano` is a plan, or the `rest` of a paused call (resumed as it is, without copying the plan again)
+  const q = plano.q || plano.map(g => ({ item: g[0], n: g[1] })); let head = plano.head || 0;
   s.derive(o);
-  let T = 1e9, guard = 0, reached = false, rescued = false;
+  let T = 1e9, guard = 0, reached = false, rescued = !!plano.rescued;
   const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
   const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
   const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
@@ -650,7 +651,7 @@ function avancar(s, plano, o, meta) {
   while (s.t < o.tmax) {
     if (++guard > 60000) break; s.steps++;
     // page fallback: stop at a deadline and hand back what is left of the plan (the state stays in s)
-    if (o.deadline && (guard & 3) === 0 && performance.now() > o.deadline) return { paused: true, rest: q.slice(head).filter(x => x.n > 0).map(x => [x.item, x.n]) };
+    if (o.deadline && performance.now() > o.deadline) return { paused: true, rest: { q, head, rescued } };
     if (done(s)) { T = s.t / 4000; reached = true; break; }
     // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
@@ -881,12 +882,14 @@ function adapt(snap, plan) {
   return merge(withRequirements(sim, snap ? M.adaptar(sim, plan) : plan));
 }
 
-function library(snap, plans) {
+function* variants(snap, plans) {
   const base = plans.map(p => (typeof p === 'string' ? M.parsePlan(p) : p)).filter(p => p.length);
-  if (!base.length) return [];
+  if (!base.length) return;
   const { sim } = M.criar(snap);
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
-  const out = base.map(rest), main = base[0];
+  const main = base[0];
+  let first = null, n = 0;
+  for (const p of base) { const v = rest(p); first = first || v; n++; yield v; }
   // stable reorder inside blocks of 40 entries: entries matching `re` go first
   const front = (p, re) => {
     const res = [];
@@ -894,14 +897,14 @@ function library(snap, plans) {
     return res;
   };
   for (const v of [
-    rest(main.filter(x => keyOf(x[0])[0] !== 'p')),
-    front(out[0], /^b:(barn|warehouse|harbor)|Barns|Warehouses/),
-    front(out[0], /^b:(hut|logHouse|mansion|field|pasture|aqueduct)$/),
-    front(out[0], /^t:|^b:(library|academy|observatory)$/),
-    rest(main.filter(x => keyOf(x[0])[0] !== 'r')),
-  ]) if (out.length < 8) out.push(v);
-  return out;
+    () => rest(main.filter(x => keyOf(x[0])[0] !== 'p')),
+    () => front(first, /^b:(barn|warehouse|harbor)|Barns|Warehouses/),
+    () => front(first, /^b:(hut|logHouse|mansion|field|pasture|aqueduct)$/),
+    () => front(first, /^t:|^b:(library|academy|observatory)$/),
+    () => rest(main.filter(x => keyOf(x[0])[0] !== 'r')),
+  ]) if (n++ < 8) yield v();
 }
+const library = (snap, plans) => [...variants(snap, plans)];
 
 function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * remaining; }
 
@@ -938,7 +941,7 @@ function evaluation(snap, plan, window) {
 function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false }) {
   const snap = adaptSnapshot(snapshot);
   const t0 = now();
-  let cands = null, current = null, running = null, candidate = null;
+  let cands = null, building = null, parsed = null, current = null, running = null, candidate = null;
   let at = 0, best = null, cur = null, curCost = null, currentCost = null, stage = 1, sent = 0;
   const report = final => ({ plan: text(best.plan), cost: best.cost, reached: best.reached, currentCost, stage, final, ms: Math.round(now() - t0) });
   const t1 = Math.min(500, limitMs), t2 = Math.min(10000, limitMs), t3 = offline ? limitMs : Math.min(120000, limitMs);
@@ -946,9 +949,16 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
   return {
     step(budgetMs = 30) {
       const end = now() + budgetMs, el = now() - t0;
+      // the candidates are built one small piece per call
       if (!cands) {
-        current = currentPlan ? adapt(snap, M.parsePlan(currentPlan)) : [];
-        cands = (current.length ? [current] : []).concat(library(snap, lib));
+        if (currentPlan && !parsed) { parsed = M.parsePlan(currentPlan); return {}; }
+        if (!building) {
+          current = parsed ? adapt(snap, parsed) : [];
+          building = { list: current.length ? [current] : [], more: variants(snap, lib) };
+          return {};
+        }
+        const v = building.more.next();
+        if (v.done) cands = building.list; else building.list.push(v.value);
         return {};
       }
       if (stage === 1) {
@@ -1066,11 +1076,12 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     for (const b of bld.buildingsData) o[b.name] = b.val;
     return o;
   };
+  const blocked = x => x.k === 'p' && P[x.n].blocked;
   // what is left of the plan in use, in the planner's text form
   function planText() {
     const out = [];
     for (const x of mem.plan) {
-      if (!exists(x) || x.c <= 0 || done(x)) continue;
+      if (!exists(x) || x.c <= 0 || done(x) || blocked(x)) continue;
       const n = x.k === 'b' ? Math.min(x.c, x.ord - bld.get(x.n).val) : x.c;
       if (n > 0) out.push(x.k + ':' + x.n + (n > 1 ? '*' + n : ''));
     }
@@ -1083,8 +1094,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const [id, num] = tok.split('*');
       const k = id[0], n = id.slice(2), c = +(num || 1);
       return { k, n, c, ord: k === 'b' ? (count[n] = (count[n] || 0) + c) : 0 };
-    }).filter(exists);
-    if (!plan.length || plan.some(x => x.k === 'p' && P[x.n].blocked)) return false;
+    }).filter(x => exists(x) && !blocked(x));   // the model does not know which policies are blocked
+    if (!plan.length) return false;
     Object.assign(mem, { plan, head: 0, idle: 0, resume: false, foreign: false, credit: {} });
     pl.custom = true;
     pl.stats.adopted++;
@@ -1092,7 +1103,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     return true;
   }
 
-  // the link to the planner: Web Worker from a Blob URL; if that fails twice, stage 1 in the page in 4 ms slices
+  // the link to the planner: Web Worker from a Blob URL; if that fails twice, stage 1 in the page in slices of at most ~4 ms
   function syncLink() {
     return {
       send(m) {
@@ -1125,7 +1136,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         if (m.type !== 'plan') return;   // no forecasts in the page: only the quick first plan on a strong event
         const j = model().KAPlanner.job(Object.assign({ library: [PLAN] }, m, { limitMs: 500 }));
         const slice = () => {
-          const r = j.step(3);
+          const r = j.step(2);
           if (r.msg) receive(Object.assign({ type: 'plan', id: m.id }, r.msg));
           if (!r.done) timer = setTimeout(slice, 16);
         };
@@ -1157,6 +1168,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
   function send(msg) {
     msg.id = ++pl.id;
     msg.window = PLAN_WINDOW;
+    if (msg.type === 'evaluate') pl.stats.evaluations++;
     pl.req = { id: msg.id, type: msg.type, at: Date.now(), heard: false, year: year(), base: keyVals(), best: null, gained: false };
     link().send(msg);
   }

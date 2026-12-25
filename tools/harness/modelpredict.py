@@ -24,10 +24,15 @@ if __name__ == "__main__":
     a.add_argument("--years", type=int, default=50)
     a.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
     a = a.parse_args()
-    files = []
+    files, skipped = [], 0
     for f in sorted(OUT.glob("*.txt")):
         g = int(re.match(r"g(\d+)_", f.name).group(1))
         if a.split == "all" or (g % 10 >= 7) == (a.split == "val"):
+            m = json.loads(Path(str(f) + ".json").read_text())
+            # takeover saves only: an idle player's game already collapsing (deaths or no catnip) is not a valid start
+            if m["style"] == "bad-idle" and (m["deaths"] or m["snap"]["recursos"]["catnip"]["valor"] <= 0):
+                skipped += 1
+                continue
             files.append(f)
     if a.n and len(files) > a.n:
         files = [files[int(i * len(files) / a.n)] for i in range(a.n)]
@@ -35,7 +40,8 @@ if __name__ == "__main__":
         res = list(ex.map(lambda f: one(f, a.years), files))
     ok = [r for r in res if "fail" not in r]
     (OUT / f"predict-{a.split}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in res))
-    print(f"+{a.years}y {a.split}: {len(ok)}/{len(res)} saves, calibrated {stats(ok, 'calErr')}; uncalibrated {stats(ok, 'rawErr')}; game deaths {sum(r['deaths'] > 0 for r in ok)}")
+    print(f"+{a.years}y {a.split}: {len(ok)}/{len(res)} saves, calibrated {stats(ok, 'calErr')}; uncalibrated {stats(ok, 'rawErr')}; game deaths {sum(r['deaths'] > 0 for r in ok)}; collapsed idle saves dropped {skipped}")
+    print(f"  without any bad-idle ({sum(r['style'] != 'bad-idle' for r in ok)}): calibrated {stats([r for r in ok if r['style'] != 'bad-idle'], 'calErr')}")
     for kind in ("champion", "bad", "prestige"):
         sub = [r for r in ok if r["style"].startswith(kind)]
         print(f"  {kind} ({len(sub)}): calibrated {stats(sub, 'calErr')}")

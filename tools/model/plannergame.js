@@ -7,7 +7,7 @@ const [, , file, arm, yearsS, limitS] = process.argv;
 const years = +yearsS, limit = +limitS;
 (async () => {
   if (arm === 'replan') global.KGA_SYNC_PLANNER = { limitMs: limit };
-  const G = await start({ seed: 5, load: file, script: 'kittens-auto.js' });
+  const G = await start({ seed: 5, load: file, script: 'kittens-auto.js', settings: arm === 'replan' ? { replan: true } : null });
   const meta = JSON.parse(fs.readFileSync(file + '.json', 'utf8'));
   const ka = G.ka, y0 = G.game.calendar.year;
   if (arm === 'offline') {

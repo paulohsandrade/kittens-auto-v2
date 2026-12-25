@@ -56,13 +56,15 @@ function adapt(snap, plan) {
   return merge(withRequirements(sim, snap ? M.adaptar(sim, plan) : plan));
 }
 
-// 4-8 starting plans: the ones given plus cheap variants of the first
-function library(snap, plans) {
+// 4-8 starting plans: the ones given plus cheap variants of the first. One per next(), so the page can slice it.
+function* variants(snap, plans) {
   const base = plans.map(p => (typeof p === 'string' ? M.parsePlan(p) : p)).filter(p => p.length);
-  if (!base.length) return [];
+  if (!base.length) return;
   const { sim } = M.criar(snap);
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
-  const out = base.map(rest), main = base[0];
+  const main = base[0];
+  let first = null, n = 0;
+  for (const p of base) { const v = rest(p); first = first || v; n++; yield v; }
   // stable reorder inside blocks of 40 entries: entries matching `re` go first
   const front = (p, re) => {
     const res = [];
@@ -70,14 +72,14 @@ function library(snap, plans) {
     return res;
   };
   for (const v of [
-    rest(main.filter(x => keyOf(x[0])[0] !== 'p')),
-    front(out[0], /^b:(barn|warehouse|harbor)|Barns|Warehouses/),
-    front(out[0], /^b:(hut|logHouse|mansion|field|pasture|aqueduct)$/),
-    front(out[0], /^t:|^b:(library|academy|observatory)$/),
-    rest(main.filter(x => keyOf(x[0])[0] !== 'r')),
-  ]) if (out.length < 8) out.push(v);
-  return out;
+    () => rest(main.filter(x => keyOf(x[0])[0] !== 'p')),
+    () => front(first, /^b:(barn|warehouse|harbor)|Barns|Warehouses/),
+    () => front(first, /^b:(hut|logHouse|mansion|field|pasture|aqueduct)$/),
+    () => front(first, /^t:|^b:(library|academy|observatory)$/),
+    () => rest(main.filter(x => keyOf(x[0])[0] !== 'r')),
+  ]) if (n++ < 8) yield v();
 }
+const library = (snap, plans) => [...variants(snap, plans)];
 
 // switch plans only for a gain above 1 year and 2% of what is left
 function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * remaining; }
@@ -120,7 +122,7 @@ function evaluation(snap, plan, window) {
 function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false }) {
   const snap = adaptSnapshot(snapshot);
   const t0 = now();
-  let cands = null, current = null, running = null, candidate = null;
+  let cands = null, building = null, parsed = null, current = null, running = null, candidate = null;
   let at = 0, best = null, cur = null, curCost = null, currentCost = null, stage = 1, sent = 0;
   const report = final => ({ plan: text(best.plan), cost: best.cost, reached: best.reached, currentCost, stage, final, ms: Math.round(now() - t0) });
   const t1 = Math.min(500, limitMs), t2 = Math.min(10000, limitMs), t3 = offline ? limitMs : Math.min(120000, limitMs);
@@ -128,9 +130,16 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
   return {
     step(budgetMs = 30) {
       const end = now() + budgetMs, el = now() - t0;
+      // the candidates are built one small piece per call
       if (!cands) {
-        current = currentPlan ? adapt(snap, M.parsePlan(currentPlan)) : [];
-        cands = (current.length ? [current] : []).concat(library(snap, lib));
+        if (currentPlan && !parsed) { parsed = M.parsePlan(currentPlan); return {}; }
+        if (!building) {
+          current = parsed ? adapt(snap, parsed) : [];
+          building = { list: current.length ? [current] : [], more: variants(snap, lib) };
+          return {};
+        }
+        const v = building.more.next();
+        if (v.done) cands = building.list; else building.list.push(v.value);
         return {};
       }
       if (stage === 1) {

@@ -177,9 +177,10 @@ function goal(meta) {
 // advance `s` (mutated) following the plan until meta or o.tmax (absolute ticks). Returns {T, left, reached}
 function avancar(s, plano, o, meta) {
   o = opts(o); const done = goal(meta);
-  const q = plano.map(g => ({ item: g[0], n: g[1] })); let head = 0;
+  // `plano` is a plan, or the `rest` of a paused call (resumed as it is, without copying the plan again)
+  const q = plano.q || plano.map(g => ({ item: g[0], n: g[1] })); let head = plano.head || 0;
   s.derive(o);
-  let T = 1e9, guard = 0, reached = false, rescued = false;
+  let T = 1e9, guard = 0, reached = false, rescued = !!plano.rescued;
   const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
   const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
   const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
@@ -187,7 +188,7 @@ function avancar(s, plano, o, meta) {
   while (s.t < o.tmax) {
     if (++guard > 60000) break; s.steps++;
     // page fallback: stop at a deadline and hand back what is left of the plan (the state stays in s)
-    if (o.deadline && (guard & 3) === 0 && performance.now() > o.deadline) return { paused: true, rest: q.slice(head).filter(x => x.n > 0).map(x => [x.item, x.n]) };
+    if (o.deadline && performance.now() > o.deadline) return { paused: true, rest: { q, head, rescued } };
     if (done(s)) { T = s.t / 4000; reached = true; break; }
     // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
