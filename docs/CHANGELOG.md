@@ -3,7 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
-- 2026-12-25 F2 parcial (`50a5585`, replanejamento desligado por padrão): worker no navegador (Blob), fallback na página; primeiro plano p95 449 ms; teste de 60 min sem bloco > 50 ms; 0 mortes. Valor não provado (0/12 saves).
+- 2026-12-25 F2 parcial (`50a5585`, replanejamento desligado por padrão): worker no navegador (Blob), fallback na página; primeiro plano p95 449 ms; teste de 60 min sem bloco > 50 ms; 0 mortes. Valor não medido (`req 0`: replanejamento não rodou no teste).
 - 2026-12-25 F1 (`07e5dfc`): modelo JS oficial (tabelas do jogo), paridade com `sim.h` 0,0000%, 2,6x mais rápido que C++; previsão +50 anos mediana 0,0%, p90 7,8% (meta 6%); 90 saves de validação.
 - 2026-12-25 F0 (`3fda2fb`): leitor, guarda de segurança, painel em inglês com "Observe only", retomada. gate late 61,5 (>= 61), fresh24 406,1, reload -1,0/+2,7, 0 mortes.
 - 2026-12-25 v3 Projeto V3.5/V4 (só documentação): `docs/ARCHITECTURE_V4.md` (fases F0 a F7) e `docs/ARCHITECTURE_V4_ENDGAME.md`, com as decisões e correções do dono; contas lidas no código do jogo, nada simulado.

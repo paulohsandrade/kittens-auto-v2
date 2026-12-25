@@ -15,7 +15,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 ## Done
 - V4 F0 (2026-12-25, `3fda2fb`): leitor, guarda, painel em inglês, retomada. Feito.
 - V4 F1 (2026-12-25, `07e5dfc`): modelo JS e corpus. Falta: p90 +50 anos 7,8% (meta 6%) e a faixa `bad`.
-- V4 F2 parcial (2026-12-25, `50a5585`): worker feito, desligado. Falta: provar ganho (0/12) antes de ligar.
+- V4 F2 parcial (2026-12-25, `50a5585`): worker feito, desligado. Falta: medir o ganho (teste inválido, `req 0`) antes de ligar; ver HANDOVER.
 - Projeto V3.5/V4 (2026-12-25): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`; nada implementado.
 - Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
 - Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
