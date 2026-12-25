@@ -1,7 +1,8 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Fase 4, depois dos 130: mesmo método para a próxima meta (2ª partida pós-reset, recomendado) - medium - definir a meta com o dono; gate `late` (52 vs 62,5) a decidir antes (ver `docs/RESUMO_V3.md`).
+1. Melhorar a retomada do V3 em saves avançados de outra estratégia (hoje em 50 anos: 42→52, 32→33, 64→65, 71→77) - medium - meta: gate `late` >= 61 sem mudar as referências; jogo novo e reload iguais.
+2. Fase 4, depois dos 130: mesmo método para a próxima meta (2ª partida pós-reset, recomendado) - medium - definir a meta com o dono; depois do item 1 (ver `docs/RESUMO_V3.md`).
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 5. Ticks lentos por estoque baixo no `fastcore.js`.

@@ -1,38 +1,35 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-24 (Fase 3: V3 3.0.0 pronta no núcleo e no navegador; gate `late` reprovado, não liberada)
+Updated: 2026-12-25 (Fase 3 fechada; dono escolheu melhorar a retomada antes da Fase 4)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: o dono decide antes da Fase 4 (BACKLOG 1). Leia `docs/RESUMO_V3.md`, seção "O que você precisa decidir".
-Decisions needed:
-1. Gate `late`: trocar as referências `late`/`fresh` pelos números do V3 (recomendado) ou ajustar a retomada?
-2. Meta da Fase 4: 2ª partida pós-reset (recomendado).
-3. Reset automático? Recomendado: não, o script só avisa.
-4. Aceita resetar com menos de 130 gatinhos se o total de anos cair?
-Route: sonnet+quick (planner/Opus só se travar).
-First task after decision: save pós-reset de teste, conforme `docs/RESUMO_V3.md`.
-Do NOT: liberar o loader; merge na `main`; mexer no `kittens-auto.js` sem decisão.
-Ask me before: reset (irreversível); liberar o script no jogo real.
+Goal: o V3 crescer bem mais rápido ao retomar saves avançados de outra estratégia (BACKLOG 1).
+Route: planner (opus) para o diagnóstico, depois sonnet+quick.
+Read first: `kittens-auto.js` (grep `resume|rescue|fallback|progress`), `tools/harness/v3test.py` (modo `resume`), `docs/DECISIONS.md` (grep `retomada`).
+Do:
+1. Planner mede o que trava o crescimento em +50 anos em `saves/y200.txt` e `long-s1` y50/y150/y250 (só leitura, cargas curtas do `corerun.js`) e propõe o menor conserto.
+2. Implementar em `kittens-auto.js`.
+3. Pelo runner: `python tools/harness/v3test.py resume`, depois `fresh24`, `reload` e `python tools/harness/gate.py`; depois `node tools/core/zeroprobe.js`.
+Pistas medidas: y50 sem casa na janela (próxima `logHouse` na entrada 387); y200 com 20/25 vagas em aqueduct; y150/y250 sem casa que caiba no armazém.
+Done when: gate `late` >= 61, 24 seeds novas sem piora (média ~406), reload até +10 anos, 0 mortes.
+Do NOT: mudar `baselines.json`; alterar o estado do jogo para medir; liberar o loader; mais de 2 rodadas de ajuste (replanejar dentro do script é outro projeto).
+Ask me before: reset; liberar o script no jogo real.
 
 ## After that
-- Decisão do gate `late` (acima), depois save pós-reset de teste e Fase 4 (BACKLOG 1).
-- Retomada de save de outra estratégia cresce devagar (50 anos: 42→52, 32→33, 64→65, 71→77): investigar se o dono quiser.
+- Fase 4 (BACKLOG 2): meta recomendada é a 2ª partida pós-reset; decisões em `docs/RESUMO_V3.md`.
 
 ## Now
-- V3 3.0.0 (`kittens-auto.js`, plano campeão embutido, `docs/prototipo-plano-rapido/fase2/champion.plan`): 24 seeds 301-324, média 406,1 (pior 420,5), 0 mortes, 0 erros.
-- Navegador real, seed 301: 411. Reload: y100 -1,0 anos; y250 +2,7 anos.
+- V3 3.0.0 (`kittens-auto.js`, plano campeão em `docs/prototipo-plano-rapido/fase2/champion.plan`): 24 seeds 301-324, média 406,1 (pior 420,5), 0 mortes, 0 erros. Navegador seed 301: 411. Reload: y100 -1,0; y250 +2,7 anos.
+- Retomada de save de outra estratégia cresce devagar.
 - `gate.py`: load, deaths, fresh (42,75 vs 32,5) e stall passam; `late` reprovado (52 vs 62,5).
-- Loader inalterado: o jogo real segue no script antigo.
-- PR 16 (`dev` -> `main`) segue aberto, sem merge.
+- V3 vai para a `main` pelo PR 16; loader inalterado, o jogo real segue no script antigo.
 
 ## Gotchas
-- As medições do V3 usam o bônus de Eldermass de dezembro (+10 felicidade). Sem ele ainda não foi medido.
-- `follow.js` aplica o bônus de Eldermass pela data real; o `sim.h` assume o bônus (`hap0=10`). Depois de 31/12, ajustar.
+- Medições usam o bônus de Eldermass de dezembro (+10 felicidade); `follow.js` aplica pela data real e `sim.h` assume (`hap0=10`). Depois de 31/12, ajustar.
 - Trocar o plano no script: `node tools/embed_plan.js <plano>`.
 - `follow.js` usa o núcleo por caminho fixo `D:/claude-projects/kittens-auto-v2/tools/core/` e grava `.log` ao lado do plano.
-- Item estranho no plano: `fascism` está na lista, mas a `factory` que ele exige não está.
+- O plano lista `fascism` mas não a `factory` que ele exige.
 - C++: `C:\msys64\ucrt64\bin\g++.exe` (o `fase1.py` compila sozinho).
 - `HOW_V2_WORKS.md` está em `docs/failed attempts/` (acima do tamanho); o Mapa do CLAUDE.md aponta o caminho antigo.
-- `loader.user.js` ainda baixa o script antigo.
 
 ## Open questions
-- As 4 decisões do "Next step" (dono).
+- Meta da Fase 4; reset automático (recomendado: não); aceitar resetar com menos de 130.
