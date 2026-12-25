@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """race.py - `ka.py tune --core`: seed racing on the plain-Node core (docs/plans/perf-throughput.md step 3).
 
-27 variants x 4 seeds -> best 9 up to 12 seeds -> best 3 up to 36 seeds (252 games instead of 972). Every game starts
+All variants x 4 seeds -> best 9 up to 12 seeds -> best 3 up to 36 seeds. Every game starts
 fresh and stops at 130 kittens; score = mean year of 130 (not reached by y800 counts 800); any death disqualifies the
-variant. Variants = current settings, the L6 flag pairs, pw=0 (0.10.9 weights) and x0.5/x2 of the t130 settings.
+variant. Variants = current settings and one step down/up of each gene (tune.SPACE). Screening stages run the script
+every --cycle-every ticks; the last stage (finalists) always every 20, as in the real game.
 Every finished game is saved, so a stopped run resumes. State: saves/local/tune/race-<fingerprint>/games.jsonl
 """
 import hashlib, json, os, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import cmaes, progress, tune
+import progress, tune
 
 END = 800                       # last game year
 MAX_PAR = 11   # user 2026-12-23: core runs default to 11 workers
@@ -18,20 +19,14 @@ EVAL = "(()=>({k:(window.kgAuto.state.msYears||{}).k130}))()"
 
 def variants():
     """name -> settings; 'current' first."""
-    tune.SPACE.clear(); tune.SPACE.update(tune.T130)
-    defs = tune.defaults()[0]
     out = {'current': {}}
-    import ka
-    for name, text in ka.L6_PAIRS.items(): out[name] = ka.parse_set(text)
-    out['pw0'] = {'pw': {n: 0 for n in cmaes.weight_names()}}
-    for key, spec in tune.T130.items():
+    for key, spec in tune.SPACE.items():
         for sign, tag in ((-1, 'lo'), (1, 'hi')):
-            v = defs[key]
-            if spec[0] == 'add': new = round(max(0, v + sign * spec[3]), 4)
-            else: new = v * (2 if sign > 0 else 0.5)
+            v = tune.DEFAULTS[key]
+            if spec[0] == 'add': new = round(min(spec[2], max(spec[1], v + sign * spec[3])), 4)
+            else: new = min(spec[2], max(spec[1], v * (2 if sign > 0 else 0.5)))
             if spec[0] == 'int': new = int(round(new))
             if new != v: out[f'{tune.short(key)}={new:g}'] = tune.nest({key: new})
-    out['chainSlackYears=4'] = {'chainSlackYears': 4}
     return out
 
 
@@ -77,7 +72,7 @@ class Race:
 
     def stage(self, field, seeds):
         """field: {name: settings}. Plays the missing games; a death stops the variant's remaining games."""
-        keys = {n: json.dumps(s, sort_keys=True) for n, s in field.items()}
+        keys = {n: json.dumps(s, sort_keys=True) + f'@{self.every}' for n, s in field.items()}
         todo = [(n, s) for s in seeds for n in field if (keys[n], s) not in self.games]
 
         def one(job):
@@ -100,12 +95,13 @@ def main(a):
     counts, keep = a.race_seeds, a.keep
     if len(keep) != len(counts) - 1: raise SystemExit('--keep needs one value less than --race-seeds')
     race = Race(a); t0 = time.time()
-    print(f'race: {len(field)} variants, seeds {counts}, keep {keep}, {race.par} games at once, cycle every {race.every}; '
+    print(f'race: {len(field)} variants, seeds {counts}, keep {keep}, {race.par} games at once, cycle every {race.every} (finalists 20); '
           f'{len(race.games)} games cached', flush=True)
     sizes = [len(field)] + [min(k + 1, len(field)) for k in keep]   # one plan for the whole race (runner bar)
     progress.plan(sum(v * (n - m) for v, n, m in zip(sizes, counts, [0] + counts)) - len(race.games))
     for i, n in enumerate(counts):
         seeds = list(range(1, n + 1))
+        if i == len(counts) - 1: race.every = 20   # finalists: the real game's cycle
         order, score = race.stage(field, seeds)
         out = [v for v in field if v not in score]
         base = score.get('current')

@@ -669,7 +669,7 @@ def main():
     t.add_argument('--stages', type=int, nargs='+', default=None); t.add_argument('--par', type=int, default=0)
     t.add_argument('--t130', action='store_true', help='CMA-ES on the S.pw priority weights (cmaes.py): score = year of 130 on the simulator from --fixture (seeds 1-6, unseen 11-14)')
     t.add_argument('--core', action='store_true', help='seed racing on the core, fresh games to 130 kittens (race.py)')
-    t.add_argument('--cycle-every', type=int, default=100, help='--core: ticks between script cycles'); t.add_argument('--limit', type=int, default=0, help='--core: only the first N variants (smoke test)')
+    t.add_argument('--cycle-every', type=int, default=40, help='ticks between script cycles while screening (finalists: 20)'); t.add_argument('--limit', type=int, default=0, help='--core: only the first N variants (smoke test)')
     t.add_argument('--race-seeds', type=int, nargs='+', default=[4, 12, 36]); t.add_argument('--keep', type=int, nargs='+', default=[9, 3], help='--core: variants kept after each stage')
     t.add_argument('--pop', type=int, default=0, help='--t130: CMA-ES variants per generation (default 12)')
     t.add_argument('--fixture', default='y300:1', help='--t130 start save')

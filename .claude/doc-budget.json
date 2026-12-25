@@ -2,6 +2,7 @@
   "ignore": [],
   "max": {},
   "class": {
-    "docs/GAME_KNOWLEDGE.md": "reference"
+    "docs/GAME_KNOWLEDGE.md": "reference",
+    "docs/HOW_V2_WORKS.md": "reference"
   }
 }

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""cmaes.py - `ka.py tune --t130`: CMA-ES over the planner priority weights S.pw (docs/plans/ml-pivot.md, Phase 0).
+"""cmaes.py - `ka.py tune --t130`: CMA-ES over the v2 genome (tune.SPACE).
 
-Score = mean year of 130 kittens on the simulator from --fixture (750 if not reached, 800 on a death); lower is better.
-Sessions: base (all weights 0) on the training and unseen seeds (= noise), then generations until --until/--hours; the
+Score = mean year of 130 kittens, fresh games on the Node core (800 if not reached or on a death); lower is better.
+A vector x is an offset from the current settings: mul/int keys are multiplied by 2**x, shares get x steps.
+Sessions: base (x = 0) on the training and unseen seeds (= noise), then generations until --until/--hours; the
 last part of the time is kept to check the CMA mean on the unseen seeds. Every game result is saved at once, so a
 stopped run resumes. State: saves/local/tune/cma-<code fingerprint>/ ; summary also in out/tune-summary.txt.
 """
@@ -15,10 +16,16 @@ BOUND, SIGMA0 = 3.0, 0.5
 POP, GEN_SEEDS = 12, 3      # variants per generation; games per variant (seeds rotate over the training seeds)
 
 
-def weight_names():
-    txt = tune.SRC.read_text(encoding='utf-8')
-    block = re.search(r'\n    pw: \{(.*?)\n    \},', txt, re.S).group(1)
-    return re.findall(r'(\w+):\s*-?[\d.]+', block)
+def genome(vec):
+    """vector of offsets -> {'params.x': value} for the keys that differ from the current settings."""
+    out = {}
+    for (k, spec), x in zip(tune.SPACE.items(), vec):
+        d = tune.DEFAULTS[k]
+        v = d + x * spec[3] if spec[0] == 'add' else d * 2 ** x
+        v = min(spec[2], max(spec[1], v))
+        v = int(round(v)) if spec[0] == 'int' else round(v, 4)
+        if abs(x) >= 0.0005 and v != d: out[k] = v
+    return out
 
 
 class Cma:
@@ -26,8 +33,8 @@ class Cma:
         warnings.filterwarnings('ignore')
         self.a = a
         self.t = tune.Tuner(a)          # reused for the games only (play_t130)
-        self.names = weight_names()
-        self.dir = tune.TUNE / f'cma-{self.t.fp}-p{a.pop or POP}s{len(a.seeds)}'   # the pickled CMA state only fits this shape; self.dir.mkdir(parents=True, exist_ok=True)
+        self.names = [tune.short(k) for k in tune.SPACE]
+        self.dir = tune.TUNE / f'cma-{self.t.fp}-p{a.pop or POP}s{len(a.seeds)}c{a.cycle_every}'   # the pickled CMA state only fits this shape; self.dir.mkdir(parents=True, exist_ok=True)
         self.t.dir = self.dir
         self.sf = self.dir / 'state.json'
         self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {
@@ -37,11 +44,11 @@ class Cma:
         tmp = self.sf.with_suffix('.tmp'); tmp.write_text(json.dumps(self.st)); tmp.replace(self.sf)
 
     def key(self, vec, seed):
-        return ','.join(f'{x:.3f}' for x in vec) + f'|{seed}'
+        return ','.join(f'{x:.3f}' for x in vec) + f'|{seed}@{self.t.a.cycle_every}'
 
     def play(self, vec, seed):
         vid = f'c{abs(hash(tuple(vec))):x}'
-        delta = {'pw.' + n: round(x, 3) for n, x in zip(self.names, vec) if abs(x) >= 0.0005}
+        delta = genome(vec)
         self.t.V[vid] = {'delta': delta, 'path': None}
         _, r, sec = self.t.play_t130((vid, 0, seed))
         return r, sec
@@ -78,7 +85,12 @@ class Cma:
         return self.st['sec'] * -(-games // self.par) * 1.15
 
     def check(self, vec, deadline):
-        """CMA mean vs base on the unseen seeds."""
+        """CMA mean vs base on the unseen seeds, with the real game's cycle (20)."""
+        every, self.t.a.cycle_every = self.t.a.cycle_every, 20
+        try: self.check20(vec, deadline)
+        finally: self.t.a.cycle_every = every
+
+    def check20(self, vec, deadline):
         base = [0.0] * len(self.names)
         if not self.run_games([(v, s) for v in (base, vec) for s in self.a.unseen], deadline): return
         b = [self.year(base, s) for s in self.a.unseen]; m = [self.year(vec, s) for s in self.a.unseen]
@@ -86,7 +98,7 @@ class Cma:
         self.st['checks'] = [c for c in self.st['checks'] if c['gen'] != self.st['gen']]
         self.st['checks'].append({'gen': self.st['gen'], 'base': b, 'mean': m, 'deaths': deaths,
                                   'weights': {n: round(x, 3) for n, x in zip(self.names, vec)}})
-        (self.dir / 'best.json').write_text(json.dumps({'pw': self.st['checks'][-1]['weights']}))
+        (self.dir / 'best.json').write_text(json.dumps(tune.nest(genome(vec))))
         self.save()
 
     def run(self):

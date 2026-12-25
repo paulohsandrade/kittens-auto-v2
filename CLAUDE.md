@@ -11,6 +11,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Mapa
 - Leia primeiro: `docs/GAME_KNOWLEDGE.md` (mecânicas, achados, contrato com o simulador).
+- Como o v2, a simulação e a busca funcionam: `docs/HOW_V2_WORKS.md`.
 - Código: `kittens-auto.js` (esqueleto vazio). `loader.user.js`: ainda baixa o script **antigo** do GitHub; trocar antes de jogar com o v2.
 - Fonte do jogo: `../nuclear-unicorn/kittensgame` (fora deste repositório; confirme mecânicas nele).
 - `tools/core/`: simulador rápido em Node. `tools/harness/`: testes (`python tools/harness/ka.py <sub>`).
@@ -22,6 +23,7 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 - **Todos os demais testes** (`gate.py`, `coretest`, `bench`, `long`, `tune` e qualquer bateria de múltiplas seeds): **sempre** pelo runner abaixo (`tools/runner/run.sh`, delegado ao subagente `quick`), nunca direto no Bash do chat.
 - `tools/harness/saves/local/` é gerado e não vai para o git. O teste L5 precisa de `saves/local/long-s1/y*.txt`.
 - `tools/harness/baselines.json` são os números do script antigo: referência a bater, atualize só à mão.
+- Medições: sempre com `--stop-when <marco>` (`navigation`, `titanium`, `ironwood`, `concrete`, `k130`) quando houver critério; `--years` é só o teto.
 
 ## Runner (`tools/runner/`)
 Uma janela no PC executa os testes em fila, **1 job por vez**, e mostra o progresso. Rode os comandos a partir da raiz do projeto.

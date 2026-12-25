@@ -167,7 +167,7 @@ Valores iniciais são *(estimativa)*, nunca testados em partidas.
 | `jobDwell` | int | 200 | 40–1000 | ticks mínimos no emprego |
 | `jobDeadband` | add 0,04 | 0,08 | 0–0,30 | diferença mínima para mudar de emprego |
 | `scienceFloor` | add 0,04 | 0,12 | 0–0,35 | mínimo de scholars |
-| `faithShare` | add 0,03 | 0,05 | 0–0,25 | fatia de priests |
+| `faithShare` | add 0,03 | 0,02 | 0–0,25 | fatia de priests |
 | `growthW` | mul | 1 | 0,3–3 | peso de ter gatinhos mais cedo |
 | `prodW` | mul | 1 | 0,3–3 | peso de produção |
 | `enablerW` | mul | 1 | 0,3–3 | peso do que barateia casas |

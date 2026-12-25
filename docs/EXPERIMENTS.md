@@ -1,0 +1,32 @@
+# EXPERIMENTS (buscas e validações; resumo no topo)
+- 2026-12-24, Fase 3: V3 3.0.0 (seguidor + plano campeão embutido, `tools/embed_plan.js`, `tools/harness/v3test.py`). 24 seeds 301-324: 406,1 médio, pior 420,5, 0 mortes; navegador seed 301: 411; reload y100 -1,0 / y250 +2,7 anos; gate só reprova `late` (52 vs 62,5); retomada de save de outra estratégia cresce devagar. Não liberado (loader inalterado).
+- 2026-12-24, Fase 2 aprovada na rodada 1: busca 45 min (449k partidas); campeão 1923de chega a 130 no ano 408,9 (11 seeds 201-211, 0 mortes), best1 441,3 nas mesmas seeds; meta <= 420.
+- 2026-12-24, Fase 0 (`fase0.py`, seeds 101-112, mesmo dia, Eldermass): plano 444,1 anos vs V2 667,0 (+222,9), 12/12, 0 mortes. APROVADA.
+- 2026-12-24, protótipo do plano otimizado, só seed 1: ano 438 (janela 25) e 453 (janela 12) contra 640 da V2, 0 mortes; modelo previu 407. Fora do runner; detalhes em `CAMINHO_RAPIDO.md`.
+- 2026-12-24, Fase 4 rodada 1: `faithShare` 0,05 -> 0,02 aplicado (0.18.1). 24 seeds novas: 663,5 vs 684,2 anos, 0 mortes.
+
+- 2026-12-24, Fase 1 aprovada: sim.h corrigido (clearCutting/stripMining x1,3 e -2 felicidade; zebras falham 30% das trocas; ouro/cultura/fé com bônus de política/solar; catpower sem +900). Modelo/real (seeds 1,101,102): best1 453,0/453,4; mid1 599,1/597,5; mid2 544,4/529,7; mid3 483,5/485,5; lista V2 769/não chega; mesma ordem, 0 mortes.
+
+## Wake 200 x ciclo 20: REPROVADO para triagem (2026-12-24, job `wake200ord`, b022a2b)
+4 variantes x seeds 1-24, 0 mortes. Ano médio até 130 (ciclo 20 / wake 200): atual 664,1 / 670,2; farm30-dwell800 658,6 / 685,1; storage70-gain15 656,8 / 680,6; ships60 não chega.
+Ordem trocada além do erro (atual x storage70: -7,3 no ciclo 20, +10,3 no wake). Wake 200 só separa variantes muito ruins.
+Achado a confirmar em seeds novas: `storageShare`=0,7 + `minGain`=1,5 ganha 7,3 (+-3,8) anos da atual no ciclo 20.
+
+## Rodada 1 (2026-12-24)
+Todas as partidas: núcleo Node, do zero até 130 gatinhos, teto 800, eldermass=1. Anos = média do ano em que chega a 130.
+
+Busca `race1` (`ka.py tune --core --race-seeds 3 8 16 --keep 5 2 --cycle-every 40`): 33 variantes, 168 partidas, 1,30 h, sem desclassificação por morte.
+- Etapa 3 (16 seeds, ciclo 20): `faithShare`=0,02 664,4; `shipW`=2 670,2; atual 679,8.
+
+Validação `val1` (`validate.py --set faithShare=0.02`, seeds 101-124, ciclo 20):
+| | média | chegou a 130 | mortes |
+|---|---|---|---|
+| atual (0,05) | 684,2 | 23/24 | 0 |
+| campeã (0,02) | 663,5 | 24/24 | 0 |
+Diferença pareada: -20,8 anos (erro padrão 7,3); melhor em 20 seeds, pior em 4.
+Referência do script antigo: 605,8 (outra medição); ainda faltam ~58 anos.
+
+## Decisões técnicas
+- `growthW`, `cultureW`, `sideDelay`, `storageSlack` estão nos DEFAULTS mas o script não os lê: fora da busca.
+- Corrida reduzida (3/8/16 seeds em vez de 4/12/36) para caber na janela de 2 h.
+- `shipW`=2 ficou em 2º e não foi combinado com a campeã: candidato para a próxima rodada.

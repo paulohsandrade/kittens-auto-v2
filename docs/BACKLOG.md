@@ -1,13 +1,30 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-1. Fase 3c-2: 1º navio, Zebras e 1º titânio - medium - pronto quando: 500 anos, 0 mortes; Zebras e titânio em 20/20; goldOre e 1+ troca em 18/20.
-   - 3c-3: aço, carvão, reinforcedWarehouses, Ironwood Huts - medium - pronto quando: 0 mortes, `late` do gate.py melhora.
-   - 3c-4: lotes de Ship, teto de titânio - big (dividir depois). Concrete Huts saiu da 3c (dono, 2026-12-23).
-2. Fase 3d: Monarchy, 1ª Factory, Fascism e medir T(130) - big - pronto quando: 0 mortes, nenhuma política proibida, gate.py passa, T(130) em 24 seeds contra ~606.
-3. Fase 4: ligar o genoma a `tune.py`, `cmaes.py` e `race.py` - medium - ganho confirmado em seeds novas.
-4. Fase 5: jogo real no navegador (inclui a compra de política) e `loader.user.js` apontando para o v2 - small - só com autorização do dono.
+Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
+1. Melhorar a retomada do V3 em saves avançados de outra estratégia (hoje em 50 anos: 42→52, 32→33, 64→65, 71→77) - medium - meta: gate `late` >= 61 sem mudar as referências; jogo novo e reload iguais.
+2. Fase 4, depois dos 130: mesmo método para a próxima meta (2ª partida pós-reset, recomendado) - medium - definir a meta com o dono; depois do item 1 (ver `docs/RESUMO_V3.md`).
+
+Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
+5. Ticks lentos por estoque baixo no `fastcore.js`.
+6. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+7. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+8. Jogo real no navegador e `loader.user.js` apontando para o v2 (só com autorização).
 
 ## Done
+- Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
+- Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
+- Fase 1, modelo fiel (2026-12-24): erro até 2,8%, mesma ordem nos 5 planos, 0 mortes (`tools/harness/fase1.py`).
+- Fase 0 do caminho rápido (2026-12-24): aprovada, ano 444 vs V2 667 em 12 seeds, 0 mortes (núcleo Node).
+- Pesquisa do caminho rápido (2026-12-24): protótipo chegou a 130 no ano 438 na seed 1 (V2: 640), 0 mortes; `docs/CAMINHO_RAPIDO.md`.
+- Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
+- Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
+- Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
+- Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
+- Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
+- Fase 3d + platô de 103 (2026-12-24): T(130) em 19/24 seeds, média 772,2 (antigo ~605,8), 0 mortes; `fresh` 28,0 aceito como falha conhecida.
+- Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).
+- Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
+- Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
 - Fase 3c-1: produção de ferro (2026-12-23): 20 seeds, 0 mortes, 0 erros; Navigation mediana no ano 197 (antes 367), 47 gatinhos; ano 50 em 24,9; gate `late` 55 (igual), `fresh` 24,25.
 - Fase 3b-4: Navigation (2026-12-23): 20 seeds até o ano 450, 0 mortes, 0 erros, Navigation em 20/20 (anos 364 a 372; meta: 18/20 até o ano 380), 45 gatinhos.
 - Fase 3b-3: Astronomy (2026-12-23): 20 seeds até o ano 200, 0 mortes, 0 erros, Astronomy em 20/20 (anos 153 a 157; meta: 18/20 até o ano 160), 45 gatinhos.

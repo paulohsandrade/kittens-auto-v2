@@ -1,36 +1,35 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-23 by /finish
+Updated: 2026-12-25 (Fase 3 fechada; dono escolheu melhorar a retomada antes da Fase 4)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG 1, **Fase 3c-2**: 1º navio, Zebras e 1º titânio.
-Route: sonnet+quick (planner só se falhar)
-Read first: em `kittens-auto.js`, grep `planTemple`, `planCrafts`, `ironWanted`, `planTrade`, `TRADE_RACES`, `observe`; `ship` em `../nuclear-unicorn/kittensgame/js/workshop.js`; `zebras` e `titanium` em `js/diplomacy.js`; `docs/ARCHITECTURE.md` (grep `navio`, `tradeReserve`).
+Goal: o V3 crescer bem mais rápido ao retomar saves avançados de outra estratégia (BACKLOG 1).
+Route: planner (opus) para o diagnóstico, depois sonnet+quick.
+Read first: `kittens-auto.js` (grep `resume|rescue|fallback|progress`), `tools/harness/v3test.py` (modo `resume`), `docs/DECISIONS.md` (grep `retomada`).
 Do:
-1. `planShip` no molde de `planTemple` (plate de ferro, scaffold de beam); somar as plates do navio em `ironWanted`; meta: 1 navio.
-2. Zebras só aparecem explorando com 1+ navio: mover o "explore" para antes do retorno por ouro < 15 em `planTrade`.
-3. Regra própria de troca para as Zebras (titânio não tem preço em trabalho).
-4. `modules.observe` ligado por padrão (starcharts) e medir de novo a base.
-5. `node tools/core/zeroprobe.js` e o teste rápido; pelo runner: `python tools/harness/seeds.py --seeds 20 --years 500 --detail`, o mesmo com `--years 50`, e `python tools/harness/gate.py`.
-Done when: 500 anos, 0 mortes, `errors` vazio; Zebras e titânio em 20/20; goldOre e 1+ troca em 18/20; ano 50 >= 24,9; gate `late` >= 55.
-Do NOT: afrouxar a segurança da comida; comprar Liberty, Autocracy, Republic, Liberalism ou Communism; chamar `updateCaches`; rodar várias seeds direto no chat.
-Ask me before: mudar a arquitetura ou acrescentar parâmetros. Fundição por ouro para as trocas já está autorizada, depois de medir que o ouro do ferro não basta.
+1. Planner mede o que trava o crescimento em +50 anos em `saves/y200.txt` e `long-s1` y50/y150/y250 (só leitura, cargas curtas do `corerun.js`) e propõe o menor conserto.
+2. Implementar em `kittens-auto.js`.
+3. Pelo runner: `python tools/harness/v3test.py resume`, depois `fresh24`, `reload` e `python tools/harness/gate.py`; depois `node tools/core/zeroprobe.js`.
+Pistas medidas: y50 sem casa na janela (próxima `logHouse` na entrada 387); y200 com 20/25 vagas em aqueduct; y150/y250 sem casa que caiba no armazém.
+Done when: gate `late` >= 61, 24 seeds novas sem piora (média ~406), reload até +10 anos, 0 mortes.
+Do NOT: mudar `baselines.json`; alterar o estado do jogo para medir; liberar o loader; mais de 2 rodadas de ajuste (replanejar dentro do script é outro projeto).
+Ask me before: reset; liberar o script no jogo real.
 
 ## After that
-- BACKLOG: 3c-3 (aço, Ironwood Huts), 3c-4 (lotes de Ship), depois 2 (3d: Monarchy, Factory, Fascism, T(130)).
-- **Descontar o bônus dos compendiums no teto de science** quando ele for usado (ARCHITECTURE, "Armazéns").
-- Acrescentar `leaderTraits` à tabela do genoma em ARCHITECTURE.
+- Fase 4 (BACKLOG 2): meta recomendada é a 2ª partida pós-reset; decisões em `docs/RESUMO_V3.md`.
 
 ## Now
-- `kittens-auto.js` 0.13.0 (Fase 3c-1 fechada): minas, serrarias e fundições extras depois de theology. 20 seeds até o ano 450: Navigation em 20/20 (mediana 197), 47 gatinhos, 0 mortes, 0 erros. Não testada no jogo real.
-- Ano 50: 24,9 gatinhos, aceito pelo dono.
-- `gate.py` reprova `fresh` (24,25 vs 32,5) e `late` (55 vs 62,5); esperado até a Fase 3 terminar (DECISIONS).
-- Entre Writing e Theology o script não compra Monarchy.
-- Runner em `tools/runner/` (uso no CLAUDE.md); só aceita `python tools/harness/*.py`. `seeds.py --detail` mostra estoques e tetos.
+- V3 3.0.0 (`kittens-auto.js`, plano campeão em `docs/prototipo-plano-rapido/fase2/champion.plan`): 24 seeds 301-324, média 406,1 (pior 420,5), 0 mortes, 0 erros. Navegador seed 301: 411. Reload: y100 -1,0; y250 +2,7 anos.
+- Retomada de save de outra estratégia cresce devagar.
+- `gate.py`: load, deaths, fresh (42,75 vs 32,5) e stall passam; `late` reprovado (52 vs 62,5).
+- V3 na `main` (PR 16, merge aprovado pelo dono com o gate `late` reprovado); loader inalterado, o jogo real segue no script antigo.
 
 ## Gotchas
-- Política pede confirmação; no núcleo Node ela falha em silêncio (GAME_KNOWLEDGE, "Pegadinhas da API").
-- `loader.user.js` ainda baixa o script antigo.
-- Até 31/12 o jogo dá +10 de felicidade (Eldermass): não compare com medições de outras datas.
+- Medições usam o bônus de Eldermass de dezembro (+10 felicidade); `follow.js` aplica pela data real e `sim.h` assume (`hap0=10`). Depois de 31/12, ajustar.
+- Trocar o plano no script: `node tools/embed_plan.js <plano>`.
+- `follow.js` usa o núcleo por caminho fixo `D:/claude-projects/kittens-auto-v2/tools/core/` e grava `.log` ao lado do plano.
+- O plano lista `fascism` mas não a `factory` que ele exige.
+- C++: `C:\msys64\ucrt64\bin\g++.exe` (o `fase1.py` compila sozinho).
+- `HOW_V2_WORKS.md` está em `docs/failed attempts/` (acima do tamanho); o Mapa do CLAUDE.md aponta o caminho antigo.
 
 ## Open questions
-- Nenhuma.
+- Meta da Fase 4; reset automático (recomendado: não); aceitar resetar com menos de 130.

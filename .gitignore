@@ -1,3 +1,5 @@
 .claude/settings.local.json
 .claude/last-evolve
 tools/harness/out/
+docs/prototipo-plano-rapido/*.log
+docs/prototipo-plano-rapido/*.exe
