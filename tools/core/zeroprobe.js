@@ -21,12 +21,15 @@ function shot() {
   return JSON.stringify([save, cap.capture(game), cap.probe(game), game.gatherClicks, ka.mem, ka.state, ka.settings]);
 }
 
-let checked = 0, failed = 0, actions = 0;
+let slowest = 0, checked = 0, failed = 0, actions = 0;
 function check(label) {
   const before = shot();
   const random = Math.random; let calls = 0;
   Math.random = () => { calls++; return random(); };
   const plan = ka.planejar();
+  const t0 = process.hrtime.bigint();
+  ka.snapshot();
+  slowest = Math.max(slowest, Number(process.hrtime.bigint() - t0) / 1e6);
   Math.random = random;
   checked++; actions += plan.actions.length;
   if (calls || shot() !== before) { failed++; say('FAIL ' + label + (calls ? ' (Math.random ' + calls + 'x)' : ' (state changed)')); }
@@ -45,5 +48,5 @@ const saves = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^y.*\.txt$/.
 for (const file of saves) { load(path.join(dir, file)); prepare(); check(file); }
 
 say((failed || errors.length || !saves.length ? 'FAIL' : 'OK') + ' zeroprobe: ' + checked + ' states (' + saves.length + ' saves), '
-  + actions + ' planned actions, ' + failed + ' changed, ' + errors.length + ' script errors' + (errors[0] ? ': ' + errors[0].slice(0, 300) : ''));
+  + actions + ' planned actions, ' + failed + ' changed, ' + errors.length + ' script errors, snapshot max ' + slowest.toFixed(1) + ' ms' + (errors[0] ? ': ' + errors[0].slice(0, 300) : ''));
 process.exit(failed || errors.length || !saves.length ? 1 : 0);
