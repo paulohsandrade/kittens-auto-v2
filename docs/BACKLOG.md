@@ -1,18 +1,18 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. `loader.user.js` apontando para o v2 na `main`, para o dono testar no save real em "Observe only" (autorizar antes: é o que roda no jogo dele) - small - meta: script carrega no jogo real, 0 ações, painel visível.
-2. V4 F2: replan ganha em 15/20 (meta 16); perde 1-3 gatinhos em jogos travados perto de 57; cliques testados em 1 save; medir frequência e painel no navegador - medium - meta: métricas da seção 9 de `docs/ARCHITECTURE_V4.md`.
-3. V4 F1: previsão de +50 anos com p90 7,7% (faixa `bad` 11,1%); ver se a regra `socorro` ajuda (sem calibrar o p90 foi 6,2%) - medium - meta: mediana <= 3% e p90 <= 6%.
-4. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+1. V4 F2: replan ganha em 15/20 (meta 16); perde 1-3 gatinhos em jogos travados perto de 57; cliques testados em 1 save; medir frequência e painel no navegador - medium - meta: métricas da seção 9 de `docs/ARCHITECTURE_V4.md`.
+2. V4 F1: previsão de +50 anos com p90 7,7% (faixa `bad` 11,1%); ver se a regra `socorro` ajuda (sem calibrar o p90 foi 6,2%) - medium - meta: mediana <= 3% e p90 <= 6%.
+3. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-5. Ticks lentos por estoque baixo no `fastcore.js`.
-6. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-7. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+4. Ticks lentos por estoque baixo no `fastcore.js`.
+5. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+6. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
-- V3.5, correções e veredito (2026-12-25, `9d8547c`): sobe para a `main` com replanejamento desligado; o que falta está nos itens 2 e 3.
+- v2 no jogo real (2026-12-25, `4c5166a`/`80c6051`): loader baixa o v2 da `main`, dono viu o painel; "Observe only" 0 ações; aceita o jogo 1.6.1.12.
+- V3.5, correções e veredito (2026-12-25, `9d8547c`): sobe para a `main` com replanejamento desligado; o que falta está nos itens 1 e 2.
 - V4 F0, F1 e F2 (2026-12-25, `3fda2fb`/`07e5dfc`/`50a5585`): F0 completa (late 61,5; 406,1); F1 e F2 implementadas, pendências nos itens 1 e 2.
 - Projeto V3.5/V4 (2026-12-25): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 - Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
