@@ -1,17 +1,20 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-25 (F0, F1 e F2 parcial feitas; V4 no dev, nada na main)
+Updated: 2026-12-25 (F0, F1 e F2 parcial feitas; V4 no dev, PR aberto sem merge, nada na main)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: fechar as pendências de F1/F2 antes de ligar no save real (BACKLOG 3-4).
+Goal: baixar o erro da previsão de +50 anos do modelo para p90 <= 6% (BACKLOG 1).
+Route: sonnet+quick
+Read first: `tools/model/model.js` (grep `socorro|calibrar`), `tools/model/predict.js`, `tools/harness/modelpredict.py`, `docs/EXPERIMENTS.md` (topo).
 Do:
-1. F1: previsão de +50 anos com p90 7,8% (meta 6%): ver a faixa `bad` (p90 12,5%) e o saves de jogador parado (modelo não cobre). Decidir se entra no modelo ou se a meta muda (dono).
-2. F2: o ganho NÃO foi medido: no `plannervalue` o replanejamento nunca foi pedido (`req 0` nos saves), então o 0/12 não vale como resultado. Descobrir por que não dispara e medir de novo antes de ligar `replan`.
-3. Remover ou manter a regra opcional `socorro` do `tools/model/model.js` (desligada).
-4. Depois: `gate.py`, `zeroprobe.js` e 0 mortes; só então pensar no save real (ainda não liberado).
-Ask me before: ligar o replanejamento por padrão; alterar `loader.user.js`; ligar no save real.
+1. Achar os piores saves só do treino (`modelpredict.py --split train`, pelo runner) e separar os de jogador parado (`bad-idle`).
+2. Corrigir a maior causa no modelo; manter a paridade (`modelparity.py`).
+3. Remover ou manter a regra `socorro`; `node tools/embed_model.js`; `gate.py` e `zeroprobe.js`.
+Done when: `modelpredict.py --split val` com mediana <= 3% e p90 <= 6%, paridade <= 0,1%, 0 mortes pelo script.
+Do NOT: ajustar olhando os saves de validação; excluir `bad-idle` da meta sem o dono; alterar `main` ou `loader.user.js`; rodar 2 jobs pesados juntos.
+Ask me before: mudar a meta; ligar o replanejamento por padrão; ligar no save real.
 
 ## After that
-- F3 a F7 (`docs/ARCHITECTURE_V4.md`), depois das pendências.
+- F2 (BACKLOG 2): o replanejamento não dispara nos testes (`req 0`); medir o ganho antes de ligar. Depois, save real em "Observe only" e F3.
 
 ## Now
 - F0 (`3fda2fb`): leitor, guarda, painel em inglês, "Observe only" (0 ações em 50 anos). Gate: late 61,5; fresh24 406,1; reload -1,0 / +2,7; 0 mortes.
