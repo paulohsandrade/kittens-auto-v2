@@ -1,0 +1,28 @@
+// Intervention classes and replan policy (ARCHITECTURE_V4 section 6), pure checks: node tools/model/plannerevents.js
+const P = require('./planner');
+const Y = P.YEAR, bad = [];
+const eq = (name, a, b) => { if (a !== b) bad.push(`${name}: ${a} != ${b}`); };
+const cls = (ch, ctx) => P.classify(ch, ctx).cls;
+eq('nothing', cls({}, {}), '');
+eq('planned early', cls({ bought: [{ planned: true, delayYears: 3 }] }), 'A');
+eq('cheap stray', cls({ bought: [{ planned: false, delayYears: .2 }] }), 'A');
+eq('costly stray', cls({ bought: [{ planned: false, delayYears: .5 }] }), 'B');
+eq('sale', cls({ sold: ['b:barn'] }), 'B');
+eq('three strays', cls({ bought: [{ planned: false, delayYears: 0 }] }, { strangeInYear: 3 }), 'B');
+for (const k of ['blockedPlanItem', 'reset', 'challenge', 'tt', 'jump', 'load', 'death', 'goal']) eq(k, cls({}, { [k]: true }), 'C');
+const p = P.policy();
+p.adopted(100 * Y, 10);
+eq('not due', p.due(14), false); eq('due', p.due(15), true);
+eq('on track', p.check(95 * Y, 15), false);
+eq('first strike', p.check(100 * Y, 20), false); eq('recheck in 1 year', p.due(21), true);
+eq('second strike', p.check(99 * Y, 21), true);
+p.replanned(21, false);
+p.adopted(99 * Y, 21); p.check(110 * Y, 22); eq('5 years between replans', p.check(110 * Y, 23), false);
+eq('small worsening', (p.adopted(100 * Y, 30), p.check(100 * Y - 5 * Y + 2 * Y, 35)), false);
+p.replanned(35, false); p.replanned(40, false);
+eq('three useless replans double the limits', p.factor, 2); eq('warns', p.warn, true);
+eq('switch: 1 year and 2%', P.better(1.5 * Y, 50 * Y), true);
+eq('switch: below 2%', P.better(1.5 * Y, 100 * Y), false);
+eq('switch: below 1 year', P.better(.9 * Y, 10 * Y), false);
+console.log(bad.length ? 'FAIL ' + bad.join('; ') : 'events ok');
+process.exit(bad.length ? 1 : 0);

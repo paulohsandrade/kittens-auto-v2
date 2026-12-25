@@ -1,0 +1,365 @@
+// Official JS model (V4 section 2): criar(snapshot), avancar(sim, plano), avaliar(snapshot, plano, meta).
+// Port of docs/prototipo-plano-rapido/sim.h (expected-value, event-jumping). Same file in Node and in a Web Worker
+// (load tables.js first there). No browser or game access.
+(function (g) {
+'use strict';
+const TB = typeof require === 'function' ? require('./tables.js') : g.KA_TABLES;
+const RES = TB.RES, NR = RES.length, IT = TB.items, NI = IT.length;
+const R = {}; RES.forEach((n, i) => { R[n] = i; });
+const I = {}; IT.forEach((x, i) => { I[x.key] = i; });
+const PR = IT.map(x => x.p.map(q => R[q[0]])), PV = IT.map(x => x.p.map(q => q[1])), PRE = IT.map(x => x.pre.map(k => I[k]));
+const KIND = IT.map(x => x.key[0]), RATIO = IT.map(x => x.ratio);
+const BL = TB.blocks.map(b => [I[b[0]], I[b[1]]]);
+const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
+const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
+const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X })[x.key[0]][x.key.slice(2)] = i; });
+const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
+const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
+const [catnip, wood, minerals, coal, iron, titanium, gold, oil, uranium, manpower, science, culture, faith, furs, ivory, spice, starchart, unicorns, beam, slab, plate, steel, concrate, gear, alloy, scaffold, ship, parchment, manuscript, compedium, blueprint, megalith, plastic] = RES.map((_, i) => i);
+function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
+const CR = [[beam, [wood], [175]], [slab, [minerals], [250]], [plate, [iron], [125]], [steel, [coal, iron], [100, 100]], [concrate, [slab, steel], [2500, 25]], [gear, [steel], [15]], [alloy, [titanium, steel], [10, 75]], [scaffold, [beam], [50]],
+  [ship, [starchart, plate, scaffold], [25, 150, 100]], [parchment, [furs], [175]], [manuscript, [culture, parchment], [400, 25]], [compedium, [science, manuscript], [9000, 55]], [blueprint, [science, compedium], [25000, 25]], [megalith, [beam, slab, plate], [25, 50, 5]], [plastic, [oil], [1000]]];
+const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i; });
+const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
+const WINDOW = 13;
+const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
+const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
+
+class Sim {
+  constructor() {
+    this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.c = new Int32Array(NI);
+    this.t = 0; this.k = 0; this.worship = 0; this.mk = 0; this.steps = 0; this.job = new Float64Array(7); this.hap = 1; this.keep = false;
+    // from the snapshot; neutral values reproduce a year-0 game
+    this.P = 0; this.S = 0; this.karma = 0; this.extraRatio = 0; this.mkExtra = 0; this.hapOff = 0; this.festival = 0;
+    this.f = {}; for (const n of FACT) this.f[n] = 1;
+    this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
+    this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
+    this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
+  }
+  h(i) { return this.c[i] > 0; }
+  price(i, j) {
+    let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
+    const t = TYPE[i];
+    if (t === 1) return q / (1 + this.cr);
+    if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
+    else if (ONCE[i] === 0) {
+      const c = this.c[i];
+      if (this.powC[i] !== c) { this.powC[i] = c; this.powV[i] = Math.pow(this.extraRatio !== 0 && t === 3 ? RATIO[i] + ldr(this.extraRatio, RATIO[i] - 1) : RATIO[i], c); }
+      q *= this.powV[i];
+    }
+    if (i === LOG && this.c[FASC] !== 0) q *= .5;
+    return q;
+  }
+  derive(o) {
+    const c = this.c, r = this.r, cap = this.cap, f = this.f;
+    const h = i => c[i] > 0;
+    const barnR = (h(U.stoneBarns) ? .75 : 0) + (h(U.reinforcedBarns) ? .8 : 0) + (h(U.titaniumBarns) ? 1 : 0) + (h(U.alloyBarns) ? 1 : 0) + (h(U.concreteBarns) ? .75 : 0) + (h(U.strenghtenBuild) ? .05 : 0);
+    const whR = 1 + (h(U.reinforcedWarehouses) ? .25 : 0) + (h(U.titaniumWarehouses) ? .5 : 0) + (h(U.alloyWarehouses) ? .45 : 0) + (h(U.concreteWarehouses) ? .35 : 0) + (h(U.strenghtenBuild) ? .05 : 0);
+    const sh = h(U.cargoShips) ? 1 + ldr(.01 * r[ship], 2.25) : 1, Bn = c[B.barn], W = c[B.warehouse], H = c[B.harbor] * sh;
+    cap.fill(1e18);
+    const si = h(U.silos);
+    cap[catnip] = (5000 + (5000 * Bn + 2500 * H + (si ? 750 * W : 0)) * (si ? 1 + barnR * .25 : 1)) * (h(U.refrigeration) ? 1.75 : 1);
+    cap[wood] = 200 + (200 * Bn + 150 * W + 700 * H) * (1 + barnR) * whR; cap[minerals] = 250 + (250 * Bn + 200 * W + 950 * H) * (1 + barnR) * whR;
+    cap[iron] = 50 + (50 * Bn + 25 * W + 150 * H) * (1 + barnR) * whR; cap[coal] = 60 + (60 * Bn + 30 * W + 100 * H * (h(U.barges) ? 1.5 : 1)) * whR;
+    cap[titanium] = 2 + (2 * Bn + 10 * W + 50 * H) * whR; cap[gold] = 10 + (10 * Bn + 5 * W + 25 * H + 100 * c[B.mint]) * whR; cap[oil] = 1500 + 1500 * c[B.oilWell]; cap[uranium] = 250;
+    cap[manpower] = 100 + 75 * c[B.hut] + 50 * c[B.logHouse] + 50 * c[B.mansion];
+    const obs = c[B.observatory], sch = c[Rl.scholasticism];
+    const sm = 250 + c[B.library] * 250 * (1 + (h(U.titaniumMirrors) ? .02 * obs : 0)) + 500 * c[B.academy] + obs * (h(U.astrolabe) ? 1500 : 1000) + 1500 * c[B.biolab] + (sch ? c[B.temple] * (400 + 100 * sch) : 0);
+    cap[science] = sm + Math.min(sm, 10 * r[compedium]);
+    const cm = 100 + 10 * c[B.library] + 25 * c[B.academy] + 50 * c[B.amphitheatre] + 200 * c[B.chapel] + (c[Rl.basilica] ? c[B.temple] * (75 + 50 * c[Rl.basilica]) : 0);
+    cap[culture] = (cm + Math.sqrt(200 * Math.max(0, r[manuscript])) * (h(P.tradition) ? 2 : 1)) * (1 + .08 * c[B.ziggurat]);
+    cap[faith] = 100 + 100 * c[B.temple];
+    const S1 = 1 + this.S;
+    for (let i = 0; i < NR; i++) if (cap[i] < 1e18) cap[i] *= S1 * this.capF[i];
+    this.mk = 2 * c[B.hut] + c[B.logHouse] + c[B.mansion] + this.mkExtra;
+    const hr = -(h(U.ironwood) ? .5 : 0) - (h(U.concreteHuts) ? .3 : 0); this.hutR = 2.5 + ldr(hr + this.extraRatio, 1.5);
+    this.cr = .06 * c[B.workshop];
+    const yrs = this.t / 4000, skill = Math.min(o.skillCap, yrs * .0012 + (yrs > 3 ? .0125 : 0));
+    let unh = 1 - ldr(.048 * c[B.amphitheatre], 1); if (h(P.fascism)) unh = 0;
+    const kk = Math.floor(this.k), lux = (this.keep && r[furs] > 0 ? 1 : 0) + (this.keep && r[ivory] > 0 ? 1 : 0) + (r[spice] > 0 ? 1 : 0) + (r[unicorns] >= 1 ? 1 : 0);
+    let hap = 100 + o.hap0 - (kk > 5 ? 2 * (kk - 5) * unh : 0) + 10 * lux + (h(P.environmentalism) ? 3 : 0) + (c[Rl.sunAltar] ? c[B.temple] * (.4 + .1 * c[Rl.sunAltar]) : 0) + this.karma + this.hapOff + this.festival;
+    if (h(P.clearCutting)) hap -= 2; if (h(P.stripMining)) hap -= 2; hap = this.hap = Math.max(25, hap) / 100;
+    const hm = hap + (h(P.liberty) ? (hap - 1) * .1 : 0), wm = hm * (1 + skill) * o.cal;
+    const solar = h(Rl.solarRevolution) ? 1 + ldr((Math.sqrt(1 + 8 * this.worship / 1000) - 1) / 200, 10) : 1;
+    const pp = 1 + this.P, pa = 1 + .05 * this.P;
+    const wj = 1 + (h(U.mineralAxes) ? .7 : 0) + (h(U.ironAxes) ? .5 : 0) + (h(U.steelAxe) ? .5 : 0) + (h(U.titaniumAxe) ? .5 : 0) + (h(U.alloyAxe) ? .5 : 0);
+    const lm = 1 + (h(U.reinforcedSaw) ? .2 : 0) + (h(U.steelSaw) ? .2 : 0) + (h(U.titaniumSaw) ? .15 : 0) + (h(U.alloySaw) ? .15 : 0);
+    this.mulW = .018 * wm * wj * (1 + .1 * lm * c[B.lumberMill]) * (1 + (h(P.clearCutting) ? .3 : 0) + (h(P.openWoodlands) ? .125 : 0)) * solar * pp * f.wood;
+    this.mulM = .05 * wm * (1 + .2 * c[B.mine] + .35 * c[B.quarry]) * (1 + (h(P.stripMining) ? .3 : 0) + (h(P.openWoodlands) ? .125 : 0)) * solar * pp * f.minerals;
+    this.sciR = .1 * c[B.library] + .2 * c[B.academy] + .25 * obs + .35 * c[B.biolab];
+    this.mulS = .035 * wm * (1 + this.sciR) * (1 + (h(P.knowledgeSharing) ? .05 : 0) + (h(P.rationality) ? .05 : 0)) * solar * pp * f.science;
+    this.mulH = .06 * wm * (1 + (h(U.compositeBow) ? .5 : 0) + (h(U.crossbow) ? .25 : 0)) * solar * pp * f.manpower;
+    const catMul = (1 + .03 * c[B.aqueduct]) * solar * pp * f.catnip;
+    this.basecat = .125 * c[B.field] * catMul; this.catFarm = wm * (1 + (h(U.mineralHoes) ? .5 : 0) + (h(U.ironHoes) ? .3 : 0)) * catMul;
+    const dem = .85 * (1 - ldr(.005 * c[B.pasture] + .0015 * c[B.unicornPasture], 1)); this.cons = dem * kk * (hap > 1 ? hap : 1);
+    const hun = (h(U.bolas) ? 1 : 0) + (h(U.huntingArmor) ? 2 : 0) + (h(U.steelArmor) ? .5 : 0) + (h(U.alloyArmor) ? .5 : 0);
+    this.furU = 40 + 32.5 * hun; this.ivU = (.45 + .02 * hun) * (25 + 20 * hun);
+    this.starRate = h(Tc.calendar) ? (.0025 + .002 * obs) / 10 : 0;
+    const s_ = c[B.smelter]; this.smWood = .05 * s_; this.smMin = .1 * s_;
+    let biron = .02 * s_ * (h(U.electrolyticSmelting) ? 1.95 : 1) * solar, bgold = (h(U.goldOre) ? .001 * s_ : 0);
+    let bcoal = ((h(U.deepMining) ? .003 * c[B.mine] : 0) + .015 * c[B.quarry] + (h(U.coalFurnace) ? .005 * s_ : 0)) * (1 + (h(U.pyrolysis) ? .2 : 0));
+    const comm = h(P.communism) ? .25 : 0, myst = h(P.mysticism) ? .05 : 0;
+    biron *= (1 + comm + (h(P.rationality) ? .05 : 0)) * pa * f.iron; bcoal *= (1 + comm) * pp * f.coal;
+    this.goldMul = solar * (1 - (h(P.monarchy) ? .1 : 0) - (h(P.zebraRelationsAppeasement) ? .05 : 0)); bgold *= this.goldMul * pa * f.gold;
+    this.faithMul = solar * (1 + (c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
+    let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
+    let bfaith = (h(Tc.theology) ? .0015 * c[B.temple] : 0) + .005 * c[B.chapel]; bfaith *= this.faithMul;
+    this.biron = biron; this.bgold = bgold; this.bcoal = bcoal; this.bcul = bcul; this.bfaith = bfaith;
+    const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph;
+    this.trOk = 1 - Math.max(0, .3 - (h(U.caravanserai) ? .0035 * tp : 0)); this.trRatio = 1 + .015 * tp; this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
+    this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = h(P.diplomacy) ? 45 : 50;
+  }
+  ironT(s) { return 300 * this.trOk * this.trRatio * (1 + [0, .15, -.1, -.2][s]); }
+  plateT(s) { return 2 * .65 * this.trOk * this.trRatio * (1 + [.05, -.15, .05, .25][s]); }
+  open(i) {
+    const c = this.c;
+    if (ONCE[i] === 1 && c[i] !== 0) return false;
+    if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
+    const bl = BLK[i]; for (let b = 0; b < bl.length; b++) if (c[bl[b]] !== 0) return false;
+    if (this.open0[i] === 1) return true;
+    if (i === FASC) return c[B.factory] !== 0 && (c[P.monarchy] !== 0 || c[P.authocracy] !== 0);
+    if (START[i] === 1) return true;
+    const pre = PRE[i]; for (let j = 0; j < pre.length; j++) if (c[pre[j]] !== 0) return true;
+    return false;
+  }
+  // expand a need of `amt` of resource q into raw needs, using a working stock; false if an input does not fit
+  expand(q, amt, stk, need) {
+    const use = Math.min(stk[q], amt); stk[q] -= use; amt -= use; if (amt <= 1e-9) return true;
+    const ci = CIDX[q]; if (ci < 0) { need[q] += amt; return true; }
+    const C = CR[ci], inp = C[1], n = amt / (1 + this.cr); let ok = true;
+    for (let j = 0; j < inp.length; j++) { let v = C[2][j]; if (q === manuscript && this.h(P.tradition)) v -= inp[j] === culture ? 100 : 5; if (this.cap[inp[j]] < v) ok = false; if (!this.expand(inp[j], v * n, stk, need)) ok = false; }
+    return ok;
+  }
+  feasible(i) { for (let j = 0; j < PR[i].length; j++) if (this.price(i, j) > this.cap[PR[i][j]]) return false; return true; }
+  craftFor(q, amt) {
+    const r = this.r; if (r[q] >= amt) return; const ci = CIDX[q]; if (ci < 0) return; const C = CR[ci], inp = C[1], n = (amt - r[q]) / (1 + this.cr);
+    const v = C[2].slice(); if (q === manuscript && this.h(P.tradition)) for (let j = 0; j < inp.length; j++) v[j] -= inp[j] === culture ? 100 : 5;
+    for (let j = 0; j < inp.length; j++) this.craftFor(inp[j], v[j] * n);
+    let m = n; for (let j = 0; j < inp.length; j++) m = Math.min(m, r[inp[j]] / v[j]); if (m <= 0) return;
+    for (let j = 0; j < inp.length; j++) r[inp[j]] -= v[j] * m; r[q] += m * (1 + this.cr);
+  }
+  buyShip() {
+    const stk = this.stk[2], nd = this.dn; stk.set(this.r); nd.fill(0); if (!this.expand(ship, 1, stk, nd)) return false;
+    for (let q = 0; q < NR; q++) if (nd[q] > 1e-6) return false; this.r.set(stk); this.r[ship] += 1; return true;
+  }
+  foodOK(kk) { let cn = this.cons / Math.max(1, Math.floor(this.k)) * kk; if (this.k < 1) cn = .85 * kk; const maxF = kk * .45; const win = (this.basecat * .10 + this.catFarm * maxF - cn) * 1000; const yr = this.basecat * .8 + this.catFarm * maxF - cn; return yr > 0 && this.cap[catnip] * .9 + win > 0; }
+}
+
+// plan: array of [itemIndex, n] (or the text format "key n" / "key;key*n")
+function parsePlan(text) {
+  const out = [];
+  for (const tok of text.split(/[;\n]+/)) {
+    const m = /^\s*([a-z]:\w+)(?:[ *](\d+))?/.exec(tok);
+    if (m && I[m[1]] !== undefined) out.push([I[m[1]], +(m[2] || 1)]);
+  }
+  return out;
+}
+// drop what the game already has (counted buildings: the first val units of the plan; ships/manuscripts: the stock)
+function adaptar(sim, plano) {
+  const have = new Float64Array(NI);
+  for (let i = 0; i < NI; i++) have[i] = KIND[i] === 'x' ? Math.floor(sim.r[R[IT[i].key.slice(2)]]) : sim.c[i];
+  const out = [];
+  for (const [i, n] of plano) { const d = Math.min(n, have[i]); have[i] -= d; if (n - d > 0) out.push([i, n - d]); }
+  return out;
+}
+
+function goal(meta) {
+  if (typeof meta === 'function') return meta;
+  if (!meta) meta = { gatinhos: 130 };
+  if (meta.gatinhos) return s => s.k >= meta.gatinhos;
+  if (meta.item) { const i = id(meta.item); return s => s.c[i] >= (meta.n || 1); }
+  if (meta.nunca) return () => false;
+  throw new Error('unknown meta');
+}
+
+// advance `s` (mutated) following the plan until meta or o.tmax (absolute ticks). Returns {T, left, reached}
+function avancar(s, plano, o, meta) {
+  o = opts(o); const done = goal(meta);
+  const q = plano.map(g => ({ item: g[0], n: g[1] })); let head = 0;
+  s.derive(o);
+  let T = 1e9, guard = 0, reached = false;
+  const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
+  const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
+  const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
+  const r = s.r, cap = s.cap, c = s.c;
+  while (s.t < o.tmax) {
+    if (++guard > 60000) break; s.steps++;
+    // page fallback: stop at a deadline and hand back what is left of the plan (the state stays in s)
+    if (o.deadline && (guard & 3) === 0 && performance.now() > o.deadline) return { paused: true, rest: q.slice(head).filter(x => x.n > 0).map(x => [x.item, x.n]) };
+    if (done(s)) { T = s.t / 4000; reached = true; break; }
+    let again = true, target = -1, nw = 0, bought = 0;
+    while (again) {
+      again = false; need.fill(0); stk.set(r); target = -1; let seen = 0; nw = 0;
+      for (let p = head; p < q.length && seen < o.window; p++) {
+        if (q[p].n <= 0) continue; const i = q[p].item;
+        if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
+        if (!s.feasible(i)) continue;
+        seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
+        n2.fill(0); st2.set(stk); let ok = true; const pr = PR[i];
+        for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
+        if (!ok) continue;
+        if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); }
+        if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
+        if (can) {
+          real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
+          c[i]++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
+        }
+        stk.set(st2); const w = target < 0 ? 1 : .25; for (let z = 0; z < NR; z++) need[z] += n2[z] * w; if (target < 0) target = i;
+      }
+      while (head < q.length && q[head].n <= 0) head++;
+      if (bought > 400) break;
+    }
+    if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9) break;
+    if (target >= 0) for (let j = 0; j < PR[target].length; j++) if (CIDX[PR[target][j]] >= 0) s.craftFor(PR[target][j], s.price(target, j));
+    for (let w = 0; w < nw; w++) {
+      const i = wl[w]; if (i === target) continue;
+      for (let j = 0; j < PR[i].length; j++) {
+        const z = PR[i][j]; if (CIDX[z] < 0 || r[z] >= s.price(i, j)) continue; const C = CR[CIDX[z]]; let full = false;
+        for (let a = 0; a < C[1].length; a++) if (r[C[1][a]] >= .97 * cap[C[1][a]]) full = true;
+        if (z === compedium && r[culture] >= .97 * cap[culture]) full = true;
+        if (z === ship && (r[wood] >= .97 * cap[wood] || r[iron] >= .97 * cap[iron])) full = true;
+        if (full) s.craftFor(z, s.price(i, j));
+      }
+    }
+    s.derive(o);
+    const season = Math.floor((s.t / 1000) % 4), kk = Math.floor(s.k);
+    let avail = kk; const job = s.job; job.fill(0);
+    if (s.h(Tc.agriculture) && kk > 0) {
+      const yr = s.basecat * .85 - s.cons * 1.02; let nd = yr < 0 ? -yr / s.catFarm : 0;
+      const tw = season === 3 ? 1000 * (1 - (s.t % 1000) / 1000) : 0; if (season === 3 && r[catnip] + (s.basecat * .1 - s.cons) * tw < 0) nd = Math.max(nd, (s.cons - s.basecat * .1 - r[catnip] / Math.max(1, tw)) / s.catFarm);
+      job[J.farm] = Math.min(avail, Math.ceil(nd)); avail -= job[J.farm];
+    }
+    let luxH = 0; s.keep = false;
+    if (s.h(Tc.archery) && kk > 14 && o.lux > 0) { const red = s.h(P.stoicism) ? .5 : 1; const tp = 1 - Math.min(.9, .04 * c[B.tradepost]); const d = Math.max(.01 * kk * red * tp / s.furU, .007 * kk * red * tp / s.ivU) * 100; luxH = d * 1.05 / s.mulH; if (luxH < avail * o.luxShare) { s.keep = true; job[J.hunt] = luxH; avail -= luxH; } else luxH = 0; }
+    if (s.h(Tc.theology) && kk > 40) { job[J.priest] = 1; avail -= 1; }
+    b.fill(0); dem.set(need);
+    for (const z of CAPPED) if (r[z] >= cap[z] * .99999) dem[z] = 0;
+    let manNeed = 0; const hunt = s.h(Tc.archery);
+    if (dem[furs] > 0) manNeed += dem[furs] / s.furU * 100;
+    if (dem[ivory] > 0) manNeed += dem[ivory] / s.ivU * 100;
+    let trades = 0; if (dem[titanium] > 0 && s.tiT > 0) trades = dem[titanium] / s.tiT;
+    if (dem[spice] > 0 && s.h(Tc.currency) && s.t > 80000) trades = Math.max(trades, dem[spice] / s.spiceT);
+    const goldNeed = dem[gold] + trades * 15;
+    manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.cr);
+    manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
+    let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
+    if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
+    b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
+    b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil;
+    const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal : 0;
+    dem[manpower] += manNeed;
+    ls[0].d = dem[wood]; ls[0].p = pw; ls[0].b = b[wood]; ls[1].d = dem[minerals]; ls[1].p = pm; ls[1].b = b[minerals]; ls[2].d = dem[science]; ls[2].p = ps; ls[2].b = b[science];
+    ls[3].d = dem[manpower]; ls[3].p = ph; ls[3].b = 0; ls[4].d = dem[coal]; ls[4].p = pg; ls[4].b = b[coal];
+    if (avail > 0) {
+      let lo = 1, hi = 1e8;
+      for (let it = 0; it < 26; it++) { const m = Math.sqrt(lo * hi); let n = 0; for (let a = 0; a < 5; a++) { const l = ls[a]; if (l.p <= 0) continue; const x = (l.d / m - l.b) / l.p; if (x > 0) n += x; } if (n > avail) lo = m; else hi = m; }
+      let used = 0; for (let a = 0; a < 5; a++) { const l = ls[a]; if (l.p <= 0) continue; const x = Math.max(0, (l.d / hi - l.b) / l.p); job[l.j] += x; used += x; }
+      const left = avail - used; if (left > 0) { const sci = ps > 0 && r[science] < cap[science] ? .3 : 0, mm = pm > 0 ? .4 : 0; job[J.sci] += left * sci; job[J.mine] += left * mm; job[J.wood] += left * (1 - sci - mm); }
+    }
+    const Rt = s.rate; Rt.fill(0);
+    Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons;
+    Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * (s.h(U.geodesy) ? .0008 * s.goldMul * (1 + s.P) : 0);
+    Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.hap * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
+    Rt[unicorns] = .001 * c[B.unicornPasture];
+    const mpr = job[J.hunt] * ph, red = s.h(P.stoicism) ? .5 : 1, tp = 1 - Math.min(.9, .04 * c[B.tradepost]);
+    let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.cr) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
+    let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / 100 : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / 100);
+    Rt[manpower] = mpr - tr * s.tmp - hu * 100; Rt[gold] -= tr * 15; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.cr); }
+    Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * red * tp; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
+    Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * red * tp : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * red * tp : 0); Rt[unicorns] += hu * .05;
+    let dt = 1000 - (s.t % 1000); if (dt < 1) dt = 1000;
+    if (target >= 0) {
+      let tt = 0, never = false; st2.set(r); n1.fill(0); for (let j = 0; j < PR[target].length; j++) s.expand(PR[target][j], s.price(target, j), st2, n1);
+      for (let z = 0; z < NR; z++) if (n1[z] > 1e-6) { const lim = cap[z] - r[z]; const w = Math.min(n1[z], Math.max(lim, cap[z] * .02)); if (Rt[z] > 1e-9) tt = Math.max(tt, w / Rt[z]); else never = true; }
+      if (!never && tt > 0) dt = Math.min(dt, Math.max(20, Math.ceil(tt / 20) * 20));
+    }
+    if (s.k < s.mk) dt = Math.min(dt, Math.max(20, Math.min(200, (Math.floor(s.k) + 1 - s.k) * 100)));
+    if (s.k < 1 && c[B.field] < 30) dt = Math.min(dt, 100);
+    if (Rt[catnip] < 0) dt = Math.min(dt, Math.max(20, r[catnip] / -Rt[catnip]));
+    dt = Math.min(dt, Math.max(1, o.tmax - s.t));
+    if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.h(Rl.solarchant) ? 1.1 : 1); }
+    for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
+    if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * dt);
+    if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
+    if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
+    if (o.hook) o.hook(s, dt, tr);
+    s.t += dt;
+    if (s.steps % 64 === 0) s.derive(o);
+  }
+  let left = 0; for (let p = head; p < q.length; p++) left += q[p].n;
+  return { T, left, reached };
+}
+
+// snapshot (ARCHITECTURE_V4 section 3) -> {sim, opts, desconhecidos}. No snapshot = a fresh game.
+function criar(snap, o) {
+  const s = new Sim();
+  if (!snap) { s.r[catnip] = 20; return { sim: s, opts: opts(o), desconhecidos: [] }; }
+  const unknown = (snap.desconhecidos || []).slice();
+  const t = snap.tempo, v = snap.vila, rel = snap.religiao || {}, pres = snap.prestigio || {};
+  s.t = t.ano * 4000 + t.estacao * 1000 + Math.floor(t.dia || 0) * 10;
+  for (const n of RES) if (snap.recursos[n]) s.r[R[n]] = snap.recursos[n].valor || 0;
+  s.live = new Array(NI).fill(null);
+  for (const [key, it] of Object.entries(snap.itens || {})) {
+    const i = I[key], val = it.val || 0;
+    if (i === undefined) { if (val > 0) unknown.push(key); continue; }
+    if (KIND[i] === 'x') continue;
+    s.c[i] = val; if (it.liberado) s.open0[i] = 1;
+    if (val > 0 && it.estagio > 0) unknown.push(key + ' stage ' + it.estagio);
+    // non-repeatable items: the live price (discounts) replaces the table's
+    if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
+  }
+  s.k = v.gatinhos; s.worship = rel.worship || 0;
+  const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
+  let pr = 1, extra = 0;
+  for (const p of perks) { const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0; }
+  const dark = t.ano >= 40000;
+  s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
+  s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
+  s.karma = pres.karma || 0; s.extraRatio = extra;
+  const op = opts(Object.assign({ hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
+  s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
+  s.festival = t.festival > 0 ? 30 : 0;
+  s.derive(op);
+  s.mkExtra = Math.max(0, (v.maximo || 0) - s.mk); s.mk += s.mkExtra;
+  if (op.calibrar !== false) calibrar(s, snap, op);
+  s.festival = 0; s.derive(op);
+  return { sim: s, opts: op, desconhecidos: unknown };
+}
+// real/model ratio per resource (storage, happiness, production), limited: outside the band it is a model error
+function calibrar(s, snap, op) {
+  const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  for (const n of RES) { const m = snap.recursos[n] && snap.recursos[n].maximo, i = R[n]; if (m > 0 && s.cap[i] < 1e18 && n !== 'science' && n !== 'culture') s.capF[i] = clip(m / s.cap[i], .8, 1.5); }
+  if (snap.vila.felicidade > 0) s.hapOff = clip(snap.vila.felicidade * 100 - s.hap * 100, -20, 20);
+  s.derive(op);
+  const jb = snap.vila.empregos || {}, n = k => jb[k] || 0;
+  const smF = 1;
+  const model = {
+    wood: n('woodcutter') * s.mulW - s.smWood * smF, minerals: (s.h(B.mine) ? n('miner') * s.mulM : 0) - s.smMin * smF,
+    science: s.h(B.library) ? n('scholar') * s.mulS : 0, manpower: n('hunter') * s.mulH, culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.hap * s.faithMul,
+  };
+  s.calib = {};
+  for (const k in model) {
+    const real = snap.recursos[k] && snap.recursos[k].porTick;
+    if (!(real > 0) || !(model[k] > 0)) continue;
+    const x = real / model[k]; s.calib[k] = x;
+    if (x >= .7 && x <= 1.4) s.f[k] = x;
+  }
+  s.derive(op);
+}
+
+// cost = ticks left until the goal (V4 section 4)
+function avaliar(snap, plano, meta, o) {
+  o = o || {};
+  const { sim, opts: op, desconhecidos } = criar(snap, o);
+  const t0 = sim.t;
+  if (o.anos) op.tmax = t0 + o.anos * 4000; else if (!o.tmax) op.tmax = t0 + 1000 * 4000;
+  const plan = typeof plano === 'string' ? parsePlan(plano) : plano;
+  const res = avancar(sim, snap ? adaptar(sim, plan) : plan, op, meta);
+  return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
+}
+
+const M = { criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J };
+if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
+})(this);

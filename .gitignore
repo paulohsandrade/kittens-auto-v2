@@ -3,3 +3,5 @@
 tools/harness/out/
 docs/prototipo-plano-rapido/*.log
 docs/prototipo-plano-rapido/*.exe
+tools/model/corpus/
+tools/model/build/
