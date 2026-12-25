@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-25 - V3.5/V4: UI em inglês, chaves por ação sem volta (só Auto-Praise ligada), sem semana de observação após a F2 (`ARCHITECTURE_V4.md`).
 - 2026-12-24 - Caminho rápido (`CAMINHO_RAPIDO.md`), Fase 0 primeiro; porte do motor para C++/Rust/WASM segue descartado.
 - 2026-12-24 - Busca da Fase 4: campeã com ganho em seeds novas e 0 mortes pode ir para os DEFAULTS e commit em `dev`, sem merge na `main`.
 - 2026-12-24 - Plano de velocidade aprovado; ciclo 40 na triagem (final sempre 20, 0 mortes); a régua `fresh` do `gate` só é ajustada ao promover a campeã da Fase 4 para `main`.
@@ -17,6 +18,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-25 - V3.5/V4 (dono): UI 100% em inglês com nomes do jogo; campanha de Metaphysics em ~7-10 runs, compra permitida no meio da run; desafios avaliados em 10-20 runs; chave própria para cada ação sem volta (só Auto-Praise ligada); reset < 130 só sugerido; após a F2 nas métricas, ligar no save real e seguir para a F3. Detalhes em `ARCHITECTURE_V4.md`.
 - 2026-12-24 - Seguidor do V3 (decidido pelo planner/Opus, execução autônoma): progresso do seguidor salvo em localStorage `kgAuto.progress` e validado contra o jogo; modo de retomada só liga após 5 anos de jogo sem casa em save estranho.
 - 2026-12-24 - Retomada de save no V3 (decidido pelo planner/Opus, execução autônoma): modo de retomada só se o jogo já tem moradia; um lugar na janela por construção, faixa de moradia segura, resgate de armazém/ciência; sem replanejar. Gate: load/deaths/stall nunca relaxam; se late/fresh (números do script antigo) falharem, reportar e não mexer em `baselines.json` (decisão é do dono).
 - 2026-12-23 - 3c-4: harbor entra como armazém; fundição por ouro liberada após navigation quando falta blueprint ou titânio; blueprints por troca; Concrete Huts só entra se o ganho de tempo compensar (do zero não é comprado até o ano 800; comprado no ano 613 a partir de um save antigo y600).
