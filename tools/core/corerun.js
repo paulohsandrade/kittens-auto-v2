@@ -92,6 +92,8 @@ async function main() {
     global.KGA_MANUAL = true;             // the script does not start its own timer
     localStorage.setItem('kgAuto.settings.v2', JSON.stringify(Object.assign({ enabled: true }, JSON.parse(a.settings))));
     new Function(fs.readFileSync(a.script || path.join(ROOT, 'kittens-auto.js'), 'utf8'))();
+    // a browser keeps localStorage over a reload: the script's progress travels next to the save (F.ls)
+    if (a.load && fs.existsSync(a.load + '.ls')) localStorage.setItem('kgAuto.progress', fs.readFileSync(a.load + '.ls', 'utf8'));
     for (let i = 0; i < 100 && !global.kgAuto; i++) await new Promise(r => setTimeout(r, 50));
     ka = global.kgAuto;
     if (!ka) throw new Error('kgAuto not ready');
@@ -136,7 +138,7 @@ async function main() {
   const out = snapshot(game, ka);
   const evald = a.eval ? JSON.stringify(new Function('game', 'return (' + a.eval + ')')(game)) : null;
   const log = ka ? ka.logLines.slice(0, a.log) : [];
-  if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); }
+  if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); const p = localStorage.getItem('kgAuto.progress'); if (p) fs.writeFileSync(a['save-out'] + '.ls', p); else fs.rmSync(a['save-out'] + '.ls', { force: true }); }
   if (snapFn) snaps.push(snapFn(game));   // and once at the end
   Object.assign(out, {
     snaps,

@@ -17,6 +17,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-24 - Seguidor do V3 (decidido pelo planner/Opus, execução autônoma): progresso do seguidor salvo em localStorage `kgAuto.progress` e validado contra o jogo; modo de retomada só liga após 5 anos de jogo sem casa em save estranho.
 - 2026-12-24 - Retomada de save no V3 (decidido pelo planner/Opus, execução autônoma): modo de retomada só se o jogo já tem moradia; um lugar na janela por construção, faixa de moradia segura, resgate de armazém/ciência; sem replanejar. Gate: load/deaths/stall nunca relaxam; se late/fresh (números do script antigo) falharem, reportar e não mexer em `baselines.json` (decisão é do dono).
 - 2026-12-23 - 3c-4: harbor entra como armazém; fundição por ouro liberada após navigation quando falta blueprint ou titânio; blueprints por troca; Concrete Huts só entra se o ganho de tempo compensar (do zero não é comprado até o ano 800; comprado no ano 613 a partir de um save antigo y600).
 - 2026-12-23 - 3c-3: cadeia fixa até Ironwood Huts depois de astronomy e antes de navigation; stoneBarns e reinforcedBarns entram porque sem eles 15k wood e 3k iron não cabem; sem parâmetro novo.

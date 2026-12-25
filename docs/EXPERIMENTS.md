@@ -1,4 +1,5 @@
 # EXPERIMENTS (buscas e validações; resumo no topo)
+- 2026-12-24, Fase 3: V3 3.0.0 (seguidor + plano campeão embutido, `tools/embed_plan.js`, `tools/harness/v3test.py`). 24 seeds 301-324: 406,1 médio, pior 420,5, 0 mortes; navegador seed 301: 411; reload y100 -1,0 / y250 +2,7 anos; gate só reprova `late` (52 vs 62,5); retomada de save de outra estratégia cresce devagar. Não liberado (loader inalterado).
 - 2026-12-24, Fase 2 aprovada na rodada 1: busca 45 min (449k partidas); campeão 1923de chega a 130 no ano 408,9 (11 seeds 201-211, 0 mortes), best1 441,3 nas mesmas seeds; meta <= 420.
 - 2026-12-24, Fase 0 (`fase0.py`, seeds 101-112, mesmo dia, Eldermass): plano 444,1 anos vs V2 667,0 (+222,9), 12/12, 0 mortes. APROVADA.
 - 2026-12-24, protótipo do plano otimizado, só seed 1: ano 438 (janela 25) e 453 (janela 12) contra 640 da V2, 0 mortes; modelo previu 407. Fora do runner; detalhes em `CAMINHO_RAPIDO.md`.

@@ -1,10 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Fase 1, modelo fiel: 5 planos diferentes no modelo e no jogo; corrigir as maiores diferenças - medium - segue se erro <= 5% e mesma ordem; para se a ordem sair errada. Parcial (2026-12-24): ordem certa nos 5; erro 1,5-10,4% (`tools/harness/fase1.py`); falta calibrar ouro/trocas no fim.
-2. Fase 2, busca longa: buscas de 1 h; os 10 melhores planos vão ao jogo real - medium - segue se o melhor real <= ano 420; para se 3 rodadas sem ganho.
-3. Fase 3, script V3: seguidor limpo + lista embutida, 0 mortes, retomar save no meio - large - passa nos testes e no navegador.
-4. Fase 4, depois dos 130: mesmo método para a próxima meta - medium - definir a meta com o dono.
+1. Fase 4, depois dos 130: mesmo método para a próxima meta (2ª partida pós-reset, recomendado) - medium - definir a meta com o dono; gate `late` (52 vs 62,5) a decidir antes (ver `docs/RESUMO_V3.md`).
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 5. Ticks lentos por estoque baixo no `fastcore.js`.
@@ -13,6 +10,9 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 8. Jogo real no navegador e `loader.user.js` apontando para o v2 (só com autorização).
 
 ## Done
+- Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
+- Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
+- Fase 1, modelo fiel (2026-12-24): erro até 2,8%, mesma ordem nos 5 planos, 0 mortes (`tools/harness/fase1.py`).
 - Fase 0 do caminho rápido (2026-12-24): aprovada, ano 444 vs V2 667 em 12 seeds, 0 mortes (núcleo Node).
 - Pesquisa do caminho rápido (2026-12-24): protótipo chegou a 130 no ano 438 na seed 1 (V2: 640), 0 mortes; `docs/CAMINHO_RAPIDO.md`.
 - Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
