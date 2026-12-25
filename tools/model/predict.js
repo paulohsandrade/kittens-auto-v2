@@ -10,10 +10,11 @@ const script = file.replace(/_y\d+\.txt$/, '.js');
   const src = fs.readFileSync(script, 'utf8');
   const plan = /const PLAN = '([^']*)'/.exec(src)[1], window = +/const PLAN_WINDOW = (\d+)/.exec(src)[1];
   const snap = meta.snap, y0 = G.game.calendar.year;
-  const idle = meta.style === 'bad-idle' ? t => Math.floor(t / 40000) % 3 !== 0 : null;
+  // the script takes over at the save, so nobody is idle from here on; --idle keeps the old measurement
+  const idle = process.argv.includes('--idle') && meta.style === 'bad-idle' ? t => Math.floor(t / 40000) % 3 !== 0 : null;
   const t = Date.now(); G.runTo(y0 + years, idle);
   const gameK = G.game.village.getKittens();
-  const out = { file, style: meta.style, k0: snap.vila.gatinhos, game: gameK, deaths: G.game.deadKittens, gameS: (Date.now() - t) / 1000 };
+  const out = { file, style: meta.style, k0: snap.vila.gatinhos, game: gameK, deaths: G.game.deadKittens, deaths0: meta.deaths, catnip0: snap.recursos.catnip.valor, gameS: (Date.now() - t) / 1000 };
   for (const [name, calibrar] of [['cal', true], ['raw', false]]) {
     const a = M.avaliar(snap, plan, { nunca: true }, { anos: years, window, calibrar });
     out[name] = a.k; out[name + 'Err'] = Math.abs(a.k - gameK) / Math.max(1, gameK) * 100;

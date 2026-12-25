@@ -15,6 +15,8 @@ if p.returncode:
     raise SystemExit("FAIL " + p.stderr[-500:])
 rows = json.loads(p.stdout)
 q = lambda k: sorted(r[k] for r in rows)[min(len(rows) - 1, int(.95 * len(rows)))]
-ok = q("ms") <= 500 and all(r["ok"] for r in rows)
-print(f"first plan on {len(rows)} saves: p95 {q('ms'):.0f} ms (max {max(r['ms'] for r in rows):.0f}); worker block p95 {q('block'):.0f} ms; page fallback block p95 {q('pageBlock'):.0f} ms (target 4) -> {'PASS' if ok else 'FAIL'}")
+slices = sorted(x for r in rows for x in r["pageSlices"])
+frame = slices[min(len(slices) - 1, int(.95 * len(slices)))]
+ok = q("ms") <= 500 and frame <= 4 and all(r["ok"] for r in rows)
+print(f"first plan on {len(rows)} saves: p95 {q('ms'):.0f} ms (max {max(r['ms'] for r in rows):.0f}); worker block p95 {q('block'):.0f} ms; page fallback per frame p95 {frame:.1f} ms (target 4; longest per save p95 {q('pageBlock'):.0f}) -> {'PASS' if ok else 'FAIL'}")
 raise SystemExit(0 if ok else 1)
