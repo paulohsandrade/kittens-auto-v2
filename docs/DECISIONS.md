@@ -47,3 +47,4 @@
 - 2026-12-24 - Dono: descartar a reescrita em C++/Rust/WASM. Próximos passos, nesta ordem: corrigir o `wake.js` e validar o `wake 200`; eliminar os ticks lentos por estoque baixo no `fastcore.js`; conectar os 4 parâmetros desligados e rodar a Rodada 2 (antes dela vinha a Rodada 2 direto).
 - 2026-12-24 - Dono: continuar com Sonnet seguindo `docs/CAMINHO_RAPIDO.md`, começando pela Fase 0. Substitui a ordem "ticks lentos, depois Rodada 2". O modelo em C++ é aproximação para planejar, não porte do motor.
 - 2026-12-25 - Dono: antes da Fase 4, melhorar a retomada de saves avançados do V3; as referências do `gate.py` não mudam por enquanto.
+- 2026-12-25 - Dono: fazer o merge do PR 16 na `main` mesmo com o gate `late` reprovado (52 vs 62,5); o loader não muda.
