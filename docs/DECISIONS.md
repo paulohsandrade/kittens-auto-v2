@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-25 - V3.5 vai para a `main` com o replanejamento desligado (meta de 80% não atingida: 75%).
 - 2026-12-25 - V3.5/V4: UI em inglês, chaves por ação sem volta (só Auto-Praise ligada), sem semana de observação após a F2 (`ARCHITECTURE_V4.md`).
 - 2026-12-24 - Caminho rápido (`CAMINHO_RAPIDO.md`), Fase 0 primeiro; porte do motor para C++/Rust/WASM segue descartado.
 - 2026-12-24 - Busca da Fase 4: campeã com ganho em seeds novas e 0 mortes pode ir para os DEFAULTS e commit em `dev`, sem merge na `main`.

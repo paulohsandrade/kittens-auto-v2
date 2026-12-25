@@ -3,6 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; ainda não testado no jogo real.
 
 ## Log
+- 2026-12-25 F1/F2 (`9d8547c`): replanejamento passa a rodar nos testes, planos com política bloqueada são aceitos, fallback mais leve, teste de cliques (`plannerclicks.py`). gate late 61,5; fresh24 não repetido; paridade 0,0000%; previsão +50 em 90 saves válidos (ninguém parado após assumir): mediana 0,0%, p90 7,7% (sem `bad-idle`: 6,2%); `plannervalue` 20 saves: replan melhor em 15/20, extra vs busca longa mediana -4,1% p90 3,5%, 0 mortes; fallback sem Worker p95 2,1-3,2 ms; cliques A/B/C ok (1 save); navegador 60 min, maior bloco 24 ms. Jobs v35*.
 - 2026-12-25 F2 parcial (`50a5585`, replanejamento desligado por padrão): worker no navegador (Blob), fallback na página; primeiro plano p95 449 ms; teste de 60 min sem bloco > 50 ms; 0 mortes. Valor não medido (`req 0`: replanejamento não rodou no teste).
 - 2026-12-25 F1 (`07e5dfc`): modelo JS oficial (tabelas do jogo), paridade com `sim.h` 0,0000%, 2,6x mais rápido que C++; previsão +50 anos mediana 0,0%, p90 7,8% (meta 6%); 90 saves de validação.
 - 2026-12-25 F0 (`3fda2fb`): leitor, guarda de segurança, painel em inglês com "Observe only", retomada. gate late 61,5 (>= 61), fresh24 406,1, reload -1,0/+2,7, 0 mortes.
