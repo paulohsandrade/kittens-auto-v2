@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         Kittens Auto (loader)
 // @namespace    kittens-auto
-// @version      1.0.0
-// @description  Loads the latest Kittens Auto script from GitHub on every page load
-// @homepageURL  https://github.com/paulohsandrade/kittens-auto
+// @version      2.0.0
+// @description  Loads the latest Kittens Auto v2 script from GitHub on every page load
+// @homepageURL  https://github.com/paulohsandrade/kittens-auto-v2
 // @match        https://kittensgame.com/web/*
 // @match        https://kittensgame.com/beta/*
 // @match        https://kittensgame.com/alpha/*
@@ -15,7 +15,7 @@
   'use strict';
 
   const OWNER = 'paulohsandrade';
-  const REPO = 'kittens-auto';
+  const REPO = 'kittens-auto-v2';
   const FILE = 'kittens-auto.js';
   const BRANCH = 'main';
 
