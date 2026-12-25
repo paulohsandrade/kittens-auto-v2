@@ -179,7 +179,7 @@ function avancar(s, plano, o, meta) {
   o = opts(o); const done = goal(meta);
   const q = plano.map(g => ({ item: g[0], n: g[1] })); let head = 0;
   s.derive(o);
-  let T = 1e9, guard = 0, reached = false;
+  let T = 1e9, guard = 0, reached = false, rescued = false;
   const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
   const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
   const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
@@ -189,6 +189,8 @@ function avancar(s, plano, o, meta) {
     // page fallback: stop at a deadline and hand back what is left of the plan (the state stays in s)
     if (o.deadline && (guard & 3) === 0 && performance.now() > o.deadline) return { paused: true, rest: q.slice(head).filter(x => x.n > 0).map(x => [x.item, x.n]) };
     if (done(s)) { T = s.t / 4000; reached = true; break; }
+    // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
+    if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
     let again = true, target = -1, nw = 0, bought = 0;
     while (again) {
       again = false; need.fill(0); stk.set(r); target = -1; let seen = 0; nw = 0;
@@ -325,6 +327,7 @@ function criar(snap, o) {
   s.mkExtra = Math.max(0, (v.maximo || 0) - s.mk); s.mk += s.mkExtra;
   if (op.calibrar !== false) calibrar(s, snap, op);
   s.festival = 0; s.derive(op);
+  // op.socorro (barn rescue) is opt-in: tried on training saves, mixed results
   return { sim: s, opts: op, desconhecidos: unknown };
 }
 // real/model ratio per resource (storage, happiness, production), limited: outside the band it is a model error
