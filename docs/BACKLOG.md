@@ -1,9 +1,10 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Melhorar a retomada do V3 em saves avançados de outra estratégia (hoje em 50 anos: 42→52, 32→33, 64→65, 71→77) - medium - meta: gate `late` >= 61 sem mudar as referências; jogo novo e reload iguais.
-2. Fase 4, depois dos 130: mesmo método para a próxima meta (2ª partida pós-reset, recomendado) - medium - definir a meta com o dono; depois do item 1 (ver `docs/RESUMO_V3.md`).
-3. Plano V3.5/V4 (fases F0 a F7): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`; o item 1 acima é a F0.
+1. V4 F0, parte 1: melhorar a retomada do V3 em saves avançados de outra estratégia (hoje em 50 anos: 42→52, 32→33, 64→65, 71→77) - medium - meta: gate `late` >= 61 sem mudar as referências; jogo novo e reload iguais.
+2. V4 F0, parte 2: leitor de estado, painel em inglês com pausa e modo "só observar", cópia do save, avisos de versão e de outro script, reserva de comida com a aba oculta - medium - meta: modo observar com 0 ações em 50 anos (`docs/ARCHITECTURE_V4.md`, seção 10).
+3. V4 F1: modelo em JS a partir de qualquer save, com prestígio e corpus de saves - large.
+4. V4 F2 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 5. Ticks lentos por estoque baixo no `fastcore.js`.
@@ -12,6 +13,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 8. Jogo real no navegador e `loader.user.js` apontando para o v2 (só com autorização).
 
 ## Done
+- Projeto V3.5/V4 (2026-12-25): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`; nada implementado.
 - Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
 - Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
 - Fase 1, modelo fiel (2026-12-24): erro até 2,8%, mesma ordem nos 5 planos, 0 mortes (`tools/harness/fase1.py`).
