@@ -23,7 +23,7 @@ const buy=x=>{switch(x.k){case'b':{const meta=bld.get(x.n);const C=meta.stages?c
 const CRAFTS=new Set(['beam','slab','plate','steel','concrate','gear','alloy','scaffold','ship','parchment','manuscript','compedium','blueprint','megalith','plastic']);
 const lim=n=>{const r=R(n);return r.maxValue>0?r.maxValue:Infinity;};
 // test rule (env RELAX=factor): a waiting entry only holds what would not be produced again before it can be bought
-const RELAX=+(process.env.RELAX||0);
+const RELAX=+(process.env.RELAX??.5);
 function relax(stk,s2,n2){let wait=0;for(const z in n2){const r=game.getResourcePerTick(z,true);if(!(r>0))return;wait=Math.max(wait,n2[z]/r);}
  for(const z in s2){if(z==='catnip'||CRAFTS.has(z))continue;const used=(stk[z]===undefined?R(z).value:stk[z])-s2[z];const r=game.getResourcePerTick(z,true);if(used>0&&r>0)s2[z]+=Math.min(used,RELAX*r*wait);}}
 function expand(q,amt,stk,need){const have=stk[q]===undefined?R(q).value:stk[q];const u=Math.min(have,amt);stk[q]=have-u;amt-=u;if(amt<=1e-9)return true;
