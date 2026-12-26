@@ -1,25 +1,25 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-25 (v2 no jogo real do dono em "Observe only")
+Updated: 2026-12-25 (replanejamento ligado por padrão)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: F2: o replanejamento ganhar em 80% dos saves antes de ligar por padrão (BACKLOG 1).
+Goal: F1: a previsão de +50 anos chegar a p90 <= 6% (hoje 7,7%; BACKLOG 1).
 Route: planner (opus)
-Read first: `docs/ARCHITECTURE_V4.md` (grep `F2`, seção 9); `docs/CHANGELOG.md` (linha `9d8547c`); `kittens-auto.js` (grep `adopt|replan`).
+Read first: `docs/ARCHITECTURE_V4.md` (grep `F1|socorro`, seção 9); `docs/CHANGELOG.md` (linhas `07e5dfc` e `9d8547c`); `tools/model/` (grep `socorro|bad`).
 Do:
-1. Achar por que o replan perde 1-3 gatinhos em jogos travados perto de 57.
-2. Corrigir e rodar `plannervalue` e `plannerclicks.py` pelo runner, 1 job por vez.
-Done when: replan ganha em >= 16/20 saves com 0 mortes.
-Do NOT: ligar replanejamento por padrão antes da meta; rodar 2 jobs pesados juntos.
-Ask me before: ligar o replanejamento ou qualquer ação por padrão.
+1. Achar o que causa o erro da faixa `bad` (11,1%) e ver se a regra `socorro` ajuda (sem calibrar o p90 foi 6,2%).
+2. Corrigir e medir a previsão nos 90 saves pelo runner, 1 job por vez.
+Done when: mediana <= 3% e p90 <= 6%, paridade mantida, 0 mortes.
+Do NOT: mexer no jogo para medir; rodar 2 jobs pesados juntos.
+Ask me before: mudar outra ação padrão.
 
 ## After that
-- F1 (BACKLOG 2): p90 da previsão (7,7%, meta 6%). Depois F3 a F7 (BACKLOG 3).
+- F3 a F7 (BACKLOG 2).
 
 ## Now
-- Loader baixa o v2 da `main`; o dono viu o painel no jogo (usar "Observe only"; replan desligado).
-- F0 e F1/F2 parciais (`9d8547c`): 0 mortes; gate late 61,5.
-- Veredito V3.5: replan ganha em 15/20 (meta 80%), extra mediano -4,1%; previsão +50 p90 7,7%; fallback 2,1-3,2 ms; navegador 60 min ok.
-- Não provado: cliques em mais de 1 save; o que o painel mostra no save real; fallback sem Worker quase só mantém o plano atual; o modelo ignora política bloqueada; `plannervalue` replaneja sem passar tempo de jogo (otimista).
+- Loader baixa o v2 da `main`. Replanejamento ligado por padrão; quem já salvou a opção desligada no navegador precisa marcar "Replan in the background" uma vez.
+- `plannervalue` 18/20, 0 mortes; gate fresh 40,5, late 62,5.
+- Não provado: cliques em mais de 1 save; painel e frequência dos replanos no save real; `plannervalue` replaneja sem passar tempo de jogo (otimista).
+- Problema conhecido: o modelo às vezes congela (g48 y45: k37 por 600 anos) e pode pedir replano falso.
 - Jogo que o seguidor mesmo construiu (progresso salvo) não ganha plano novo ao abrir, só nas revisões periódicas.
 
 ## Gotchas

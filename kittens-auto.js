@@ -32,7 +32,7 @@
     ['reclaim', 'Reclaim reserves'], ['reset', 'Reset'], ['startChallenge', 'Start Challenge']];
 
   const STORAGE_KEY = 'kgAuto.settings.v2';
-  const DEFAULTS = { enabled: false, observeOnly: false, replan: false, intervalMs: 4000, modules: { observe: true }, params: {} };
+  const DEFAULTS = { enabled: false, observeOnly: false, replan: true, intervalMs: 4000, modules: { observe: true }, params: {} };
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { console.error('[KG Auto] bad settings', e); }
   const settings = Object.assign({}, DEFAULTS, stored);
@@ -889,7 +889,8 @@ function* variants(snap, plans) {
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
   const main = base[0];
   let first = null, n = 0;
-  for (const p of base) { const v = rest(p); first = first || v; n++; yield v; }
+  for (const p of base) { const v = merge(snap ? M.adaptar(sim, p) : p); first = first || v; n++; yield v; }
+  for (const p of base) { n++; yield rest(p); }
   // stable reorder inside blocks of 40 entries: entries matching `re` go first
   const front = (p, re) => {
     const res = [];
@@ -953,7 +954,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (!cands) {
         if (currentPlan && !parsed) { parsed = M.parsePlan(currentPlan); return {}; }
         if (!building) {
-          current = parsed ? adapt(snap, parsed) : [];
+          current = parsed ? merge(parsed) : [];   // already only what is left
           building = { list: current.length ? [current] : [], more: variants(snap, lib) };
           return {};
         }
@@ -1055,7 +1056,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
       else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, adapt(snap, M.parsePlan(m.plan)), m.window).cost }); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window).cost }); }
       else if (m.type === 'cancel') active = null;
     } catch (e) { g.postMessage({ type: 'error', id: m.id, why: String(e && e.message || e) }); }
   };
@@ -1115,7 +1116,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
           do { r = j.step(1000); if (r.msg) receive(Object.assign({ type: 'plan', id: m.id }, r.msg)); } while (!r.done);
         } else {
           const snap = K.adaptSnapshot(m.snapshot);
-          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, K.adapt(snap, model().KAModel.parsePlan(m.plan)), m.window) .cost });
+          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, model().KAModel.parsePlan(m.plan), m.window).cost });
         }
       },
     };
