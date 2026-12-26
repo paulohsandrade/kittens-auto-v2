@@ -1,7 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F1: previsão de +50 anos com p90 9,8% nos 90 saves, seguidor atual (3.3.1; `champion` 14,5%, jogador ocioso); `socorro` não ajuda - medium - meta: mediana <= 3% e p90 <= 6%.
+1. V4 F1: previsão de +50 anos com p90 9,8% nos 90 saves, seguidor atual (3.3.1; `champion` 14,5%, jogador ocioso); `socorro` não ajuda; 3.3.2 testada e revertida (ver CHANGELOG 2026-12-26) - medium - meta: mediana <= 3% e p90 <= 6%.
 2. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
