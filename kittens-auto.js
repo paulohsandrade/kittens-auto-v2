@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.3.1';
+  const VERSION = '3.3.2';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -513,7 +513,7 @@ const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 10
 
 class Sim {
   constructor() {
-    this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.c = new Int32Array(NI);
+    this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.pt = new Float64Array(NR); this.c = new Int32Array(NI);
     this.t = 0; this.k = 0; this.worship = 0; this.mk = 0; this.steps = 0; this.job = new Float64Array(7); this.hap = 1; this.keep = false;
     // from the snapshot; neutral values reproduce a year-0 game
     this.P = 0; this.S = 0; this.karma = 0; this.extraRatio = 0; this.mkExtra = 0; this.hapOff = 0; this.festival = 0;
@@ -682,11 +682,11 @@ function avancar(s, plano, o, meta) {
         if (!s.feasible(i)) continue;
         // the follower holds one window place per research and two per craft; repeats do not take places
         if (o.dedup && KIND[i] !== 'b' && held[i] >= (KIND[i] === 'x' ? 2 : 1)) continue;
-        seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
+        const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) { seen++; continue; }
         n2.fill(0); st2.set(stk); let ok = true; const pr = PR[i];
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
         if (!ok) continue;
-        if (o.dedup) held[i]++;
+        seen++; if (o.dedup) held[i]++;
         if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); }
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
@@ -696,8 +696,8 @@ function avancar(s, plano, o, meta) {
         // as the follower: a waiting entry gives back part of what will be produced again during its wait
         if (o.release) {
           let wait = 0, known = true;
-          for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { if (!(s.rate[z] > 0)) { known = false; break; } wait = Math.max(wait, n2[z] / s.rate[z]); }
-          if (known) for (let z = 0; z < NR; z++) { const used = stk[z] - st2[z]; if (used > 0 && s.rate[z] > 0 && z !== catnip && !(CIDX[z] >= 0)) st2[z] += Math.min(used, o.release * s.rate[z] * wait); }
+          for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { if (!(s.pt[z] > 0)) { known = false; break; } wait = Math.max(wait, n2[z] / s.pt[z]); }
+          if (known) for (let z = 0; z < NR; z++) { const used = stk[z] - st2[z]; if (used > 0 && s.pt[z] > 0 && z !== catnip && !(CIDX[z] >= 0)) st2[z] += Math.min(used, o.release * s.pt[z] * wait); }
         }
         stk.set(st2); const w = target < 0 ? 1 : .25; for (let z = 0; z < NR; z++) need[z] += n2[z] * w; if (target < 0) target = i;
       }
@@ -738,7 +738,7 @@ function avancar(s, plano, o, meta) {
     manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.cr);
     manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
-    if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
+    if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5) || !(r[minerals] > 200 && r[wood] > 100)) smF = 0;
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
     b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil;
     const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal : 0;
@@ -756,6 +756,8 @@ function avancar(s, plano, o, meta) {
     Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * (s.h(U.geodesy) ? .0008 * s.goldMul * (1 + s.P) : 0);
     Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.hap * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
     Rt[unicorns] = .001 * c[B.unicornPasture];
+    // what the game shows as per-tick rate (no trades, star events or one-off hunts): the follower releases stock by it
+    s.pt.set(Rt); s.pt[science] = job[J.sci] * ps; s.pt[starchart] = 0; s.pt[manpower] = job[J.hunt] * ph;
     const mpr = job[J.hunt] * ph, red = s.h(P.stoicism) ? .5 : 1, tp = 1 - Math.min(.9, .04 * c[B.tradepost]);
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.cr) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
     let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / 100 : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / 100);
@@ -777,6 +779,8 @@ function avancar(s, plano, o, meta) {
     if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
+    // meteors (0.1% per day once mining is known): small villages without a mine get minerals only from them
+    if (s.h(Tc.mining)) r[minerals] = Math.min(Math.max(cap[minerals], r[minerals]), r[minerals] + 1e-4 * dt * (50 + 25 * (.2 * c[B.mine] + .35 * c[B.quarry])));
     if (o.hook) o.hook(s, dt, tr);
     s.t += dt;
     if (s.steps % 64 === 0) s.derive(o);
