@@ -1,16 +1,16 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F1: previsão de +50 anos com p90 7,7% (faixa `bad` 11,1%); ver se a regra `socorro` ajuda (sem calibrar o p90 foi 6,2%) - medium - meta: mediana <= 3% e p90 <= 6%.
+1. V4 F1: previsão de +50 anos com p90 9,8% nos 90 saves, seguidor atual (3.3.1; `champion` 14,5%, jogador ocioso); `socorro` não ajuda - medium - meta: mediana <= 3% e p90 <= 6%.
 2. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
-3. Planner em segundo plano avalia planos sem a regra de liberar estoque (3.3.0); alinhar o modelo (`tools/model/`, `sim.h`).
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-4. Ticks lentos por estoque baixo no `fastcore.js`.
-5. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-6. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+3. Ticks lentos por estoque baixo no `fastcore.js`.
+4. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+5. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- Modelo com liberação de estoque e repetidos na janela (2026-12-26, 3.3.1): previsão p90 13,9% -> 9,8%, `plannervalue` 18/20, 0 mortes; `sim.h` (busca offline) não mudou.
 - Liberar estoque segurado (2026-12-25, 3.3.0): 130 no ano 392,8 contra 408,8, 0 mortes.
 - V4 F2 (2026-12-25, `a947d93`/`777fcbf`): replan ganha em 18/20, 0 mortes, ligado por padrão; falta ver o painel/frequência no navegador e cliques em mais saves.
 - v2 no jogo real (2026-12-25, `4c5166a`/`80c6051`): loader baixa o v2 da `main`, dono viu o painel; "Observe only" 0 ações; aceita o jogo 1.6.1.12.
