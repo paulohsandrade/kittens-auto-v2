@@ -32,7 +32,7 @@
     ['reclaim', 'Reclaim reserves'], ['reset', 'Reset'], ['startChallenge', 'Start Challenge']];
 
   const STORAGE_KEY = 'kgAuto.settings.v2';
-  const DEFAULTS = { enabled: false, observeOnly: false, replan: false, intervalMs: 4000, modules: { observe: true }, params: {} };
+  const DEFAULTS = { enabled: false, observeOnly: false, replan: true, intervalMs: 4000, modules: { observe: true }, params: {} };
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { console.error('[KG Auto] bad settings', e); }
   const settings = Object.assign({}, DEFAULTS, stored);
