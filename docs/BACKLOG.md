@@ -1,8 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F1: previsão de +50 anos com p90 9,8% nos 90 saves, seguidor atual (3.3.1; `champion` 14,5%, jogador ocioso); `socorro` não ajuda; 3.3.2 testada e revertida (ver CHANGELOG 2026-12-26) - medium - meta: mediana <= 3% e p90 <= 6%.
-2. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+1. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 3. Ticks lentos por estoque baixo no `fastcore.js`.
@@ -11,6 +10,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 
 ## Done
 - Pedidos do dono no ano 100 (2026-12-26, 3.4.0): pastagem, ordem de compra, tema; filas por material e sobras testadas (`queuevalue.py`), sem ganho, desligadas; sobras quase nunca agem (causa não confirmada, dono mandou parar).
+- [x] V4 F1 encerrada pelo dono (2026-12-26): previsão de +50 anos fica em p90 9,8% (meta de 6% não atingida, abandonada).
 - Modelo com liberação de estoque e repetidos na janela (2026-12-26, 3.3.1): previsão p90 13,9% -> 9,8%, `plannervalue` 18/20, 0 mortes; `sim.h` (busca offline) não mudou.
 - Liberar estoque segurado (2026-12-25, 3.3.0): 130 no ano 392,8 contra 408,8, 0 mortes.
 - V4 F2 (2026-12-25, `a947d93`/`777fcbf`): replan ganha em 18/20, 0 mortes, ligado por padrão; falta ver o painel/frequência no navegador e cliques em mais saves.
