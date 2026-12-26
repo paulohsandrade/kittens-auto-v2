@@ -1,23 +1,17 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-26 (3.4.0: pastagem, ordem de compra, tema; F1 segue aberta)
+Updated: 2026-12-26 (F1 encerrada pelo dono; próximo: planejar F3 a F7)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: F1 (BACKLOG 1): previsão de +50 anos com p90 <= 6% (hoje 9,8% na validação).
-Route: planner (opus)
-Read first: `tools/model/model.js` (grep `dedup|release|need`); `tools/model/predict.js`; `tools/harness/modelpredict.py`; `docs/EXPERIMENTS.md` (topo).
+Goal: planejar F3 a F7 (BACKLOG 1): ordem e primeira entrega, com "pronto quando" medível.
+Read first: `docs/ARCHITECTURE_V4.md` (seções 7, 8, 10); `docs/ARCHITECTURE_V4_ENDGAME.md` só para F7.
 Do:
-1. Só com saves de treino, achar por que vilas antigas de prestígio param com estoques cheios (g20_y200: modelo 69, jogo 86; ver se é o congelamento do g48).
-2. Uma correção por vez, cada uma com causa comprovada; separar uma parte do treino para conferir antes de olhar a validação.
-3. `python tools/harness/modelpredict.py --split train` e, só no fim, `--split val`; `modelparity.py`; `tools/embed_model.js`; `gate.py`.
-Done when: mediana <= 3% e p90 <= 6% na validação, paridade 0,0000%, 0 mortes.
-Do NOT: reaplicar as 4 correções da 3.3.2 em bloco; ajustar olhando a validação; mudar o modelo fora do modo previsão (quebra a paridade com `sim.h`); rodar 2 jobs pesados juntos.
-Ask me before: mudar a meta ou como ela é medida (vilas com 10-15 gatinhos: 1 gatinho = 9% de erro).
-
-## After that
-- F3 a F7 (BACKLOG 2).
+1. Confirmar com o dono por qual fase começar (recomendação: F3, religião e conselho de reset).
+2. Quebrar a fase escolhida em entregas pequenas.
+Done when: dono aprovou a primeira entrega.
+Do NOT: reabrir a F1 (p90 9,8% aceito).
 
 ## Now
-- F1: a 3.3.2 melhorou o treino (p90 7,7%) e piorou a validação (10,7%); revertida.
+- F1: encerrada com p90 9,8% (a 3.3.2 piorou a validação e foi revertida).
 - Script 3.4.0: compra Unic. Pasture quando dá (não verificado com unicórnios; fora do modelo), painel com ordem de compra e tema. Filas por material/sobras desligadas (`settings.params.side`/`surplus`); tempo no máximo no jogo do ano 200: ferro 38%, ciência 25%, minerais 15%.
 - Desde a 3.3.1 o modelo (previsão e planner) considera a liberação de estoque e conta repetidos da janela como o seguidor. Previsão nos 90 saves: p90 13,9% -> 9,8%, mediana 1,6%.
 - `predict.js` joga com o `kittens-auto.js` atual, trocando só o plano do save.
