@@ -1316,6 +1316,44 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     for (let i = 0; i < 20 && prices(x).every(p => R(p.name).value >= p.val) && guard.canBuy(x) && buy(x); i++) log('build unicornPasture');
   }
 
+  // Queues by material: past the window, the next purchase of every other item gets whatever the entries before it
+  // did not claim. An item that waits claims its own materials, so later items cannot take them from it.
+  // 'spare': only spends a material that is nearly full or that the window does not want at all.
+  function buySide(F, k, mk, stk, win) {
+    const seen = new Set(win.map(x => x.k + ':' + x.n)), s = Object.assign({}, stk);
+    for (let p = mem.head; p < mem.plan.length; p++) {
+      const x = mem.plan[p], id = x.k + ':' + x.n;
+      if (x.k === 'x' || x.k === 'p' || seen.has(id) || x.c <= 0 || done(x) || !open(x)) continue;
+      seen.add(id);
+      const pr = prices(x);
+      if (pr.some(q => q.val > lim(q.name)) || HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) continue;
+      const s2 = Object.assign({}, s), n2 = {};
+      let ok = true;
+      for (const q of pr) ok = expand(q.name, q.val, s2, n2) && ok;
+      if (!ok) continue;
+      if (Object.keys(n2).length) { release(s, s2, n2); Object.assign(s, s2); continue; }
+      if (settings.params.side === 'spare' && Object.keys(s2).some(z => !CRAFTS.has(z) && s2[z] < (s[z] === undefined ? R(z).value : s[z]) && stk[z] !== undefined && R(z).value < .9 * lim(z))) continue;
+      for (const q of pr) craftFor(q.name, q.val);
+      if (guard.canBuy(x) && buy(x)) {
+        x.c--;
+        log((x.k === 'b' ? 'build ' : x.k === 't' ? 'tech ' : x.k === 'u' ? 'upgrade ' : 'religion ') + x.n);
+        if (x.k === 't' || x.k === 'u') state.msYears[x.n] = game.calendar.year;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // a full material loses all further production: turn the excess into stock that keeps (beam, slab, plate)
+  function craftSurplus(claimed) {
+    for (const [raw, out] of [['wood', 'beam'], ['minerals', 'slab'], ['iron', 'plate']]) {
+      const r = R(raw), c = ws.getCraft(out);
+      if (claimed[raw] !== undefined || !c.unlocked || !(r.maxValue > 0) || r.value < .97 * r.maxValue) continue;
+      const n = Math.floor((r.value - .9 * r.maxValue) / ws.getCraftPrice(c).find(q => q.name === raw).val);
+      if (n > 0 && ws.getCraftPrice(c).every(q => R(q.name).value >= q.val * n)) ws.craft(out, n);
+    }
+  }
+
   function follow() {
     const credit = mem.credit, t = mem.t;
     if (game.calendar.observeRemainingTime > 0 && settings.modules.observe) game.calendar.observeHandler();
@@ -1369,6 +1407,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         for (const z in n2) need[z] = (need[z] || 0) + n2[z] * w;
         if (!target) target = x;
       }
+      if (!again && settings.params.side && settings.params.side !== 'off') again = buySide(F, k, mk, stk, win);
       if (!again) break;
     }
     mem.idle = planSeen ? 0 : mem.idle + STEP;
@@ -1401,6 +1440,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
         if (Object.keys(n2).length) { for (const z in n2) need[z] = (need[z] || 0) + n2[z] * (first ? 1 : .25); first = false; }
       }
+      // only a material that nothing in the window is saving for
+      if (settings.params.surplus) craftSurplus(stk);
     }
     for (const z of ['catnip', 'wood', 'minerals', 'science', 'coal', 'iron', 'gold', 'titanium']) if (need[z] && R(z).value >= lim(z) * .9999) need[z] = 0;
     // refine
@@ -1519,7 +1560,12 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const nm = a ? Math.floor(left * .4) : 0;
       if (ns) J.scholar += ns;
       if (nm) J.miner += nm;
-      J.woodcutter += left - ns - nm;
+      let rest = left - ns - nm;
+      // no kitten is left cutting wood that has nowhere to go
+      if (settings.params.surplus && R('wood').value >= lim('wood') * .999 && !ws.getCraft('beam').unlocked) {
+        if (a) { J.miner += rest; rest = 0; } else if (s) { J.scholar += rest; rest = 0; }
+      }
+      J.woodcutter += rest;
     }
     const urgent = J.farmer > cj('farmer');
     const free = vil.getFreeKittens();
