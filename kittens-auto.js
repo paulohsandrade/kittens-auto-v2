@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.3.1';
+  const VERSION = '3.4.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -1308,6 +1308,14 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
   }
 
   // ------------------------------------------------------------------ one cycle
+  // unicorns pay for nothing else early on: a Unic. Pasture is bought as soon as it can be, whatever the plan says
+  function buyPastures() {
+    const m = bld.get('unicornPasture');
+    if (!m.unlocked) return;
+    const x = { k: 'b', n: 'unicornPasture', c: 1, ord: m.val + 1 };
+    for (let i = 0; i < 20 && prices(x).every(p => R(p.name).value >= p.val) && guard.canBuy(x) && buy(x); i++) log('build unicornPasture');
+  }
+
   function follow() {
     const credit = mem.credit, t = mem.t;
     if (game.calendar.observeRemainingTime > 0 && settings.modules.observe) game.calendar.observeHandler();
@@ -1317,6 +1325,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const g = new classes.game.ui.GatherCatnipButtonController(game);
       for (let i = 0; i < 10; i++) g.buyItem(null, {});
     }
+    buyPastures();
     const F = food();
     let need, target, win, planSeen = false;
     const foodRes = mk ? Math.min(cat.maxValue * .95, reserve(F, mk) * foodMargin()) : 0;
@@ -1364,6 +1373,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     }
     mem.idle = planSeen ? 0 : mem.idle + STEP;
     state.target = target ? { name: target.n, kind: target.k } : null;
+    state.queue = win.map(x => x.k + ':' + x.n);
     if (target) for (const q of prices(target)) { craftFor(q.name, q.val); if (need.titanium && R('ship').value < 1) craftFor('ship', 1); }
     // crafts for the rest of the window, only from inputs that are overflowing
     const full = n => R(n).value >= .97 * lim(n);
@@ -1555,7 +1565,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       state.paused = otherScript();
       if (state.paused) return;
       if (settings.observeOnly) {   // zero actions: only look and tell what would come next
-        const n = planejar().window[0];
+        state.queue = planejar().window;
+        const n = state.queue[0];
         state.target = n ? { name: n.slice(2), kind: n[0] } : null;
         return;
       }
@@ -1618,18 +1629,25 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       i.onchange = () => { set(i.checked); save(); paint(); };
       l.appendChild(document.createTextNode(' ' + text));
     };
-    const box = el('div', document.body, '', 'position:fixed;right:8px;bottom:8px;z-index:10000;width:270px;max-height:70vh;overflow:auto;padding:6px 8px;background:#fff;color:#000;border:1px solid #888;font:12px sans-serif');
-    const run = el('button', box, '', 'width:100%;cursor:pointer');
+    const box = el('div', document.body, '', 'position:fixed;right:8px;bottom:8px;z-index:10000;width:270px;max-height:70vh;overflow:auto;padding:6px 8px;border:1px solid var(--button-border-color,#888);font-size:12px');
+    const run = el('button', box, '', 'width:100%;cursor:pointer;background:transparent;color:inherit;font:inherit;border:1px solid var(--button-border-color,#888)');
     check(box, 'Observe only (no actions)', settings.observeOnly, v => { settings.observeOnly = v; reset(); });
     check(box, 'Replan in the background', settings.replan, v => { settings.replan = v; pl.seen = null; });
     const status = el('div', box, '', 'margin:4px 0');
-    const warn = el('div', box, '', 'color:#a00');
+    const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
+    const order = el('details', box);
+    el('summary', order, 'Buy order', 'cursor:pointer');
+    const list = el('ol', order, '', 'margin:2px 0;padding-left:22px');
     const more = el('details', box);
     el('summary', more, 'Actions that cannot be undone', 'cursor:pointer');
     for (const [id, label, live] of TOGGLES) check(more, 'Auto: ' + label + (live ? '' : ' (not automated yet)'), !!settings.toggles[id], v => { settings.toggles[id] = v; });
-    const recent = el('div', box, '', 'margin-top:4px;color:#555');
+    const recent = el('div', box, '', 'margin-top:4px;opacity:.75');
     function paint() {
+      // the panel follows the game's color theme (an opaque copy of the page colors)
+      const page = getComputedStyle(document.body);
+      box.style.color = page.color;
+      box.style.backgroundColor = /transparent|, 0\)$/.test(page.backgroundColor) ? 'var(--page-background-color,#fff)' : page.backgroundColor;
       run.textContent = 'Kittens Auto v' + VERSION + (settings.enabled ? ': running - click to pause' : ': paused - click to resume');
       const other = otherScript();
       status.textContent = !settings.enabled ? 'Status: paused' : other ? 'Status: paused, ' + other + ' is also running'
@@ -1639,6 +1657,13 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         bind();
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
+        list.textContent = '';
+        const rows = [];   // repeats in a row become one line with a count
+        for (const id of settings.enabled && !other && state.queue || []) {
+          const last = rows[rows.length - 1];
+          if (last && last[0] === id) last[1]++; else rows.push([id, 1]);
+        }
+        for (const [id, c] of rows) el('li', list, VERB[id[0]] + ' ' + nameOf(id[0], id.slice(2)) + (c > 1 ? ' x' + c : ''));
       }
       if (other) warnings.push('Another script is active: ' + other + '. Disable one of them.');
       if (hidden()) warnings.push('Tab in the background: keeping a larger catnip reserve.');
