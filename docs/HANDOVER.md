@@ -2,6 +2,7 @@
 Updated: 2026-12-26 (F1 encerrada pelo dono; próximo: planejar F3 a F7)
 
 ## Next step (read ONLY this section when /next runs)
+Objetivo da F3 (dono): recursos de longo prazo, principalmente TT; não é reduzir o tempo até 130.
 Goal: F3.1: religião no modelo igual à do jogo (Solar Revolution com TT, epifania, Adore, Transcend).
 Route: planner (opus)
 Read first: `docs/ARCHITECTURE_V4.md` (seção 7, "Religião"); `tools/model/model.js` (grep `solar|faith|worship`); `../nuclear-unicorn/kittensgame/js/religion.js` 1549-1691.
