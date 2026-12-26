@@ -1,14 +1,18 @@
 // +50 years, model vs game, for one corpus save: node tools/model/predict.js SAVE [YEARS]  -> one JSON line
 const fs = require('fs');
-const { start } = require('./node_game');
+const { start, ROOT } = require('./node_game');
 const M = require('./model');
+const path = require('path'), os = require('os');
 const [, , file, yearsS] = process.argv;
 const years = +(yearsS || 50), meta = JSON.parse(fs.readFileSync(file + '.json', 'utf8'));
 const script = file.replace(/_y\d+\.txt$/, '.js');
 (async () => {
-  const G = await start({ seed: 5, load: file, script });
-  const src = fs.readFileSync(script, 'utf8');
-  const plan = /const PLAN = '([^']*)'/.exec(src)[1], window = +/const PLAN_WINDOW = (\d+)/.exec(src)[1];
+  // the follower is the CURRENT script, with only the plan of the save's script (the .ls hash depends on the plan alone)
+  const plan = /const PLAN = '([^']*)'/.exec(fs.readFileSync(script, 'utf8'))[1];
+  const src = fs.readFileSync(path.join(ROOT, 'kittens-auto.js'), 'utf8').replace(/const PLAN = '[^']*'/, () => `const PLAN = '${plan}'`);
+  const window = +/const PLAN_WINDOW = (\d+)/.exec(src)[1];
+  const tmp = path.join(os.tmpdir(), `kga-predict-${process.pid}.js`); fs.writeFileSync(tmp, src);
+  const G = await start({ seed: 5, load: file, script: tmp }); fs.unlinkSync(tmp);
   const snap = meta.snap, y0 = G.game.calendar.year;
   // the script takes over at the save, so nobody is idle from here on; --idle keeps the old measurement
   const idle = process.argv.includes('--idle') && meta.style === 'bad-idle' ? t => Math.floor(t / 40000) % 3 !== 0 : null;

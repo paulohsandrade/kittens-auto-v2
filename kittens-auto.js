@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.3.0';
+  const VERSION = '3.3.1';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -509,7 +509,7 @@ const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i;
 const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
 const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
-const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
+const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
 
 class Sim {
   constructor() {
@@ -665,7 +665,7 @@ function avancar(s, plano, o, meta) {
   const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
   const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
   const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
-  const r = s.r, cap = s.cap, c = s.c;
+  const r = s.r, cap = s.cap, c = s.c, held = new Uint8Array(NI);
   while (s.t < o.tmax) {
     if (++guard > 60000) break; s.steps++;
     // page fallback: stop at a deadline and hand back what is left of the plan (the state stays in s)
@@ -675,20 +675,29 @@ function avancar(s, plano, o, meta) {
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
     let again = true, target = -1, nw = 0, bought = 0;
     while (again) {
-      again = false; need.fill(0); stk.set(r); target = -1; let seen = 0; nw = 0;
+      again = false; need.fill(0); stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
       for (let p = head; p < q.length && seen < o.window; p++) {
         if (q[p].n <= 0) continue; const i = q[p].item;
         if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
         if (!s.feasible(i)) continue;
+        // the follower holds one window place per research and two per craft; repeats do not take places
+        if (o.dedup && KIND[i] !== 'b' && held[i] >= (KIND[i] === 'x' ? 2 : 1)) continue;
         seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
         n2.fill(0); st2.set(stk); let ok = true; const pr = PR[i];
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
         if (!ok) continue;
+        if (o.dedup) held[i]++;
         if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); }
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
           c[i]++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
+        }
+        // as the follower: a waiting entry gives back part of what will be produced again during its wait
+        if (o.release) {
+          let wait = 0, known = true;
+          for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { if (!(s.rate[z] > 0)) { known = false; break; } wait = Math.max(wait, n2[z] / s.rate[z]); }
+          if (known) for (let z = 0; z < NR; z++) { const used = stk[z] - st2[z]; if (used > 0 && s.rate[z] > 0 && z !== catnip && !(CIDX[z] >= 0)) st2[z] += Math.min(used, o.release * s.rate[z] * wait); }
         }
         stk.set(st2); const w = target < 0 ? 1 : .25; for (let z = 0; z < NR; z++) need[z] += n2[z] * w; if (target < 0) target = i;
       }
@@ -801,7 +810,7 @@ function criar(snap, o) {
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
   s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
   s.karma = pres.karma || 0; s.extraRatio = extra;
-  const op = opts(Object.assign({ hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
+  const op = opts(Object.assign({ dedup: true, release: .5, hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
   s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
   s.festival = t.festival > 0 ? 30 : 0;
   s.derive(op);
