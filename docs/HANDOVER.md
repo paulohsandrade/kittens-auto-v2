@@ -1,21 +1,23 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-26 (3.3.1: modelo de previsão segue o script)
+Updated: 2026-12-26 (F1: 3.3.2 testada e revertida; vale a 3.3.1)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: F1: a previsão de +50 anos chegar a p90 <= 6% (hoje 9,8%; BACKLOG 1).
+Goal: F1 (BACKLOG 1): previsão de +50 anos com p90 <= 6% (hoje 9,8% na validação).
 Route: planner (opus)
-Read first: `tools/model/model.js` (grep `dedup|release|calibrar`); `tools/model/predict.js`; `tools/harness/modelpredict.py`.
+Read first: `tools/model/model.js` (grep `dedup|release|need`); `tools/model/predict.js`; `tools/harness/modelpredict.py`; `docs/EXPERIMENTS.md` (topo).
 Do:
-1. Nos saves de treino, achar o erro que sobra: `champion` (val 14,5%, era 10,9% antes da liberação), jogador ocioso (o modelo não tem o modo retomada) e vilas de 10 gatinhos travadas.
-2. Corrigir e medir pelo runner: `python tools/harness/modelpredict.py --split train`; `--split val` só no fim.
-Done when: mediana <= 3% e p90 <= 6%, paridade 0,0000%, 0 mortes.
-Do NOT: mexer no jogo para medir; rodar 2 jobs pesados juntos; rodar saves fora do runner; comparar com os 7,7% antigos (seguidor 3.1.0).
-Ask me before: mudar outra ação padrão.
+1. Só com saves de treino, achar por que vilas antigas de prestígio param com estoques cheios (g20_y200: modelo 69, jogo 86; ver se é o congelamento do g48).
+2. Uma correção por vez, cada uma com causa comprovada; separar uma parte do treino para conferir antes de olhar a validação.
+3. `python tools/harness/modelpredict.py --split train` e, só no fim, `--split val`; `modelparity.py`; `tools/embed_model.js`; `gate.py`.
+Done when: mediana <= 3% e p90 <= 6% na validação, paridade 0,0000%, 0 mortes.
+Do NOT: reaplicar as 4 correções da 3.3.2 em bloco; ajustar olhando a validação; mudar o modelo fora do modo previsão (quebra a paridade com `sim.h`); rodar 2 jobs pesados juntos.
+Ask me before: mudar a meta ou como ela é medida (vilas com 10-15 gatinhos: 1 gatinho = 9% de erro).
 
 ## After that
 - F3 a F7 (BACKLOG 2).
 
 ## Now
+- F1: a 3.3.2 melhorou o treino (p90 7,7%) e piorou a validação (10,7%); revertida.
 - Script 3.3.1: o modelo (previsão e planner) considera a liberação de estoque e conta repetidos da janela como o seguidor. Previsão nos 90 saves: p90 13,9% -> 9,8%, mediana 1,6%.
 - `predict.js` joga com o `kittens-auto.js` atual, trocando só o plano do save.
 - Loader baixa o v2 da `main`. Replanejamento ligado por padrão; quem já salvou a opção desligada no navegador precisa marcar "Replan in the background" uma vez.
