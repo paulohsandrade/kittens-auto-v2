@@ -3,6 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-26 Script 3.3.1 (F1 parcial): modelo segue o script (repetidos na janela, libera estoque); previsão +50 nos 90 saves com o seguidor atual p90 13,9% -> 9,8%, mediana 1,6% (meta p90 6% não alcançada; faltam `champion` 14,5% e jogador ocioso); `plannervalue` 18/20, paridade 0,0000%, 0 mortes
 - 2026-12-25 Script 3.3.0: item que espera devolve metade do que será reposto durante a espera; 130 gatinhos no ano 392,8 contra 408,8 (8 seeds 101-108, script real), 0 mortes, 0 erros, gate PASS (fresh 41,25, late 61,0). Jobs relax1, gate_rel, rel_script.
 - 2026-12-25 F2 concluída (`a947d93`, `777fcbf`): o planejador descontava duas vezes o que já se tinha; `plannervalue` 18/20 (antes 15), extra vs busca longa mediana 0,0% p90 3,1%, 0 mortes; replanejamento ligado por padrão; gate fresh 40,5, late 62,5; cliques ok (1 save). Jobs f2fix_*, f2on_*.
 - 2026-12-25 v2 no jogo real (`4c5166a`, `80c6051`): loader baixa o v2 da `main`; versão aceita 1.6.1.12 (única mudança do jogo: proteção ao ler saves); `observetest` 0 ações em 50 anos.
