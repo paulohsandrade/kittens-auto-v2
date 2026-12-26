@@ -3,6 +3,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-26 Script 3.4.0: compra Unic. Pasture sempre que dá, painel mostra a ordem de compra e segue o tema do jogo; filas por material e regra de sobras entram desligadas (sem ganho de gatinhos); gate PASS (fresh 41,75, late 61,0), 0 mortes. Pasture não verificada em jogo com unicórnios; o modelo de previsão não a inclui.
 - 2026-12-26 F1, tentativa 3.3.2 descartada (meteoros, liberação pela taxa do jogo, contagem da janela e trava da fundição, só no modo previsão): p90 treino 9,1% -> 7,7%, mas validação 9,8% -> 10,7% (`bad` 4,7% -> 11,1%, `champion` 14,5% -> 12,7%); paridade 0,0000%, gate PASS, 0 mortes; revertida, segue a 3.3.1
 - 2026-12-26 Script 3.3.1 (F1 parcial): modelo segue o script (repetidos na janela, libera estoque); previsão +50 nos 90 saves com o seguidor atual p90 13,9% -> 9,8%, mediana 1,6% (meta p90 6% não alcançada; faltam `champion` 14,5% e jogador ocioso); `plannervalue` 18/20, paridade 0,0000%, 0 mortes
 - 2026-12-25 Script 3.3.0: item que espera devolve metade do que será reposto durante a espera; 130 gatinhos no ano 392,8 contra 408,8 (8 seeds 101-108, script real), 0 mortes, 0 erros, gate PASS (fresh 41,25, late 61,0). Jobs relax1, gate_rel, rel_script.

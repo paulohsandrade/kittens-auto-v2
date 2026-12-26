@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.3.1';
+  const VERSION = '3.4.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -39,7 +39,7 @@
   settings.modules = Object.assign({}, DEFAULTS.modules, stored.modules);
   settings.toggles = Object.assign(TOGGLES.reduce((o, t) => { o[t[0]] = !!t[2]; return o; }, {}), stored.toggles);
 
-  const state = { target: null, spent: {}, msYears: {} };
+  const state = { target: null, spent: {}, msYears: {}, count: {} };
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
@@ -1308,7 +1308,60 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
   }
 
   // ------------------------------------------------------------------ one cycle
+  // unicorns pay for nothing else early on: a Unic. Pasture is bought as soon as it can be, whatever the plan says
+  function buyPastures() {
+    const m = bld.get('unicornPasture');
+    if (!m.unlocked) return;
+    const x = { k: 'b', n: 'unicornPasture', c: 1, ord: m.val + 1 };
+    for (let i = 0; i < 20 && prices(x).every(p => R(p.name).value >= p.val) && guard.canBuy(x) && buy(x); i++) log('build unicornPasture');
+  }
+
+  // Queues by material: past the window, the next purchase of every other item gets whatever the entries before it
+  // did not claim. An item that waits claims its own materials, so later items cannot take them from it.
+  // 'spare': only spends a material that is nearly full or that the window does not want at all.
+  function buySide(F, k, mk, stk, win) {
+    const seen = new Set(win.map(x => x.k + ':' + x.n)), s = Object.assign({}, stk);
+    for (let p = mem.head; p < mem.plan.length; p++) {
+      const x = mem.plan[p], id = x.k + ':' + x.n;
+      if (x.k === 'x' || x.k === 'p' || seen.has(id) || x.c <= 0 || done(x) || !open(x)) continue;
+      seen.add(id);
+      const pr = prices(x);
+      if (pr.some(q => q.val > lim(q.name)) || HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) continue;
+      const s2 = Object.assign({}, s), n2 = {};
+      let ok = true;
+      for (const q of pr) ok = expand(q.name, q.val, s2, n2) && ok;
+      if (!ok) continue;
+      if (Object.keys(n2).length) { release(s, s2, n2); Object.assign(s, s2); continue; }
+      if (settings.params.side === 'spare' && Object.keys(s2).some(z => !CRAFTS.has(z) && s2[z] < (s[z] === undefined ? R(z).value : s[z]) && stk[z] !== undefined && R(z).value < .9 * lim(z))) continue;
+      for (const q of pr) craftFor(q.name, q.val);
+      if (guard.canBuy(x) && buy(x)) {
+        x.c--;
+        tally('side');
+        log((x.k === 'b' ? 'build ' : x.k === 't' ? 'tech ' : x.k === 'u' ? 'upgrade ' : 'religion ') + x.n);
+        if (x.k === 't' || x.k === 'u') state.msYears[x.n] = game.calendar.year;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // a full material loses all further production: turn the excess into stock that keeps (beam, slab, plate)
+  function craftSurplus(claimed) {
+    for (const [raw, out] of [['wood', 'beam'], ['minerals', 'slab'], ['iron', 'plate']]) {
+      const r = R(raw), c = ws.getCraft(out);
+      if (!c.unlocked || !(r.maxValue > 0) || r.value < .97 * r.maxValue) continue;
+      // never touches what the window reserved: only what is left of the stock after it
+      const spare = Math.min(r.value - .9 * r.maxValue, claimed[raw] === undefined ? Infinity : claimed[raw]);
+      const n = Math.floor(spare / ws.getCraftPrice(c).find(q => q.name === raw).val);
+      if (n > 0 && ws.getCraftPrice(c).every(q => R(q.name).value >= q.val * n)) { ws.craft(out, n); tally(out, n); }
+    }
+  }
+
+  const tally = (key, n = 1) => { state.count[key] = (state.count[key] || 0) + n; };
+
   function follow() {
+    tally('cycles');
+    for (const z of ['wood', 'minerals', 'iron', 'science']) if (R(z).maxValue > 0 && R(z).value >= .99 * R(z).maxValue) tally('full_' + z);
     const credit = mem.credit, t = mem.t;
     if (game.calendar.observeRemainingTime > 0 && settings.modules.observe) game.calendar.observeHandler();
     const k = vil.getKittens(), mk = vil.maxKittens;
@@ -1317,6 +1370,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const g = new classes.game.ui.GatherCatnipButtonController(game);
       for (let i = 0; i < 10; i++) g.buyItem(null, {});
     }
+    buyPastures();
     const F = food();
     let need, target, win, planSeen = false;
     const foodRes = mk ? Math.min(cat.maxValue * .95, reserve(F, mk) * foodMargin()) : 0;
@@ -1360,10 +1414,12 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         for (const z in n2) need[z] = (need[z] || 0) + n2[z] * w;
         if (!target) target = x;
       }
+      if (!again && settings.params.side && settings.params.side !== 'off') again = buySide(F, k, mk, stk, win);
       if (!again) break;
     }
     mem.idle = planSeen ? 0 : mem.idle + STEP;
     state.target = target ? { name: target.n, kind: target.k } : null;
+    state.queue = win.map(x => x.k + ':' + x.n);
     if (target) for (const q of prices(target)) { craftFor(q.name, q.val); if (need.titanium && R('ship').value < 1) craftFor('ship', 1); }
     // crafts for the rest of the window, only from inputs that are overflowing
     const full = n => R(n).value >= .97 * lim(n);
@@ -1391,6 +1447,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
         if (Object.keys(n2).length) { for (const z in n2) need[z] = (need[z] || 0) + n2[z] * (first ? 1 : .25); first = false; }
       }
+      // only the part of a material that nothing in the window is saving
+      if (settings.params.surplus) craftSurplus(stk);
     }
     for (const z of ['catnip', 'wood', 'minerals', 'science', 'coal', 'iron', 'gold', 'titanium']) if (need[z] && R(z).value >= lim(z) * .9999) need[z] = 0;
     // refine
@@ -1509,7 +1567,12 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const nm = a ? Math.floor(left * .4) : 0;
       if (ns) J.scholar += ns;
       if (nm) J.miner += nm;
-      J.woodcutter += left - ns - nm;
+      let rest = left - ns - nm;
+      // no kitten is left cutting wood that has nowhere to go
+      if (settings.params.surplus && R('wood').value >= lim('wood') * .999 && !ws.getCraft('beam').unlocked) {
+        if (a) { J.miner += rest; rest = 0; } else if (s) { J.scholar += rest; rest = 0; }
+      }
+      J.woodcutter += rest;
     }
     const urgent = J.farmer > cj('farmer');
     const free = vil.getFreeKittens();
@@ -1555,7 +1618,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       state.paused = otherScript();
       if (state.paused) return;
       if (settings.observeOnly) {   // zero actions: only look and tell what would come next
-        const n = planejar().window[0];
+        state.queue = planejar().window;
+        const n = state.queue[0];
         state.target = n ? { name: n.slice(2), kind: n[0] } : null;
         return;
       }
@@ -1618,18 +1682,25 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       i.onchange = () => { set(i.checked); save(); paint(); };
       l.appendChild(document.createTextNode(' ' + text));
     };
-    const box = el('div', document.body, '', 'position:fixed;right:8px;bottom:8px;z-index:10000;width:270px;max-height:70vh;overflow:auto;padding:6px 8px;background:#fff;color:#000;border:1px solid #888;font:12px sans-serif');
-    const run = el('button', box, '', 'width:100%;cursor:pointer');
+    const box = el('div', document.body, '', 'position:fixed;right:8px;bottom:8px;z-index:10000;width:270px;max-height:70vh;overflow:auto;padding:6px 8px;border:1px solid var(--button-border-color,#888);font-size:12px');
+    const run = el('button', box, '', 'width:100%;cursor:pointer;background:transparent;color:inherit;font:inherit;border:1px solid var(--button-border-color,#888)');
     check(box, 'Observe only (no actions)', settings.observeOnly, v => { settings.observeOnly = v; reset(); });
     check(box, 'Replan in the background', settings.replan, v => { settings.replan = v; pl.seen = null; });
     const status = el('div', box, '', 'margin:4px 0');
-    const warn = el('div', box, '', 'color:#a00');
+    const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
+    const order = el('details', box);
+    el('summary', order, 'Buy order', 'cursor:pointer');
+    const list = el('ol', order, '', 'margin:2px 0;padding-left:22px');
     const more = el('details', box);
     el('summary', more, 'Actions that cannot be undone', 'cursor:pointer');
     for (const [id, label, live] of TOGGLES) check(more, 'Auto: ' + label + (live ? '' : ' (not automated yet)'), !!settings.toggles[id], v => { settings.toggles[id] = v; });
-    const recent = el('div', box, '', 'margin-top:4px;color:#555');
+    const recent = el('div', box, '', 'margin-top:4px;opacity:.75');
     function paint() {
+      // the panel follows the game's color theme (an opaque copy of the page colors)
+      const page = getComputedStyle(document.body);
+      box.style.color = page.color;
+      box.style.backgroundColor = /transparent|, 0\)$/.test(page.backgroundColor) ? 'var(--page-background-color,#fff)' : page.backgroundColor;
       run.textContent = 'Kittens Auto v' + VERSION + (settings.enabled ? ': running - click to pause' : ': paused - click to resume');
       const other = otherScript();
       status.textContent = !settings.enabled ? 'Status: paused' : other ? 'Status: paused, ' + other + ' is also running'
@@ -1639,6 +1710,13 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         bind();
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
+        list.textContent = '';
+        const rows = [];   // repeats in a row become one line with a count
+        for (const id of settings.enabled && !other && state.queue || []) {
+          const last = rows[rows.length - 1];
+          if (last && last[0] === id) last[1]++; else rows.push([id, 1]);
+        }
+        for (const [id, c] of rows) el('li', list, VERB[id[0]] + ' ' + nameOf(id[0], id.slice(2)) + (c > 1 ? ' x' + c : ''));
       }
       if (other) warnings.push('Another script is active: ' + other + '. Disable one of them.');
       if (hidden()) warnings.push('Tab in the background: keeping a larger catnip reserve.');

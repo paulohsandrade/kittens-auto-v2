@@ -1,5 +1,5 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-26 (F1: 3.3.2 testada e revertida; vale a 3.3.1)
+Updated: 2026-12-26 (3.4.0: pastagem, ordem de compra, tema; F1 segue aberta)
 
 ## Next step (read ONLY this section when /next runs)
 Goal: F1 (BACKLOG 1): previsão de +50 anos com p90 <= 6% (hoje 9,8% na validação).
@@ -18,10 +18,11 @@ Ask me before: mudar a meta ou como ela é medida (vilas com 10-15 gatinhos: 1 g
 
 ## Now
 - F1: a 3.3.2 melhorou o treino (p90 7,7%) e piorou a validação (10,7%); revertida.
-- Script 3.3.1: o modelo (previsão e planner) considera a liberação de estoque e conta repetidos da janela como o seguidor. Previsão nos 90 saves: p90 13,9% -> 9,8%, mediana 1,6%.
+- Script 3.4.0: compra Unic. Pasture quando dá (não verificado com unicórnios; fora do modelo), painel com ordem de compra e tema. Filas por material/sobras desligadas (`settings.params.side`/`surplus`); tempo no máximo no jogo do ano 200: ferro 38%, ciência 25%, minerais 15%.
+- Desde a 3.3.1 o modelo (previsão e planner) considera a liberação de estoque e conta repetidos da janela como o seguidor. Previsão nos 90 saves: p90 13,9% -> 9,8%, mediana 1,6%.
 - `predict.js` joga com o `kittens-auto.js` atual, trocando só o plano do save.
 - Loader baixa o v2 da `main`. Replanejamento ligado por padrão; quem já salvou a opção desligada no navegador precisa marcar "Replan in the background" uma vez.
-- `plannervalue` 18/20, 0 mortes; gate fresh 41,25, late 61,0.
+- `plannervalue` 18/20, 0 mortes; gate 3.4.0 fresh 41,75, late 61,0.
 - Não provado: cliques em mais de 1 save; painel e frequência dos replanos no save real; `plannervalue` replaneja sem passar tempo de jogo (otimista).
 - Problema conhecido: o modelo às vezes congela (g48 y45: k37 por 600 anos) e pode pedir replano falso.
 - Jogo que o seguidor mesmo construiu (progresso salvo) não ganha plano novo ao abrir, só nas revisões periódicas.
