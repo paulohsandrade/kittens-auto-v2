@@ -22,6 +22,10 @@ const buy=x=>{switch(x.k){case'b':{const meta=bld.get(x.n);const C=meta.stages?c
  case'r':return buyWith(N.ReligionBtnController,{id:x.n});case'x':{const b=R(x.n).value;ws.craft(x.n,1);const g=R(x.n).value-b;if(g>0)credit[x.n]=(credit[x.n]||0)+g-1;return g>0;}}};
 const CRAFTS=new Set(['beam','slab','plate','steel','concrate','gear','alloy','scaffold','ship','parchment','manuscript','compedium','blueprint','megalith','plastic']);
 const lim=n=>{const r=R(n);return r.maxValue>0?r.maxValue:Infinity;};
+// test rule (env RELAX=factor): a waiting entry only holds what would not be produced again before it can be bought
+const RELAX=+(process.env.RELAX??.5);
+function relax(stk,s2,n2){let wait=0;for(const z in n2){const r=game.getResourcePerTick(z,true);if(!(r>0))return;wait=Math.max(wait,n2[z]/r);}
+ for(const z in s2){if(z==='catnip'||CRAFTS.has(z))continue;const used=(stk[z]===undefined?R(z).value:stk[z])-s2[z];const r=game.getResourcePerTick(z,true);if(used>0&&r>0)s2[z]+=Math.min(used,RELAX*r*wait);}}
 function expand(q,amt,stk,need){const have=stk[q]===undefined?R(q).value:stk[q];const u=Math.min(have,amt);stk[q]=have-u;amt-=u;if(amt<=1e-9)return true;
  if(!CRAFTS.has(q)){need[q]=(need[q]||0)+amt;return true;}const c=ws.getCraft(q);if(!c.unlocked)return q==='blueprint'?(need[q]=(need[q]||0)+amt,true):false;const n=Math.ceil(amt/cr(q)-1e-9);let ok=true;for(const p of ws.getCraftPrice(c)){if(lim(p.name)<p.val)ok=false;ok=expand(p.name,p.val*n,stk,need)&&ok;}return ok;}
 function craftFor(q,amt){const h=R(q).value;if(h>=amt||!CRAFTS.has(q))return;const c=ws.getCraft(q);if(!c.unlocked)return;const n=Math.ceil((amt-h)/cr(q)-1e-9);const pr=ws.getCraftPrice(c);for(const p of pr)craftFor(p.name,p.val*n);let m=n;for(const p of pr)m=Math.min(m,Math.floor(R(p.name).value/p.val+1e-9));if(m>0)ws.craft(q,m);}
@@ -45,7 +49,7 @@ function cycle(){
    const s2=Object.assign({},stk),n2={};let ok=true;for(const q of pr)ok=expand(q.name,q.val,s2,n2)&&ok;if(!ok)continue;
    if(n2.titanium&&R('ship').value<1&&ws.getCraft('ship').unlocked&&x.n!=='ship'){ok=expand('ship',1,s2,n2);}
    win.push(x);if(!Object.keys(n2).length){for(const q of pr)craftFor(q.name,q.val);if(buy(x)){x.c--;log.push([t,x.k+':'+x.n]);bought++;again=true;break;}continue;}
-   Object.assign(stk,s2);const w=target?.25:1;for(const z in n2)need[z]=(need[z]||0)+n2[z]*w;if(!target)target=x;}
+   if(RELAX)relax(stk,s2,n2);Object.assign(stk,s2);const w=target?.25:1;for(const z in n2)need[z]=(need[z]||0)+n2[z]*w;if(!target)target=x;}
   if(!again)break;}
  dbgWin=()=>'target '+(target&&target.n)+' need '+JSON.stringify(need)+' win '+win.map(x=>x.n).join(',')+' foodRes '+foodRes;
  if(target)for(const q of prices(target)){craftFor(q.name,q.val);if(need.titanium&&R('ship').value<1)craftFor('ship',1);}

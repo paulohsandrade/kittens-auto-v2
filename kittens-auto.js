@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.2.0';
+  const VERSION = '3.3.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -193,6 +193,24 @@
     let m = n;
     for (const p of pr) m = Math.min(m, Math.floor(R(p.name).value / p.val + 1e-9));
     if (m > 0) ws.craft(q, m);
+  }
+
+  // A waiting entry does not hold what will be produced again long before it can be bought: it gives back
+  // RELEASE of the production expected during its wait (measured with tools/harness/relax.py).
+  const RELEASE = .5;
+  function release(stk, s2, n2) {
+    let wait = 0;
+    for (const z in n2) {
+      const rate = game.getResourcePerTick(z, true);
+      if (!(rate > 0)) return;   // no known time of arrival: keep everything
+      wait = Math.max(wait, n2[z] / rate);
+    }
+    for (const z in s2) {
+      if (z === 'catnip' || CRAFTS.has(z)) continue;
+      const used = (stk[z] === undefined ? R(z).value : stk[z]) - s2[z];
+      const rate = game.getResourcePerTick(z, true);
+      if (used > 0 && rate > 0) s2[z] += Math.min(used, RELEASE * rate * wait);
+    }
   }
 
   // ------------------------------------------------------------------ food
@@ -1327,6 +1345,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
           }
           continue;
         }
+        release(stk, s2, n2);
         Object.assign(stk, s2);
         const w = target ? .25 : 1;
         for (const z in n2) need[z] = (need[z] || 0) + n2[z] * w;

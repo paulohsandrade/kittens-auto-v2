@@ -1,5 +1,5 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-25 (replanejamento ligado por padrão)
+Updated: 2026-12-25 (3.3.0: liberar estoque segurado)
 
 ## Next step (read ONLY this section when /next runs)
 Goal: F1: a previsão de +50 anos chegar a p90 <= 6% (hoje 7,7%; BACKLOG 1).
@@ -14,8 +14,10 @@ Ask me before: mudar outra ação padrão.
 
 ## After that
 - F3 a F7 (BACKLOG 2).
+- Regra de liberar estoque no modelo do planner (BACKLOG 3).
 
 ## Now
+- Script 3.3.0: item em espera libera metade do que será reposto (130 gatinhos: 392,8 contra 408,8, 8 seeds). O planner ainda não considera essa regra.
 - Loader baixa o v2 da `main`. Replanejamento ligado por padrão; quem já salvou a opção desligada no navegador precisa marcar "Replan in the background" uma vez.
 - `plannervalue` 18/20, 0 mortes; gate fresh 40,5, late 62,5.
 - Não provado: cliques em mais de 1 save; painel e frequência dos replanos no save real; `plannervalue` replaneja sem passar tempo de jogo (otimista).
