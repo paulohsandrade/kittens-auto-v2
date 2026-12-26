@@ -2,13 +2,15 @@
 Updated: 2026-12-26 (F1 encerrada pelo dono; próximo: planejar F3 a F7)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: planejar F3 a F7 (BACKLOG 1): ordem e primeira entrega, com "pronto quando" medível.
-Read first: `docs/ARCHITECTURE_V4.md` (seções 7, 8, 10); `docs/ARCHITECTURE_V4_ENDGAME.md` só para F7.
+Goal: F3.1: religião no modelo igual à do jogo (Solar Revolution com TT, epifania, Adore, Transcend).
+Route: planner (opus)
+Read first: `docs/ARCHITECTURE_V4.md` (seção 7, "Religião"); `tools/model/model.js` (grep `solar|faith|worship`); `../nuclear-unicorn/kittensgame/js/religion.js` 1549-1691.
 Do:
-1. Confirmar com o dono por qual fase começar (recomendação: F3, religião e conselho de reset).
-2. Quebrar a fase escolhida em entregas pequenas.
-Done when: dono aprovou a primeira entrega.
-Do NOT: reabrir a F1 (p90 9,8% aceito).
+1. Fórmulas no modelo (só no modo previsão, sem quebrar a paridade com `sim.h`).
+2. Teste que compara com o jogo em Node, só leitura.
+3. Depois: F3.2 chaves Adore/Transcend (desligadas); F3.3 conselho "resetar agora ou esperar" (nunca clica).
+Done when: fórmulas com erro <= 0,5%, paridade 0,0000%, 0 mortes.
+Do NOT: reabrir a F1; o script clicar em Adore/Transcend nesta entrega.
 
 ## Now
 - F1: encerrada com p90 9,8% (a 3.3.2 piorou a validação e foi revertida).

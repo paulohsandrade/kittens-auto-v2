@@ -21,6 +21,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-26 - Dono: planejamento começa pela F3 (religião e conselho de reset).
 - 2026-12-26 - Dono: F1 "já deu trabalho demais", otimização impossível; marcar como concluída e seguir para o planejamento de F3 a F7.
 - 2026-12-25 - V4 (dono, saindo por 2h): arquitetura V4 aprovada sem alterações. Claude deixou "Replan in the background" desligado por padrão até o ganho ser demonstrado.
 - 2026-12-25 - V4 (dono confirmou): loop "Hoggla" = refazer todas as Chronospheres logo após o reset, sem esperar produção.
