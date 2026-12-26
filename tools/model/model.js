@@ -25,7 +25,7 @@ const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i;
 const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
 const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
-const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
+const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, follow: false, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
 
 class Sim {
   constructor() {
@@ -201,11 +201,11 @@ function avancar(s, plano, o, meta) {
         if (!s.feasible(i)) continue;
         // the follower holds one window place per research and two per craft; repeats do not take places
         if (o.dedup && KIND[i] !== 'b' && held[i] >= (KIND[i] === 'x' ? 2 : 1)) continue;
-        const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) { seen++; continue; }
+        if (!o.follow) seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) { if (o.follow) seen++; continue; }
         n2.fill(0); st2.set(stk); let ok = true; const pr = PR[i];
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
         if (!ok) continue;
-        seen++; if (o.dedup) held[i]++;
+        if (o.follow) seen++; if (o.dedup) held[i]++;
         if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); }
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
@@ -257,7 +257,7 @@ function avancar(s, plano, o, meta) {
     manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.cr);
     manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
-    if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5) || !(r[minerals] > 200 && r[wood] > 100)) smF = 0;
+    if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5) || (o.follow && !(r[minerals] > 200 && r[wood] > 100))) smF = 0;
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
     b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil;
     const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal : 0;
@@ -299,7 +299,7 @@ function avancar(s, plano, o, meta) {
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
     // meteors (0.1% per day once mining is known): small villages without a mine get minerals only from them
-    if (s.h(Tc.mining)) r[minerals] = Math.min(Math.max(cap[minerals], r[minerals]), r[minerals] + 1e-4 * dt * (50 + 25 * (.2 * c[B.mine] + .35 * c[B.quarry])));
+    if (o.follow && s.h(Tc.mining)) r[minerals] = Math.min(Math.max(cap[minerals], r[minerals]), r[minerals] + 1e-4 * dt * (50 + 25 * (.2 * c[B.mine] + .35 * c[B.quarry])));
     if (o.hook) o.hook(s, dt, tr);
     s.t += dt;
     if (s.steps % 64 === 0) s.derive(o);
@@ -334,7 +334,7 @@ function criar(snap, o) {
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
   s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
   s.karma = pres.karma || 0; s.extraRatio = extra;
-  const op = opts(Object.assign({ dedup: true, release: .5, hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
+  const op = opts(Object.assign({ dedup: true, release: .5, follow: true, hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
   s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
   s.festival = t.festival > 0 ? 30 : 0;
   s.derive(op);
