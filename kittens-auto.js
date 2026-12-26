@@ -39,7 +39,7 @@
   settings.modules = Object.assign({}, DEFAULTS.modules, stored.modules);
   settings.toggles = Object.assign(TOGGLES.reduce((o, t) => { o[t[0]] = !!t[2]; return o; }, {}), stored.toggles);
 
-  const state = { target: null, spent: {}, msYears: {} };
+  const state = { target: null, spent: {}, msYears: {}, count: {} };
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
@@ -1336,6 +1336,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       for (const q of pr) craftFor(q.name, q.val);
       if (guard.canBuy(x) && buy(x)) {
         x.c--;
+        tally('side');
         log((x.k === 'b' ? 'build ' : x.k === 't' ? 'tech ' : x.k === 'u' ? 'upgrade ' : 'religion ') + x.n);
         if (x.k === 't' || x.k === 'u') state.msYears[x.n] = game.calendar.year;
         return true;
@@ -1348,13 +1349,19 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
   function craftSurplus(claimed) {
     for (const [raw, out] of [['wood', 'beam'], ['minerals', 'slab'], ['iron', 'plate']]) {
       const r = R(raw), c = ws.getCraft(out);
-      if (claimed[raw] !== undefined || !c.unlocked || !(r.maxValue > 0) || r.value < .97 * r.maxValue) continue;
-      const n = Math.floor((r.value - .9 * r.maxValue) / ws.getCraftPrice(c).find(q => q.name === raw).val);
-      if (n > 0 && ws.getCraftPrice(c).every(q => R(q.name).value >= q.val * n)) ws.craft(out, n);
+      if (!c.unlocked || !(r.maxValue > 0) || r.value < .97 * r.maxValue) continue;
+      // never touches what the window reserved: only what is left of the stock after it
+      const spare = Math.min(r.value - .9 * r.maxValue, claimed[raw] === undefined ? Infinity : claimed[raw]);
+      const n = Math.floor(spare / ws.getCraftPrice(c).find(q => q.name === raw).val);
+      if (n > 0 && ws.getCraftPrice(c).every(q => R(q.name).value >= q.val * n)) { ws.craft(out, n); tally(out, n); }
     }
   }
 
+  const tally = (key, n = 1) => { state.count[key] = (state.count[key] || 0) + n; };
+
   function follow() {
+    tally('cycles');
+    for (const z of ['wood', 'minerals', 'iron', 'science']) if (R(z).maxValue > 0 && R(z).value >= .99 * R(z).maxValue) tally('full_' + z);
     const credit = mem.credit, t = mem.t;
     if (game.calendar.observeRemainingTime > 0 && settings.modules.observe) game.calendar.observeHandler();
     const k = vil.getKittens(), mk = vil.maxKittens;
@@ -1440,7 +1447,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
         if (Object.keys(n2).length) { for (const z in n2) need[z] = (need[z] || 0) + n2[z] * (first ? 1 : .25); first = false; }
       }
-      // only a material that nothing in the window is saving for
+      // only the part of a material that nothing in the window is saving
       if (settings.params.surplus) craftSurplus(stk);
     }
     for (const z of ['catnip', 'wood', 'minerals', 'science', 'coal', 'iron', 'gold', 'titanium']) if (need[z] && R(z).value >= lim(z) * .9999) need[z] = 0;
