@@ -1,13 +1,13 @@
-// One arm on one corpus save, in the real engine: node tools/model/plannergame.js SAVE ARM YEARS LIMIT_MS
+// One arm on one corpus save, in the real engine: node tools/model/plannergame.js SAVE ARM YEARS LIMIT_MS [SCRIPT]
 // ARM: base (follower, no replanning) | replan (the script's planner, synchronous) | offline (one long search first)
 const fs = require('fs');
 const { start } = require('./node_game');
 const P = require('./planner');
-const [, , file, arm, yearsS, limitS] = process.argv;
+const [, , file, arm, yearsS, limitS, script = 'kittens-auto.js'] = process.argv;
 const years = +yearsS, limit = +limitS;
 (async () => {
   if (arm === 'replan') global.KGA_SYNC_PLANNER = { limitMs: limit };
-  const G = await start({ seed: 5, load: file, script: 'kittens-auto.js', settings: arm === 'replan' ? { replan: true } : null });
+  const G = await start({ seed: 5, load: file, script, settings: arm === 'replan' ? { replan: true } : null });
   const meta = JSON.parse(fs.readFileSync(file + '.json', 'utf8'));
   const ka = G.ka, y0 = G.game.calendar.year;
   if (arm === 'offline') {

@@ -1,5 +1,5 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-26 (F1 encerrada; F3 planejada)
+Updated: 2026-12-26 (divisão de trabalho testada, sem ganho; F3 planejada)
 
 ## Next step (read ONLY this section when /next runs)
 Goal: F3.1 (BACKLOG 1): religião no modelo igual à do jogo (Solar Revolution com TT, epifania, Adore, Transcend). A F3 visa recursos de longo prazo (TT), não o tempo até 130.
@@ -13,12 +13,14 @@ Do NOT: reabrir a F1; o script clicar em Adore/Transcend nesta entrega.
 Ask me before: mudar o que o script faz no jogo.
 
 ## After that
+- BACKLOG 2 (outros defeitos do ano 109).
 - F3.2 chaves Adore/Transcend (desligadas); F3.3 conselho "resetar agora ou esperar" (nunca clica); depois F4 a F7.
 
 ## Now
 - F1 encerrada com previsão p90 9,8% (mediana 1,6%, 90 saves).
-- Script 3.4.0: compra Unic. Pasture quando dá (não verificado com unicórnios; fora do modelo), painel com ordem de compra e tema; filas por material/sobras desligadas.
-- Loader baixa o v2 da `main`. Replanejamento ligado por padrão (opção salva desligada: marcar "Replan in the background" uma vez).
+- Script 3.4.0: compra Unic. Pasture quando dá (não verificado com unicórnios; fora do modelo); filas por material, sobras e regras de trabalho (`LABOR`) desligadas, sem ganho.
+- `laborplan.py` compara versões do script com replanejamento; use 24+ partidas (varia muito).
+- Loader baixa o v2 da `main`. Replanejamento ligado por padrão.
 - `plannervalue` 18/20, gate 3.4.0 fresh 41,75, late 61,0, 0 mortes.
 - Não provado: cliques em mais de 1 save; painel e replanos no save real; `plannervalue` é otimista.
 - Problema conhecido: o modelo às vezes congela (g48 y45) e pode pedir replano falso.
@@ -35,4 +37,5 @@ Ask me before: mudar o que o script faz no jogo.
 - `HOW_V2_WORKS.md` está em `docs/failed attempts/` (acima do tamanho); o Mapa do CLAUDE.md aponta o caminho antigo.
 
 ## Open questions
+- BACKLOG 2 antes da F3?
 - Cumprida a meta e sem escolha nova, o script segue jogando e espera (mesmo com Auto-Reset ligado)?

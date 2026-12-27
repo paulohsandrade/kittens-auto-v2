@@ -500,8 +500,10 @@ const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); 
 const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {};
 IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X })[x.key[0]][x.key.slice(2)] = i; });
 const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
+const LABOR = '';   // labor rules of the follower (same text as LABOR in kittens-auto.js)
 const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
 const [catnip, wood, minerals, coal, iron, titanium, gold, oil, uranium, manpower, science, culture, faith, furs, ivory, spice, starchart, unicorns, beam, slab, plate, steel, concrate, gear, alloy, scaffold, ship, parchment, manuscript, compedium, blueprint, megalith, plastic] = RES.map((_, i) => i);
+const WORKED = new Set([catnip, wood, minerals, science, coal, manpower, furs, ivory, titanium, spice]);   // what jobs, hunts and trades bring
 function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
 const CR = [[beam, [wood], [175]], [slab, [minerals], [250]], [plate, [iron], [125]], [steel, [coal, iron], [100, 100]], [concrate, [slab, steel], [2500, 25]], [gear, [steel], [15]], [alloy, [titanium, steel], [10, 75]], [scaffold, [beam], [50]],
   [ship, [starchart, plate, scaffold], [25, 150, 100]], [parchment, [furs], [175]], [manuscript, [culture, parchment], [400, 25]], [compedium, [science, manuscript], [9000, 55]], [blueprint, [science, compedium], [25000, 25]], [megalith, [beam, slab, plate], [25, 50, 5]], [plastic, [oil], [1000]]];
@@ -509,7 +511,7 @@ const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i;
 const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
 const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
-const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
+const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lead: false, room: false, priests: false, rest: .25, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
 
 class Sim {
   constructor() {
@@ -662,7 +664,7 @@ function avancar(s, plano, o, meta) {
   const q = plano.q || plano.map(g => ({ item: g[0], n: g[1] })); let head = plano.head || 0;
   s.derive(o);
   let T = 1e9, guard = 0, reached = false, rescued = !!plano.rescued;
-  const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
+  const need = s.need, stk = s.stk[0], st2 = s.stk[1], n2 = s.n2, dn = s.dn, n1 = new Float64Array(NR), wl = new Int32Array(64), dem = new Float64Array(NR), later = new Float64Array(NR), b = new Float64Array(NR), real = new Float64Array(NR);
   const x_ship = X.ship, x_comp = X.compedium, x_man = X.manuscript;
   const ls = [{ j: J.wood, d: 0, p: 0, b: 0 }, { j: J.mine, d: 0, p: 0, b: 0 }, { j: J.sci, d: 0, p: 0, b: 0 }, { j: J.hunt, d: 0, p: 0, b: 0 }, { j: J.geo, d: 0, p: 0, b: 0 }];
   const r = s.r, cap = s.cap, c = s.c, held = new Uint8Array(NI);
@@ -673,9 +675,9 @@ function avancar(s, plano, o, meta) {
     if (done(s)) { T = s.t / 4000; reached = true; break; }
     // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
-    let again = true, target = -1, nw = 0, bought = 0;
+    let again = true, target = -1, nw = 0, bought = 0, led = false, leadFaith = 0;
     while (again) {
-      again = false; need.fill(0); stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
+      again = false; need.fill(0); later.fill(0); led = false; leadFaith = 0; stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
       for (let p = head; p < q.length && seen < o.window; p++) {
         if (q[p].n <= 0) continue; const i = q[p].item;
         if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
@@ -699,11 +701,15 @@ function avancar(s, plano, o, meta) {
           for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { if (!(s.rate[z] > 0)) { known = false; break; } wait = Math.max(wait, n2[z] / s.rate[z]); }
           if (known) for (let z = 0; z < NR; z++) { const used = stk[z] - st2[z]; if (used > 0 && s.rate[z] > 0 && z !== catnip && !(CIDX[z] >= 0)) st2[z] += Math.min(used, o.release * s.rate[z] * wait); }
         }
-        stk.set(st2); const w = target < 0 ? 1 : .25; for (let z = 0; z < NR; z++) need[z] += n2[z] * w; if (target < 0) target = i;
+        stk.set(st2); // as the follower: the first entry leads until one that jobs can speed up; the others ask for no more than fits
+        const first = o.lead ? !led : target < 0;
+        if (first) { for (let z = 0; z < NR; z++) { need[z] += n2[z]; if (n2[z] > 1e-6 && WORKED.has(z) && r[z] < cap[z] * .9999) led = true; } leadFaith += n2[faith]; } else { const to = o.room ? later : need; for (let z = 0; z < NR; z++) to[z] += n2[z] * o.rest; }
+        if (target < 0) target = i;
       }
       while (head < q.length && q[head].n <= 0) head++;
       if (bought > 400) break;
     }
+    if (o.room) for (let z = 0; z < NR; z++) if (later[z] > 0) need[z] += CAPPED.includes(z) ? Math.min(later[z], Math.max(cap[z] - r[z], .05 * cap[z])) : later[z];
     if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9) break;
     if (target >= 0) for (let j = 0; j < PR[target].length; j++) if (CIDX[PR[target][j]] >= 0) s.craftFor(PR[target][j], s.price(target, j));
     for (let w = 0; w < nw; w++) {
@@ -726,7 +732,7 @@ function avancar(s, plano, o, meta) {
     }
     let luxH = 0; s.keep = false;
     if (s.h(Tc.archery) && kk > 14 && o.lux > 0) { const red = s.h(P.stoicism) ? .5 : 1; const tp = 1 - Math.min(.9, .04 * c[B.tradepost]); const d = Math.max(.01 * kk * red * tp / s.furU, .007 * kk * red * tp / s.ivU) * 100; luxH = d * 1.05 / s.mulH; if (luxH < avail * o.luxShare) { s.keep = true; job[J.hunt] = luxH; avail -= luxH; } else luxH = 0; }
-    if (s.h(Tc.theology) && kk > 40) { job[J.priest] = 1; avail -= 1; }
+    if (s.h(Tc.theology) && kk > 40) { job[J.priest] = o.priests && leadFaith > 0 ? Math.min(avail, Math.max(1, Math.floor(kk * .15))) : 1; avail -= job[J.priest]; }
     b.fill(0); dem.set(need);
     for (const z of CAPPED) if (r[z] >= cap[z] * .99999) dem[z] = 0;
     let manNeed = 0; const hunt = s.h(Tc.archery);
@@ -810,7 +816,7 @@ function criar(snap, o) {
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
   s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
   s.karma = pres.karma || 0; s.extraRatio = extra;
-  const op = opts(Object.assign({ dedup: true, release: .5, hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
+  const op = opts(Object.assign({ dedup: true, release: .5, lead: LABOR.includes('lead'), room: LABOR.includes('room'), priests: LABOR.includes('faith'), hap0: snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
   s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
   s.festival = t.festival > 0 ? 30 : 0;
   s.derive(op);
@@ -1438,15 +1444,27 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     }
     // recompute what is still missing after crafting
     need = {};
+    let leadFaith = 0;
     {
       const stk = { catnip: Math.max(0, cat.value - foodRes) };
       let first = true;
+      const later = {};
       for (const x of win) {
         const n2 = {};
         for (const q of prices(x)) expand(q.name, q.val, stk, n2);
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
-        if (Object.keys(n2).length) { for (const z in n2) need[z] = (need[z] || 0) + n2[z] * (first ? 1 : .25); first = false; }
+        if (!Object.keys(n2).length) continue;
+        // an entry that only waits for something no job produces must not take the lead from the next one
+        const led = first && (!labor('lead') || Object.keys(n2).some(z => WORKED.has(z) && R(z).value < lim(z) * .9999));
+        for (const z in n2) {
+          if (first) need[z] = (need[z] || 0) + n2[z];
+          else later[z] = (later[z] || 0) + n2[z] * .25;
+        }
+        if (led || !labor('lead')) first = false;
       }
+      leadFaith = need.faith || 0;
+      // the rest of the window asks for no more than the storage can still take
+      for (const z in later) need[z] = (need[z] || 0) + (labor('room') && lim(z) < Infinity ? Math.min(later[z], Math.max(lim(z) - R(z).value, .05 * lim(z))) : later[z]);
       // only the part of a material that nothing in the window is saving
       if (settings.params.surplus) craftSurplus(stk);
     }
@@ -1513,9 +1531,14 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       if (sm.on < tgt) C.on(m, tgt - sm.on); else if (sm.on > tgt) C.off(m, sm.on - tgt);
     }
     // jobs
-    if (k > 0) assignJobs(F, k, mk, need, { manNeed, huntNeed, tradesWanted, furU, ivU, man, t });
+    if (k > 0) assignJobs(F, k, mk, need, { manNeed, huntNeed, tradesWanted, furU, ivU, man, t, faith: leadFaith });
     if (vil.sim.kittens.length && !vil.leader && T.civil.researched) vil.makeLeader(vil.sim.kittens[0]);
   }
+
+  // labor rules (none: no gain measured, docs/EXPERIMENTS.md 2026-12-26). settings.params.labor sets them in tests; keep equal to LABOR in tools/model/model.js, and what the jobs can produce, hunting and trading included
+  const labor = rule => (settings.params.labor === undefined ? LABOR : settings.params.labor).includes(rule);
+  const LABOR = '';
+  const WORKED = new Set(['catnip', 'wood', 'minerals', 'science', 'coal', 'manpower', 'furs', 'ivory', 'titanium', 'spice']);
 
   function assignJobs(F, k, mk, need, o) {
     const J = { farmer: 0, woodcutter: 0, scholar: 0, hunter: 0, miner: 0, priest: 0, geologist: 0 };
@@ -1531,7 +1554,11 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       lux = d * 1.05 / mh;
       if (lux < av * .12) { J.hunter = Math.ceil(lux); av -= J.hunter; } else lux = 0;
     }
-    if (un('priest') && T.theology.researched && k > 40) { J.priest = 1; av--; }
+    if (un('priest') && T.theology.researched && k > 40) { J.priest = 1; av--;
+      // more priests only while faith is what holds the next entry back
+      const more = labor('faith') && o.faith > 0 ? Math.min(av, Math.floor(k * .15) - 1) : 0;
+      if (more > 0) { J.priest += more; av -= more; }
+    }
     const mult = {
       farmer: F.perF, woodcutter: .018 * hap * (1 + E('woodJobRatio')) * (1 + E('woodRatio')), miner: .05 * hap * (1 + E('mineralsRatio')),
       scholar: .035 * hap * (1 + E('scienceRatio')), hunter: mh, geologist: .015 * hap,
