@@ -17,6 +17,7 @@ VARIANTS = {
     'lead-scientist': {'leader': 'scientist'},
     'promote': {'promote': True},
     'resume': {'resume': True},                       # a lane for the next house, storage when a cap blocks
+    'combined': {'promote': True, 'leader': 'engineer', 'surplus': True},   # the winners together
     'store': {'store': True},                         # storage from what the window does not claim
 }
 
