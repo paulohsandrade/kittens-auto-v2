@@ -15,6 +15,9 @@ a = argparse.ArgumentParser()
 a.add_argument("--save", default="tools/model/corpus/g07_y100.txt")
 a.add_argument("--minutes", type=float, default=60)
 a.add_argument("--script", default="kittens-auto.js")  # path inside the project; an older copy as a control
+a.add_argument("--no-jump", action="store_true")  # diagnostics: skip the simulated 2-year jump
+a.add_argument("--off", action="store_true")  # diagnostics: the script is loaded but disabled
+a.add_argument("--trace", default="")  # diagnostics: FROM-TO script cycles, one read-only line per cycle
 a = a.parse_args()
 
 # time every entry into the script: its interval (cycle + panel), its timeouts and the worker's messages
@@ -25,7 +28,9 @@ HOOK = """(() => {
   const W = window.Worker;
   window.__kaHook = () => {
     const si = window.setInterval, st = window.setTimeout;
-    window.setInterval = f => { window.__kaTick = timed(f); return 0; };
+    window.setInterval = function (f, ms) {  // only the script's own interval (the first one); later callers keep a real timer
+      if (window.__kaTick) { (window.__later = window.__later || []).push('after entry ' + window.__ka.n + ', ' + ms + ' ms: ' + String(f).slice(0, 160)); return si.apply(window, arguments); }
+      window.__kaTick = timed(f); return 0; };
     window.setTimeout = (f, ms) => st(window.__ka.mine ? timed(f) : f, ms);
     window.Worker = function (u) { const w = new W(u); window.__kaWorker = true;
       Object.defineProperty(w, 'onmessage', { set: f => w.addEventListener('message', timed(f)) }); return w; };
@@ -61,29 +66,41 @@ with sync_playwright() as p:
     cycles = int(a.minutes * 60 / 4)
     y0 = page.evaluate("gamePage.calendar.year")
     t = time.time()
+    page.evaluate("([off, trace]) => { window.__off = off; window.__trace = trace; window.__log = []; window.__min = Infinity; }", [a.off, bool(a.trace)])
     for done in range(0, cycles, 25):
         page.evaluate("""async n => { for (let i = 0; i < n; i++) {
             const g = window.gamePage; for (let j = 0; j < 20; j++) g.tick();
-            window.__ka.mine = true; window.__kaTick(); window.__ka.mine = false;
+            const T = () => { const v = g.village, c = g.calendar, R = n => g.resPool.get(n); return { cat: Math.round(R('catnip').value), net: +g.getResourcePerTick('catnip', true).toFixed(2), f: v.getJob('farmer').value }; };
+            const b4 = T(); window.__ka.mine = true; if (!window.__off) window.__kaTick(); window.__ka.mine = false;
+            const af = T(), c = g.calendar, v = g.village;
+            window.__min = Math.min(window.__min, af.cat); if (window.__trace) window.__log.push(`y${c.year} s${c.season} d${Math.floor(c.day)} ${c.weather || '-'} k${v.getKittens()}/${v.maxKittens} dead${g.deadKittens} cat ${b4.cat}>${af.cat}/${Math.round(g.resPool.get('catnip').maxValue)} net ${b4.net}>${af.net} farm ${b4.f}>${af.f} free${v.getFreeKittens()} hap${v.happiness.toFixed(3)} base${(g.getEffect('catnipPerTickBase') * (1 + g.getEffect('catnipRatio'))).toFixed(1)} jr${g.getEffect('catnipJobRatio').toFixed(2)} dem${g.getEffect('catnipDemandRatio').toFixed(3)} fest${c.festivalDays} jobs ${v.jobs.map(j => j.name.slice(0, 3) + j.value).join(',')}`
+              + ` | paused ${g.isPaused}/${window.kgAuto.state.paused} enabled ${window.kgAuto.settings.enabled} cycles ${window.kgAuto.state.count.cycles} t ${window.kgAuto.mem.t} food ${JSON.stringify(window.kgAuto.planejar().food, (k, x) => typeof x === 'number' ? (isFinite(x) ? +x.toFixed(3) : String(x)) : x)} queue ${window.kgAuto.state.queue} act ${JSON.stringify(window.kgAuto.planejar().actions)} log ${window.kgAuto.logLines.slice(-3).join('/')} sol${g.religion.getSolarRevolutionRatio().toFixed(3)} par${g.prestige.getParagonProductionRatio().toFixed(3)} glob${g.getEffect('catnipGlobalRatio')} rel${g.getEffect('catnipRatioReligion')} pol${g.getEffect('catnipPolicyRatio')} poll${g.bld.pollutionEffects.catnipPollutionRatio} cmbr${g.getCMBRBonus()}`);
             await new Promise(r => requestAnimationFrame(r)); } }""", min(25, cycles - done))
         if first_death is None:
             first_death = page.evaluate("""d0 => { const g = gamePage; return g.deadKittens > d0 ? `cycle <= ${window.__ka.n}, year ${g.calendar.year} season ${g.calendar.season}, `
               + `k${g.village.getKittens()}, catnip ${Math.round(g.resPool.get('catnip').value)}` : null; }""", deaths0)
             if first_death:
                 print(f"first death by script cycle {done + 25}: {first_death}")
-        if done == 100:  # a new test game loaded over this one looks like a jump in time to the script
+        if done == 100 and not a.no_jump:  # a new test game loaded over this one looks like a jump in time to the script
             page.evaluate("() => { const c = gamePage.calendar; c.year += 2; }")
     page.wait_for_timeout(12000)
     page.wait_for_function("!kgAuto.resetAdvice || !kgAuto.resetAdvice.state.busy", timeout=600000)  # the reset advice's own worker
     advice, resets = page.evaluate("() => [kgAuto.resetAdvice ? kgAuto.resetAdvice.text() : '', window.__resets]")
     s = page.evaluate("""() => ({ ka: window.__ka, stats: kgAuto.planner.stats, mode: kgAuto.planner.mode, status: kgAuto.planner.status,
-      worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens() })""")
+      worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens(), min: window.__min, ran: kgAuto.state.count.cycles || 0 })""")
+    later = page.evaluate("window.__later || []")
+    if later: print(f"other setInterval calls during the run: {len(later)}; first: {later[0]}")
+    if a.trace:
+        lo, hi = map(int, a.trace.split("-"))
+        for i, line in enumerate(page.evaluate("window.__log")[lo:hi], lo):
+            print(i, line)
     browser.close()
 
 s["deaths"] -= deaths0
-ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and not errors and resets == 0 and "unavailable" not in advice
+ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and s["ran"] == cycles and not errors and resets == 0 and "unavailable" not in advice
 print(f"browser {a.minutes:.0f} sim min (year {y0}->{s['year']}, k{s['k']}, {time.time() - t:.0f} s real): worker {s['mode'] if s['worker'] else 'NOT CREATED'}, "
       f"requests {s['stats']['requests']} adopted {s['stats']['adopted']} (status: {s['status']}); longest script block {s['ka']['max']:.0f} ms, over 50 ms {s['ka']['over']}; deaths {s['deaths']}; errors {len(errors)} -> {'PASS' if ok else 'FAIL'}")
+print(f"script cycles run {s['ran']} of {cycles}; lowest catnip {s['min']}")
 print(f"resets {resets}; {advice}")
 for e in errors[:3]:
     print(e[:200])
