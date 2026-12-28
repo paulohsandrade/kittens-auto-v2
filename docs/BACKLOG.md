@@ -1,7 +1,10 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F3.3 a F7: F3.3 conselho "resetar agora ou esperar", depois F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+1. V4 F3.3 conselho "resetar agora ou esperar" (nunca clica), em 3 partes - desenho em `docs/plans/f3.3-reset.md`; depois F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+   - [x] F3.3a (2026-12-28: fórmulas iguais, Worship 4,5% de erro, ruído mediano 12 anos): fórmulas do reset no modelo. Pronto: iguais ao jogo; ruído medido; Worship previsto ano 200→300 com erro mediano <= 15%.
+   - F3.3b (média): a escolha e 20 casos. Pronto: melhor que "sempre aos 130" em >= 16/20.
+   - F3.3c (média): painel e testes. Pronto: 0 cliques, 0 mortes, gate PASS.
 2. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F3.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
