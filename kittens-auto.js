@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.6.0';
+  const VERSION = '3.6.1';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -218,17 +218,39 @@
 
   // ------------------------------------------------------------------ food
   const SEAS = [1.5, 1, 1, .25];
-  function food() {
+  // the game's own multipliers on the catnip of fields and farmers (calcResourcePerTick), read only
+  function catnipMult(solar) {
+    const poll = game.bld.pollutionEffects;
+    const winter = game.challenges.isActive('winterIsComing');
+    return (1 + E('catnipGlobalRatio')) * (1 + E('catnipRatio')) * (1 + E('catnipRatioReligion')) * (1 + E('catnipSuperRatio'))
+      * (1 + (winter ? 0 : game.prestige.getParagonProductionRatio())) * (1 + poll.catnipPollutionRatio)
+      * (solar ? 1 + game.religion.getSolarRevolutionRatio() * (1 + poll.solarRevolutionPollution) : 1)
+      * (game.opts.disableCMBR ? 1 : 1 + game.getCMBRBonus())
+      * (1 + R('sorrow').value * E('blsProductionBonus')) * (1 + E('pyramidGlobalProductionRatio')) * (1 + E('catnipPolicyRatio'))
+      * Math.min(1, game.calendar.cycleEffectsFestival({ catnip: 1 }).catnip);   // a festival ends: its bonus is not counted
+  }
+  // kittens' catnip per tick, the game's formula (idle kittens bring no happiness surcharge)
+  function eaten(k) {
+    if (!k) return 0;
+    let c = -vil.getResConsumption().catnip * (1 + E('catnipDemandRatio'));
+    if (vil.happiness > 1) {
+      const h = Math.max(vil.happiness * (1 + E('hapinnessConsumptionRatio')) - 1, 0);
+      c += c * h * (1 + E('catnipDemandWorkerRatioGlobal')) * (game.challenges.isActive('anarchy') ? 1 : 1 - vil.getFreeKittens() / k);
+    }
+    return c;
+  }
+  // solar = false: as after an Adore. perF is an unskilled farmer (skills, ranks and a leader only add)
+  function food(solar = true) {
     const k = vil.getKittens();
     const f0 = vil.getJob('farmer');
     const s = game.calendar.season, w = game.calendar.weather;
     const wm = w === 'warm' ? .15 : w === 'cold' ? -.15 : 0;
-    const ratio = 1 + E('catnipRatio');
-    const base = E('catnipPerTickBase') * ratio * (1 + E('catnipGlobalRatio') || 1);
-    const perF = vil.happiness * (1 + E('catnipJobRatio')) * ratio * 1;
-    const net = game.getResourcePerTick('catnip', true);
-    const cons = Math.max(0, base * (SEAS[s] + wm) + perF * f0.value - net);
-    return { k, base, perF, cons, s, wm, seas: SEAS, left: (100 - game.calendar.day) * 10, f: f0.value };
+    const mult = catnipMult(solar);
+    const base = E('catnipPerTickBase') * mult;
+    const hap = vil.happiness + (vil.happiness - 1) * E('happinessKittenProductionRatio');
+    const perF = hap * (1 + E('catnipJobRatio')) * game.religion.getHGScalingBonus() * mult;
+    const cons = Math.max(0, eaten(k) - game.getResourcePerTickConvertion('catnip'));   // conversion < 0: e.g. the bio lab
+    return { k, base, perF, cons, mult, s, wm, seas: SEAS, left: (100 - game.calendar.day) * 10, f: f0.value };
   }
   function farmers(F, k, consk) {
     const C = R('catnip').maxValue, st = R('catnip').value;
@@ -279,7 +301,7 @@
   }
   // farmers could still feed everyone with no solar bonus at all (it multiplies catnip too)
   function fedWithoutBonus() {
-    const F = food(), k = vil.getKittens();
+    const F = food(false), k = vil.getKittens();
     if (!k) return true;
     const per = Math.max(F.cons / k, .85 * (1 + E('catnipDemandRatio')) * Math.max(1, vil.happiness));
     return farmers(F, k, per * k) <= (vil.getJob('farmer').unlocked ? Math.max(1, k * .4) : 0);

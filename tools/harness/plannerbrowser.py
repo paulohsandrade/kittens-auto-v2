@@ -18,7 +18,10 @@ a.add_argument("--script", default="kittens-auto.js")  # path inside the project
 a.add_argument("--no-jump", action="store_true")  # diagnostics: skip the simulated 2-year jump
 a.add_argument("--off", action="store_true")  # diagnostics: the script is loaded but disabled
 a.add_argument("--trace", default="")  # diagnostics: FROM-TO script cycles, one read-only line per cycle
+a.add_argument("--hidden", action="store_true")  # hidden tab: the script runs once every 60 s of game time
+a.add_argument("--check", action="store_true")  # food().cons against the game's own consumption, per season
 a = a.parse_args()
+step = 60 if a.hidden else 4  # game seconds per script cycle (5 ticks a second)
 
 # time every entry into the script: its interval (cycle + panel), its timeouts and the worker's messages
 HOOK = """(() => {
@@ -63,13 +66,19 @@ with sync_playwright() as p:
     except Exception:
         print("script did not start:", errors[:3], page.evaluate("[!!window.kgAuto, !!window.__kaTick]"))
         raise SystemExit(1)
-    cycles = int(a.minutes * 60 / 4)
+    cycles = int(a.minutes * 60 / step)
+    if a.hidden:
+        page.evaluate("() => Object.defineProperty(document, 'hidden', { get: () => true })")
     y0 = page.evaluate("gamePage.calendar.year")
     t = time.time()
-    page.evaluate("([off, trace]) => { window.__off = off; window.__trace = trace; window.__log = []; window.__min = Infinity; }", [a.off, bool(a.trace)])
+    page.evaluate("([off, trace]) => { window.__off = off; window.__trace = trace; window.__log = []; window.__min = Infinity; window.__chk = []; }", [a.off, bool(a.trace)])
+    page.evaluate("([ticks, check]) => { window.__ticks = ticks; window.__check = check; }", [step * 5, a.check])
     for done in range(0, cycles, 25):
         page.evaluate("""async n => { for (let i = 0; i < n; i++) {
-            const g = window.gamePage; for (let j = 0; j < 20; j++) g.tick();
+            const g = window.gamePage; for (let j = 0; j < window.__ticks; j++) g.tick();
+            if (window.__check) { const v = g.village, F = window.kgAuto.planejar().food, C = g.resPool.get('catnip');
+              const prod = (g.getEffect('catnipPerTickBase') * g.calendar.getWeatherMod(C) + (v.getResProduction().catnip || 0) * g.religion.getHGScalingBonus() * (1 + g.getEffect('catnipJobRatio'))) * F.mult;
+              window.__chk.push([g.calendar.season, F.cons, prod - g.getResourcePerTick('catnip', true)]); }
             const T = () => { const v = g.village, c = g.calendar, R = n => g.resPool.get(n); return { cat: Math.round(R('catnip').value), net: +g.getResourcePerTick('catnip', true).toFixed(2), f: v.getJob('farmer').value }; };
             const b4 = T(); window.__ka.mine = true; if (!window.__off) window.__kaTick(); window.__ka.mine = false;
             const af = T(), c = g.calendar, v = g.village;
@@ -89,6 +98,7 @@ with sync_playwright() as p:
     s = page.evaluate("""() => ({ ka: window.__ka, stats: kgAuto.planner.stats, mode: kgAuto.planner.mode, status: kgAuto.planner.status,
       worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens(), min: window.__min, ran: kgAuto.state.count.cycles || 0 })""")
     later = page.evaluate("window.__later || []")
+    chk = page.evaluate("window.__chk")
     if later: print(f"other setInterval calls during the run: {len(later)}; first: {later[0]}")
     if a.trace:
         lo, hi = map(int, a.trace.split("-"))
@@ -102,6 +112,9 @@ print(f"browser {a.minutes:.0f} sim min (year {y0}->{s['year']}, k{s['k']}, {tim
       f"requests {s['stats']['requests']} adopted {s['stats']['adopted']} (status: {s['status']}); longest script block {s['ka']['max']:.0f} ms, over 50 ms {s['ka']['over']}; deaths {s['deaths']}; errors {len(errors)} -> {'PASS' if ok else 'FAIL'}")
 print(f"script cycles run {s['ran']} of {cycles}; lowest catnip {s['min']}")
 print(f"resets {resets}; {advice}")
+for n, name in enumerate(("spring", "summer", "autumn", "winter")) if a.check else ():
+    d = sorted(abs(c - r) / max(abs(r), 1e-9) for s_, c, r in chk if s_ == n)
+    print(f"cons check {name}: {len(d)} cycles, median diff {100 * d[len(d) // 2]:.2f}%, max {100 * d[-1]:.2f}%" if d else f"cons check {name}: no cycles")
 for e in errors[:3]:
     print(e[:200])
 raise SystemExit(0 if ok else 1)
