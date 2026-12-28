@@ -22,7 +22,7 @@ function lerSnapshot(game) {
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
     vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs },
-    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio },
+    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0 },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },
     desconhecidos: [],
   };
