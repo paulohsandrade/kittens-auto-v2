@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-28 Script 3.6.1: `food()` usa os multiplicadores de catnip e o consumo do próprio jogo (antes subestimava os dois); `cons` 0,00% de diferença nas 4 estações, 0 mortes (também aba escondida), taptest e gate PASS; k130 em 24 seeds: 394,0 -> 396,1 (dentro do ruído). plannerbrowser ganhou `--hidden` e `--check`.
 - 2026-12-28 Bug da fome no `g08_y200` era do TESTE, não do script: o hook do `plannerbrowser.py` deixava um setInterval posterior do jogo substituir o tick do script, que parava após ~20 ciclos. Corrigido (só fica o intervalo do script); g08 60 e 120 min sem salto PASS com 0 mortes, g07 60 min PASS com 0 mortes; gate PASS (st_gate).
 - 2026-12-28 F3.3c (v3.6.0): conselho "resetar ou esperar" no painel (Worker próprio, TT alvo ajustável, o que comprar e quando fazer o Adore), nunca clica em reset; taptest 14/14, gate PASS, 0 mortes. Teste extra no navegador com `g08_y200` (99 gatinhos) tem mortes por fome também no 3.5.0 (70 contra 60): bug aberto. F3 concluída.
 - 2026-12-28 F3.3b (`01b5d40`, fora do script): `advise()` escolhe no modelo entre resetar e esperar; 20 casos do ano 300: mais fé que "sempre aos 130" em 19/20 (meta 16), 20/20 sem perder >50 anos para "1 reset aos 130"/"nunca"; conselho: esperar 18, "tanto faz" 1, sem conselho 1, "resetar agora" 0; job rst_cases.
