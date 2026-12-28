@@ -1,27 +1,25 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-28 (F3.2 pronta: Adore e Transcend no script, chaves desligadas)
+Updated: 2026-12-28 (F3.3a pronta: fórmulas do reset no modelo)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: F3.3 (BACKLOG 1): o script aconselha "resetar agora ou esperar" (nunca clica). A F3 visa TT, não o tempo até 130.
-Route: planner (opus) para o desenho; depois sonnet+quick
-Read first: `docs/ARCHITECTURE_V4.md` seções 4, 7 (Religião e reset) e 10 "F3"; `tools/model/model.js` (grep `resetEpiphany|religion`); `tools/model/planner.js` (grep `score|AS_BEFORE`).
+Goal: F3.3b (BACKLOG 1): escolher no modelo entre "resetar agora" e "esperar" e provar em 20 casos.
+Route: sonnet+quick
+Read first: `docs/plans/f3.3-reset.md`; `tools/model/reset.js`; `tools/model/resettest.js`; `tools/harness/resettest.py`.
 Do:
-1. Desenhar a conta: valor de resetar agora x esperar (paragon, epifania, TT), em 2 partidas no modelo. Medir antes o ruído do modelo: na F3.2 ele foi maior que a diferença a medir.
-2. Sugestão no painel com motivo e ganho; nenhum clique.
-3. Teste em Node; `taptest.py` e `gate.py` pelo runner.
-Done when: sequência de 2 partidas no modelo melhor que "resetar sempre aos 130" em ≥ 80% de 20 casos; 0 cliques, 0 mortes, gate PASS.
-Do NOT: resetar; alterar o jogo para medir; reabrir a F1.
+1. `advise()` em `reset.js` e modo `cases` nos dois testes, como no desenho (conta, critérios C1/C2, janelas 20/24/26 para escolher e 22/30 para julgar).
+2. Rodar pelo runner: `python tools/harness/resettest.py cases`.
+Done when: E (fé acumulada, TT incluído) maior que "sempre resetar aos 130" em >= 16/20 (congelado conta como falha); 0 mortes.
+Do NOT: resetar; alterar o jogo para medir; pôr no script (é a F3.3c); reabrir a F1.
 Ask me before: mudar o que o script faz no jogo ou usar o modelo novo no replanejamento.
 
 ## After that
-- BACKLOG 2 (outros defeitos do ano 109).
-- Depois F4 a F7.
+- F3.3c: painel e testes (0 cliques, 0 mortes, gate PASS).
+- BACKLOG 2 (outros defeitos do ano 109); depois F4 a F7.
 
 ## Now
-- Script 3.5.0: Adore e Transcend com chaves desligadas (só sugere no painel); com as duas e Praise ligadas, faz Transcend → Adore → Praise, com cópia do save antes. `taptest.py` 10/10, religião 0,0000%, gate PASS (fresh 41,75, late 61,0), 0 mortes.
-- Adore: no máximo 1 por ano; ganho calculado pelas fórmulas de religião (a simulação completa oscilava mais que a diferença).
-- Replanejamento ligado e igual ao de antes (`AS_BEFORE` em `planner.js`); filas por material, sobras e `LABOR` desligadas.
-- Loader baixa o v2 da `main`.
+- F3.3a: `tools/model/reset.js` (fora do script): karma/paragon iguais ao jogo (9644 comparações), Worship 200→300 erro mediano 4,5%, ruído mediano 12 anos (máx. 226), resposta clara em 14/20.
+- Com a regra de Adore do script, o TT fica em 0 na previsão; o conselho supõe o Adore à mão (decisão do dono). TT alvo suposto: 5.
+- Script 3.5.0: Adore e Transcend com chaves desligadas (só sugere). Replanejamento ligado e igual ao de antes. Loader baixa o v2 da `main`.
 - Não provado: Adore/Transcend e o painel no save real; cliques do replano em mais de 1 save; Unic. Pasture com unicórnios.
 - O modelo às vezes congela (g48 y45) e pode pedir replano falso.
 
@@ -31,8 +29,8 @@ Ask me before: mudar o que o script faz no jogo ou usar o modelo novo no replane
 - Interface do script em inglês; só Auto-Praise ligada por padrão. Testes das chaves precisam de `tap: 1` nas settings.
 - `embed_model.js` leva `model.js` e `planner.js` ao script: conferir se os replanos não mudam.
 - `follow.js` usa caminho fixo `D:/claude-projects/kittens-auto-v2/tools/core/`.
-- `HOW_V2_WORKS.md` está em `docs/failed attempts/` (acima do tamanho).
+- `HOW_V2_WORKS.md` está em `docs/failed attempts/`.
 
 ## Open questions
-- BACKLOG 2 antes da F3.3?
+- BACKLOG 2 antes do resto da F3.3?
 - Cumprida a meta e sem escolha nova, o script segue jogando e espera (mesmo com Auto-Reset ligado)?
