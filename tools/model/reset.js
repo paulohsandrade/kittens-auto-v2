@@ -5,7 +5,7 @@
 const node = typeof require === 'function';
 const M = node ? require('./model.js') : g.KAModel, TB = node ? require('./tables.js') : g.KA_TABLES;
 const { religion, I, R } = M;
-const WINDOWS = [20, 22, 24, 26, 30], HORIZON = 3000;
+const WINDOWS = [20, 22, 24, 26, 30], HORIZON = 3000, CHOOSE = [20, 24, 26], MARGIN = 50;
 
 const udr = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
 function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
@@ -95,14 +95,17 @@ function play(game, plan, tmax, done, rule) {
   }
 }
 
+// faith gathered in all: what the TT cost plus the epiphany left
+const faithTotal = (tt, epiphany) => { const v = Math.exp(tt) / 10; return .05 * v * (v + 1) + epiphany; };
+
 // years from now until TT >= target. from = {snap} (the game now) or {carried} (a game starting after a reset);
-// resetWhen(marks, years) = reset there, once; the second game never resets.
+// resetWhen(marks, years) = reset there, at most o.resets times (marks and years are of the current game).
 function yearsToTT(from, plan, target, resetWhen, o) {
-  o = Object.assign({ window: 24, horizon: HORIZON, rule: 'tt' }, o);
+  o = Object.assign({ window: 24, horizon: HORIZON, rule: 'tt', resets: 1 }, o);
   const build = { window: o.window, dedup: true, release: .5 }, full = waitPlan(plan);
   let game = from.snap ? M.criar(from.snap, build) : afterReset(from.carried, build);
-  const first = game.sim, t0 = first.t, marks = {}, log = [];
-  let used = 0, resets = resetWhen ? 1 : 0;
+  const first = game.sim, t0 = first.t, log = [];
+  let used = 0, resets = resetWhen ? o.resets : 0, marks = {}, prev = from.snap || from.carried;
   for (;;) {
     const s = game.sim, start = s.t, end = start + (o.horizon - used) * 4000;
     let wants = false;
@@ -117,13 +120,45 @@ function yearsToTT(from, plan, target, resetWhen, o) {
     const reached = play(game, from.snap && s === first ? M.adaptar(s, full) : full, end, done, o.rule);
     used += (s.t - start) / 4000;
     log.push({ years: (s.t - start) / 4000, k: Math.floor(s.k), tt: s.tt });
-    if (s.tt >= target) return { years: used, reached: true, frozen: false, log, t0 };
-    if (!(reached && wants) || used >= o.horizon) return { years: null, reached: false, frozen: s.k < 130, log, t0 };
-    resets--;
-    game = afterReset(carry(s, from.snap || from.carried), build);
+    const E = faithTotal(s.tt, s.epiphany);
+    if (s.tt >= target) return { years: used, reached: true, frozen: false, E, log, t0 };
+    if (!(reached && wants) || used >= o.horizon) return { years: null, reached: false, frozen: s.k < 130, E, log, t0 };
+    resets--; marks = {};
+    prev = carry(s, prev);
+    game = afterReset(prev, build);
   }
 }
 
-const Reset = { WINDOWS, HORIZON, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, yearsToTT };
+// when to reset, once: now, at a purchase, after some years, or never
+const CHOICES = {
+  now: () => true,
+  apocrypha: m => m.apocrypha !== undefined,
+  transcendence: m => m.transcendence !== undefined,
+  '+50': (m, y) => y >= 50, '+100': (m, y) => y >= 100, '+200': (m, y) => y >= 200, '+300': (m, y) => y >= 300,
+  never: null,
+};
+const median = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+// "reset now or wait": years to the target of every choice with 3 plan windows; `now` against the best of the others.
+// advice: 'reset' | 'wait' | 'same' (difference within the noise) | 'none' (the model does not get there);
+// choice = the CHOICES name to follow ('same' waits: a reset has no return)
+function advise(snap, plan, o) {
+  o = Object.assign({ target: 5, windows: CHOOSE }, o);
+  const runs = {}, mid = {};
+  for (const name in CHOICES) {
+    runs[name] = o.windows.map(window => yearsToTT({ snap }, plan, o.target, CHOICES[name], { window }).years);
+    // no answer in 2 or more windows (frozen, or the target never comes) = the choice does not count
+    if (runs[name].filter(x => x === null).length < 2) mid[name] = median(runs[name].map(x => x === null ? Infinity : x));
+  }
+  let wait = null;
+  for (const name in mid) if (name !== 'now' && (wait === null || mid[name] < mid[wait])) wait = name;
+  const d = wait === null ? [] : runs.now.map((x, i) => x === null || runs[wait][i] === null ? null : x - runs[wait][i]).filter(x => x !== null);
+  if (mid.now === undefined || d.length < 2) return { advice: 'none', choice: wait || 'never', runs };
+  const D = median(d), R = Math.max(...d) - Math.min(...d);
+  const advice = Math.abs(D) > Math.max(MARGIN, R) ? (D < 0 ? 'reset' : 'wait') : 'same';
+  return { advice, choice: advice === 'reset' ? 'now' : wait, D, R, years: mid[advice === 'reset' ? 'now' : wait], runs };
+}
+
+const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, advise };
 if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Reset;
 })(this);

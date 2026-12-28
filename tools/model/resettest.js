@@ -3,6 +3,9 @@
 //   node tools/model/resettest.js noise SAVE       years to TT 5 with 5 plan windows, never resetting / resetting once
 //                                                  (Adore 'tt'; one window with the script's own Adore rule too)
 //   node tools/model/resettest.js worship SAVE     model from the year-200 save to 300 vs the real year-300 save
+//   node tools/model/resettest.js cases SAVE       advise() with windows 20/24/26, judged with 22/30: faith gathered
+//                                                  against "always reset at 130" (C1) and years lost to the best
+//                                                  of "one reset at 130" / "never reset" (C2)
 const fs = require('fs'), path = require('path');
 const M = require('./model'), X = require('./reset');
 const [, , mode, save] = process.argv;
@@ -59,4 +62,22 @@ function worship() {
   out({ save: path.basename(save), model: a.sim.worship, real: then.religiao.worship, from: snap.religiao.worship, k: Math.floor(a.sim.k), realK: then.vila.gatinhos });
 }
 
-(async () => { await ({ formula, noise, worship })[mode](); })().catch(e => { process.stderr.write(e.stack + '\n'); process.exit(1); });
+function cases() {
+  const snap = meta(save).snap, plan = planOf(save.replace(/_y\d+\.txt$/, '.js'));
+  const a = X.advise(snap, plan), at130 = m => m.k130 !== undefined;
+  const rows = [22, 30].map(window => {
+    const run = X.yearsToTT({ snap }, plan, 5, X.CHOICES[a.choice], { window });
+    const row = { window, years: run.years, E: run.E };
+    if (run.reached) {
+      // the same number of years resetting every time the game has 130 kittens
+      const base = X.yearsToTT({ snap }, plan, Infinity, at130, { window, horizon: run.years, resets: Infinity });
+      Object.assign(row, { base: base.E, baseResets: base.log.length - 1 });
+    }
+    const ref = [at130, null].map(when => X.yearsToTT({ snap }, plan, 5, when, { window }).years).filter(y => y !== null);
+    row.ref = ref.length ? Math.min(...ref) : null;
+    return row;
+  });
+  out({ save: path.basename(save), k: snap.vila.gatinhos, advice: a.advice, choice: a.choice, D: a.D, R: a.R, rows });
+}
+
+(async () => { await ({ formula, noise, worship, cases })[mode](); })().catch(e => { process.stderr.write(e.stack + '\n'); process.exit(1); });
