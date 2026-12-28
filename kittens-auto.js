@@ -1605,7 +1605,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       : a.choice === 'transcendence' ? 'reset after buying Transcendence' : 'reset around year ' + Math.round(q.year + Number(a.choice.slice(1)));
     const years = isFinite(a.years) ? ' TT ' + target + ' in about ' + Math.round(a.years) + ' years.' : '';
     const lines = [head + (a.advice === 'reset' ? 'RESET NOW (by hand), about ' + Math.round(-a.D) + ' years sooner than waiting.' + years
-      : a.advice === 'wait' ? 'wait - ' + when + '.' + years : 'about the same, no reason to reset now.' + years)];
+      : a.advice === 'wait' ? (a.choice === 'never' ? 'do not reset.' : 'wait - ' + when + '.') + years : 'about the same, no reason to reset now.' + years)];
     const buy = ['apocripha', 'transcendence'].filter(n => !RU[n].on);
     if (buy.length) lines.push('Buy by hand: ' + buy.map(n => nameOf('r', n)).join(', ') + '.');
     lines.push('The forecast also counts on more Temples, Mints, Harbours and Warehouses.');
