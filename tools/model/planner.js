@@ -50,9 +50,12 @@ function withRequirements(sim, plan) {
   return out;
 }
 
+// replans keep the year-0 religion (owner's decision, F3.2): the game's religion is only for Adore and Transcend
+const AS_BEFORE = { relGame: false };
+
 // remaining part of a full plan for this snapshot
 function adapt(snap, plan) {
-  const { sim } = M.criar(snap);
+  const { sim } = M.criar(snap, AS_BEFORE);
   return merge(withRequirements(sim, snap ? M.adaptar(sim, plan) : plan));
 }
 
@@ -60,7 +63,7 @@ function adapt(snap, plan) {
 function* variants(snap, plans) {
   const base = plans.map(p => (typeof p === 'string' ? M.parsePlan(p) : p)).filter(p => p.length);
   if (!base.length) return;
-  const { sim } = M.criar(snap);
+  const { sim } = M.criar(snap, AS_BEFORE);
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
   const main = base[0];
   let first = null, n = 0;
@@ -104,7 +107,7 @@ function mutate(plan, span, pool) {
 
 // one evaluation that can be spread over many calls: run(deadline) -> result, or null when time ran out
 function evaluation(snap, plan, window) {
-  const { sim, opts } = M.criar(snap, { window });
+  const { sim, opts } = M.criar(snap, Object.assign({ window }, AS_BEFORE));
   const t0 = sim.t;
   opts.tmax = t0 + HORIZON * YEAR;
   let rest = plan;
