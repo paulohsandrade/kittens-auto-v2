@@ -1,6 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
+0. BUG (antes de tudo, decisão do dono 2026-12-28): gatinhos morrem de fome no save `g08_y200` (99 gatinhos, inverno do ano 202), já no script 3.5.0. Pronto: causa explicada, 0 mortes, gate PASS.
 1. V4 F3.3 conselho "resetar agora ou esperar" (nunca clica), falta 1 parte - desenho em `docs/plans/f3.3-reset.md`; depois F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
    - F3.3c (média): painel e testes. Pronto: 0 cliques, 0 mortes, gate PASS.
 2. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F3.
