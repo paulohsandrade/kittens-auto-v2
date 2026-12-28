@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.4.0';
+  const VERSION = '3.5.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -26,7 +26,7 @@
   // NAMES-END
   const KNOWN_GAME = { saveVersion: 15, version: '1.6.1.12' };
   // one switch per action that cannot be undone (docs/ARCHITECTURE_V4.md section 8); only praising starts on
-  const TOGGLES = [['praise', 'Praise the sun!', true], ['adore', 'Adore the galaxy'], ['transcend', 'Transcend'], ['metaphysics', 'Metaphysics'],
+  const TOGGLES = [['praise', 'Praise the sun!', true, true], ['adore', 'Adore the galaxy', false, true], ['transcend', 'Transcend', false, true], ['metaphysics', 'Metaphysics'],
     ['burnParagon', 'Burn your paragon'], ['shatter', 'Combust TC'], ['refineTC', 'Refine TCs'], ['sacrifice', 'Sacrifice Unicorns / Alicorns'],
     ['crypto', 'Cryptotheology'], ['pacts', 'Pacts'], ['feedElders', 'Feed elders (Leviathans)'], ['policies', 'Policies outside the approved plan'],
     ['reclaim', 'Reclaim reserves'], ['reset', 'Reset'], ['startChallenge', 'Start Challenge']];
@@ -38,8 +38,11 @@
   const settings = Object.assign({}, DEFAULTS, stored);
   settings.modules = Object.assign({}, DEFAULTS.modules, stored.modules);
   settings.toggles = Object.assign(TOGGLES.reduce((o, t) => { o[t[0]] = !!t[2]; return o; }, {}), stored.toggles);
+  // Adore and Transcend ticked while they did nothing do not count: they start off until ticked again
+  if (!stored.tap) settings.toggles.adore = settings.toggles.transcend = false;
+  settings.tap = 1;
 
-  const state = { target: null, spent: {}, msYears: {}, count: {} };
+  const state = { target: null, spent: {}, msYears: {}, count: {}, hint: '' };
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
@@ -264,6 +267,83 @@
     return f > (vil.getJob('farmer').unlocked ? Math.max(1, kk * .4) : 0);
   }
 
+  // ------------------------------------------------------------------ Transcend, Adore, Praise (ARCHITECTURE_V4 sections 7 and 8)
+  const TAP_KEY = 'kgAuto.tap';   // the last automatic Adore: year, solar bonus before it, paragon (tells games apart)
+  const TAP_YEARS = 5;            // years of faith on which an Adore's larger Apocrypha bonus is counted
+  const fmt = v => v < 1 ? String(+v.toPrecision(2)) : game.getDisplayValueExt(v);   // epiphany starts in the thousandths
+  const paragonNow = () => Math.round(R('paragon').value + R('burnedParagon').value);
+  function lastAdore() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(TAP_KEY) || 'null'); } catch (e) { s = null; }
+    return s && s.paragon === paragonNow() && s.year <= year() ? s : null;
+  }
+  // farmers could still feed everyone with no solar bonus at all (it multiplies catnip too)
+  function fedWithoutBonus() {
+    const F = food(), k = vil.getKittens();
+    if (!k) return true;
+    const per = Math.max(F.cons / k, .85 * (1 + E('catnipDemandRatio')) * Math.max(1, vil.happiness));
+    return farmers(F, k, per * k) <= (vil.getJob('farmer').unlocked ? Math.max(1, k * .4) : 0);
+  }
+  // the Adore that section 7 allows now, or null; reads only
+  function adoreNow() {
+    if (!RU.apocripha.on || !RU.solarRevolution.on) return null;
+    const last = lastAdore();
+    if (last && year() - last.year < 1) return null;   // right after one the next would always pass the 90% test
+    const rel = game.religion, M = model().KAModel.religion;
+    const x = { worship: rel.faith, tt: RU.transcendence.on ? rel.transcendenceTier : 0, obelisks: rel.getTU('blackObelisk').on || 0, atheism: game.challenges.getChallenge('atheism').on || 0 };
+    const gain = M.adoreGain(x.worship, x.tt);
+    const stock = R('faith').value, yearly = Math.max(0, game.getResourcePerTick('faith', true)) * 4000;
+    const apo = M.apocrypha(rel.faithRatio), apoNew = M.apocrypha(rel.faithRatio + gain);
+    const worship = (stock + yearly) * (1 + apoNew);
+    const before = Math.max(M.solar(x), last ? last.solar : 0);
+    if (!(x.worship > 1 && M.solar(Object.assign({}, x, { worship })) >= .9 * before)) return null;
+    // what the model expects beyond waiting (the worship becomes epiphany at a reset anyway), in Worship: the
+    // button's 1% and the larger bonus on the faith to come, minus the faith lost with up to 10% less solar bonus
+    // for a year. A full simulation cannot decide this: its noise is larger than the difference.
+    const extra = .01 * x.worship + (apoNew - apo) * (stock + TAP_YEARS * yearly) - (1 + apoNew) * yearly * .1 * before / (1 + before);
+    if (!(extra > 0) || !fedWithoutBonus()) return null;
+    return { gain, solar: before };
+  }
+  // the Transcend that section 7 allows now, or null
+  function transcendNow() {
+    if (!RU.transcendence.on) return null;
+    const rel = game.religion, price = rel._getTranscendNextPrice(), end = vil.getKittens() >= 130;
+    if (!(rel.faithRatio > price && (end || rel.faithRatio >= 1.5 * price))) return null;
+    return { tier: rel.transcendenceTier + 1, price, why: end ? '130 kittens reached' : 'epiphany is ' + (rel.faithRatio / price).toFixed(1) + 'x the price' };
+  }
+  // the game always asks "are you sure?": answered here and put back, then what its button does next
+  function transcend() {
+    const ask = game.ui.confirm;
+    game.ui.confirm = (title, msg, yes) => yes();
+    try { game.religion.transcend(); } finally { game.ui.confirm = ask; }
+    for (const u of game.religion.transcendenceUpgrades) if ((!u.evaluateLocks || u.evaluateLocks(game)) && game.religion.transcendenceTier >= u.tier) u.unlocked = true;
+  }
+  // one action: Transcend, Adore, Praise. A switch that is off stops it there and leaves a suggestion.
+  // act = false only suggests; saving = the buy order is waiting for faith
+  function tap(act, saving) {
+    state.hint = '';
+    if (!T.theology.researched) return;
+    const t = transcendNow();
+    if (t) {
+      if (!(act && guard.canTranscend())) {
+        state.hint = 'Suggestion: Transcend to tier ' + t.tier + ' (' + t.why + '; costs ' + fmt(t.price) + ' epiphany, no undo)';
+        return;
+      }
+      transcend();
+      log('transcend ' + t.tier);
+    }
+    const a = saving ? null : adoreNow();
+    if (!a) return;
+    if (!(act && guard.canAdore())) {
+      state.hint = 'Suggestion: Adore the galaxy, then Praise (epiphany +' + fmt(a.gain) + '; the solar bonus returns within a year)';
+      return;
+    }
+    try { localStorage.setItem(TAP_KEY, JSON.stringify({ year: year(), solar: a.solar, paragon: paragonNow() })); } catch (e) { return; }
+    game.religion.resetFaith(1.01, false);
+    game.religion.praise();
+    log('adore ' + fmt(a.gain));
+  }
+
   // plan used up (or nothing in it can be opened): every unlocked tech and upgrade, and cheap buildings
   function fallback() {
     const out = [];
@@ -474,6 +554,9 @@
       return true;
     },
     canPraise: () => !settings.observeOnly && !!settings.toggles.praise,
+    // without return: its switch on (Adore also needs Praise, to get the bonus back) and a copy of the save first
+    canTranscend: () => !settings.observeOnly && !!settings.toggles.transcend && !gameChanged() && backup('transcend'),
+    canAdore: () => !!settings.toggles.adore && guard.canPraise() && !gameChanged() && backup('adore'),
   };
 
   // ------------------------------------------------------------------ replanning (model + planner in a Web Worker)
@@ -513,6 +596,15 @@ const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
 const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lead: false, room: false, priests: false, rest: .25, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
 
+const udr = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
+const religion = {
+  solar: x => ldr(udr(x.worship, 1000) / 100, 10 + .05 * x.tt * x.obelisks + (x.atheism > 0 ? x.tt : 0)) * (1 + ldr(.1 * x.atheism, 4)),
+  apocrypha: epiphany => udr(epiphany, .1) * .1,   // extra Worship per faith praised
+  adoreGain: (worship, tt, bonus) => worship / 1e6 * (tt + 1) * (tt + 1) * (bonus || 1.01),   // the button gives 1.01, a reset gives 1; tt = 0 without Transcendence
+  transcendPrice: tt => { const total = n => { const v = Math.exp(n) / 10; return .05 * v * (v + 1); }; return total(tt + 1) - total(tt); },
+  faithMax: (temples, sunAltar, goldenSpire, chapels, frescoes, karma) => temples * (100 + 50 * sunAltar) * (goldenSpire > 0 ? 1.4 + .1 * goldenSpire : 1) + (frescoes > 0 ? chapels * udr(frescoes, 1.65) * karma : 0),
+};
+
 class Sim {
   constructor() {
     this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.c = new Int32Array(NI);
@@ -521,10 +613,24 @@ class Sim {
     this.P = 0; this.S = 0; this.karma = 0; this.extraRatio = 0; this.mkExtra = 0; this.hapOff = 0; this.festival = 0;
     this.f = {}; for (const n of FACT) this.f[n] = 1;
     this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
+    // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
+    this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0;
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
+  // the two religion actions without return, on the simulation only; false = the game would refuse
+  adore() {
+    if (this.c[Rl.apocripha] === 0) return false;
+    this.epiphany += religion.adoreGain(this.worship, this.c[Rl.transcendence] > 0 ? this.tt : 0); this.worship = .01; this.apo = religion.apocrypha(this.epiphany); return true;
+  }
+  transcend() {
+    const cost = religion.transcendPrice(this.tt);
+    if (this.c[Rl.transcendence] === 0 || !(this.epiphany > cost)) return false;
+    this.epiphany -= cost; this.tt++; this.apo = religion.apocrypha(this.epiphany); return true;
+  }
+  // epiphany carried into the next game by a reset now (game.js:5612); the TT is kept as it is
+  resetEpiphany() { return this.epiphany + (this.c[Rl.apocripha] > 0 ? religion.adoreGain(this.worship, this.c[Rl.transcendence] > 0 ? this.tt : 0, 1) : 0); }
   price(i, j) {
     let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
     const t = TYPE[i];
@@ -556,7 +662,9 @@ class Sim {
     cap[science] = sm + Math.min(sm, 10 * r[compedium]);
     const cm = 100 + 10 * c[B.library] + 25 * c[B.academy] + 50 * c[B.amphitheatre] + 200 * c[B.chapel] + (c[Rl.basilica] ? c[B.temple] * (75 + 50 * c[Rl.basilica]) : 0);
     cap[culture] = (cm + Math.sqrt(200 * Math.max(0, r[manuscript])) * (h(P.tradition) ? 2 : 1)) * (1 + .08 * c[B.ziggurat]);
-    cap[faith] = 100 + 100 * c[B.temple];
+    const rg = this.relGame;
+    cap[faith] = 100 + (rg ? religion.faithMax(c[B.temple], c[Rl.sunAltar], c[Rl.goldenSpire], c[B.chapel], c[Rl.frescoes], this.karmaRes) : 100 * c[B.temple]);
+    if (rg && c[Rl.templars]) cap[manpower] += c[B.temple] * (50 + 25 * c[Rl.templars]);
     const S1 = 1 + this.S;
     for (let i = 0; i < NR; i++) if (cap[i] < 1e18) cap[i] *= S1 * this.capF[i];
     this.mk = 2 * c[B.hut] + c[B.logHouse] + c[B.mansion] + this.mkExtra;
@@ -568,7 +676,7 @@ class Sim {
     let hap = 100 + o.hap0 - (kk > 5 ? 2 * (kk - 5) * unh : 0) + 10 * lux + (h(P.environmentalism) ? 3 : 0) + (c[Rl.sunAltar] ? c[B.temple] * (.4 + .1 * c[Rl.sunAltar]) : 0) + this.karma + this.hapOff + this.festival;
     if (h(P.clearCutting)) hap -= 2; if (h(P.stripMining)) hap -= 2; hap = this.hap = Math.max(25, hap) / 100;
     const hm = hap + (h(P.liberty) ? (hap - 1) * .1 : 0), wm = hm * (1 + skill) * o.cal;
-    const solar = h(Rl.solarRevolution) ? 1 + ldr((Math.sqrt(1 + 8 * this.worship / 1000) - 1) / 200, 10) : 1;
+    const solar = rg ? 1 + (h(Rl.solarRevolution) ? religion.solar(this) : 0) : h(Rl.solarRevolution) ? 1 + ldr((Math.sqrt(1 + 8 * this.worship / 1000) - 1) / 200, 10) : 1;
     const pp = 1 + this.P, pa = 1 + .05 * this.P;
     const wj = 1 + (h(U.mineralAxes) ? .7 : 0) + (h(U.ironAxes) ? .5 : 0) + (h(U.steelAxe) ? .5 : 0) + (h(U.titaniumAxe) ? .5 : 0) + (h(U.alloyAxe) ? .5 : 0);
     const lm = 1 + (h(U.reinforcedSaw) ? .2 : 0) + (h(U.steelSaw) ? .2 : 0) + (h(U.titaniumSaw) ? .15 : 0) + (h(U.alloySaw) ? .15 : 0);
@@ -587,10 +695,10 @@ class Sim {
     let biron = .02 * s_ * (h(U.electrolyticSmelting) ? 1.95 : 1) * solar, bgold = (h(U.goldOre) ? .001 * s_ : 0);
     let bcoal = ((h(U.deepMining) ? .003 * c[B.mine] : 0) + .015 * c[B.quarry] + (h(U.coalFurnace) ? .005 * s_ : 0)) * (1 + (h(U.pyrolysis) ? .2 : 0));
     const comm = h(P.communism) ? .25 : 0, myst = h(P.mysticism) ? .05 : 0;
-    biron *= (1 + comm + (h(P.rationality) ? .05 : 0)) * pa * f.iron; bcoal *= (1 + comm) * pp * f.coal;
+    biron *= (1 + comm + (h(P.rationality) ? .05 : 0)) * pa * f.iron; bcoal *= (1 + comm) * pp * f.coal; this.solarG = rg ? solar : 1; bcoal *= this.solarG;   // sim.h leaves coal, oil and unicorns without the solar bonus
     this.goldMul = solar * (1 - (h(P.monarchy) ? .1 : 0) - (h(P.zebraRelationsAppeasement) ? .05 : 0)); bgold *= this.goldMul * pa * f.gold;
-    this.faithMul = solar * (1 + (c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
-    let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
+    this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
+    let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
     let bfaith = (h(Tc.theology) ? .0015 * c[B.temple] : 0) + .005 * c[B.chapel]; bfaith *= this.faithMul;
     this.biron = biron; this.bgold = bgold; this.bcoal = bcoal; this.bcul = bcul; this.bfaith = bfaith;
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph;
@@ -746,8 +854,8 @@ function avancar(s, plano, o, meta) {
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
     if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
-    b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil;
-    const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal : 0;
+    b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG;
+    const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0;
     dem[manpower] += manNeed;
     ls[0].d = dem[wood]; ls[0].p = pw; ls[0].b = b[wood]; ls[1].d = dem[minerals]; ls[1].p = pm; ls[1].b = b[minerals]; ls[2].d = dem[science]; ls[2].p = ps; ls[2].b = b[science];
     ls[3].d = dem[manpower]; ls[3].p = ph; ls[3].b = 0; ls[4].d = dem[coal]; ls[4].p = pg; ls[4].b = b[coal];
@@ -761,7 +869,7 @@ function avancar(s, plano, o, meta) {
     Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons;
     Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * (s.h(U.geodesy) ? .0008 * s.goldMul * (1 + s.P) : 0);
     Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.hap * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
-    Rt[unicorns] = .001 * c[B.unicornPasture];
+    Rt[unicorns] = .001 * c[B.unicornPasture] * s.solarG;
     const mpr = job[J.hunt] * ph, red = s.h(P.stoicism) ? .5 : 1, tp = 1 - Math.min(.9, .04 * c[B.tradepost]);
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.cr) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
     let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / 100 : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / 100);
@@ -778,7 +886,7 @@ function avancar(s, plano, o, meta) {
     if (s.k < 1 && c[B.field] < 30) dt = Math.min(dt, 100);
     if (Rt[catnip] < 0) dt = Math.min(dt, Math.max(20, r[catnip] / -Rt[catnip]));
     dt = Math.min(dt, Math.max(1, o.tmax - s.t));
-    if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.h(Rl.solarchant) ? 1.1 : 1); }
+    if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
     if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
@@ -809,6 +917,8 @@ function criar(snap, o) {
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
   s.k = v.gatinhos; s.worship = rel.worship || 0;
+  s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
+  s.karmaRes = pres.karma || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
   let pr = 1, extra = 0;
   for (const p of perks) { const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0; }
@@ -857,7 +967,7 @@ function avaliar(snap, plano, meta, o) {
   return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
 }
 
-const M = { criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J };
+const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J };
 if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
 })(this);
 }).call(g);
@@ -883,7 +993,7 @@ function adaptSnapshot(s) {
     tempo: { tick: t.tick, ano: t.year, estacao: t.season, dia: t.day, festival: t.festival },
     recursos, itens,
     vila: { gatinhos: v.kittens, maximo: v.max, felicidade: v.happiness, empregos: v.jobs },
-    religiao: { fe: rel.faith, worship: rel.worship, epifania: rel.epiphany, TT: rel.tt },
+    religiao: { fe: rel.faith, worship: rel.worship, epifania: rel.epiphany, TT: rel.tt, obeliscos: (itens['tr:blackObelisk'] || {}).on || 0, ateismo: ((s.challenges || {}).atheism || {}).done || 0 },
     prestigio: { paragon: p.paragon, burnedParagon: p.burnedParagon, karma: p.karma, perks: Array.isArray(p.perks) ? p.perks : Object.keys(p.perks || {}) },
     desconhecidos: s.unknown || s.desconhecidos || [],
   };
@@ -910,15 +1020,17 @@ function withRequirements(sim, plan) {
   return out;
 }
 
+const AS_BEFORE = { relGame: false };
+
 function adapt(snap, plan) {
-  const { sim } = M.criar(snap);
+  const { sim } = M.criar(snap, AS_BEFORE);
   return merge(withRequirements(sim, snap ? M.adaptar(sim, plan) : plan));
 }
 
 function* variants(snap, plans) {
   const base = plans.map(p => (typeof p === 'string' ? M.parsePlan(p) : p)).filter(p => p.length);
   if (!base.length) return;
-  const { sim } = M.criar(snap);
+  const { sim } = M.criar(snap, AS_BEFORE);
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
   const main = base[0];
   let first = null, n = 0;
@@ -959,7 +1071,7 @@ function mutate(plan, span, pool) {
 }
 
 function evaluation(snap, plan, window) {
-  const { sim, opts } = M.criar(snap, { window });
+  const { sim, opts } = M.criar(snap, Object.assign({ window }, AS_BEFORE));
   const t0 = sim.t;
   opts.tmax = t0 + HORIZON * YEAR;
   let rest = plan;
@@ -1480,8 +1592,10 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       }
     }
     // religion
+    const saving = win.some(x => x.k === 'r');
+    tap(true, saving);
     const fa = R('faith');
-    if (fa.maxValue && T.theology.researched && fa.value >= .98 * fa.maxValue && !win.some(x => x.k === 'r') && guard.canPraise()) game.religion.praise();
+    if (fa.maxValue && T.theology.researched && fa.value >= .98 * fa.maxValue && !saving && guard.canPraise()) game.religion.praise();
     // trade and hunt
     const man = R('manpower');
     let holdMan = false;
@@ -1646,6 +1760,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       if (state.paused) return;
       if (settings.observeOnly) {   // zero actions: only look and tell what would come next
         state.queue = planejar().window;
+        tap(false, state.queue.some(id => id[0] === 'r'));
         const n = state.queue[0];
         state.target = n ? { name: n.slice(2), kind: n[0] } : null;
         return;
@@ -1691,7 +1806,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
   const logText = line => line.replace(/^y(\d+) plan updated$/, 'Year $1: plan updated').replace(/^y(\d+) replanning$/, 'Year $1: replanning').replace(/^y(\d+) (build|tech|upgrade|policy|religion) (\w+)$/, (m, y, what, id) => {
     const k = { build: 'b', tech: 't', upgrade: 'u', policy: 'p', religion: 'r' }[what];
     return 'Year ' + y + ': ' + VERB[k] + ' ' + nameOf(k, id);
-  });
+  }).replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
   function panel() {
     const el = (tag, parent, text, css) => {
       const e = document.createElement(tag);
@@ -1716,12 +1831,13 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const status = el('div', box, '', 'margin:4px 0');
     const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
+    const hint = el('div', box, '', 'margin:4px 0');
     const order = el('details', box);
     el('summary', order, 'Buy order', 'cursor:pointer');
     const list = el('ol', order, '', 'margin:2px 0;padding-left:22px');
     const more = el('details', box);
     el('summary', more, 'Actions that cannot be undone', 'cursor:pointer');
-    for (const [id, label, live] of TOGGLES) check(more, 'Auto: ' + label + (live ? '' : ' (not automated yet)'), !!settings.toggles[id], v => { settings.toggles[id] = v; });
+    for (const [id, label, , live] of TOGGLES) check(more, 'Auto: ' + label + (live ? '' : ' (not automated yet)'), !!settings.toggles[id], v => { settings.toggles[id] = v; });
     const recent = el('div', box, '', 'margin-top:4px;opacity:.75');
     function paint() {
       // the panel follows the game's color theme (an opaque copy of the page colors)
@@ -1737,6 +1853,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         bind();
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
+        hint.textContent = settings.enabled && !other ? state.hint : '';
         list.textContent = '';
         const rows = [];   // repeats in a row become one line with a count
         for (const id of settings.enabled && !other && state.queue || []) {

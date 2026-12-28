@@ -154,6 +154,7 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 - Ganho do Adore: `Worship / 1 milhão × (TT+1)² × 1,01` (TT só conta com Transcendence; no reset, sem o 1,01), e o Worship volta a 0,01.
 - **Regra do Adore no meio da partida:** só se a fé em estoque, mais 1 ano de produção, devolver ≥ 90% do bônus solar anterior, **e** o modelo prever ganho. Transcend: só com epifania ≥ 1,5x o custo, ou se a partida estiver no fim.
 - TAP é uma ação única para o planejador, para ele nunca parar no meio.
+- Na 3.5.0 (F3.2): no máximo 1 Adore por ano e a comparação usa o maior bônus já visto antes de um Adore (senão a regra dos 90% passa de novo logo depois); o "modelo prever ganho" usa as fórmulas de religião, não a simulação.
 
 **Energia (F4).** Consumo ≤ 95% da produção **de inverno**. Compra que passe disso exige antes uma fonte de energia. Se faltar, desligar consumidores na ordem de menor valor.
 
