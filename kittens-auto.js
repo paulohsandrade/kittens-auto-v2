@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.5.0';
+  const VERSION = '3.6.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -32,7 +32,7 @@
     ['reclaim', 'Reclaim reserves'], ['reset', 'Reset'], ['startChallenge', 'Start Challenge']];
 
   const STORAGE_KEY = 'kgAuto.settings.v2';
-  const DEFAULTS = { enabled: false, observeOnly: false, replan: true, intervalMs: 4000, modules: { observe: true }, params: {} };
+  const DEFAULTS = { enabled: false, observeOnly: false, replan: true, resetAdvice: true, resetTT: 5, intervalMs: 4000, modules: { observe: true }, params: {} };
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { console.error('[KG Auto] bad settings', e); }
   const settings = Object.assign({}, DEFAULTS, stored);
@@ -1178,7 +1178,13 @@ function policy() {
   };
 }
 
-const P = { adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, YEAR };
+function resetJob(m) {
+  const snap = adaptSnapshot(m.snapshot);
+  snap.anarquia = !!((m.snapshot.challenges || {}).anarchy || {}).active;
+  return g.KAReset.adviceJob(snap, m.plan, Object.assign({ target: m.target }, m.windows && { windows: m.windows }));
+}
+
+const P = { resetJob, adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, YEAR };
 if (typeof module !== 'undefined') module.exports = P; else g.KAPlanner = P;
 
 if (typeof module === 'undefined' && typeof g.postMessage === 'function' && typeof g.document === 'undefined') {
@@ -1203,9 +1209,183 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs }) }; setTimeout(pump, 0); }
       else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window).cost }); }
       else if (m.type === 'cancel') active = null;
+      else if (m.type === 'reset') {   // its own worker: one simulation per slice
+        const j = resetJob(m);
+        const slice = () => {
+          try {
+            const r = j.step();
+            g.postMessage(Object.assign({ type: 'reset', id: m.id }, r));
+            if (!r.result) setTimeout(slice, 0);
+          } catch (e) { g.postMessage({ type: 'error', id: m.id, why: String(e && e.message || e) }); }
+        };
+        setTimeout(slice, 0);
+      }
     } catch (e) { g.postMessage({ type: 'error', id: m.id, why: String(e && e.message || e) }); }
   };
 }
+})(this);
+}).call(g);
+(function () {
+(function (g) {
+'use strict';
+const node = typeof require === 'function';
+const M = node ? require('./model.js') : g.KAModel, TB = node ? require('./tables.js') : g.KA_TABLES;
+const { religion, I, R } = M;
+const WINDOWS = [20, 22, 24, 26, 30], HORIZON = 3000, CHOOSE = [20, 24, 26], MARGIN = 50;
+
+const udr = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
+function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
+
+function karmaKittens(kittens, anarchy) {
+  const k = anarchy ? kittens * 2 : kittens;
+  let out = 0;
+  for (const [from, n] of [[35, 1], [60, 3], [100, 4], [150, 5], [300, 10], [750, 15]]) if (k > from) out += (k - from) * n;
+  return out;
+}
+const paragonGain = kittens => kittens > 70 ? kittens - 70 : 0;
+const karmaOf = kk => udr(kk, 5);                          // the karma resource
+const karmaKittensOf = karma => 5 * karma * (karma + 1) / 2;   // and back: the snapshot only has the resource
+
+function carry(sim, prev) {
+  const p = (prev && prev.prestigio) || {}, rel = (prev && prev.religiao) || {};
+  const k = Math.round(sim.k), anarchy = !!(prev && prev.anarquia);
+  const kk = karmaKittensOf(p.karma || 0) + (k > 35 ? karmaKittens(k, anarchy) : 0);
+  return {
+    prestigio: { paragon: (p.paragon || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks: p.perks || [] },
+    religiao: { epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: rel.obeliscos || 0, ateismo: rel.ateismo || 0 }, anarquia: anarchy,
+  };
+}
+
+function afterReset(c, o) {
+  const { sim: s, opts } = M.criar(null, o), p = c.prestigio || {}, rel = c.religiao || {};
+  let pr = 1, extra = 0;
+  for (const n of p.perks || []) { const e = (TB.perks[n] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0; }
+  const paragon = p.paragon || 0, burned = p.burnedParagon || 0;
+  s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, pr);
+  s.S = paragon / 1000 * pr + burned / 2000 * pr;
+  s.karma = s.karmaRes = p.karma || 0; s.extraRatio = extra;
+  s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
+  return { sim: s, opts };
+}
+
+function waitPlan(plan) {
+  const base = typeof plan === 'string' ? M.parsePlan(plan) : plan, more = [];
+  for (let n = 0; n < 25; n++) more.push([I['b:temple'], 1], [I['b:mint'], 1], [I['b:harbor'], 1], [I['b:warehouse'], 1]);
+  return [[I['r:apocripha'], 1], [I['r:transcendence'], 1], ...base, ...more];
+}
+
+function tapHook(rule) {
+  let last = null;
+  return s => {
+    const tr = s.c[I['r:transcendence']] > 0;
+    if (tr) {
+      const price = religion.transcendPrice(s.tt);
+      if (s.epiphany > price && (s.k >= 130 || s.epiphany >= 1.5 * price)) s.transcend();
+    }
+    if (!(s.c[I['r:apocripha']] > 0 && s.c[I['r:solarRevolution']] > 0) || !(s.worship > 1)) return;
+    const year = s.t / 4000;
+    if (last && year - last.year < 1) return;
+    const x = { worship: s.worship, tt: tr ? s.tt : 0, obelisks: s.obelisks, atheism: s.atheism };
+    const gain = religion.adoreGain(x.worship, x.tt);
+    if (rule === 'tt') {
+      if (tr && s.epiphany + gain > religion.transcendPrice(s.tt) * (s.k >= 130 ? 1 : 1.5)) { last = { year, solar: 0 }; s.adore(); }
+      return;
+    }
+    const apo = s.apo, apoNew = religion.apocrypha(s.epiphany + gain);
+    const stock = s.r[R.faith], yearly = Math.max(0, s.rate[R.faith]) * 4000, worship = (stock + yearly) * (1 + apoNew);
+    const before = Math.max(religion.solar(x), last ? last.solar : 0);
+    if (!(religion.solar({ worship, tt: x.tt, obelisks: x.obelisks, atheism: x.atheism }) >= .9 * before)) return;
+    if (!(.01 * x.worship + (apoNew - apo) * (stock + 5 * yearly) - (1 + apoNew) * yearly * .1 * before / (1 + before) > 0)) return;
+    last = { year, solar: before };
+    s.adore();
+  };
+}
+
+function play(game, plan, tmax, done, rule) {
+  const s = game.sim, q = plan.map(([item, n]) => ({ item, n })), hook = tapHook(rule);
+  const o = Object.assign({}, game.opts, { tmax, hook });
+  for (;;) {
+    const t = s.t, res = M.avancar(s, { q, head: 0 }, o, done);
+    if (res.reached) return true;
+    if (s.t >= tmax || !(s.t > t)) return false;
+  }
+}
+
+const faithTotal = (tt, epiphany) => { const v = Math.exp(tt) / 10; return .05 * v * (v + 1) + epiphany; };
+
+function yearsToTT(from, plan, target, resetWhen, o) {
+  o = Object.assign({ window: 24, horizon: HORIZON, rule: 'tt', resets: 1 }, o);
+  const build = { window: o.window, dedup: true, release: .5 }, full = waitPlan(plan);
+  let game = from.snap ? M.criar(from.snap, build) : afterReset(from.carried, build);
+  const first = game.sim, t0 = first.t, log = [];
+  let used = 0, resets = resetWhen ? o.resets : 0, marks = {}, prev = from.snap || from.carried;
+  for (;;) {
+    const s = game.sim, start = s.t, end = start + (o.horizon - used) * 4000;
+    let wants = false;
+    const done = sim => {
+      const y = (sim.t - start) / 4000;
+      if (marks.k130 === undefined && sim.k >= 130) marks.k130 = y;
+      if (marks.apocrypha === undefined && sim.c[I['r:apocripha']] > 0) marks.apocrypha = y;
+      if (marks.transcendence === undefined && sim.c[I['r:transcendence']] > 0) marks.transcendence = y;
+      if (sim.tt >= target) return true;
+      return resets > 0 && (wants = resetWhen(marks, y));
+    };
+    const reached = play(game, from.snap && s === first ? M.adaptar(s, full) : full, end, done, o.rule);
+    used += (s.t - start) / 4000;
+    log.push({ years: (s.t - start) / 4000, k: Math.floor(s.k), tt: s.tt });
+    const E = faithTotal(s.tt, s.epiphany);
+    if (s.tt >= target) return { years: used, reached: true, frozen: false, E, log, t0 };
+    if (!(reached && wants) || used >= o.horizon) return { years: null, reached: false, frozen: s.k < 130, E, log, t0 };
+    resets--; marks = {};
+    prev = carry(s, prev);
+    game = afterReset(prev, build);
+  }
+}
+
+const CHOICES = {
+  now: () => true,
+  apocrypha: m => m.apocrypha !== undefined,
+  transcendence: m => m.transcendence !== undefined,
+  '+50': (m, y) => y >= 50, '+100': (m, y) => y >= 100, '+200': (m, y) => y >= 200, '+300': (m, y) => y >= 300,
+  never: null,
+};
+const median = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+function decide(runs) {
+  const mid = {};
+  for (const name in CHOICES) {
+    // no answer in 2 or more windows (frozen, or the target never comes) = the choice does not count
+    if (runs[name].filter(x => x === null).length < 2) mid[name] = median(runs[name].map(x => x === null ? Infinity : x));
+  }
+  let wait = null;
+  for (const name in mid) if (name !== 'now' && (wait === null || mid[name] < mid[wait])) wait = name;
+  const d = wait === null ? [] : runs.now.map((x, i) => x === null || runs[wait][i] === null ? null : x - runs[wait][i]).filter(x => x !== null);
+  if (mid.now === undefined || d.length < 2) return { advice: 'none', choice: wait || 'never', runs };
+  const D = median(d), R = Math.max(...d) - Math.min(...d);
+  const advice = Math.abs(D) > Math.max(MARGIN, R) ? (D < 0 ? 'reset' : 'wait') : 'same';
+  return { advice, choice: advice === 'reset' ? 'now' : wait, D, R, years: mid[advice === 'reset' ? 'now' : wait], runs };
+}
+
+function adviceJob(snap, plan, o) {
+  o = Object.assign({ target: 5, windows: CHOOSE }, o);
+  const todo = [], runs = {};
+  for (const name in CHOICES) { runs[name] = []; for (const window of o.windows) todo.push([name, window]); }
+  let at = 0;
+  return {
+    step() {
+      const [name, window] = todo[at++];
+      runs[name].push(yearsToTT({ snap }, plan, o.target, CHOICES[name], { window }).years);
+      return { done: at, total: todo.length, result: at < todo.length ? null : decide(runs) };
+    },
+  };
+}
+function advise(snap, plan, o) {
+  const job = adviceJob(snap, plan, o);
+  for (;;) { const r = job.step(); if (r.result) return r.result; }
+}
+
+const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, adviceJob, advise };
+if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Reset;
 })(this);
 }).call(g);
   }
@@ -1343,6 +1523,95 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     if (r.best !== null) pol.adopted(r.best, r.year);
     pl.status = r.gained ? 'plan updated' : 'current plan kept';
     if (m.final) { pol.replanned(year(), r.gained); pl.req = null; }
+  }
+
+  // ------------------------------------------------------------------ reset advice (tools/model/reset.js)
+  // A panel line only: nothing here resets, buys or changes the game. Its own Web Worker, redone every 5 game years
+  const RESET_EVERY = 5;
+  const rs = { link: null, id: 0, busy: null, last: null, done: 0, total: 0 };
+  const resetOn = () => settings.resetAdvice && (!window.KGA_MANUAL || !!window.KGA_SYNC_RESET);
+  const resetStale = q => q.target !== settings.resetTT || q.paragon !== paragonNow() || q.year > year();
+  function resetStop() {
+    if (rs.link) rs.link.stop();
+    rs.link = null;
+    rs.busy = null;
+  }
+  function resetFailed(why) {
+    console.error('[KG Auto] reset advice: ' + why);
+    rs.last = rs.busy;   // no result: tried again in 5 years
+    resetStop();
+  }
+  function resetHeard(m) {
+    if (!rs.busy || m.id !== rs.busy.id) return;
+    if (m.type === 'error') { resetFailed(m.why); return; }
+    rs.done = m.done;
+    rs.total = m.total;
+    if (m.result) { rs.last = Object.assign(rs.busy, { result: m.result }); resetStop(); }
+  }
+  function resetLink() {
+    // tests: every simulation at once, in the page
+    if (window.KGA_SYNC_RESET) {
+      return {
+        send(m) {
+          const j = model().KAPlanner.resetJob(Object.assign({}, m, window.KGA_SYNC_RESET));
+          let r;
+          do { r = j.step(); resetHeard(Object.assign({ type: 'reset', id: m.id }, r)); } while (!r.result);
+        },
+        stop() {},
+      };
+    }
+    const url = URL.createObjectURL(new Blob(['(' + kaModel.toString() + ')(self);'], { type: 'text/javascript' }));
+    const w = new Worker(url);
+    w.onmessage = e => resetHeard(e.data);
+    w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); resetFailed('the worker failed'); };
+    return { send: m => w.postMessage(m), stop: () => { w.terminate(); URL.revokeObjectURL(url); } };
+  }
+  function resetTick() {
+    // a reset below 71 kittens gives no paragon
+    if (!resetOn() || vil.getKittens() <= 70 || game.religion.transcendenceTier >= settings.resetTT) { resetStop(); return; }
+    const q = rs.busy || rs.last;
+    if (q && !resetStale(q) && (rs.busy || year() - q.year < RESET_EVERY)) return;
+    resetStop();
+    const snap = snapshot();
+    rs.busy = { id: ++rs.id, target: settings.resetTT, year: year(), paragon: paragonNow(), unsure: snap.unknown.length > 0, result: null };
+    rs.done = rs.total = 0;
+    try {
+      rs.link = resetLink();
+      rs.link.send({ type: 'reset', id: rs.id, snapshot: snap, plan: PLAN, target: rs.busy.target });
+    } catch (e) { resetFailed(e && e.message); }
+  }
+  // when to click Adore for the next TT tier: the rule the forecast assumes (reset.js tapHook 'tt'). Reads only
+  function ttAdoreText() {
+    const missing = ['solarRevolution', 'apocripha', 'transcendence'].filter(n => !RU[n].on);
+    if (missing.length) return 'TT Adore (by hand): not before ' + missing.map(n => nameOf('r', n)).join(', ') + ' is bought';
+    const rel = game.religion, price = rel._getTranscendNextPrice(), need = price * (vil.getKittens() >= 130 ? 1 : 1.5);
+    if (rel.faithRatio > need) return 'TT Adore (by hand): not needed, your epiphany already pays the next tier (Transcend)';
+    const after = rel.faithRatio + model().KAModel.religion.adoreGain(rel.faith, rel.transcendenceTier);
+    if (!(rel.faith > 1 && after > need)) return 'TT Adore (by hand): not yet (it would bring epiphany to ' + fmt(after) + ', needs ' + fmt(need) + ')';
+    return fedWithoutBonus() ? 'TT Adore (by hand): NOW - Adore the galaxy, then Praise' : 'TT Adore (by hand): wait, the catnip supply needs the solar bonus';
+  }
+  function resetText() {
+    if (!settings.resetAdvice) return '';
+    const target = settings.resetTT, head = 'Reset advice (TT ' + target + '): ';
+    if (game.religion.transcendenceTier >= target) return head + 'target reached - pick a higher one';
+    if (vil.getKittens() <= 70) return head + 'from 71 kittens on';
+    const q = rs.last && !resetStale(rs.last) ? rs.last : null;
+    const busy = rs.busy ? 'calculating' + (rs.total ? ' ' + rs.done + '/' + rs.total : '') + '...' : '';
+    if (!q) return head + (busy || 'waiting for the next cycle');
+    const a = q.result;
+    if (!a) return head + 'unavailable (the background calculation failed)';
+    if (a.advice === 'none') return head + 'no advice, the model does not get there from this game' + (busy ? ' (' + busy + ')' : '');
+    const when = a.choice === 'never' ? 'do not reset' : a.choice === 'apocrypha' ? 'reset after buying Apocrypha'
+      : a.choice === 'transcendence' ? 'reset after buying Transcendence' : 'reset around year ' + Math.round(q.year + Number(a.choice.slice(1)));
+    const years = isFinite(a.years) ? ' TT ' + target + ' in about ' + Math.round(a.years) + ' years.' : '';
+    const lines = [head + (a.advice === 'reset' ? 'RESET NOW (by hand), about ' + Math.round(-a.D) + ' years sooner than waiting.' + years
+      : a.advice === 'wait' ? 'wait - ' + when + '.' + years : 'about the same, no reason to reset now.' + years)];
+    const buy = ['apocripha', 'transcendence'].filter(n => !RU[n].on);
+    if (buy.length) lines.push('Buy by hand: ' + buy.map(n => nameOf('r', n)).join(', ') + '.');
+    lines.push('The forecast also counts on more Temples, Mints, Harbours and Warehouses.');
+    lines.push(ttAdoreText());
+    lines.push('Calculated in year ' + Math.floor(q.year) + (busy ? ', ' + busy : '') + (q.unsure ? '. Parts of this game are not modeled: uncertain.' : ''));
+    return lines.join('\n');
   }
 
   // ---- what the player (or the game) did between two cycles
@@ -1758,6 +2027,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       const time = now();
       state.paused = otherScript();
       if (state.paused) return;
+      resetTick();
       if (settings.observeOnly) {   // zero actions: only look and tell what would come next
         state.queue = planejar().window;
         tap(false, state.queue.some(id => id[0] === 'r'));
@@ -1832,6 +2102,17 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
     const hint = el('div', box, '', 'margin:4px 0');
+    const resetBox = el('div', box, '', 'margin:4px 0;white-space:pre-line');
+    check(box, 'Reset advice (never resets)', settings.resetAdvice, v => { settings.resetAdvice = v; if (!v) resetStop(); });
+    const ttRow = el('label', box, 'TT target ', 'display:block');
+    const ttInput = el('input', ttRow, '', 'width:4em');
+    Object.assign(ttInput, { type: 'number', min: 1, max: 15, value: settings.resetTT });
+    ttInput.onchange = () => {
+      settings.resetTT = Math.min(15, Math.max(1, Math.round(Number(ttInput.value)) || 5));
+      ttInput.value = settings.resetTT;
+      save();
+      paint();
+    };
     const order = el('details', box);
     el('summary', order, 'Buy order', 'cursor:pointer');
     const list = el('ol', order, '', 'margin:2px 0;padding-left:22px');
@@ -1854,6 +2135,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
         hint.textContent = settings.enabled && !other ? state.hint : '';
+        resetBox.textContent = settings.enabled && !other ? resetText() : '';
         list.textContent = '';
         const rows = [];   // repeats in a row become one line with a count
         for (const id of settings.enabled && !other && state.queue || []) {
@@ -1881,7 +2163,7 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     return paint;
   }
 
-  const api = { VERSION, cycle, planejar, snapshot, guard, state, settings, logLines, mem, planner: pl, planText, adopt: (text, snap) => { bind(); return adopt(text, keyVals()); } };
+  const api = { VERSION, resetAdvice: { state: rs, text: () => { bind(); return resetText(); } }, cycle, planejar, snapshot, guard, state, settings, logLines, mem, planner: pl, planText, adopt: (text, snap) => { bind(); return adopt(text, keyVals()); } };
   window.kgAuto = api;
   if (!window.KGA_MANUAL) {
     const paint = panel();

@@ -48,6 +48,7 @@ with sync_playwright() as p:
     page.evaluate("""() => { const g = window.gamePage; if (g.worker) g.worker.terminate(); clearInterval(g._mainTimer);
       g.ui.update = () => {}; g.ui.render = () => {}; g.render = () => {}; g.save = () => {}; g.heartbeat = () => {}; g.msg = () => {};
       window.__kaHook(); }""")
+    page.evaluate("""() => { window.__resets = 0; for (const f of ['reset', 'resetAutomatic', '_resetInternal']) window.gamePage[f] = () => { window.__resets++; }; }""")
     page.add_script_tag(url=kg.HOST + "__kga/kittens-auto.js")
     try:
         page.wait_for_function("!!(window.kgAuto && window.__kaTick)", timeout=30000)
@@ -65,13 +66,16 @@ with sync_playwright() as p:
         if done == 100:  # a new test game loaded over this one looks like a jump in time to the script
             page.evaluate("() => { const c = gamePage.calendar; c.year += 2; }")
     page.wait_for_timeout(12000)
+    page.wait_for_function("!kgAuto.resetAdvice.state.busy", timeout=600000)  # the reset advice's own worker
+    advice, resets = page.evaluate("() => [kgAuto.resetAdvice.text(), window.__resets]")
     s = page.evaluate("""() => ({ ka: window.__ka, stats: kgAuto.planner.stats, mode: kgAuto.planner.mode, status: kgAuto.planner.status,
       worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens() })""")
     browser.close()
 
-ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and not errors
+ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and not errors and resets == 0 and "unavailable" not in advice
 print(f"browser {a.minutes:.0f} sim min (year {y0}->{s['year']}, k{s['k']}, {time.time() - t:.0f} s real): worker {s['mode'] if s['worker'] else 'NOT CREATED'}, "
       f"requests {s['stats']['requests']} adopted {s['stats']['adopted']} (status: {s['status']}); longest script block {s['ka']['max']:.0f} ms, over 50 ms {s['ka']['over']}; deaths {s['deaths']}; errors {len(errors)} -> {'PASS' if ok else 'FAIL'}")
+print(f"resets {resets}; {advice}")
 for e in errors[:3]:
     print(e[:200])
 raise SystemExit(0 if ok else 1)
