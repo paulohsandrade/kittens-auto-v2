@@ -1,7 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F3 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+1. V4 F3.2 a F7: F3.2 chaves Adore/Transcend (desligadas), F3.3 conselho "resetar agora ou esperar", depois F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 2. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F3.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
@@ -10,6 +10,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 5. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- V4 F3.1 (2026-12-28, `34f699c`): religião do modelo igual à do jogo (só previsão), erro 0,0000% em 300 saves, paridade 0,0000%, 0 mortes; não embutido no script.
 - Divisão de trabalho, ciência e fé (2026-12-26, `3377a17`): regras `lead`/`room`/`faith` sem ganho (melhor em 19/36 partidas; jogo novo 78,9 x 79,8), desligadas; script segue 3.4.0.
 - Pedidos do dono no ano 100 (2026-12-26, 3.4.0): pastagem, ordem de compra, tema; filas por material e sobras testadas (`queuevalue.py`), sem ganho, desligadas; sobras quase nunca agem (causa não confirmada, dono mandou parar).
 - [x] V4 F1 encerrada pelo dono (2026-12-26): previsão de +50 anos fica em p90 9,8% (meta de 6% não atingida, abandonada).
