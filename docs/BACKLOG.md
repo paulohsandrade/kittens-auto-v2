@@ -1,16 +1,17 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F3.3 conselho "resetar agora ou esperar" (nunca clica), falta 1 parte - desenho em `docs/plans/f3.3-reset.md`; depois F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
-   - F3.3c (média): painel e testes. Pronto: 0 cliques, 0 mortes, gate PASS.
-2. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F3.
+1. BUG (antes de tudo, decisão do dono 2026-12-28): gatinhos morrem de fome no save `g08_y200` (99 gatinhos, inverno do ano 202), já no script 3.5.0. Pronto: causa explicada, 0 mortes, gate PASS.
+2. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F4.
+3. V4 F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-3. Ticks lentos por estoque baixo no `fastcore.js`.
-4. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-5. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+4. Ticks lentos por estoque baixo no `fastcore.js`.
+5. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+6. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- [x] V4 F3.3c (2026-12-28, `d218206`, 3.6.0): conselho de reset no painel, 0 cliques, 0 mortes no taptest e gate PASS; fecha a F3.3; painel não visto no save real.
 - [x] V4 F3.3b (2026-12-28, `01b5d40`): `advise()` no modelo, 19/20 melhor que "sempre aos 130"; nunca mandou "resetar agora" nos saves do ano 300; não embutido no script.
 - [x] V4 F3.3a (2026-12-28, `278bdfd`): fórmulas do reset no modelo iguais ao jogo, Worship 200→300 com erro mediano 4,5%, ruído mediano 12 anos; não embutido no script.
 - V4 F3.2 (2026-12-28, `16c1b5a`, 3.5.0): Adore e Transcend no script, chaves desligadas (só sugere); taptest 10/10, gate PASS, 0 mortes; não testado no save real.

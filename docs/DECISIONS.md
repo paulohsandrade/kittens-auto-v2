@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-28 - Dono: investigar a fome no `g08_y200` antes do resto do backlog.
 - 2026-12-26 - Dono: F1 concluída com p90 9,8% (meta de 6% abandonada); 3.3.2 desfeita, fica a 3.3.1; próximo é planejar F3 a F7.
 - 2026-12-25 - Autorizado: loader baixa o v2 da `main`; uso no save real começa em "Observe only".
 - 2026-12-25 - V3.5 vai para a `main` com o replanejamento desligado (meta de 80% não atingida: 75%).

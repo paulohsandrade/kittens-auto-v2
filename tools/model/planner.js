@@ -221,7 +221,14 @@ function policy() {
   };
 }
 
-const P = { adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, YEAR };
+// reset advice (reset.js, only in the script) on the script's raw snapshot
+function resetJob(m) {
+  const snap = adaptSnapshot(m.snapshot);
+  snap.anarquia = !!((m.snapshot.challenges || {}).anarchy || {}).active;
+  return g.KAReset.adviceJob(snap, m.plan, Object.assign({ target: m.target }, m.windows && { windows: m.windows }));
+}
+
+const P = { resetJob, adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, YEAR };
 if (typeof module !== 'undefined') module.exports = P; else g.KAPlanner = P;
 
 // inside a Web Worker: answer the page, in blocks of at most ~50 ms so that 'cancel' is heard
@@ -247,6 +254,17 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
       else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs }) }; setTimeout(pump, 0); }
       else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window).cost }); }
       else if (m.type === 'cancel') active = null;
+      else if (m.type === 'reset') {   // its own worker: one simulation per slice
+        const j = resetJob(m);
+        const slice = () => {
+          try {
+            const r = j.step();
+            g.postMessage(Object.assign({ type: 'reset', id: m.id }, r));
+            if (!r.result) setTimeout(slice, 0);
+          } catch (e) { g.postMessage({ type: 'error', id: m.id, why: String(e && e.message || e) }); }
+        };
+        setTimeout(slice, 0);
+      }
     } catch (e) { g.postMessage({ type: 'error', id: m.id, why: String(e && e.message || e) }); }
   };
 }

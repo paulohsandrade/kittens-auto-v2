@@ -14,6 +14,7 @@ ROOT = kg.ROOT
 a = argparse.ArgumentParser()
 a.add_argument("--save", default="tools/model/corpus/g07_y100.txt")
 a.add_argument("--minutes", type=float, default=60)
+a.add_argument("--script", default="kittens-auto.js")  # path inside the project; an older copy as a control
 a = a.parse_args()
 
 # time every entry into the script: its interval (cycle + panel), its timeouts and the worker's messages
@@ -48,7 +49,10 @@ with sync_playwright() as p:
     page.evaluate("""() => { const g = window.gamePage; if (g.worker) g.worker.terminate(); clearInterval(g._mainTimer);
       g.ui.update = () => {}; g.ui.render = () => {}; g.render = () => {}; g.save = () => {}; g.heartbeat = () => {}; g.msg = () => {};
       window.__kaHook(); }""")
-    page.add_script_tag(url=kg.HOST + "__kga/kittens-auto.js")
+    page.evaluate("""() => { window.__resets = 0; for (const f of ['reset', 'resetAutomatic', '_resetInternal']) window.gamePage[f] = () => { window.__resets++; }; }""")
+    deaths0 = page.evaluate("gamePage.deadKittens || 0")
+    first_death = None
+    page.add_script_tag(url=kg.HOST + "__kga/" + a.script)
     try:
         page.wait_for_function("!!(window.kgAuto && window.__kaTick)", timeout=30000)
     except Exception:
@@ -62,16 +66,25 @@ with sync_playwright() as p:
             const g = window.gamePage; for (let j = 0; j < 20; j++) g.tick();
             window.__ka.mine = true; window.__kaTick(); window.__ka.mine = false;
             await new Promise(r => requestAnimationFrame(r)); } }""", min(25, cycles - done))
+        if first_death is None:
+            first_death = page.evaluate("""d0 => { const g = gamePage; return g.deadKittens > d0 ? `cycle <= ${window.__ka.n}, year ${g.calendar.year} season ${g.calendar.season}, `
+              + `k${g.village.getKittens()}, catnip ${Math.round(g.resPool.get('catnip').value)}` : null; }""", deaths0)
+            if first_death:
+                print(f"first death by script cycle {done + 25}: {first_death}")
         if done == 100:  # a new test game loaded over this one looks like a jump in time to the script
             page.evaluate("() => { const c = gamePage.calendar; c.year += 2; }")
     page.wait_for_timeout(12000)
+    page.wait_for_function("!kgAuto.resetAdvice || !kgAuto.resetAdvice.state.busy", timeout=600000)  # the reset advice's own worker
+    advice, resets = page.evaluate("() => [kgAuto.resetAdvice ? kgAuto.resetAdvice.text() : '', window.__resets]")
     s = page.evaluate("""() => ({ ka: window.__ka, stats: kgAuto.planner.stats, mode: kgAuto.planner.mode, status: kgAuto.planner.status,
       worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens() })""")
     browser.close()
 
-ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and not errors
+s["deaths"] -= deaths0
+ok = s["worker"] and s["mode"] == "worker" and s["ka"]["over"] == 0 and s["deaths"] == 0 and not errors and resets == 0 and "unavailable" not in advice
 print(f"browser {a.minutes:.0f} sim min (year {y0}->{s['year']}, k{s['k']}, {time.time() - t:.0f} s real): worker {s['mode'] if s['worker'] else 'NOT CREATED'}, "
       f"requests {s['stats']['requests']} adopted {s['stats']['adopted']} (status: {s['status']}); longest script block {s['ka']['max']:.0f} ms, over 50 ms {s['ka']['over']}; deaths {s['deaths']}; errors {len(errors)} -> {'PASS' if ok else 'FAIL'}")
+print(f"resets {resets}; {advice}")
 for e in errors[:3]:
     print(e[:200])
 raise SystemExit(0 if ok else 1)

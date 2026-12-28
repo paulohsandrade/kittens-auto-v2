@@ -142,11 +142,9 @@ const median = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1;
 // "reset now or wait": years to the target of every choice with 3 plan windows; `now` against the best of the others.
 // advice: 'reset' | 'wait' | 'same' (difference within the noise) | 'none' (the model does not get there);
 // choice = the CHOICES name to follow ('same' waits: a reset has no return)
-function advise(snap, plan, o) {
-  o = Object.assign({ target: 5, windows: CHOOSE }, o);
-  const runs = {}, mid = {};
+function decide(runs) {
+  const mid = {};
   for (const name in CHOICES) {
-    runs[name] = o.windows.map(window => yearsToTT({ snap }, plan, o.target, CHOICES[name], { window }).years);
     // no answer in 2 or more windows (frozen, or the target never comes) = the choice does not count
     if (runs[name].filter(x => x === null).length < 2) mid[name] = median(runs[name].map(x => x === null ? Infinity : x));
   }
@@ -159,6 +157,25 @@ function advise(snap, plan, o) {
   return { advice, choice: advice === 'reset' ? 'now' : wait, D, R, years: mid[advice === 'reset' ? 'now' : wait], runs };
 }
 
-const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, advise };
+// the same advice one simulation at a time (the script's worker): step() until it returns a result
+function adviceJob(snap, plan, o) {
+  o = Object.assign({ target: 5, windows: CHOOSE }, o);
+  const todo = [], runs = {};
+  for (const name in CHOICES) { runs[name] = []; for (const window of o.windows) todo.push([name, window]); }
+  let at = 0;
+  return {
+    step() {
+      const [name, window] = todo[at++];
+      runs[name].push(yearsToTT({ snap }, plan, o.target, CHOICES[name], { window }).years);
+      return { done: at, total: todo.length, result: at < todo.length ? null : decide(runs) };
+    },
+  };
+}
+function advise(snap, plan, o) {
+  const job = adviceJob(snap, plan, o);
+  for (;;) { const r = job.step(); if (r.result) return r.result; }
+}
+
+const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, adviceJob, advise };
 if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Reset;
 })(this);
