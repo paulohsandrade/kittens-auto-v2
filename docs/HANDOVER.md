@@ -1,34 +1,35 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-28 (F3.3c pronta: conselho de reset no painel, 3.6.0; próximo é o bug de fome)
+Updated: 2026-12-28; fome no inverno era erro do teste; próximo: food()
 
 ## Next step (read ONLY this section when /next runs)
-Goal: achar por que os gatinhos morrem de fome no save de 99 gatinhos (`g08_y200`), antes do resto do backlog (decisão do dono, 2026-12-28).
-Route: planner (bug sem causa conhecida), com `quick` antes para juntar arquivos/linhas.
-Read first: `tools/harness/plannerbrowser.py`; os dois resultados abaixo; grep `starv|catnip|winter|farmer` em `kittens-auto.js`.
-Fatos: `plannerbrowser.py --save tools/model/corpus/g08_y200.txt` dá 1a morte no inverno do ano 202 (k86, catnip 0); script 3.5.0: 70 mortes (`--script` = controle); 3.6.0: 60. Resultados: `tools/runner/results/f33c_ctrl_old.txt` e `f33c_browser3.txt`. Ainda não se sabe se é o script ou o teste (ex.: salto de 2 anos no ciclo 100, 20 ticks por ciclo).
-Do: 1. Separar teste de script (rodar sem o salto e com o script desligado). 2. Se for o script, corrigir a segurança de catnip. 3. Pelo runner: o mesmo teste, `taptest.py` e `gate.py`.
-Done when: causa explicada e 0 mortes no teste com `g08_y200`, gate PASS.
-Do NOT: afrouxar o critério de 0 mortes; alterar o jogo para medir.
+Goal: corrigir `food()` do script para usar a produção real de catnip (BACKLOG 1).
+Route: sonnet+quick
+Read first: `kittens-auto.js` ~L210-285 (`food`, `farmers`, `houseUnsafe`) e grep `foodMargin|foodOK`; `calcResourcePerTick` em `../nuclear-unicorn/kittensgame/game.js` (~L3666); `tools/harness/plannerbrowser.py`.
+Do: 1. Confirmar no jogo quais multiplicadores valem para campos e fazendeiros (suspeita: paragon, revolução solar, poluição). 2. Corrigir `base` e `perF`. 3. Com `--trace FROM-TO` (só leitura), conferir `cons` contra o consumo real nas 4 estações. 4. Testar aba escondida (script 1x a cada 60 s; falta a opção no teste). 5. Pelo runner: plannerbrowser com g08_y200 e g07_y100, `taptest.py`, `gate.py`, benchmark até k130.
+Done when: `cons` bate com o jogo nas 4 estações, 0 mortes (também na aba escondida), gate PASS, benchmark não piora.
+Do NOT: afrouxar o 0 mortes; alterar o jogo para medir.
 Ask me before: mudar a estratégia do jogo além da segurança de catnip.
 
 ## After that
-- BACKLOG 2 (outros defeitos do ano 109); BACKLOG 3 (F4 a F7).
+- BACKLOG 2 (defeitos do ano 109); BACKLOG 3 (F4 a F7).
 
 ## Now
-- F3 concluída. Script 3.6.0: o painel mostra o conselho de reset (chave `resetAdvice`, TT alvo `resetTT` 5; a partir de 71 gatinhos; refeito a cada 5 anos) e nunca reseta.
+- F3 concluída. Script 3.6.0: o painel mostra o conselho de reset (chave `resetAdvice`, TT alvo `resetTT` 5; desde 71 gatinhos, a cada 5 anos) e nunca reseta.
 - O conselho supõe o Adore à mão (decisão do dono): com a regra de Adore do script o TT fica em 0.
-- Nos 20 saves do ano 300 nunca mandou "resetar agora"; falta um caso em que o certo seja resetar.
-- Adore e Transcend com chaves desligadas (só sugere). Replanejamento ligado. Loader baixa o v2 da `main`.
-- Não provado: Adore/Transcend e o painel no save real; cliques do replano em mais de 1 save; Unic. Pasture com unicórnios.
+- 20 saves do ano 300: nunca "resetar agora"; falta um caso em que o certo seja resetar.
+- Adore e Transcend com chaves desligadas (só sugere).
+- Não provado: Adore/Transcend e o painel no save real; cliques do replano em mais de 1 save.
 - O modelo às vezes congela (g48 y45) e pode pedir replano falso.
+- Fome no g08_y200 era erro do teste (plannerbrowser.py): 0 mortes no g08 (60 min e 120 min sem salto) e no g07. Testes de navegador antigos (inclusive F3.3c) só cobriam uns 20 ciclos do script; maior bloqueio agora 17-21 ms.
+- food() subestima a produção (usa 28.3 onde o real é ~76.6 no g08); nenhuma morte vista, menor estoque 1494.
 
 ## Gotchas
-- Versão nova do jogo suspende políticas: se as regras não mudaram, atualizar `KNOWN_GAME` em `kittens-auto.js` (hoje 1.6.1.12).
-- Medições usam o Eldermass de dezembro (`sim.h` assume `hap0=10`); depois de 31/12, ajustar.
-- Interface do script em inglês; só Auto-Praise ligada por padrão. Testes das chaves precisam de `tap: 1` nas settings.
-- `embed_model.js` leva `tables`, `model`, `planner` e `reset` ao script: conferir se os replanos não mudam.
+- Versão nova do jogo: se as regras não mudaram, atualizar `KNOWN_GAME` em `kittens-auto.js` (hoje 1.6.1.12).
+- Medições: Eldermass de dezembro (`hap0=10`); após 31/12, ajustar.
+- Interface em inglês. Testes das chaves precisam de `tap: 1`.
+- `embed_model.js` leva o modelo ao script: conferir os replanos.
 - `follow.js` usa caminho fixo `D:/claude-projects/kittens-auto-v2/tools/core/`.
-- `HOW_V2_WORKS.md` está em `docs/failed attempts/`.
+- plannerbrowser: o gancho guarda só o 1º setInterval; PASS exige todos os ciclos do script. Flags de diagnóstico: --no-jump, --off, --trace.
 
 ## Open questions
-- BACKLOG 2 antes da F4?
+- BACKLOG 2 antes do BACKLOG 3 (F4)?
