@@ -1,5 +1,5 @@
-"""F3.3a: reset formulas, model noise and the Worship forecast (tools/model/resettest.js, one process per save).
-Usage: python tools/harness/resettest.py formula|noise|worship [--procs N]"""
+"""F3.3: reset formulas, model noise, the Worship forecast and the advice cases (tools/model/resettest.js, one
+process per save). Usage: python tools/harness/resettest.py formula|noise|worship|cases [--procs N]"""
 import argparse, concurrent.futures as cf, json, os, statistics, subprocess
 from pathlib import Path
 
@@ -15,14 +15,14 @@ def one(*args):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("mode", choices=["formula", "noise", "worship"])
+    a.add_argument("mode", choices=["formula", "noise", "worship", "cases"])
     a.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
     a = a.parse_args()
     if a.mode == "formula":
         r = one("formula")
         print(json.dumps(r))
         raise SystemExit(0 if r.get("ok") else 1)
-    year = 300 if a.mode == "noise" else 200
+    year = 200 if a.mode == "worship" else 300
     with cf.ThreadPoolExecutor(a.procs) as ex:
         res = list(ex.map(lambda g: one(a.mode, CORPUS / f"{g}_y{year}.txt"), CASES))
     errors = [r for r in res if "error" in r]
@@ -41,6 +41,27 @@ if __name__ == "__main__":
         med = statistics.median(errs) if errs else float("inf")
         ok = not errors and len(errs) >= 10 and med <= 15
         print(f"worship forecast 200->300: {'OK' if ok else 'FAIL'}; median error {med:.1f}% on {len(errs)} saves (limit 15%)")
+        raise SystemExit(0 if ok else 1)
+
+    if a.mode == "cases":
+        c1, c2, resets, said = 0, 0, 0, {}
+        for r in res:
+            rows = r["rows"]
+            ok1 = all(x["years"] is not None and x["E"] > x["base"] for x in rows)
+            ok2 = all(x["years"] is not None and (x["ref"] is None or x["years"] - x["ref"] <= 50) for x in rows)
+            c1 += ok1
+            c2 += ok2
+            said[r["advice"]] = said.get(r["advice"], 0) + 1
+            resets += sum(x.get("baseResets", 0) for x in rows)
+            cells = " ".join(f"w{x['window']} years {'-' if x['years'] is None else round(x['years'])}/ref "
+                             f"{'-' if x['ref'] is None else round(x['ref'])} E {x['E']:.3g}/base {x.get('base', float('nan')):.3g}"
+                             for x in rows)
+            print(f"  {r['save']} k{r['k']:.0f} {r['advice']}:{r['choice']} C1 {'ok' if ok1 else 'NO'} "
+                  f"C2 {'ok' if ok2 else 'NO'} | {cells}")
+        ok = not errors and c1 >= 16
+        print(f"cases: {'OK' if ok else 'FAIL'}; C1 faith above 'always reset at 130' in {c1}/{len(CASES)} (need 16); "
+              f"C2 not over 50y behind 'one reset at 130'/'never' in {c2}/{len(CASES)}; advice {said}; "
+              f"resets done by the base {resets}; errors {len(errors)}; model only, the game is not run")
         raise SystemExit(0 if ok else 1)
 
     spreads, pairs, frozen, missed, clear = [], [], 0, 0, 0
