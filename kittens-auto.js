@@ -1768,6 +1768,55 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
 
   const tally = (key, n = 1) => { state.count[key] = (state.count[key] || 0) + n; };
 
+  // ------------------------------------------------------------------ trials: the defects seen at year 109, all off
+  // unless set in settings.params (measured by tools/harness/defectvalue.py)
+  // store: barns, warehouses and harbours from what the window did not claim
+  function buyStore(stk) {
+    for (const n of ['barn', 'warehouse', 'harbor']) {
+      const m = bld.get(n);
+      if (!m.unlocked) continue;
+      const x = { k: 'b', n, c: 1, ord: m.val + 1 }, pr = prices(x), s2 = Object.assign({}, stk), n2 = {};
+      let ok = !pr.some(q => q.val > lim(q.name));
+      for (const q of pr) ok = ok && expand(q.name, q.val, s2, n2);
+      if (!ok || Object.keys(n2).length) continue;
+      for (const q of pr) craftFor(q.name, q.val);
+      if (guard.canBuy(x) && buy(x)) { tally('store'); log('build ' + n); return true; }
+    }
+    return false;
+  }
+  // leader: the trait asked for; promote: buy the Register and rank the leader up when no entry is short of gold
+  function lead(need) {
+    const trait = settings.params.leader;
+    if (trait && T.civil.researched && !(vil.leader && vil.leader.trait.name === trait)) {
+      const best = vil.sim.kittens.filter(z => z.trait.name === trait).sort((a, b) => b.rank - a.rank || b.exp - a.exp)[0];
+      if (best) { vil.makeLeader(best); tally('leader'); }
+    }
+    if (!settings.params.promote) return;
+    if (!U.register.researched) {
+      const x = { k: 'u', n: 'register', c: 1 };
+      if (U.register.unlocked && prices(x).every(q => R(q.name).value >= q.val) && guard.canBuy(x) && buy(x)) log('upgrade register');
+    } else if (vil.leader && !need.gold && vil.sim.promote(vil.leader) > 0) tally('promote');
+  }
+  // races: trade with whoever sells what is missing, paid with half of a stock nothing is waiting for.
+  // 'full': only with gold that would overflow; 'need': also while no Zebra trade is wanted
+  function otherTrades(need, catCost, goldCost, zebraWanted) {
+    const man = R('manpower'), gold = R('gold');
+    const full = gold.value >= .95 * lim('gold');
+    if (['lizards', 'sharks', 'griffins'].some(n => !game.diplomacy.get(n).unlocked) && man.maxValue >= 1000 && man.value >= .95 * man.maxValue) {
+      const c = new classes.trade.ui.SendExplorersButtonController(game);
+      c.buyItem(c.fetchModel({ name: 'explore', prices: [{ name: 'manpower', val: 1000 }] }), {});
+    }
+    if (!full && (settings.params.races === 'full' || zebraWanted)) return;
+    for (const n of ['lizards', 'sharks', 'griffins', 'nagas', 'spiders', 'zebras']) {
+      const race = game.diplomacy.get(n);
+      if (!race.unlocked || n === 'zebras' && zebraWanted) continue;
+      const sold = race.sells[0].name, pay = race.buys[0];
+      if (!(need[sold] > 0) || need[pay.name] > 0 || R(sold).value >= .99 * lim(sold)) continue;
+      const k = Math.floor(Math.min(man.value / catCost, gold.value / goldCost, R(pay.name).value / pay.val / 2, 10));
+      if (k > 0 && game.diplomacy.hasMultipleResources(race, k)) { game.diplomacy.tradeMultiple(race, k); tally('races', k); }
+    }
+  }
+
   function follow() {
     tally('cycles');
     for (const z of ['wood', 'minerals', 'iron', 'science']) if (R(z).maxValue > 0 && R(z).value >= .99 * R(z).maxValue) tally('full_' + z);
@@ -1781,6 +1830,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     }
     buyPastures();
     const F = food();
+    if (settings.params.resume) mem.resume = true;
     let need, target, win, planSeen = false;
     const foodRes = mk ? Math.min(cat.maxValue * .95, reserve(F, mk) * foodMargin()) : 0;
     const extra = mem.head >= mem.plan.length || mem.idle >= STUCK ? fallback() : [];
@@ -1824,6 +1874,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (!target) target = x;
       }
       if (!again && settings.params.side && settings.params.side !== 'off') again = buySide(F, k, mk, stk, win);
+      if (!again && settings.params.store) again = buyStore(stk);
       if (!again) break;
     }
     mem.idle = planSeen ? 0 : mem.idle + STEP;
@@ -1915,6 +1966,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       }
       if (man.value < man.maxValue * .9) holdMan = true;
     }
+    if (settings.params.races) otherTrades(need, catCost, goldCost, tradesWanted > 0);
     let manNeed = (need.manpower || 0) + tradesWanted * catCost;
     let huntNeed = 0;
     if (need.furs > 0) huntNeed = need.furs / furU * 100;
@@ -1938,6 +1990,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     // jobs
     if (k > 0) assignJobs(F, k, mk, need, { manNeed, huntNeed, tradesWanted, furU, ivU, man, t, faith: leadFaith });
     if (vil.sim.kittens.length && !vil.leader && T.civil.researched) vil.makeLeader(vil.sim.kittens[0]);
+    if (settings.params.leader || settings.params.promote) lead(need);
   }
 
   // labor rules (none: no gain measured, docs/EXPERIMENTS.md 2026-12-26). settings.params.labor sets them in tests; keep equal to LABOR in tools/model/model.js, and what the jobs can produce, hunting and trading included
