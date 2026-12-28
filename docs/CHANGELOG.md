@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-28 F3.3b (`01b5d40`, fora do script): `advise()` escolhe no modelo entre resetar e esperar; 20 casos do ano 300: mais fé que "sempre aos 130" em 19/20 (meta 16), 20/20 sem perder >50 anos para "1 reset aos 130"/"nunca"; conselho: esperar 18, "tanto faz" 1, sem conselho 1, "resetar agora" 0; job rst_cases.
 - 2026-12-28 F3.3a (`278bdfd`): `tools/model/reset.js` (fora do script) com fórmulas do reset e previsão de anos até TT 5; 9644 comparações iguais ao jogo; Worship erro mediano 4,5%; ruído mediano 12 anos (máx. 226); com a regra de Adore do script o TT fica em 0.
 - 2026-12-28 F3.2 (v3.5.0): Adore e Transcend no script, chaves desligadas por padrão (só sugere); modelo com religião embutido, usado só no Adore; o ganho do Adore é calculado pelas fórmulas de religião, porque a simulação completa oscilava mais que a diferença. taptest 10/10, paridade religião 0,0000%, gate PASS, 0 mortes.
 - 2026-12-28 F3.1 (`34f699c`): religião do modelo igual à do jogo, só no modo previsão (Solar Revolution com TT, Apocrypha, Adore, Transcend, limite de fé, efeitos do Temple); `religiontest.py` só leitura: grade e 300 saves 0,0000%, paridade `sim.h` 0,0000%; previsão +50 em 90 saves: p90 9,8% (igual), mediana 1,3% -> 1,6%, `champion` p90 14,5% -> 15,4%, 0 mortes. Não embutido no `kittens-auto.js`. Jobs rel_grid, rel_parity, rel_predict.
