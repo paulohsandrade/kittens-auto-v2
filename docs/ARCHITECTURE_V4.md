@@ -151,7 +151,7 @@ O seguidor registra cada ação sua. Diferença sem registro = mão do jogador (
 **Religião (F3).**
 - Estado: fé, Worship, epifania, TT. Fórmulas em `religion.js:1549-1691`.
 - Teto do Solar Revolution: retorno decrescente com limite `10 + 0,05 × TT × obeliscos` (10 = 1.000%), mais TT se Atheism foi vencido.
-- Ganho do Adore: `Worship / 1 milhão × (TT+1)²`, e o Worship volta a zero.
+- Ganho do Adore: `Worship / 1 milhão × (TT+1)² × 1,01` (TT só conta com Transcendence; no reset, sem o 1,01), e o Worship volta a 0,01.
 - **Regra do Adore no meio da partida:** só se a fé em estoque, mais 1 ano de produção, devolver ≥ 90% do bônus solar anterior, **e** o modelo prever ganho. Transcend: só com epifania ≥ 1,5x o custo, ou se a partida estiver no fim.
 - TAP é uma ação única para o planejador, para ele nunca parar no meio.
 
