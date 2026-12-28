@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """relax_script.py - the real script, previous version vs working copy, to 130 kittens on the same seeds.
-Usage: python tools/harness/relax_script.py   (needs saves/local/relax/before.js)"""
-import json, os, statistics, subprocess
+Usage: python tools/harness/relax_script.py [n seeds, from 101; default 8]   (needs saves/local/relax/before.js)"""
+import json, os, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 import fase0
 
-SEEDS, YEARS = range(101, 109), 800
+SEEDS, YEARS = range(101, 101 + (int(sys.argv[1]) if len(sys.argv) > 1 else 8)), 800
 SCRIPTS = {'before': 'tools/harness/saves/local/relax/before.js', 'after': 'kittens-auto.js'}
 
 
