@@ -3,21 +3,20 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 5 (5.1 e 5.2 feitos): espaço até a Lua e Metaphysics. Lista do que falta no PLAN.
-   - 5.3 (PR 2) Tech `metaphysics` e compra dos 11 perks (só esses; dono, 2026-12-29). Pronto: compra igual ao jogo, estado após reset igual, gate PASS, 0 mortes.
-2. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
-3. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
-4. Placar da campanha (vários resets).
-5. Experimento do otimizador (lista x puro x híbrido).
-6. Campanha de Metaphysics completa (resto da F4b).
-7. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
+1. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
+2. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
+3. Placar da campanha (vários resets).
+4. Experimento do otimizador (lista x puro x híbrido).
+5. Campanha de Metaphysics completa (resto da F4b).
+6. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
 
 Substituídos (conteúdo vai para os blocos 2, 5 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 Em espera:
-8. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
+7. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 5.3, Bloco 5 completo (2026-12-29, `476b2b3`): metaphysics e 11 perks no modelo; foto 0 fora, modelparity 0, gate PASS 0 mortes; reset conferido só no modelo.
 - [x] 5.2 (2026-12-29, `faab905`): produção do moonOutpost e bônus da moonBase; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.1 Bloco 5 (2026-12-29, `6b56a84`): missões orbitalLaunch/moonMission e prédios sp: da Terra e da Lua no modelo, atrás de relGame; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes.
 - [x] Quebra do bloco 5 em 5.1–5.3 (2026-12-29): lista do que falta no PLAN.
