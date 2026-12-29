@@ -392,6 +392,7 @@ class Sim {
     this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0; this.uniR = 0; this.zebras = 0; this.busy = 1;
     this.polCat = 0; this.polSun = 0; this.polHap = 0; this.slow = 0;   // pollution
     this.nasc = 1;   // kitten arrival speed (perks: village.js kittenGrowthRatio)
+    this.stand = 0;   // standing with every race from perks (diplomacy.js standingRatio)
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
     this.cathPol = null; this.polIn = 0; this.dissip = 0; this.clean = 0; this.dirty = 0;   // null: as at the snapshot
@@ -683,7 +684,7 @@ class Sim {
     this.biron = biron; this.bgold = bgold; this.bcoal = bcoal; this.bcul = bcul; this.bfaith = bfaith;
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph + (rg ? E.globalRelationsBonus || 0 : 0);
     const merc = rg && this.lider === 'merchant' ? .03 * (1 + this.bp) * (h(P.monarchy) ? 1.95 : 1) : 0;
-    this.trOk = 1 - Math.max(0, .3 - (h(U.caravanserai) ? .0035 * tp : 0)); this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
+    this.trOk = 1 - Math.max(0, .3 - this.stand - (h(U.caravanserai) ? .0035 * tp : 0));this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
     this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = rg ? 50 - (E.tradeCatpowerDiscount || 0) : h(P.diplomacy) ? 45 : 50;
     if (rg) {
       tetos(this);
@@ -975,7 +976,7 @@ function criar(snap, o) {
   let pr = 1, extra = 0;
   for (const p of perks) {
     const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0;
-    if (s.relGame) s.nasc += e.kittenGrowthRatio || 0;
+    if (s.relGame) { s.nasc += e.kittenGrowthRatio || 0; s.stand += e.standingRatio || 0; }
     s.ceu *= p === 'chronomancy' ? 1.1 : p === 'astromancy' ? 2 : 1;
     for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
   }

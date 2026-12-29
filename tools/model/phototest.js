@@ -98,6 +98,8 @@ async function photo(save, cena) {
   cmp('hunt:ivory', s.ivU, (.45 + .02 * hr) * (25 + 20 * hr));
   // village.js calculateKittensPerTick (a festival speeds it up and is not modelled)
   if (!(game.calendar.festivalDays > 0)) cmp('kittens/tick', .01 * s.nasc / (s.slow > 1 ? s.slow : 1), game.village.calculateKittensPerTick());
+  // diplomacy.js getFinalStanding: a trade with the zebras fails as often as their standing is below zero
+  cmp('trade:ok', s.trOk, 1 + Math.min(0, game.diplomacy.getFinalStanding(game.diplomacy.get('zebras'))));
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
   if (s.starRate > 0) {
     const cal = game.calendar, pool = game.resPool, keep = [cal.getAreAstroEventsUnlocked, cal.getAstroEventAutoChance, pool.addResEvent], days = 1e7;
