@@ -63,6 +63,14 @@ Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra
 - Cadeia até a Lua (~36 poços; Moon Mission com 45 mil de óleo) no archive. Aço é o gargalo provável.
 - Saves de 130 não têm óleo nem Rocketry. Até a Lua: 1.235 anos sem mexer, 236 com geólogos, brocas e calcinadoras. Electronics em 98,5 anos (mediana). Teto do dono: 350 anos após os 130.
 
+## Bloco 5: o que falta (2026-12-29)
+Já há: prédios `sp:`, `moonBase`, techs até `orbitalEngineering`, perks lidos do save.
+
+- PR 1: missões `orbitalLaunch` e `moonMission` (30 dias); produção do `moonOutpost` (só energia hoje): space.js:24, 332-412. Conferir preços, `spaceElevator`, `moonBaseStorageBonus`, compra de tech.
+- PR 2: tech `metaphysics` (science.js:276) e compra dos perks: engeneering, megalomania, goldenRatio, divineProportion, vitruvianFeline, renaissance, chronomancy, astromancy, anachronomancy, diplomacy, adjustmentBureau (soma 1.375).
+
+Depois da Lua: F5.
+
 ## Fases posteriores
 - **F5 (espaço):** foguetes com preço, viagem, requisito; óleo +5% por unidade. Pronto: Helios em 20/20 seeds, p90 ≤ 8%.
 - **F6 (desafios):** 9 desafios (lista no archive; Post-Apocalypse por último). Começar um reseta o jogo; medir retorno em 10 e 20 partidas. Pronto: cada um vencido em 10/10 seeds.

@@ -2,16 +2,16 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: quebrar o bloco 5 (BACKLOG item 1: espaço até a Lua e Metaphysics, 2 PRs) em passos de um chat, com a lista do que falta; sem código ainda.
-Route: sonnet+quick (toda leitura e busca pelo `quick`)
-Read first (pedir ao `quick` só o resumo): `docs/PLAN.md` (bloco 5 ou o plano do bloco; se não houver, `docs/archive/PLAN-2026-12.md`, grep "Bloco 5"); `space.js`, `prestige.js` do jogo; grep "sp:" em `tools/model/gen.js` e `model.js`.
-Do: 1. Listar o que o modelo já tem e o que falta para a Lua e Metaphysics. 2. Gravar os passos no `BACKLOG.md` (cada um com "pronto quando") e a lista no `PLAN.md`. 3. Commit.
-Done when: BACKLOG com sub-passos do bloco 5 e a lista do que falta no PLAN (PLAN ≤1500 palavras).
-Do NOT: mexer em `kittens-auto.js`; começar a modelar.
-Ask me before: deixar algo de fora do bloco 5.
+Goal: passo 5.1 (BACKLOG item 1): missões `orbitalLaunch` e `moonMission` (viagem de 30 dias) e prédios `sp:` da Lua e da Terra no modelo, com preços do jogo.
+Route: sonnet+quick (leitura e busca pelo `quick`)
+Read first (pedir ao `quick`): `docs/PLAN.md` "Bloco 5"; `js/space.js` do jogo (programs, moon); em `tools/model/`: grep "sp:", "relGame" em `gen.js`, `model.js`, `tables.js`.
+Do: 1. Gerar missões e preços `sp:` em `gen.js`/`model.js`, atrás de `relGame`; conferir `spaceElevator` e compra de tech. 2. Conferir com save editado em cópia. 3. `quick` roda `phototest.py`, `modelparity.py` e `gate.py` pelo runner.
+Done when: compras no modelo iguais ao jogo; foto ≤ 0,1% (coluna "fora" = 0); modelparity 0%.
+Do NOT: mexer em `kittens-auto.js`; produção do `moonOutpost` (é o 5.2).
+Ask me before: deixar algo de fora do 5.1.
 
 ## After that
-- Passos do bloco 5; blocos 6 e 7; campanha, otimizador, segunda leva.
+- Passos 5.2 (PR 1) e 5.3 (PR 2, só os 11 perks iniciais); blocos 6 e 7; campanha, otimizador, segunda leva.
 - Bloco 6: emprego de embaixador, embaixadas e tratados (perks `ambassadors` e `treaties`).
 - Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
@@ -45,4 +45,4 @@ Ask me before: deixar algo de fora do bloco 5.
 - Limite de gatos que vale: `village.sim.maxKittens`.
 
 ## Open questions
-- Dono ainda não aprovou deixar fora do modelo: refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo.
+- Nenhuma.

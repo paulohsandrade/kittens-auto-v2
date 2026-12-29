@@ -1,5 +1,7 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-29 - No passo 5.3 o modelo compra só os 11 perks iniciais (engeneering a renaissance, soma 1.375); os outros ficam para depois.
+- 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
 - 2026-12-29 - Meta: menor tempo total somando partidas até as Metaphysics com Renaissance; TT total ≥ resets (adiantado conta); 0 mortes; 1ª partida pode passar de 130; da 2ª em diante ir até a Lua. Plano: `docs/PLAN.md`.
 - 2026-12-29 - Modelar tudo antes de otimizar; paridade por foto do save, sem T(130) por mecânica; saves editados só em cópias descartáveis, nunca o save do dono.
@@ -12,6 +14,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 (dono): ler e buscar em arquivos sempre pelo subagente `quick`; quebrar tarefas do backlog em passos menores.
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
 - 2026-12-29 - Dono: encerradas as regras da versão anterior que saíram do resumo (ouro para o 1º templo, traços do líder, metas e réguas das fases antigas, campeã da Fase 4 sem merge). Cópia: `docs/archive/DECISIONS-summary-2026-12.md`. Continuam as que estão no resumo.
