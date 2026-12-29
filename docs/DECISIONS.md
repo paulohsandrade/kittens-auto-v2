@@ -8,9 +8,10 @@
 - 2026-12-24 - Porte do motor para C++/Rust/WASM segue descartado.
 - 2026-12-23 - PR: sempre fazer o merge na `main`, a não ser que o dono diga o contrário.
 - 2026-12-23 - Medições usam `--stop-when <marco>`; `--years` é só teto. `GAME_KNOWLEDGE.md` é referência: não encurtar.
-- Regras antigas mantidas até o dono dizer o contrário: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
+- Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-29 - Dono: encerradas as regras da versão anterior que saíram do resumo (ouro para o 1º templo, traços do líder, metas e réguas das fases antigas, campeã da Fase 4 sem merge). Cópia: `docs/archive/DECISIONS-summary-2026-12.md`. Continuam as que estão no resumo.
 - 2026-12-29 - Dono: reorganizar o backlog para modelar tudo do jogo antes de otimizar (em duas levas: primeiro o que os 7-10 primeiros resets usam), conferindo paridade por foto do save, sem rodar T(130) por mecânica. Substitui a F4.2b2 a F4.3 como listas feitas à mão.
 - 2026-12-29 - Dono: permitidos saves de teste editados, só em cópias descartáveis, para conferir paridade; nunca o save do dono.
 - 2026-12-29 - Dono: TT adiantado conta (TT total ≥ número de resets).
