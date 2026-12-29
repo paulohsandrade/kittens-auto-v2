@@ -7,13 +7,13 @@ const { KG } = require('../core/loadgame');
 const EN = JSON.parse(fs.readFileSync(path.join(KG, 'res/i18n/en.json'), 'utf8'));
 const nome = x => { const s = x.label || x.title || (x.stages && x.stages[0].label) || x.name; const m = /^\$(.+)\$$/.exec(s); return m ? (EN[m[1]] || x.name) : s; };
 const BASE = 'catnip wood minerals coal iron titanium gold oil uranium manpower science culture faith furs ivory spice starchart unicorns beam slab plate steel concrate gear alloy scaffold ship parchment manuscript compedium blueprint megalith plastic'.split(' ');
-// paid only by Cryptotheology: at the end, because model.js names the resources above by position
-const CRYPTO_RES = ['relic', 'void', 'necrocorn', 'paragon'];
+// paid only by Cryptotheology and the ziggurat items below: at the end, because model.js names the resources above by position
+const CRYPTO_RES = ['relic', 'void', 'necrocorn', 'paragon', 'alicorn', 'unobtainium', 'tears', 'sorrow'];
 const RES = BASE.concat(CRYPTO_RES);
 const items = [], ix = {};
 function add(kind, x, ratio, prices) {
   const p = prices.map(q => [q.name, q.val]);
-  if (!p.every(q => (kind === 'c' ? RES : BASE).includes(q[0]))) return;
+  if (!p.every(q => (kind === 'c' || kind === 'z' ? RES : BASE).includes(q[0]))) return;
   const key = kind + ':' + x.name; ix[key] = items.length;
   items.push({ key, nome: nome(x), ratio, p, pre: [], start: false });
 }
@@ -48,6 +48,8 @@ for (const n of CRYPTO) {
   it.tier = t.evaluateLocks ? 0 : t.tier;
   if (t.prices.some(q => q.priceRatio)) it.ratios = t.prices.map(q => q.priceRatio || t.priceRatio);   // price ratio per resource
 }
+// ziggurat upgrades ('z:'), stackable, open only when the snapshot says so. The unicorn ones come in 4.2d
+for (const n of ['marker', 'unicornNecropolis', 'blackPyramid']) { const t = game.religion.getZU(n); add('z', t, t.priceRatio, t.prices); }
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};
@@ -58,7 +60,7 @@ for (const r of RES) resources[r] = nome(game.resPool.get(r));
 // left out here and written in model.js (efeitos).
 const STORE = 'barnRatio|warehouseRatio|maxKittens|harborRatio|harborCoalRatio|globalResourceRatio|cultureFromManuscripts|technocracyScienceCap|onAHillCultureCap|cultureMaxRatioBonus|observatoryRatio|libraryRatio|biolabBiofuelScienceMaxRatio|shipLimit|harborLimitRatioPolicy|zigguratTempleEffectPolicy';
 // production: per resource multipliers, plus what changes the output of the kittens
-const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction'
+const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction|corruptionRatio|corruptionBoostRatio'
   // energy and industry (Bloco 2)
   + '|energyProduction|energyConsumption|energyProductionRatio|energyConsumptionRatio|energyConsumptionIncrease|oilWellRatio|smelterRatio'
   + '|calcinerRatio|calcinerSteelRatio|calcinerSteelCraftRatio|calcinerSteelReactorBonus|calcinerSteelRatioBonus|magnetoBoostBonusPolicy'
