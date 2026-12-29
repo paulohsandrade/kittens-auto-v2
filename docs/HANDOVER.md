@@ -18,10 +18,9 @@ Ask me before: seguir para a F4.2 e fixar o teto de anos.
 - 3.8.0: depois dos 130 não deixa faltar energia (segura compras, desliga prédios, compra fonte sem combustível). Antes dos 130, igual ao 3.7.0.
 - Lua (`budget.py`, estimativa): 1.235 anos como está, 236 com as alavancas; energia e fábricas não contadas; o limite de ciência (125 mil) não alcança a pesquisa de 185 mil.
 - Geólogos já liberados aos 130; o script não usa.
-- k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso). Variantes `engineer` +5,6 e sobras +0,7 desligadas.
-- Painel só aconselha reset; Adore e Transcend desligados.
+- k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso).
 - Não provado no save real: energia 3.8.0 (religar nem nos cenários finais), promoção, Adore/Transcend, painel, replano em mais de 1 save.
-- O modelo às vezes congela (g48 y45) e pode pedir replano falso.
+- O modelo às vezes congela (g48 y45): replano falso.
 
 ## Gotchas
 - Versão nova do jogo: se as regras não mudaram, atualizar `KNOWN_GAME` em `kittens-auto.js` (hoje 1.6.1.12).
