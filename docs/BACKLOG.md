@@ -24,6 +24,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Economia de tokens (2026-12-29, `db54049`): trava para delegar leituras ao `quick`; Bloco 4 PR 1 em passos 4.1a–4.1e.
 - [x] Bloco 3 PR 2, Bloco 3 completo (2026-12-29, `49f24e9`): políticas, poluição, líder e engenheiros da Terra iguais ao jogo; 327 saves, cenas e filmes na meta, modelparity 0%; script intacto.
 - [x] Bloco 3 PR 1 (2026-12-29, `c9b08d8`): upgrades, techs e preços do segundo estágio da Terra iguais ao jogo; 327 saves, 65 valores ≤ 0,1%, 11 cenas; script intacto.
 - [x] Bloco 2 (2026-12-29, `4dbbb00`): energia e indústria iguais ao jogo; 8 cenas ≤ 0,1% com e sem falta de energia, 2 filmes sem combustível ≤ 2%, 327 saves sem falha; script intacto.

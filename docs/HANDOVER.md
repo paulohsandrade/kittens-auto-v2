@@ -2,17 +2,16 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: Bloco 4, PR 1 de 2 (BACKLOG 1): prestígio e religião iguais ao jogo.
-Route: sonnet+quick (delegar leituras ao `quick`)
-Step now: só o passo 4.1a do BACKLOG (um passo por chat; o "Do" abaixo vale para o PR inteiro).
-Read first: `docs/PLAN.md` (bloco 4); `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); grep `religion`, `perk`, `apocrypha` em `tools/model/model.js`; `religion.js` e `prestige.js` do jogo.
-Do: 1. Listar perks e efeitos de religião sem efeito no modelo e dividir o que vai no PR 1 e no PR 2. 2. Modelar só com `relGame`, incluindo o bônus Holy Genocide nos engenheiros (`getHGScalingBonus`). 3. Cada item em foto dupla em cena do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; velocidade com `node tools/model/speed.js tools/harness/saves/y200.txt`.
-Done when: foto e cenas ≤ 0,1%; itens do PR 1 com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
-Do NOT: usar `calibrar` para esconder erro; ler do jogo taxa já calculada; rodar `embed_model.js`; alterar o save do dono; rodar baterias fora do runner.
+Goal: passo 4.1a (BACKLOG 1): listar perks e efeitos de religião sem efeito no modelo e dividir entre PR 1 e PR 2. Só a lista, sem código.
+Route: sonnet+quick (toda leitura e busca pelo `quick`)
+Read first (pedir ao `quick` só o resumo): `docs/PLAN.md` (bloco 4); `docs/PHOTO_REPORT.md` ("O que falta no modelo"); grep `religion`, `perk`, `apocrypha`, `getHGScalingBonus` em `tools/model/model.js`; `religion.js` e `prestige.js` do jogo.
+Do: 1. Lista curta (item, efeito, onde está no jogo, PR 1 ou 2) no fim de `docs/PLAN.md`, bloco 4. 2. Ajustar os passos 4.1b–4.2 no BACKLOG.
+Done when: todo perk e efeito de religião está na lista, com PR definido; passos do BACKLOG cabem num chat cada.
+Do NOT: modelar nada neste chat; ler arquivos grandes no chat principal; alterar o save do dono; mexer em `kittens-auto.js`.
 Ask me before: deixar de modelar um item por ser caro demais.
 
 ## After that
-- Bloco 4 PR 2; blocos 5 a 7; campanha, otimizador, segunda leva.
+- Passos 4.1b a 4.1e e 4.2; blocos 5 a 7; campanha, otimizador, segunda leva.
 - Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
@@ -25,6 +24,7 @@ Ask me before: deixar de modelar um item por ser caro demais.
 - Modelo às vezes congela (g48 y45): replano falso.
 
 ## Gotchas
+- Trava `.claude/hooks/so_quick.py`: o chat principal não busca, não lê arquivo grande nem roda o runner; delegar ao `quick`.
 - Filme contra o jogo: um por processo (o `node_game` reaproveita o estado). O jogo só aplica a falta de energia ao atualizar o cache (`cenas.assentar`).
 - Script Node que abre o jogo: `console.log` fica mudo, usar `process.stdout.write`.
 - Save carregado mostra fundidoras no valor cheio, mesmo sem minério: `phototest.js` roda 1 tick na cópia; `settleLoad` depois desfaz.
