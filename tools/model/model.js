@@ -12,9 +12,10 @@ const KIND = IT.map(x => x.key[0]), RATIO = IT.map(x => x.ratio);
 const BL = TB.blocks.map(b => [I[b[0]], I[b[1]]]);
 const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
 const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
+const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Array.from(IT, x => x.tier || 0), PRAT = IT.map(x => x.ratios || null);
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
-const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {};
-IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X })[x.key[0]][x.key.slice(2)] = i; });
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr })[x.key[0]][x.key.slice(2)] = i; });
 const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
 const LABOR = '';   // labor rules of the follower (same text as LABOR in kittens-auto.js)
 const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
@@ -116,7 +117,9 @@ function efeitos(s) {
   if (s.ironWill) add('manpowerMax', 100 * c[U.compositeBow] + 200 * c[U.bolas] + 600 * c[U.huntingArmor]);
   // the workshop's own base: tankers, compendia, manuscripts
   add('oilMax', Math.floor(s.tanker * 500));
-  const sciCap = (E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 * upDC : 0);
+  // workshop.js: with Codex Leviathanianus the compendium limit grows with the TT, more with Black Library
+  const codex = s.codex ? 1 + .05 * (1 + .02 * c[Cr.blackLibrary]) * s.tt : 1;
+  const sciCap = ((E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 * upDC : 0)) * codex;
   add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
   add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
   // production effects the game computes (buildings.js calculateEffects, science.js)
@@ -354,6 +357,7 @@ class Sim {
     this.polCat = 0; this.polSun = 0; this.polHap = 0; this.slow = 0;   // pollution
     this.nasc = 1;   // kitten arrival speed (perks: village.js kittenGrowthRatio)
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
+    this.codex = false;   // Codex Leviathanianus perk
     this.cathPol = null; this.polIn = 0; this.dissip = 0; this.clean = 0; this.dirty = 0;   // null: as at the snapshot
     this.eng = []; this.nEng = 0; this.raros = 0; this.spiders = 0; this.cycle = 0; this.mapa = 0; this.huntC = 100; this.tgold = 15; this.mintF = 0; this.mintI = 0; this.mintG = 0;
     // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
@@ -440,7 +444,8 @@ class Sim {
     if (d !== 0) { const z = this.PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
     const desc = this.relGame && this.E !== null && KIND[i] === 'b';   // buildings.js getPrices
     if (desc) q *= (1 - ldr(this.E[IT[i].key.slice(2) + 'CostReduction'] || 0, 1)) * (1 - ldr(this.E[RES[this.PR[i][j]] + 'CostReduction'] || 0, 1));
-    if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
+    if (PRAT[i] !== null) q *= Math.pow(PRAT[i][j], this.c[i]);
+    else if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
     else if (ONCE[i] === 0) {
       const c = this.c[i];
       if (this.powC[i] !== c) { this.powC[i] = c; this.powV[i] = Math.pow(this.extraRatio !== 0 && t === 3 ? this.ratio[i] + ldr(this.extraRatio, this.ratio[i] - 1) : this.ratio[i], c); }
@@ -544,7 +549,7 @@ class Sim {
     this.luxD = rg
       ? (1 - ldr(.04 * c[B.tradepost], 1)) * (1 - (h(P.stoicism) ? .5 : 0) + (h(P.extravagance) ? 2 : 0)) * (1 + (this.festival > 0 && h(P.carnivale) ? .3 : 0))
       : (h(P.stoicism) ? .5 : 1) * (1 - Math.min(.9, .04 * c[B.tradepost]));
-    this.starRate = h(Tc.calendar) ? (.0025 + (rg ? E.starEventChance || 0 : 0) + .002 * obs) * (rg ? this.ceu * (1 + .25 * (E.timeRatio || 0)) : 1) / 10 : 0;
+    this.starRate = h(Tc.calendar) ? (.0025 + (rg ? E.starEventChance || 0 : 0) + .002 * obs) * (rg ? this.ceu * (1 + .25 * ((E.timeRatio || 0) + .1 * c[Cr.blazar])) : 1) / 10 : 0;
     const s_ = c[B.smelter] * this.smNow; this.smWood = .05 * s_; this.smMin = .1 * s_;
     // autocracy: the leader's rank boosts automatic conversion, per population building whose next one fits in storage
     const auto = rg && h(P.authocracy) ? 1 + .004 * this.rank * [B.hut, B.logHouse, B.mansion].filter(i => this.PR[i].every((z, j) => this.price(i, j) <= Math.max(this.cap[z], r[z]))).length : 1;
@@ -598,6 +603,7 @@ class Sim {
     const c = this.c;
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
+    if (CRY[i] === 1) return this.open0[i] === 1 || (this.relGame && TIER[i] > 0 && this.tt >= TIER[i]);
     const bl = BLK[i]; for (let b = 0; b < bl.length; b++) if (c[bl[b]] !== 0) return false;
     if (this.open0[i] === 1) return true;
     if (i === FASC) return c[B.factory] !== 0 && (c[P.monarchy] !== 0 || c[P.authocracy] !== 0);
@@ -691,7 +697,7 @@ function avancar(s, plano, o, meta) {
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
-          c[i]++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
+          c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
         }
         // as the follower: a waiting entry gives back part of what will be produced again during its wait
         if (o.release) {
@@ -835,7 +841,8 @@ function criar(snap, o) {
     // non-repeatable items: the live price (discounts) replaces the table's
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
-  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key]) somar(s.fora, FX[key], n);
+  // Cryptotheology is in the item table ('c:'): not counted again here
+  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, FX[key], n);
   s.tanker = snap.tanker || 0; s.sats = (snap.outros || {})['sp:sattelite'] || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   const des = snap.desafios || {}, en = des.energia || {}, inv = des.inverno || {};
   s.des = { en: en.on || 0, enAtivo: !!en.ativo, enPesq: !!en.pesquisado, inv: inv.on || 0, invAtivo: !!inv.ativo };
@@ -860,6 +867,7 @@ function criar(snap, o) {
     s.ceu *= p === 'chronomancy' ? 1.1 : p === 'astromancy' ? 2 : 1;
     for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
   }
+  s.codex = s.relGame && perks.includes('codexLeviathanianus');
   s.lider = (v.lider && v.lider.traco) || ''; s.rank = (v.lider && v.lider.rank) || 0; s.bp = udr(burned, 500); s.nagas = v.embaixadaNagas || 0;
   for (let i = 0; i < NI; i++) { if (KIND[i] !== 'b') continue; const it = snap.itens && snap.itens[IT[i].key]; if (it && it.on >= 0) s.off[i] = Math.max(0, (it.val || 0) - it.on); }
   const an = v.anarquia || {}, master = an.ativa ? 0 : ldr(.2 * (an.vezes || 0), 4);
@@ -922,6 +930,6 @@ function avaliar(snap, plano, meta, o) {
   return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
 }
 
-const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J };
+const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr };
 if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
 })(this);

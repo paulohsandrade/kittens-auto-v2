@@ -14,6 +14,7 @@ function lerSnapshot(game) {
   for (const [kind, list] of [['t', game.science.techs], ['p', game.science.policies], ['u', game.workshop.upgrades]])
     for (const x of list) itens[kind + ':' + x.name] = { val: x.researched ? 1 : 0, liberado: !!x.unlocked };
   for (const x of game.religion.religionUpgrades) put('r', x, {});
+  for (const x of game.religion.transcendenceUpgrades) put('c', x, {});   // Cryptotheology
   for (const r of game.resPool.resources) {
     if (!(r.value > 0 || r.maxValue > 0)) continue;
     const porTick = game.getResourcePerTick(r.name, true);
