@@ -1,7 +1,15 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
+Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
+
 1. Bloco 4 (2 PRs): prestígio e religião.
+   - [ ] 4.1a Listar perks e efeitos de religião sem efeito no modelo; dividir entre PR 1 e PR 2.
+   - [ ] 4.1b Modelar a religião do PR 1 (só `relGame`), com cenas em `cenas.js`.
+   - [ ] 4.1c Modelar o bônus Holy Genocide nos engenheiros (`getHGScalingBonus`), com cena.
+   - [ ] 4.1d Modelar os perks do PR 1, com cenas.
+   - [ ] 4.1e `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
+   - [ ] 4.2 PR 2 (quebrar em passos depois do 4.1a).
 2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
 3. Bloco 6 (1 PR): comércio e embaixadas.
 4. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.

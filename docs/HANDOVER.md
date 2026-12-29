@@ -4,6 +4,7 @@ Updated: 2026-12-29
 ## Next step (read ONLY this section when /next runs)
 Goal: Bloco 4, PR 1 de 2 (BACKLOG 1): prestígio e religião iguais ao jogo.
 Route: sonnet+quick (delegar leituras ao `quick`)
+Step now: só o passo 4.1a do BACKLOG (um passo por chat; o "Do" abaixo vale para o PR inteiro).
 Read first: `docs/PLAN.md` (bloco 4); `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); grep `religion`, `perk`, `apocrypha` em `tools/model/model.js`; `religion.js` e `prestige.js` do jogo.
 Do: 1. Listar perks e efeitos de religião sem efeito no modelo e dividir o que vai no PR 1 e no PR 2. 2. Modelar só com `relGame`, incluindo o bônus Holy Genocide nos engenheiros (`getHGScalingBonus`). 3. Cada item em foto dupla em cena do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; velocidade com `node tools/model/speed.js tools/harness/saves/y200.txt`.
 Done when: foto e cenas ≤ 0,1%; itens do PR 1 com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
