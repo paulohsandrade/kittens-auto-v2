@@ -45,6 +45,7 @@ function gamePrices(game, key) {
     return tela.getPrices({ metadata: missao ? game.space.getProgram(n) : game.space.getBuilding(n) });
   }
   if (kind === 'a') { const up = game.getEffect('pactNecrocornUpfrontCost'), p = game.religion.getPact(name).prices; return up > 0 ? p.concat({ name: 'necrocorn', val: up }) : p; }
+  if (kind === 'k') return game.prestige.getPerk(name).prices;   // paragon, no discount
   if (kind === 'b') return game.bld.getPrices(name);
   if (kind === 't') return game.science.getPrices(copyTech(game.science.get(name)));
   if (kind === 'p') { const k = Math.pow(1.25, game.getEffect('policyFakeBought')); return game.science.getPolicy(name).prices.map(q => ({ name: q.name, val: q.val * k })); }

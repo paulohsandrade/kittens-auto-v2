@@ -2,21 +2,22 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 5.3 (BACKLOG item 1): tech `metaphysics` e compra dos 11 perks iniciais no modelo.
+Goal: quebrar o Bloco 6 (BACKLOG item 1: comércio e embaixadas) em passos de um chat.
 Route: sonnet+quick (leitura e busca pelo `quick`)
-Read first (pedir ao `quick`): `docs/PLAN.md` "Bloco 5" (lista dos 11 perks); `js/science.js` do jogo (linha 276 e os perks); em `tools/model/`: grep "metaphysics", "perk", "paragon", "reset".
-Do: 1. Modelar a tech e a compra dos perks, atrás de `relGame`. 2. Conferir com save editado em cópia. 3. `quick` roda `phototest.py`, `modelparity.py` e `gate.py` pelo runner.
-Done when: compra igual ao jogo; estado após reset igual; foto coluna "fora" = 0; gate PASS; 0 mortes.
-Do NOT: mexer em `kittens-auto.js`; incluir perks além dos 11 (dono, 2026-12-29).
-Ask me before: deixar algo de fora do 5.3.
+Read first (pedir ao `quick`): `docs/PLAN.md` (grep "bloco 6"); `js/diplomacy.js` do jogo; em `tools/model/`: grep "embass", "ambassador", "treat", "trade", "stand".
+Do: 1. Listar o que falta no modelo (comércio, embaixadas, tratados, emprego de embaixador). 2. Quebrar em passos 6.x no BACKLOG, cada um com "pronto quando". 3. Fazer só o primeiro se couber.
+Done when: passos 6.x no BACKLOG e lista do que falta no PLAN.
+Do NOT: mexer em `kittens-auto.js`; estourar o limite de palavras do PLAN.md (1477/1500).
+Ask me before: deixar algo do bloco 6 de fora.
 
 ## After that
-- Blocos 6 e 7; campanha, otimizador, segunda leva.
+- Bloco 7; campanha, otimizador, segunda leva.
 - Bloco 6: emprego de embaixador, embaixadas e tratados (perks `ambassadors` e `treaties`).
 - Bloco 7: comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Prontos atrás de `relGame`: blocos 1 a 4 e os passos 5.1 e 5.2: 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- Prontos atrás de `relGame`: blocos 1 a 5: 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- 5.3: perks no reset conferidos só dentro do modelo, não contra o jogo. `adjustmentBureau` e `anachronomancy` não têm outro efeito além do já modelado no reset.
 - 5.2: filme de 10 anos (`lua10`) compara só urânio e unobtainium; madeira, ferro, aço e placa desviaram até 15%. Fora: botão desligar de prédio espacial e urânio do planetCracker.
 - 5.1: outros bônus dos prédios espaciais comprados pelo modelo não conferidos. `sp:` de outros planetas não são compráveis.
 - 4.2c sem efeito no modelo: limites de zebras, `navigationDiplomacy`. 4.2d: ciclo fixo no valor do save.
@@ -31,7 +32,6 @@ Ask me before: deixar algo de fora do 5.3.
 - `kittens-auto.js` ainda embute o modelo antigo (`tools/embed_model.js`, manual).
 - Não provado no save real: botão Moon, energia 3.8.0, promoção, Adore/Transcend, painel, replano em mais de 1 save.
 - Modelo às vezes congela (g48 y45): replano falso.
-- Para o 5.3: em `avancar`, o laço pode parar antes de registrar a meta quando ela é a última compra.
 
 ## Gotchas
 - Trava `.claude/hooks/so_quick.py`: o chat principal não busca, não lê arquivo grande nem roda o runner; delegar ao `quick`.

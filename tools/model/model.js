@@ -14,10 +14,11 @@ const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
 const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 && x.key[0] !== 'a' ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
 const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Array.from(IT, x => x.tier || 0), PRAT = IT.map(x => x.ratios || null);
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
-const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {}, Sp = {};
-IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa, s: Sp })[x.key[0]][x.key.slice(x.key.indexOf(':') + 1)] = i; });
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {}, Sp = {}, Pk = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa, s: Sp, k: Pk })[x.key[0]][x.key.slice(x.key.indexOf(':') + 1)] = i; });
 // space missions ('sm:') and buildings ('sp:'); LUA = needs the Moon reached
 const SPI = IT.map((x, i) => i).filter(i => KIND[i] === 's'), LUA = Uint8Array.from(IT, x => x.key.startsWith('sp:') && x.pre.includes('sm:moonMission') ? 1 : 0);
+const MP = Tc.metaphysics;
 // payDebt is a purchase, not a pact: no slot, price = the whole debt
 const PD = Pa.payDebt, PACTS = Object.values(Pa).filter(i => i !== PD);
 // religion.js: pact slots from the mausoleum (more with Radical Xenophobia) and the policy itself; each pact takes one
@@ -426,6 +427,8 @@ class Sim {
     this.stand = 0;   // standing with every race from perks (diplomacy.js standingRatio)
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
+    // paragon in stock and burned, and what was spent on perks in this game
+    this.paragon = 0; this.burned = 0; this.prPar = 1; this.dark = false; this.gasto = 0; this.comprados = [];
     // unicorns, cycles and the Order of the Void (perks, from a snapshot)
     this.umancy = false; this.amancy = false; this.voidOrder = false; this.zThr = Infinity; this.festF = null;
     this.riftR = 0; this.aliR = 0; this.ivR = 0; this.aliPT = 0; this.voidF = 0;
@@ -589,7 +592,22 @@ class Sim {
     if (i === Sp.sattelite) this.sats++;
     for (const [k, v] of FX[IT[i].key] || []) if (k === 'scienceMax') this.ciEspaco += v;
   }
+  // a perk: paragon spent (which lowers the paragon bonus) and its effect on the rest of the game
+  comprouPerk(i) {
+    const n = IT[i].key.slice(2), e = (TB.perks[n] || {}).efeitos || {};
+    this.paragon -= PV[i][0]; this.gasto += PV[i][0]; this.comprados.push(n);
+    this.extraRatio += e.priceRatio || 0; this.powC.fill(-1); this.stand += e.standingRatio || 0;
+    this.ceu *= n === 'chronomancy' ? 1.1 : n === 'astromancy' ? 2 : 1;
+    this.bonusParagon();
+  }
+  // production and storage bonus of paragon (prestige.js getParagonProductionRatio / getParagonStorageRatio)
+  bonusParagon() {
+    const pr = this.prPar, paragon = this.paragon, burned = this.burned, dark = this.dark;
+    this.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
+    this.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
+  }
   price(i, j) {
+    if (KIND[i] === 'k') return PV[i][j];
     if (KIND[i] === 's') return this.precoEspaco(i, j);
     if (i === PD) return Math.ceil(this.deficit);
     let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
@@ -774,6 +792,9 @@ class Sim {
     if (i === PD) return this.relGame && this.deficit > 0;
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (KIND[i] === 's') return this.relGame && PRE[i].every(x => c[x] !== 0) && !(LUA[i] === 1 && this.t < this.chegada);
+    // Metaphysics and its perks (science.js, prestige.js): a perk needs the tech of this game and the perk before it
+    if (i === MP && !this.relGame) return false;
+    if (KIND[i] === 'k') return this.relGame && c[MP] !== 0 && (START[i] === 1 || PRE[i].some(x => c[x] !== 0));
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
     if (KIND[i] === 'z') return this.relGame && this.open0[i] === 1;
     if (KIND[i] === 'a') return this.relGame && (this.open0[i] === 1 || c[P.radicalXenophobia] > 0 || c[Cr.mausoleum] > 0) && vagas(this) >= 1;
@@ -793,7 +814,8 @@ class Sim {
     for (let j = 0; j < inp.length; j++) { let v = C[2][j]; if (q === manuscript && this.h(P.tradition)) v -= inp[j] === culture ? 100 : 5; if (this.cap[inp[j]] < v) ok = false; if (!this.expand(inp[j], v * n, stk, need)) ok = false; }
     return ok;
   }
-  feasible(i) { const pr = this.PR[i]; for (let j = 0; j < pr.length; j++) if (this.price(i, j) > this.cap[pr[j]]) return false; return true; }
+  // paragon is not a stock of the model: perks are checked and paid here
+  feasible(i) { if (KIND[i] === 'k') return PV[i][0] <= this.paragon; const pr = this.PR[i];for (let j = 0; j < pr.length; j++) if (this.price(i, j) > this.cap[pr[j]]) return false; return true; }
   craftFor(q, amt) {
     const r = this.r; if (r[q] >= amt) return; const ci = CIDX[q]; if (ci < 0) return; const C = CR[ci], inp = C[1], n = (amt - r[q]) / (1 + this.crR[q]);
     const v = C[2].slice(); if (q === manuscript && this.h(P.tradition)) for (let j = 0; j < inp.length; j++) v[j] -= inp[j] === culture ? 100 : 5;
@@ -860,6 +882,7 @@ function avancar(s, plano, o, meta) {
         if (q[p].n <= 0) continue; const i = q[p].item;
         if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
         if (!s.feasible(i)) continue;
+        if (KIND[i] === 'k') { c[i]++; q[p].n--; s.comprouPerk(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
         // the follower holds one window place per research and two per craft; repeats do not take places
         if (o.dedup && KIND[i] !== 'b' && !(KIND[i] === 's' && ONCE[i] === 0) && held[i] >=(KIND[i] === 'x' ? 2 : 1)) continue;
         seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
@@ -888,7 +911,7 @@ function avancar(s, plano, o, meta) {
       if (bought > 400) break;
     }
     if (o.room) for (let z = 0; z < NR; z++) if (later[z] > 0) need[z] += CAPPED.includes(z) ? Math.min(later[z], Math.max(cap[z] - r[z], .05 * cap[z])) : later[z];
-    if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9 && !o.filme) break;
+    if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9 && !o.filme) { if (done(s)) { T = s.t / 4000; reached = true; } break; }
     if (target >= 0) for (let j = 0; j < s.PR[target].length; j++) if (CIDX[s.PR[target][j]] >= 0) s.craftFor(s.PR[target][j], s.price(target, j));
     for (let w = 0; w < nw; w++) {
       const i = wl[w]; if (i === target) continue;
@@ -1085,9 +1108,8 @@ function criar(snap, o) {
   }
   const stations = (snap.outros || {})['sp:spaceStation'] || 0; if (stations > 0) s.fora.scienceRatio = (s.fora.scienceRatio || 0) + .5 * stations * noCiclo('spaceStation-scienceRatio');
   if (perks.includes('numeromancy')) { const br = 1 + .01 * (((snap.itens || {})['b:brewery'] || {}).on || 0); s.festF = {}; for (const [k, x] of Object.entries(ciclo.f)) s.festF[k] = x * br; }
-  const dark = t.ano >= 40000;
-  s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
-  s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
+  s.paragon = paragon; s.burned = burned; s.prPar = pr; s.dark = t.ano >= 40000; s.bonusParagon();
+  for (const p of perks) if (I['k:' + p] !== undefined) s.c[I['k:' + p]] = 1;
   s.karma = pres.karma || 0; s.extraRatio = extra;
   const op = opts(Object.assign({ dedup: true, release: .5, lead: LABOR.includes('lead'), room: LABOR.includes('room'), priests: LABOR.includes('faith'), hap0: !s.relGame && snap.recursos.elderBox && snap.recursos.elderBox.valor > 0 ? 10 : 0 }, o));
   s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
