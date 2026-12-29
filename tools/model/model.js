@@ -92,10 +92,18 @@ function efeitos(s) {
   const add = (k, v) => { E[k] = (E[k] || 0) + v; };
   add('goldMax', 100 * wr * c[B.mint]);
   const lib = c[B.library], dc = s.stage[B.library] === 1;
-  add('scienceMax', lib * 250 * (1 + c[B.observatory] * (E.libraryRatio || 0)) * (dc ? 3 : 1));
-  add('cultureMax', lib * (dc ? 250 : 10) + 200 * c[B.chapel]);
+  // uplink ties data centers and biolabs together (buildings.js library, biolab)
+  const up = dc && c[U.uplink] > 0, upDC = up ? 1 + c[B.biolab] * (E.uplinkDCRatio || 0) : 1, upLab = up ? 1 + lib * (E.uplinkLabRatio || 0) : 1;
+  add('scienceMax', lib * 250 * (1 + c[B.observatory] * (E.libraryRatio || 0)) * (dc ? 3 : 1) * upDC);
+  add('cultureMax', lib * (dc ? 250 : 10) * upDC + 200 * c[B.chapel]);
   add('scienceMax', c[B.observatory] * (1 + (E.observatoryRatio || 0)) * (c[U.astrolabe] > 0 ? 1500 : 1000)
-    + c[B.biolab] * 1500 * (c[U.biofuel] > 0 ? 1 + (E.biolabBiofuelScienceMaxRatio || 0) * c[B.biolab] : 1));
+    + c[B.biolab] * 1500 * upLab * (c[U.biofuel] > 0 ? 1 + (E.biolabBiofuelScienceMaxRatio || 0) * c[B.biolab] : 1));
+  // accelerators store only with energy rifts
+  const acc = c[B.accelerator];
+  if (acc > 0) {
+    if (c[U.energyRifts] > 0) { const k = acc * (1 + (E.acceleratorRatio || 0)); add('catnipMax', 30000 * k); add('woodMax', 20000 * k); add('mineralsMax', 25000 * k); add('coalMax', 2500 * k); add('ironMax', 7500 * k); add('titaniumMax', 750 * k); add('goldMax', 250 * k); }
+    if (s.tem('lhc')) add('scienceMax', 2500 * acc);
+  }
   const t = c[B.temple], sch = c[Rl.scholasticism], tpl = c[Rl.templars], bas = c[Rl.basilica];
   if (tpl) add('manpowerMax', t * (50 + 25 * tpl));
   if (sch) add('scienceMax', t * (400 + 100 * sch));
@@ -108,7 +116,7 @@ function efeitos(s) {
   if (s.ironWill) add('manpowerMax', 100 * c[U.compositeBow] + 200 * c[U.bolas] + 600 * c[U.huntingArmor]);
   // the workshop's own base: tankers, compendia, manuscripts
   add('oilMax', Math.floor(s.tanker * 500));
-  const sciCap = (E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 : 0);
+  const sciCap = (E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 * upDC : 0);
   add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
   add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
   // production effects the game computes (buildings.js calculateEffects, science.js)
@@ -121,7 +129,81 @@ function efeitos(s) {
   if (!s.atheismNow) add('faithPerTickBase', (c[Tc.theology] > 0 ? .0015 * on(B.temple) : 0) + .005 * on(B.chapel));
   if (c[U.compositeBow] > 0) add('manpowerJobRatio', .5);
   if (c[P.sharkRelationsBotanists] > 0) add('manpowerRatio', .01 * brewery(s).n);
+  if (c[U.orbitalGeodesy] > 0) add('uraniumPerTickBase', .0005 * on(B.quarry));
+  energia(s, E);
   return E;
+}
+// Energy as resources.js adds it up, from the buildings' computed effects (buildings.js calculateEffects); things
+// outside the item table (s.fora) come with theirs. A shortage cuts what magnetos and reactors give.
+function energia(s, E) {
+  const c = s.c, on = i => c[i] - s.off[i], v = k => E[k] || 0, d = s.des, sem = i => s.autoOff[i] === 1;
+  let prod = s.fora.energyProduction || 0, cons = s.fora.energyConsumption || 0;
+  if (s.stage[B.pasture] === 1 && on(B.pasture) > 0) {   // solar farms follow the season
+    const est = d.invAtivo ? 3 : Math.floor(s.t / 1000) % 4, sr = v('solarFarmSeasonRatio');
+    let q = 2 * (1 + v('solarFarmRatio'));
+    if (est === 3) q *= .75; else if (est === 1) q = q / .75 * (1 + (d.invAtivo ? 0 : ldr(.05 * d.inv, 2)));
+    if ((est === 3 && sr === 1) || (est !== 1 && sr === 2)) q *= 1 + .15 * sr;
+    prod += q * on(B.pasture);
+  }
+  if (s.stage[B.aqueduct] === 1) prod += 5 * (1 + v('hydroPlantRatio')) * on(B.aqueduct);
+  // thorium reactors lose their bonus without thorium or switched to run without it
+  const semTorio = s.tem('thoriumReactors') && (sem(B.reactor) || !(s.thorium > 0));
+  const rea = on(B.reactor);
+  prod += on(B.steamworks) + 5 * on(B.magneto) + 10 * (1 + v('reactorEnergyRatio') - (semTorio ? .25 : 0)) * rea;
+  if (s.stage[B.library] === 1) cons += (s.tem('cryocomputing') ? 1 : 2) * on(B.library);
+  cons += on(B.calciner) + 2 * on(B.accelerator);
+  if (c[U.biofuel] > 0) cons += (1 + v('biolabEnergyRatio')) * on(B.biolab);
+  cons += 2 * (c[U.carbonSequestration] > 0 && !sem(B.factory) ? 2 : 1) * on(B.factory);
+  if (c[U.pumpjack] > 0 && !sem(B.oilWell)) cons += on(B.oilWell);
+  prod *= 1 + v('energyProductionRatio');
+  // energy challenge (challenges.js): each completion lowers consumption; playing it doubles consumption
+  cons *= (1 + v('energyConsumptionRatio') + v('energyConsumptionIncrease') + (d.enAtivo ? .1 * d.en : ldr(-.02 * d.en, 1))) * (d.enAtivo ? 2 : 1);
+  s.eProd = prod; s.eCons = cons;
+  // magnetos next to hydro plants work twice (phantoms)
+  const mag = on(B.magneto);
+  let ph = 0;
+  if (mag > 0 && s.stage[B.aqueduct] === 1 && c[P.lizardRelationsEcologists] > 0) ph = Math.max(0, Math.min(Math.floor(Math.min(on(B.aqueduct) / 3, c[B.magneto] * .8)), c[B.magneto] - mag));
+  if (ph > 0) E.magnetoRatio = v('magnetoRatio') + .02 * ph;
+  if (on(B.steamworks) > 0) E.magnetoBoostRatio = v('magnetoBoostRatio') + v('magnetoBoostBonusPolicy') * on(B.steamworks);
+  if (cons > prod) {
+    let k = Math.max(.25, prod / cons);
+    if (d.enPesq && !d.enAtivo) k = 1 - (1 - k) / 2;
+    if (mag > 0) E.magnetoRatio -= .02 * (mag + ph) * (1 - k);
+    if (rea > 0) E.productionRatio -= .05 * rea * (1 - k);
+  }
+}
+// What industry makes per tick (game.js calcResourcePerTick, buildings.js actions). s.flat: what does not depend
+// on an input; s.conv: converters in the game's order, each limited by its inputs (Sim.converte).
+function industria(s, E, solar, pa, auto) {
+  const c = s.c, h = i => c[i] > 0, on = i => c[i] - s.off[i], v = k => E[k] || 0, f = k => s.f[k] || 1;
+  // +PerTickProd and +PerTick come after the other bonuses: only pacts and policies touch them
+  const tail = n => (1 + v('pyramidGlobalProductionRatio')) * (1 + v(n + 'PolicyRatio'));
+  const cheio = n => own(s, E, n) * post(s, E, n, solar) * f(n), maq = n => pa * auto * post(s, E, n, solar) * f(n);
+  const flat = s.flat, conv = s.conv = [];
+  flat.fill(0);
+  const bomba = h(U.pumpjack) && s.autoOff[B.oilWell] === 1 ? .45 : 0;
+  let oleo = .02 * (1 + v('oilWellRatio') - bomba) * on(B.oilWell) * cheio('oil');
+  if (h(U.biofuel)) oleo += .02 * (1 + v('biofuelRatio')) * Math.min(on(B.biolab), s.r[catnip]) * tail('oil');
+  s.oilIn = oleo; s.magOil = .05 * tail('oil');
+  flat[oil] = oleo - s.magOil * on(B.magneto);
+  s.urUse = .001 * (1 - v('uraniumRatio'));
+  flat[uranium] = v('uraniumPerTickBase') * cheio('uranium') - s.urUse * on(B.reactor) * tail('uranium');
+  s.thUse = s.tem('thoriumReactors') && s.autoOff[B.reactor] !== 1 && s.thorium > 0 ? -v('reactorThoriumPerTick') * on(B.reactor) : 0;
+  if (h(U.printingPress)) flat[manuscript] = .0005 * (h(U.offsetPress) ? 4 : 1) * (h(U.photolithography) ? 4 : 1) * on(B.steamworks) * tail('manuscript');
+  s.smTi = h(U.nuclearSmelters) ? .0015 * c[B.smelter] * s.smNow * maq('titanium') : 0;
+  const cal = on(B.calciner);
+  if (cal > 0) {
+    const cr = v('calcinerRatio'), fe = .15 * (1 + cr);
+    conv.push({ n: cal, uses: [[minerals, 1.5], [oil, .024]], gives: [[iron, fe * maq('iron')], [titanium, .0005 * (1 + 3 * cr) * maq('titanium')]] });
+    // steel plants turn part of that iron (with coal) into steel
+    if (v('calcinerSteelRatio') > 0 && s.autoOff[B.calciner] !== 1) {
+      const apr = solar * (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * pa * (1 + v('productionRatio'));
+      const d = fe * v('calcinerSteelRatio') * apr * (1 + v('ironPolicyRatio'));
+      const bonus = (1 + s.craftBase * v('calcinerSteelCraftRatio') + on(B.reactor) * v('calcinerSteelReactorBonus')) * (1 + v('calcinerSteelRatioBonus'));
+      conv.push({ n: cal, segue: true, uses: [[coal, d], [iron, d]], gives: [[steel, d / 100 * bonus * tail('steel')]] });
+    }
+  }
+  if (on(B.accelerator) > 0) conv.push({ n: on(B.accelerator), uses: [[titanium, .015]], gives: [[uranium, .0025 * maq('uranium')]] });
 }
 // magnetos and reactors skip catnip and the resources resources.js marks as transient
 const NO_PLANT = new Set(['catnip', 'manpower', 'science', 'culture', 'faith', 'unicorns']);
@@ -129,7 +211,7 @@ const NO_PLANT = new Set(['catnip', 'manpower', 'science', 'culture', 'faith', '
 // what converters make (coal gets no cosmic radiation)
 function post(s, E, n, solar) {
   const v = k => E[k] || 0;
-  const plant = NO_PLANT.has(n) ? 1 : (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (1 + v('productionRatio'));
+  const plant = NO_PLANT.has(n) ? 1 : (n === 'oil' ? 1 : 1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (n === 'uranium' ? 1 : 1 + v('productionRatio'));
   const sun = n === 'wood' || n === 'catnip' ? 1 + (solar - 1) * (1 + s.polSun) : solar;   // smog dims the sun
   return plant * sun * (n === 'coal' ? 1 : 1 + s.cmbr)
     * (1 + v('pyramidGlobalProductionRatio')) * (n === 'faith' ? 1 + v('pyramidFaithRatio') : 1) * (1 + v(n + 'PolicyRatio'));
@@ -157,6 +239,7 @@ function oficios(s) {
   const lead = t => t !== undefined && s.lider === t ? (t === 'engineer' ? .05 : t === 'metallurgist' ? .1 : .075) * bp * lr : 0;
   const base = .06 * c[B.workshop] + lead('engineer')
     + (c[B.factory] > 0 ? on(B.factory) * (c[U.factoryLogistics] > 0 ? .06 : .05) * (1 + (c[P.fullIndustrialization] > 0 ? .05 : 0)) : 0);
+  s.craftBase = base;
   for (const craft of CR) {
     const q = craft[0];
     let v = base + lead(TAG[q]) + s.pc[q], g = s.pg[q];
@@ -203,9 +286,54 @@ class Sim {
     // converters, zebra hunters and unicorns (relGame); busy = share of kittens with a job (a forecast employs all)
     this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0; this.uniR = 0; this.zebras = 0; this.busy = 1;
     this.polCat = 0; this.polSun = 0;   // pollution, as at the snapshot
+    // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
+    this.autoOff = new Uint8Array(NI); this.des = { en: 0, enAtivo: false, enPesq: false, inv: 0, invAtivo: false }; this.thorium = 0;
+    this.eProd = 0; this.eCons = 0; this.flat = new Float64Array(NR); this.nom = new Float64Array(NR); this.conv = []; this.craftBase = 0;
+    this.oilIn = 0; this.magOil = 0; this.urUse = 0; this.thUse = 0; this.smTi = 0; this.jam = -1; this.donos = new Set();
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
+  // upgrades with prices outside RES are not items: the snapshot only says they are owned
+  tem(n) { const i = U[n]; return i === undefined ? this.donos.has('u:' + n) : this.c[i] > 0; }
+  // converters take their inputs from stock + this tick's production and give in proportion (getAmtDependsOnStock)
+  converte(Rt) {
+    const r = this.r; let ant = 1;
+    for (const cv of this.conv) {
+      const k = cv.segue ? ant : 1; let a = k > 0 ? 1 : 0;
+      if (a > 0) for (const [z, q] of cv.uses) a = Math.min(a, Math.max(0, r[z] + Rt[z]) / (q * k * cv.n));
+      for (const [z, q] of cv.uses) Rt[z] -= q * k * cv.n * a;
+      for (const [z, q] of cv.gives) Rt[z] += q * k * cv.n * a;
+      ant = a;
+    }
+  }
+  industriaTick(Rt) { for (let z = 0; z < NR; z++) if (this.flat[z]) Rt[z] += this.flat[z]; this.converte(Rt); return Rt; }
+  // what runs out of fuel switches off (buildings.js magneto and reactor actions), thorium burns, and the
+  // steamworks craft once per period when a store is nearly full
+  combustivel(o, dt, Rt) {
+    const c = this.c, r = this.r; let mudou = false;
+    let mag = c[B.magneto] - this.off[B.magneto];
+    if (mag > 0 && r[oil] <= .05 && Rt[oil] <= 1e-9) {
+      const calc = .024 * (c[B.calciner] - this.off[B.calciner]); let v = r[oil];
+      while (mag > 0) { v = Math.max(0, v + this.oilIn - this.magOil * mag); v -= Math.min(v, calc); if (v > .05) break; mag--; mudou = true; }
+      this.off[B.magneto] = c[B.magneto] - mag;
+    }
+    if (c[B.reactor] > this.off[B.reactor] && r[uranium] <= this.urUse && Rt[uranium] <= 1e-12) { this.off[B.reactor] = c[B.reactor]; mudou = true; }
+    if (this.thUse > 0) { this.thorium = Math.max(0, this.thorium - this.thUse * dt); if (this.thorium === 0) mudou = true; }
+    const sw = c[B.steamworks] - this.off[B.steamworks];
+    if (sw > 0 && c[U.factoryAutomation] > 0) {
+      const periodo = Math.floor(this.t / (c[U.advancedAutomation] > 0 ? 2000 : 4000));
+      if (this.jam !== periodo) {
+        const taxa = Math.min(.02 * (sw + 1), .9);
+        for (const [z, q, preco] of [[wood, beam, 175], [minerals, slab, 250], [iron, plate, 125]]) {
+          if (q === plate && !(c[U.pneumaticPress] > 0)) continue;
+          const n = r[z] >= this.cap[z] * .98 ? Math.floor(r[z] * taxa / preco) : 0; if (n <= 0) continue;
+          this.jam = periodo;
+          if (this.autoOff[B.steamworks] !== 1) { r[z] -= n * preco; r[q] += n * (1 + this.crR[q]); }
+        }
+      }
+    }
+    if (mudou) this.derive(o);
+  }
   // derive for the snapshot itself: only the smelters that are switched on and fed count. As in the game,
   // this tick's production reaches the stock before the converters take from it (game getAmtDependsOnStock).
   deriveSnap(o, jobs) {
@@ -236,6 +364,7 @@ class Sim {
     if (t === 1) return q / (1 + this.crR[XR[i]]);
     const d = DK[i];
     if (d !== 0) { const z = PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
+    if (i === B.factory && this.relGame && this.c[P.fullIndustrialization] > 0) q *= .7;   // factoryCostReduction
     if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
     else if (ONCE[i] === 0) {
       const c = this.c[i];
@@ -317,7 +446,8 @@ class Sim {
       this.manBase = zeb * (1 + (E.manpowerJobRatio || 0)) * manM;
       this.uniR = (E.unicornsPerTickBase || 0) * mult(this, E, 'unicorns', solar);
       // game.js: the happiness of the kittens with a job makes them eat more
-      const eat = .85 * (1 - ldr(.005 * on(B.pasture) + .0015 * on(B.unicornPasture), 1)) * kk;
+      // a solar farm is no pasture any more
+      const eat = .85 * (1 - ldr(.005 * (this.stage[B.pasture] ? 0 : on(B.pasture)) + .0015 * on(B.unicornPasture), 1)) * kk;
       const hc = hap > 1 ? Math.max(hap * (h(P.rationing) ? .9 : 1) - 1, 0) : 0;
       this.cons = eat * (1 + hc * (h(U.assistance) ? .75 : 1) * (this.anarchy ? 1 : this.busy));
       // converters that eat catnip, spice and manpower
@@ -351,6 +481,7 @@ class Sim {
       bcoal = ((E.coalPerTickBase || 0) * gC + (h(U.coalFurnace) ? .005 * sr * conv : 0)) * pC;
       this.geoCoal = (.015 + (h(U.miningDrill) ? .01 : 0) + (h(U.unobtainiumDrill) ? .015 : 0) + (h(U.geodesy) ? .0075 : 0)) * job('geologist', 'coal') * gC * pC;
       this.geoGold = h(U.geodesy) ? (.0008 + (h(U.miningDrill) ? .0005 : 0) + (h(U.unobtainiumDrill) ? .0005 : 0)) * job('geologist', 'gold') * mult(this, E, 'gold', solar) * f.gold : 0;
+      industria(this, E, solar, pa, auto);
     }
     this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
     let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
@@ -480,7 +611,7 @@ function avancar(s, plano, o, meta) {
       if (bought > 400) break;
     }
     if (o.room) for (let z = 0; z < NR; z++) if (later[z] > 0) need[z] += CAPPED.includes(z) ? Math.min(later[z], Math.max(cap[z] - r[z], .05 * cap[z])) : later[z];
-    if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9) break;
+    if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9 && !o.filme) break;
     if (target >= 0) for (let j = 0; j < PR[target].length; j++) if (CIDX[PR[target][j]] >= 0) s.craftFor(PR[target][j], s.price(target, j));
     for (let w = 0; w < nw; w++) {
       const i = wl[w]; if (i === target) continue;
@@ -515,12 +646,16 @@ function avancar(s, plano, o, meta) {
     manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
     if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
+    if (o.filme) smF = 1;   // film against the game: nobody switches smelters off
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
-    b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG;
+    b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = s.relGame ? 0 : .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG; b[titanium] = s.relGame ? s.smTi * smF : 0;
+    // what the converters would take and give at full work: the jobs see it
+    const nom = s.nom; nom.fill(0);
+    for (const cv of s.conv) { for (const [z, q] of cv.uses) nom[z] -= q * cv.n; for (const [z, q] of cv.gives) nom[z] += q * cv.n; }
     const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? s.geoCoal : 0;
     dem[manpower] += manNeed;
-    ls[0].d = dem[wood]; ls[0].p = pw; ls[0].b = b[wood]; ls[1].d = dem[minerals]; ls[1].p = pm; ls[1].b = b[minerals]; ls[2].d = dem[science]; ls[2].p = ps; ls[2].b = b[science];
-    ls[3].d = dem[manpower]; ls[3].p = ph; ls[3].b = 0; ls[4].d = dem[coal]; ls[4].p = pg; ls[4].b = b[coal];
+    ls[0].d = dem[wood]; ls[0].p = pw; ls[0].b = b[wood]; ls[1].d = dem[minerals]; ls[1].p = pm; ls[1].b = b[minerals] + nom[minerals]; ls[2].d = dem[science]; ls[2].p = ps; ls[2].b = b[science];
+    ls[3].d = dem[manpower]; ls[3].p = ph; ls[3].b = 0; ls[4].d = dem[coal]; ls[4].p = pg; ls[4].b = b[coal] + nom[coal];
     if (avail > 0) {
       let lo = 1, hi = 1e8;
       for (let it = 0; it < 26; it++) { const m = Math.sqrt(lo * hi); let n = 0; for (let a = 0; a < 5; a++) { const l = ls[a]; if (l.p <= 0) continue; const x = (l.d / m - l.b) / l.p; if (x > 0) n += x; } if (n > avail) lo = m; else hi = m; }
@@ -530,7 +665,7 @@ function avancar(s, plano, o, meta) {
     const Rt = s.rate; Rt.fill(0);
     Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons - s.catCon;
     Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * s.geoGold;
-    Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.prK * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
+    Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.prK * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil]; Rt[titanium] = b[titanium];
     Rt[unicorns] = s.uniR;
     const mpr = job[J.hunt] * ph + s.manBase - s.manCon;
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.crR[slab]) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
@@ -538,7 +673,10 @@ function avancar(s, plano, o, meta) {
     Rt[manpower] = mpr - tr * s.tmp - hu * 100; Rt[gold] -= tr * 15; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.crR[slab]); }
     Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD - s.spiceCon; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
     Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * s.luxD : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * s.luxD : 0); Rt[unicorns] += hu * .05;
+    if (s.relGame) s.industriaTick(Rt);
     let dt = 1000 - (s.t % 1000); if (dt < 1) dt = 1000;
+    // industry: stop the step where an input runs out, the converters slow down from there
+    if (s.relGame && (s.conv.length || s.flat[oil] < 0 || s.flat[uranium] < 0)) for (const z of [minerals, coal, iron, titanium, oil, uranium]) if (Rt[z] < -1e-12 && r[z] > 1e-9) dt = Math.min(dt, Math.max(1, Math.ceil(r[z] / -Rt[z])));
     if (target >= 0) {
       let tt = 0, never = false; st2.set(r); n1.fill(0); for (let j = 0; j < PR[target].length; j++) s.expand(PR[target][j], s.price(target, j), st2, n1);
       for (let z = 0; z < NR; z++) if (n1[z] > 1e-6) { const lim = cap[z] - r[z]; const w = Math.min(n1[z], Math.max(lim, cap[z] * .02)); if (Rt[z] > 1e-9) tt = Math.max(tt, w / Rt[z]); else never = true; }
@@ -547,12 +685,21 @@ function avancar(s, plano, o, meta) {
     if (s.k < s.mk) dt = Math.min(dt, Math.max(20, Math.min(200, (Math.floor(s.k) + 1 - s.k) * 100)));
     if (s.k < 1 && c[B.field] < 30) dt = Math.min(dt, 100);
     if (Rt[catnip] < 0) dt = Math.min(dt, Math.max(20, r[catnip] / -Rt[catnip]));
+    // steamworks crafts the moment a stock gets to 98% of its cap: stop the step there
+    if (s.relGame && c[U.factoryAutomation] > 0 && c[B.steamworks] > s.off[B.steamworks] && s.jam !== Math.floor(s.t / (c[U.advancedAutomation] > 0 ? 2000 : 4000))) {
+      const taxa = Math.min(.02 * (c[B.steamworks] - s.off[B.steamworks] + 1), .9);
+      for (const [z, preco] of [[wood, 175], [minerals, 250], [iron, 125]]) {
+        const lim = cap[z] * .98; if ((z === iron && !(c[U.pneumaticPress] > 0)) || lim * taxa < preco) continue;
+        if (r[z] >= lim) dt = 1; else if (Rt[z] > 0) dt = Math.min(dt, Math.max(1, Math.ceil((lim - r[z]) / Rt[z])));
+      }
+    }
     dt = Math.min(dt, Math.max(1, o.tmax - s.t));
     if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
     if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
+    if (s.relGame) s.combustivel(o, dt, Rt);
     if (o.hook) o.hook(s, dt, tr);
     s.t += dt;
     if (s.steps % 64 === 0) s.derive(o);
@@ -572,7 +719,7 @@ function criar(snap, o) {
   s.live = new Array(NI).fill(null);
   for (const [key, it] of Object.entries(snap.itens || {})) {
     const i = I[key], val = it.val || 0;
-    if (i === undefined) { if (val > 0) { unknown.push(key); if (FX[key]) somar(s.fora, FX[key], val); } continue; }
+    if (i === undefined) { if (val > 0) { unknown.push(key); s.donos.add(key); if (FX[key]) somar(s.fora, FX[key], val); } continue; }
     if (KIND[i] === 'x') continue;
     s.c[i] = val; if (it.liberado) s.open0[i] = 1;
     if (it.estagio > 0) s.stage[i] = it.estagio;
@@ -582,6 +729,15 @@ function criar(snap, o) {
   }
   for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key]) somar(s.fora, FX[key], n);
   s.tanker = snap.tanker || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
+  const des = snap.desafios || {}, en = des.energia || {}, inv = des.inverno || {};
+  s.des = { en: en.on || 0, enAtivo: !!en.ativo, enPesq: !!en.pesquisado, inv: inv.on || 0, invAtivo: !!inv.ativo };
+  s.thorium = (snap.recursos.thorium && snap.recursos.thorium.valor) || 0;
+  if (snap.oficinaTravada) s.jam = Math.floor(s.t / (s.c[U.advancedAutomation] > 0 ? 2000 : 4000));
+  for (const [key, it] of Object.entries(snap.itens || {})) if (I[key] !== undefined && it.auto === false) s.autoOff[I[key]] = 1;
+  // energy users outside the item table (buildings.js chronosphere, aiCore)
+  const fora = k => { const it = (snap.itens || {})[k]; return it ? (it.on >= 0 ? it.on : it.val || 0) : 0; };
+  const cr = fora('b:chronosphere'), ai = fora('b:aiCore'), extraE = 20 * cr + (ai > 0 ? (3 * ai + 5) / 4 * ai : 0);
+  if (extraE > 0) s.fora.energyConsumption = (s.fora.energyConsumption || 0) + extraE;
   s.k = v.gatinhos; s.worship = rel.worship || 0;
   s.zebras = (snap.recursos.zebras && snap.recursos.zebras.valor) || 0;
   const pol = snap.poluicao || {}; s.polCat = pol.catnipPollutionRatio || 0; s.polSun = pol.solarRevolutionPollution || 0;
@@ -628,6 +784,7 @@ function calibrar(s, snap, op) {
     wood: n('woodcutter') * s.mulW - s.smWood * smF, minerals: (s.h(B.mine) ? n('miner') * s.mulM : 0) - s.smMin * smF,
     science: s.h(B.library) ? n('scholar') * s.mulS : 0, manpower: n('hunter') * s.mulH + s.manBase - s.manCon, culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul,
   };
+  if (s.relGame) { const Rt = new Float64Array(NR); Rt[minerals] = model.minerals; model.minerals = s.industriaTick(Rt)[minerals]; }
   s.calib = {};
   for (const k in model) {
     const real = snap.recursos[k] && snap.recursos[k].porTick;

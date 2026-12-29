@@ -6,6 +6,7 @@ const { start } = require('./node_game');
 const M = require('./model'), { lerSnapshot } = require('./reader');
 const TB = require('./tables'), cap = require('../core/l5cap');
 const { RES, R, IT, I } = M;
+const CENAS = require('./cenas');
 const SEASON = [1.5, 1, 1, .25];   // the model's catnip season factor (Sim avancar)
 const CRAFTS = RES.slice(RES.indexOf('beam'));
 const copy = p => p.map(q => ({ name: q.name, val: q.val }));
@@ -16,17 +17,23 @@ function rates(s, snap, game) {
   const n = k => snap.vila.empregos[k] || 0, I_ = k => s.h(I[k]), c = k => s.c[I[k]], season = snap.tempo.estacao;
   const kk = Math.floor(s.k);
   const weather = game.calendar.getWeatherMod(game.resPool.get('catnip')) - (game.calendar.getCurSeason().modifiers.catnip || 1);
-  return {
+  const base = {
     catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons - s.catCon,
     wood: n('woodcutter') * s.mulW - s.smWood, minerals: (I_('b:mine') ? n('miner') * s.mulM : 0) - s.smMin,
     science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: (I_('t:archery') ? n('hunter') * s.mulH : 0) + s.manBase - s.manCon,
     culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul, iron: s.biron,
     gold: s.bgold + n('geologist') * s.geoGold,
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? s.geoCoal : 0),
-    oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
+    oil: 0, titanium: s.smTi, uranium: 0, steel: 0, manuscript: 0,
     unicorns: s.uniR,
     furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD - s.spiceCon,
   };
+  // industry on top, as in Sim avancar
+  const Rt = new Float64Array(RES.length);
+  for (const n in base) Rt[R[n]] = base[n];
+  s.industriaTick(Rt);
+  for (const n in base) base[n] = Rt[R[n]];
+  return base;
 }
 
 function gamePrices(game, key) {
@@ -45,9 +52,10 @@ const frozen = g => JSON.stringify([g.resPool.resources.map(r => [r.name, r.valu
   g.science.techs.map(t => !!t.researched), g.science.policies.map(t => !!t.researched), g.workshop.upgrades.map(t => !!t.researched),
   g.religion.religionUpgrades.map(u => [u.val, u.on]), g.village.jobs.map(j => j.value), g.village.getKittens(), g.village.happiness]);
 
-async function photo(save) {
+async function photo(save, cena) {
   const { game } = await start({ seed: 1, load: save });
   cap.settleLoad(game);   // recompute derived values after checkEldermass (test copy, nothing is bought or moved)
+  if (cena) { CENAS.montar(game, cena, cap); CENAS.assentar(game); }   // disposable copy only (never the owner's save)
   // one tick of the throwaway copy: until then converters show full speed even with nothing to feed them
   game.tick();
   const before = frozen(game), snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false });
@@ -68,12 +76,14 @@ async function photo(save) {
     if (Math.abs(real) > 1e-9 || Math.abs(rt[n]) > 1e-9) cmp('rate:' + n, rt[n], real);
   }
   // storage effects that differ (only those are listed): shows where a cap error comes from
-  const work = ['skillMultiplier', 'boostFromLeader', 'happinessKittenProductionRatio'];
+  const work = ['skillMultiplier', 'boostFromLeader', 'happinessKittenProductionRatio', 'magnetoRatio', 'magnetoBoostRatio', 'productionRatio'];
   for (const n of ['wood', 'science', 'faith']) for (const k of ['Ratio', 'JobRatio', 'PolicyRatio', 'RatioReligion', 'SuperRatio', 'GlobalRatio', 'PerTickBase']) work.push(n + k);
   for (const n of new Set(Object.keys(s.E || {}).filter(n => /(Max|MaxRatio)$|^(barnRatio|warehouseRatio|maxKittens)$/.test(n)).concat(work))) {
     const real = game.getEffect(n) || 0, model = (s.E || {})[n] || 0;
     if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
+  cmp('energy:prod', s.eProd, game.resPool.energyProd);
+  cmp('energy:cons', s.eCons, game.resPool.energyCons);
   cmp('happiness', s.hap, game.village.happiness);
   cmp('housing', s.mk - s.mkExtra, game.village.maxKittens);   // mkExtra is the model's own correction: left out
   cmp('bonus:paragon production', s.P, game.prestige.getParagonProductionRatio());
@@ -81,7 +91,7 @@ async function photo(save) {
   cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());
   for (let i = 0; i < IT.length; i++) {
     const key = IT[i].key, kind = key[0];
-    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0)) continue;
+    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0) || s.stage[i] > 0) continue;   // stage buildings have no prices in the model
     const real = gamePrices(game, key), want = IT[i].p.map(q => q[0]);
     for (let j = 0; j < want.length; j++) { const q = real.find(y => y.name === want[j]); cmp('price:' + key + ':' + want[j], s.price(i, j), q ? q.val : 0); }
     for (const q of real) if (!want.includes(q.name)) cmp('price:' + key + ':' + q.name, 0, q.val);
@@ -122,6 +132,7 @@ async function missing() {
   return out;
 }
 
-(process.argv[2] === '--missing' ? missing() : photo(process.argv[2]))
+const [a, b, c] = process.argv.slice(2);
+(a === '--missing' ? missing() : a === '--scene' ? photo(b, c) : a === '--film' ? CENAS.filme(b, c) : photo(a))
   .then(o => process.stdout.write(JSON.stringify(o) + '\n', () => process.exit(0)))
   .catch(e => { process.stderr.write(e.stack + '\n'); process.exit(1); });

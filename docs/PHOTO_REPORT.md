@@ -45,6 +45,8 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | craft:slab:minerals | 327 | 0 | 0 | 0 |  |
 | craft:steel:coal | 209 | 0 | 0 | 0 |  |
 | craft:steel:iron | 209 | 0 | 0 | 0 |  |
+| energy:cons | 327 | 0 | 0 | 0 |  |
+| energy:prod | 327 | 0 | 0 | 0 |  |
 | happiness | 327 | 0 | 0 | 0 |  |
 | housing | 327 | 0 | 0 | 0 |  |
 | price:b | 27795 | 0 | 0 | 0 |  |
@@ -73,14 +75,18 @@ Produção: empregos e construções (sem caça, comércio nem eventos do céu);
 
 nenhum
 
+## Energia e indústria (8 cenas, meta ≤ 0.1%; 2 filmes sem combustível, meta ≤ 2%)
+
+tudo dentro da meta
+
 ## O que falta no modelo
 
 Sem efeito = o modelo nem cita o item (ter efeito citado não garante a fórmula certa).
 
-- **buildings**: 3/40 sem efeito: calciner, magneto, accelerator; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
+- **buildings**: 0/40 sem efeito: -; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
 - **techs**: 3/62 sem efeito: construction, ecology, rocketry; fora da tabela (12): metaphysics, quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 39
-- **policies**: 33/64 sem efeito: republic, socialism, scientificCommunism, liberalism, technocracy, expansionism, transkittenism, necrocracy, radicalXenophobia, isolationism, bigStickPolicy, cityOnAHill, outerSpaceTreaty, militarizeSpace, lizardRelationsEcologists, lizardRelationsPriests, lizardRelationsDiplomats, sharkRelationsMerchants, griffinRelationsMetallurgists, griffinRelationsScouts, griffinRelationsMachinists, nagaRelationsCultists, spiderRelationsGeologists, spiderRelationsChemists, spiderRelationsPaleontologists, dragonRelationsPhysicists, dragonRelationsAstrologers, dragonRelationsDynamicists, epicurianism, frugality, sustainability, conservation, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
-- **upgrades**: 39/143 sem efeito: energyRifts, photovoltaic, solarSatellites, reactorVessel, railgun, nanosuits, oxidation, steelPlants, automatedPlants, nuclearPlants, rotaryKiln, fluidizedReactors, nuclearSmelters, orbitalGeodesy, printingPress, offsetPress, photolithography, uplink, starlink, combustionEngine, fuelInjectors, carbonSequestration, factoryOptimization, factoryRobotics, spaceEngineers, spaceManufacturing, unicornSelection, gmo, cadSystems, logistics, augumentation, neuralNetworks, enrichedUranium, hubbleTelescope, satnav, satelliteRadio, oilRefinery, oilDistillation, factoryProcessing; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 11
+- **policies**: 32/64 sem efeito: republic, socialism, scientificCommunism, liberalism, technocracy, expansionism, transkittenism, necrocracy, radicalXenophobia, isolationism, bigStickPolicy, cityOnAHill, outerSpaceTreaty, militarizeSpace, lizardRelationsPriests, lizardRelationsDiplomats, sharkRelationsMerchants, griffinRelationsMetallurgists, griffinRelationsScouts, griffinRelationsMachinists, nagaRelationsCultists, spiderRelationsGeologists, spiderRelationsChemists, spiderRelationsPaleontologists, dragonRelationsPhysicists, dragonRelationsAstrologers, dragonRelationsDynamicists, epicurianism, frugality, sustainability, conservation, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
+- **upgrades**: 31/143 sem efeito: photovoltaic, solarSatellites, reactorVessel, railgun, nanosuits, oxidation, steelPlants, automatedPlants, nuclearPlants, rotaryKiln, fluidizedReactors, starlink, combustionEngine, fuelInjectors, factoryOptimization, factoryRobotics, spaceEngineers, spaceManufacturing, unicornSelection, gmo, cadSystems, logistics, augumentation, neuralNetworks, enrichedUranium, hubbleTelescope, satnav, satelliteRadio, oilRefinery, oilDistillation, factoryProcessing; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 8
 - **religion**: 0/11 sem efeito: -
 - **perks**: 25/40 sem efeito: codexVox, codexLogos, codexAgrum, megalomania, blackCodex, codexLeviathanianus, diplomacy, zebraDiplomacy, zebraCovenant, navigationDiplomacy, ambassadors, treaties, chronomancy, astromancy, unicornmancy, alicornmancy, anachronomancy, carnivals, willenfluff, pawgan, numerology, numeromancy, voidOrder, adjustmentBureau, ascoh
-- **sistemas inteiros fora**: energia, poluição, segundo estágio, engenheiros, líder, embaixadas, desafios, espaço, ziggurat, cryptotheology, time, pactos; comércio só com zebras.
+- **sistemas inteiros fora**: poluição, segundo estágio, engenheiros, líder, embaixadas, desafios, espaço, ziggurat, cryptotheology, time, pactos; comércio só com zebras.
