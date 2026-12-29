@@ -12,7 +12,7 @@ Ask me before: deixar algo do 6.1 de fora.
 
 ## After that
 - Bloco 7; campanha, otimizador, segunda leva.
-- Bloco 6: emprego de embaixador, embaixadas e tratados (perks `ambassadors` e `treaties`).
+- Bloco 6: passos 6.2 a 6.5 (trocas, embaixadas, embaixador e perks, leviatãs).
 - Bloco 7: comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now

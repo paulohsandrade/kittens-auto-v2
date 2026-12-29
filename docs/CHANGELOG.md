@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Bloco 6 (comércio e embaixadas) quebrado nos passos 6.1–6.5; plano do bloco 5 arquivado. Sem mudança de código.
 - 2026-12-29 Passo 5.3, bloco 5 completo: tech metaphysics e os 11 perks iniciais (chave `k:`) no modelo, atrás de `relGame`; paragon gasto sai do bônus e do reset; phototest 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes (`476b2b3`); estado após reset conferido só dentro do modelo, não contra o jogo.
 - 2026-12-29 Passo 5.2: moonOutpost (urânio, unobtainium, armazenamento, energia) e bônus do moonBase no modelo; phototest 0 fora (14 cenas, 3 filmes), modelparity 0,0000%, gate PASS, 0 mortes; filme lua10 só urânio e unobtainium.
 - 2026-12-29 Passo 5.1 pronto (commit 6b56a84): modelo compra missões orbitalLaunch/moonMission (30 dias) e prédios espaciais da Terra e da Lua, atrás de relGame; preços e armazenamento iguais ao jogo (save editado); foto 327 saves, 0 falhas, 0 fora; modelparity 0%; gate PASS, 0 mortes.
