@@ -42,9 +42,11 @@ function carry(sim, prev) {
   const kk = Math.max(karmaKittensOf(p.karma || 0), sim.karmaK || 0) + (k > 35 ? karmaKittens(k, anarchy) : 0);
   // game.js _resetInternal: anachronomancy keeps the time crystals and the chronophysics research
   const held = (prev && prev.guardado) || { cristais: (((prev && prev.recursos) || {}).timeCrystal || {}).valor || 0, cronofisica: !!(((prev && prev.itens) || {})['t:chronophysics'] || {}).val };
+  // perks bought in this game stay; the paragon they cost is gone (prestige.js)
+  const perks = [...(p.perks || []), ...(sim.comprados || [])];
   return {
-    guardado: (p.perks || []).includes('anachronomancy') ? held : { cristais: 0, cronofisica: false },
-    prestigio:{ paragon: (p.paragon || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks: p.perks || [] },
+    guardado: perks.includes('anachronomancy') ? held : { cristais: 0, cronofisica: false },
+    prestigio:{ paragon: (p.paragon || 0) - (sim.gasto || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks },
     religiao: Object.assign({ epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: Math.max(rel.obeliscos || 0, sim.obelisks), ateismo: rel.ateismo || 0, ceuNegro: rel.ceuNegro || 0 }, hg(sim, rel), { cripto: cripto(sim, rel) }), anarquia: anarchy,
   };
 }
@@ -55,8 +57,12 @@ function afterReset(c, o) {
   let pr = 1, extra = 0;
   for (const n of p.perks || []) { const e = (TB.perks[n] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0; }
   const paragon = p.paragon || 0, burned = p.burnedParagon || 0;
-  s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, pr);
-  s.S = paragon / 1000 * pr + burned / 2000 * pr;
+  s.paragon = paragon; s.burned = burned; s.prPar = pr; s.dark = false; s.bonusParagon();
+  for (const n of p.perks || []) {
+    if (I['k:' + n] !== undefined) s.c[I['k:' + n]] = 1;
+    s.stand += ((TB.perks[n] || {}).efeitos || {}).standingRatio || 0;
+    s.ceu *= n === 'chronomancy' ? 1.1 : n === 'astromancy' ? 2 : 1;
+  }
   s.karma = s.karmaRes = p.karma || 0; s.extraRatio = extra;
   s.guardado = c.guardado || { cristais: 0, cronofisica: false };   // carried only: the model has neither item
   s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1; s.ceuNegro = rel.ceuNegro || 0;

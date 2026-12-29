@@ -11,9 +11,9 @@ const BASE = 'catnip wood minerals coal iron titanium gold oil uranium manpower 
 const CRYPTO_RES = ['relic', 'void', 'necrocorn', 'paragon', 'alicorn', 'unobtainium', 'tears', 'sorrow'];
 const RES = BASE.concat(CRYPTO_RES);
 const items = [], ix = {};
-function add(kind, x, ratio, prices) {
+function add(kind, x, ratio, prices, res) {
   const p = prices.map(q => [q.name, q.val]);
-  if (!p.every(q => (['c', 'z', 'a', 'sm', 'sp'].includes(kind) ? RES : BASE).includes(q[0]))) return;
+  if (!p.every(q => (res || (['c', 'z', 'a', 'sm', 'sp'].includes(kind) ? RES : BASE)).includes(q[0]))) return;
   const key = kind + ':' + x.name; ix[key] = items.length;
   items.push({ key, nome: nome(x), ratio, p, pre: [], start: false });
 }
@@ -63,6 +63,12 @@ for (const [m, planet, antes] of [['orbitalLaunch', 'cath', 't:rocketry'], ['moo
     if (ix['sp:' + b.name] !== undefined) items[ix['sp:' + b.name]].pre.push('sm:' + m, ...(b.requiredTech || []).map(t => 't:' + t));
   }
 }
+// metaphysics (paid with unobtainium) and the initial Metaphysics perks ('k:', paid with paragon; BACKLOG 5.3)
+add('t', game.science.get('metaphysics'), 1, game.science.get('metaphysics').prices, RES);
+for (const t of game.science.techs) if (((t.unlocks || {}).tech || []).includes('metaphysics')) items[ix['t:metaphysics']].pre.push('t:' + t.name);
+const INICIAIS = ['engeneering', 'megalomania', 'goldenRatio', 'divineProportion', 'vitruvianFeline', 'renaissance', 'chronomancy', 'astromancy', 'anachronomancy', 'diplomacy', 'adjustmentBureau'];
+for (const n of INICIAIS) { const p = game.prestige.getPerk(n); add('k', p, 1, p.prices, RES); items[ix['k:' + n]].start = !!p.defaultUnlocked; }
+for (const n of INICIAIS) for (const m of (game.prestige.getPerk(n).unlocks || {}).perks || []) if (ix['k:' + m] !== undefined) items[ix['k:' + m]].pre.push('k:' + n);
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};
