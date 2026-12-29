@@ -6,7 +6,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 1. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics. Lista do que falta no PLAN.
    - 5.1 (PR 1) Missões `orbitalLaunch` e `moonMission` (viagem) e prédios `sp:` da Lua e da Terra com preços. Pronto: compras no modelo iguais ao jogo, foto ≤ 0,1%, modelparity 0%.
    - 5.2 (PR 1) Produção do `moonOutpost` (urânio, unobtainium, estoque, energia) e bônus da `moonBase`. Pronto: foto ≤ 0,1%, filme de 10 anos de unobtainium ≤ 2%, gate PASS, 0 mortes.
-   - 5.3 (PR 2) Tech `metaphysics` e compra dos 11 perks. Pronto: compra igual ao jogo, estado após reset igual, gate PASS, 0 mortes.
+   - 5.3 (PR 2) Tech `metaphysics` e compra dos 11 perks (só esses; dono, 2026-12-29). Pronto: compra igual ao jogo, estado após reset igual, gate PASS, 0 mortes.
 2. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
 3. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
 4. Placar da campanha (vários resets).
