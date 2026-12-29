@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 4.2d (PR 2 do bloco 4 fechado): fendas e unicórnios, marfim e alicórnios dos zigurates, voidOrder, numerology/numeromancy e teto de zebras no modelo, atrás de `relGame`; save editado 415 conferências ≤0,1%; 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest (4 modos) igual ao anterior, gate PASS 0 mortes (`aedb0ca`).
 - 2026-12-29 4.2c: perk diplomacy (reputação) na chance de troca com as zebras, atrás de `relGame`; save editado bate; 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest (4 modos) ok, gate PASS 0 mortes.
 - 2026-12-29 4.2b2c: consumo diário de necrocorns, dívida dos pactos, fratura, payDebt, siphoning, upfrontPayment e karma por milênio no modelo; 3 saves editados com 523 checagens cada, 0 divergências; 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest ok, gate PASS 0 mortes.
 - 2026-12-29 4.2b2b: os 6 pactos no modelo (chave `a:`), atrás de `relGame`; saves de teste editados sem valor fora; phototest 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest 9648 ok 0 ruins (worship erro mediano 4,8%, casos 18/20 e 19/20), gate PASS 0 mortes; dívida e consumo ficam no 4.2b2c.
