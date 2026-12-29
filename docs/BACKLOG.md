@@ -14,6 +14,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 8. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
 - [x] V4 F4.1 (2026-12-29, `501e1a8`/`72df8c2`, 3.8.0): sem falta de energia depois dos 130 (10 seeds × 20 anos), jogo igual até 130, gate PASS, 0 mortes; conta da Lua: 1.235 anos como está, 236 com geólogos e calcinadoras.
 - [x] V4 F4 planejada e dividida (2026-12-29, `4a4931e`; `docs/PLAN_F4.md`); sem código.
 - [x] Promoção do líder destravada e ligada por padrão (2026-12-29, `a975ead`/`fa264dc`, 3.7.0, decisão do dono): 24/24 aos 130, 378,5 anos contra 396,1 (-17,6), 0 mortes, gate PASS; `promote: false` desliga; não testada no save real.
