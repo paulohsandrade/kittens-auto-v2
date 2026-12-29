@@ -1,5 +1,5 @@
-"""V4 F4.2a: the button "Moon" on the 130-kitten saves of k130saves.py.
-on:  PASS = 11 calciners, 5 factories, the 3 upgrades, geologists used, no energy deficit, no deaths, no errors.
+"""V4 F4.2: the button "Moon" on the 130-kitten saves of k130saves.py.
+on:  PASS = 11 calciners, 5 factories, the 3 upgrades, the TECHS, geologists used, no energy deficit, no deaths, no errors.
      Also prints what was bought and iron, coal and geologists a year while buying and after.
 off: the same saves with the button off must end exactly as with the script of --base (3.8.0 = origin/main).
 Usage: python tools/harness/moon.py [--seeds 20] [--first 301] [--years 200] [--off-years 20] [--base main] [--jobs 10]"""
@@ -10,6 +10,7 @@ from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES = ROOT / 'tools/harness/saves/local/k130'
+TECHS = ['electronics']
 ON = ('({ m: globalThis.kgMoon, w: globalThis.kgWatch, c: kgAuto.state.count, '
       'b: ["calciner", "factory", "magneto", "oilWell"].map(n => game.bld.get(n).val), '
       'up: ["geodesy", "miningDrill", "oxidation"].filter(n => game.workshop.get(n).researched) })')
@@ -58,7 +59,7 @@ def main():
             new = list(pool.map(lambda s: play(s, a.off_years, False, '', OFF), seeds))
             ref = list(pool.map(lambda s: play(s, a.off_years, False, '', OFF, str(old)), seeds))
     ok = same = 0
-    done, geos, buying, after = [], [], [], []
+    done, geos, buying, after, tech_years = [], [], [], [], []
     for s, r, n, o in zip(seeds, on, new, ref):
         crash = r.get('crash') or n.get('crash') or o.get('crash')
         if crash:
@@ -72,14 +73,17 @@ def main():
         before = [y for y in m['years'] if not y['done']]
         later = [y for y in m['years'] if y['done']]
         geo = max((y['geo'] for y in m['years']), default=0)
-        good = m['done'] and geo > 0 and not w['deficit'] and not c.get('deficit') and not deaths and not r['errors']
+        techs = m['techs']
+        good = (m['done'] and geo > 0 and all(t in techs for t in TECHS) and not w['deficit'] and not c.get('deficit')
+                and not deaths and not r['errors'])
         ok += bool(good)
+        tech_years.append(max(techs.values()) if all(t in techs for t in TECHS) else None)
         if m['done']:
             done.append(m['done'])
         geos.append(geo)
         buying += before
         after += later
-        print(f'seed {s}: done in {m["done"] or "-"}y calciner/factory/magneto/well {"/".join(map(str, e["b"]))} '
+        print(f'seed {s}: done in {m["done"] or "-"}y techs {techs} calciner/factory/magneto/well {"/".join(map(str, e["b"]))} '
               f'upgrades {len(e["up"])}/3 max geologists {geo} buying(geo/coal/iron a year) {rates(before)} '
               f'after {rates(later)} switches {w["switches"]} repeats {w["repeats"]} deficit {w["deficit"]}+{c.get("deficit", 0)} '
               f'deaths {deaths} errors {len(r["errors"])} off={"same" if same_off else "DIFFERENT"}')
@@ -88,6 +92,9 @@ def main():
     if done:
         print(f'list complete: median {median(done)} years, worst {max(done)}; max geologists median {median(geos)}')
         print(f'geologists/coal/iron a year, mean: while buying {rates(buying)}; after {rates(after)}')
+    got = [y for y in tech_years if y is not None]
+    if got:
+        print(f'{"+".join(TECHS)}: {len(got)}/{len(tech_years)} saves, median {median(got)} years, worst {max(got)}')
     passed = ok == a.seeds and same == a.seeds
     print(f'{"PASS" if passed else "FAIL"}: on {ok}/{a.seeds} clean, off same as {a.base} {same}/{a.seeds}')
     raise SystemExit(0 if passed else 1)

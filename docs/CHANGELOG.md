@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 V4 F4.2b1 (3.10.0): com o botão Moon, depois da produção o script compra Electronics (líder cientista só na compra; observatórios se o preço passa do teto). 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, desligado = igual, same_game 5/5 sem diferença até k130, gate PASS (jobs moon-b1, sg-b1, gate-b1). Não visto no jogo real.
 - 2026-12-29 V4 F4.2a, script 3.9.0 (`609d3fe`): botão "Moon" (desligado por padrão); ligado e com 130 gatinhos compra 2 brocas, oxidação, 11 calcinadoras e 5 fábricas, com poços e magnetos para petróleo e energia. `moon.py` 20/20 (lista em 86-109 anos, mediana 97), 0 déficit, 0 mortes, desligado igual à 3.8.0, `same_game` 5/5, gate PASS.
 - 2026-12-29 V4 F4.2 aprovada pelo dono (teto de 350 anos depois dos 130, botão "Moon" desligado por padrão) e dividida em F4.2a/b/c (`ab45fda`); histórico antigo do BACKLOG em `docs/archive/BACKLOG-2026-12.md`; sem mudança de código.
 - 2026-12-29 V4 F4.1, script 3.8.0 (`501e1a8`): depois dos 130 o script não deixa faltar energia; 3 cenários com 10 seeds × 20 anos sem déficit (religar não exercitado neles), `same_game` 5/5 até 130, gate PASS, 0 mortes. Conta da Lua (`72df8c2`, `budget.py`, 20 saves): 1.235 anos com a cidade como está (carvão); 236 com geólogos (já liberados, sem uso), 2 brocas, 11 calcinadoras e oxidação (sem contar energia nem fábricas).

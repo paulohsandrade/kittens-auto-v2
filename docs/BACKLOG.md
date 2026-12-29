@@ -2,17 +2,19 @@
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
 F4.2 (dono, 2026-12-29): teto de 350 anos depois dos 130; botão "Moon" no painel, desligado por padrão. Vale em todas as partes: desligado = igual ao 3.8.0, `same_game` idêntico até k130, 0 déficit, 0 mortes, gate PASS. Detalhes em `docs/PLAN_F4.md`.
-1. V4 F4.2b (M): teto de ciência ≥185k, compra de armazenamento quando o preço passa do teto, Electronics → Rocketry, Nuclear Fission e Particle Physics. Pronto: 20/20 saves com as três técnicas finais (Rocketry, Fission, Particle Physics).
-2. V4 F4.2c (M): óleo (~36 poços; a F4.2a já faz 23) e urânio (2 reactors; primeiros 25 com dragões, resto com accelerator). Pronto: 20/20 saves com teto de óleo ≥55k e 500 urânio em até 350 anos depois dos 130.
-3. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
-4. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+1. V4 F4.2b2 (M): teto de ciência ≥166k (preços com o desconto do cientista), Nuclear Fission e Rocketry. Pronto: 20/20 saves com as duas; medir antes a cultura (gargalo dos blueprints).
+2. V4 F4.2b3 (M): teto de ciência ≥176k e Particle Physics. Pronto: 20/20 saves com a técnica.
+3. V4 F4.2c (M): óleo (~36 poços; a F4.2a já faz 23) e urânio (2 reactors; primeiros 25 com dragões, resto com accelerator). Pronto: 20/20 saves com teto de óleo ≥55k e 500 urânio em até 350 anos depois dos 130.
+4. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
+5. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-5. Ticks lentos por estoque baixo no `fastcore.js`.
-6. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-7. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+6. Ticks lentos por estoque baixo no `fastcore.js`.
+7. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+8. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- [x] V4 F4.2b1 (2026-12-29, 3.10.0): Electronics com líder cientista; 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2a (2026-12-29, `609d3fe`, 3.9.0): botão "Moon" desligado por padrão e produção; 20/20 saves k130 completam a lista em mediana de 97 anos (pior 109), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
 - [x] V4 F4.1 (2026-12-29, `501e1a8`/`72df8c2`, 3.8.0): sem falta de energia depois dos 130 (10 seeds × 20 anos), jogo igual até 130, gate PASS, 0 mortes; conta da Lua: 1.235 anos como está, 236 com geólogos e calcinadoras.
