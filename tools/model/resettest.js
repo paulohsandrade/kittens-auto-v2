@@ -41,6 +41,17 @@ async function formula() {
     for (const f of ['P', 'S', 'karma', 'karmaRes', 'extraRatio']) cmp(f + ' at paragon ' + paragon, a[f], b[f]);
   }
   const changed = seen() !== before;
+  // anachronomancy vs the game's own reset. It changes the game: last thing done, on this throwaway copy
+  game._parseLSSaveData = () => null;   // node_game never saves: no old save to merge
+  for (const has of [false, true]) {
+    game.prestige.getPerk('anachronomancy').researched = has;
+    game.resPool.get('timeCrystal').value = 7;
+    Object.assign(game.science.get('chronophysics'), { unlocked: true, researched: true });
+    const save = game._resetInternal(), tc = save.resources.find(r => r.name === 'timeCrystal'), tech = save.science.techs.find(x => x.name === 'chronophysics');
+    const kept = X.carry({ k: 0, tt: 0, resetEpiphany: () => 0 }, { prestigio: { perks: has ? ['anachronomancy'] : [] }, recursos: { timeCrystal: { valor: 7 } }, itens: { 't:chronophysics': { val: 1 } } }).guardado;
+    cmp('time crystals kept, perk ' + has, kept.cristais, (tc && tc.value) || 0);
+    cmp('chronophysics kept, perk ' + has, +kept.cronofisica, +!!(tech && tech.researched));
+  }
   out({ ok: !bad.length && !changed, n, bad: bad.length, first: bad.slice(0, 3), changed });
 }
 
