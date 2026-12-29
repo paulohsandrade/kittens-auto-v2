@@ -39,6 +39,11 @@ function rates(s, snap, game) {
 
 function gamePrices(game, key) {
   const name = key.slice(2), kind = key[0];
+  if (kind === 's') {   // space missions ('sm:') and planet buildings ('sp:')
+    const n = key.slice(3), missao = key[1] === 'm';
+    const tela = missao ? new com.nuclearunicorn.game.ui.SpaceProgramBtnController(game) : new classes.ui.space.PlanetBuildingBtnController(game);
+    return tela.getPrices({ metadata: missao ? game.space.getProgram(n) : game.space.getBuilding(n) });
+  }
   if (kind === 'a') { const up = game.getEffect('pactNecrocornUpfrontCost'), p = game.religion.getPact(name).prices; return up > 0 ? p.concat({ name: 'necrocorn', val: up }) : p; }
   if (kind === 'b') return game.bld.getPrices(name);
   if (kind === 't') return game.science.getPrices(copyTech(game.science.get(name)));
@@ -128,7 +133,7 @@ async function photo(save, cena) {
   cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());
   for (let i = 0; i < IT.length; i++) {
     const key = IT[i].key, kind = key[0];
-    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && kind !== 'c' && kind !== 'z' && s.c[i] > 0) || s.closed[i]) continue;   // closed: second stage the model does not buy
+    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && kind !== 'c' && kind !== 'z' && !key.startsWith('sp:') && s.c[i] > 0) || s.closed[i]) continue;   // closed: second stage the model does not buy
     const real = gamePrices(game, key), want = Array.from(s.PR[i], z => RES[z]);
     for (let j = 0; j < want.length; j++) { const q = real.find(y => y.name === want[j]); cmp('price:' + key + ':' + want[j], s.price(i, j), q ? q.val : 0); }
     for (const q of real) if (!want.includes(q.name)) cmp('price:' + key + ':' + q.name, 0, q.val);
