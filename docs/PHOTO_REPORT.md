@@ -54,6 +54,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | hunt:ivory | 327 | 0 | 0 | 0 |  |
 | kittens/tick | 327 | 0 | 0 | 0 |  |
 | price:b | 27795 | 0 | 0 | 0 |  |
+| price:c | 4578 | 0 | 0 | 0 |  |
 | price:p | 18875 | 0 | 0 | 0 |  |
 | price:r | 6867 | 0 | 0 | 0 |  |
 | price:t | 20632 | 0 | 0 | 0 |  |
