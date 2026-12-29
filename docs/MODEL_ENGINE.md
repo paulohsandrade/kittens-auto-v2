@@ -22,3 +22,5 @@ Seguir `calcResourcePerTick` (game.js ~3666): base x clima; + empregos; razões;
 
 ## Riscos e conferência
 Previsões de reset mudam (reset.js usa relGame). `modelspeed` só mede o ano 0: medir também relGame. Conferir: modelparity, religiontest, resettest (formula, noise, worship, cases), modelpredict, phototest completo; `kittens-auto.js` intacto.
+
+- 1.2 feito (2026-12-29): líder nos preços e ofícios. Antes de embutir no script, o leitor do `kittens-auto.js` precisa mandar `village.leader` e `village.nagaEmbassies` (o `adaptSnapshot` já os espera). Fora do modelo: desconto de navio por satélite.

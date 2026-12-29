@@ -24,6 +24,11 @@ function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return 
 const CR = [[beam, [wood], [175]], [slab, [minerals], [250]], [plate, [iron], [125]], [steel, [coal, iron], [100, 100]], [concrate, [slab, steel], [2500, 25]], [gear, [steel], [15]], [alloy, [titanium, steel], [10, 75]], [scaffold, [beam], [50]],
   [ship, [starchart, plate, scaffold], [25, 150, 100]], [parchment, [furs], [175]], [manuscript, [culture, parchment], [400, 25]], [compedium, [science, manuscript], [9000, 55]], [blueprint, [science, compedium], [25000, 25]], [megalith, [beam, slab, plate], [25, 50, 5]], [plastic, [oil], [1000]]];
 const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i; });
+// leader price discounts (village.js getEffectLeader): 1 = scientist (techs, upgrades), 2 = wise (religion)
+const DK = Uint8Array.from(IT, x => x.key[0] === 't' || x.key[0] === 'u' ? 1 : x.key[0] === 'r' ? 2 : 0);
+const XR = Int32Array.from(IT, x => x.key[0] === 'x' ? R[x.key.slice(2)] : -1);
+// leader trait that boosts each craft (resources.js tag)
+const TAG = []; for (const n of ['plate', 'steel', 'gear', 'alloy']) TAG[R[n]] = 'metallurgist'; for (const n of ['concrate', 'plastic']) TAG[R[n]] = 'chemist';
 const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
 const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
@@ -98,6 +103,26 @@ function efeitos(s) {
   add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
   return E;
 }
+// Leader and craft ratios as the game computes them (village.js getEffectLeader, game.js getResCraftRatio)
+function oficios(s) {
+  const c = s.c, lr = c[P.monarchy] > 0 ? 1.95 : 1, bp = 1 + s.bp, on = i => c[i] - s.off[i];
+  s.dSci = s.lider === 'scientist' ? 1 - ldr(.05 * bp * lr, 1) : 1;
+  s.dRel = s.lider === 'wise' ? 1 - ldr((.09 + .01 * bp) * lr, 1) : 1;
+  const lead = t => t !== undefined && s.lider === t ? (t === 'engineer' ? .05 : t === 'metallurgist' ? .1 : .075) * bp * lr : 0;
+  const base = .06 * c[B.workshop] + lead('engineer')
+    + (c[B.factory] > 0 ? on(B.factory) * (c[U.factoryLogistics] > 0 ? .06 : .05) * (1 + (c[P.fullIndustrialization] > 0 ? .05 : 0)) : 0);
+  for (const craft of CR) {
+    const q = craft[0];
+    let v = base + lead(TAG[q]) + s.pc[q], g = s.pg[q];
+    if (q === slab && c[P.nagaRelationsMasons] > 0) v += .025 * on(B.quarry);
+    if (q === compedium && c[U.petri] > 0) { v += .01 * on(B.biolab); g += .001 * on(B.biolab); }
+    if (q === blueprint) {
+      if (c[U.cad] > 0) v += .01 * (c[B.library] + c[B.academy] + c[B.observatory] + c[B.biolab]);
+      if (c[P.nagaRelationsArchitects] > 0 && s.nagas > 40) v += .02 * (s.nagas - 40);
+    }
+    s.crR[q] = v * (1 + g);
+  }
+}
 function tetos(s) {
   const E = s.E = efeitos(s), S1 = 1 + s.S;
   for (const n of CAPS) {
@@ -123,6 +148,9 @@ class Sim {
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
     this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0;
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
+    // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
+    this.lider = ''; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
+    this.crR = new Float64Array(NR); this.dSci = 1; this.dRel = 1;
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
@@ -141,7 +169,9 @@ class Sim {
   price(i, j) {
     let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
     const t = TYPE[i];
-    if (t === 1) return q / (1 + this.cr);
+    if (t === 1) return q / (1 + this.crR[XR[i]]);
+    const d = DK[i];
+    if (d !== 0) { const z = PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
     if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
     else if (ONCE[i] === 0) {
       const c = this.c[i];
@@ -176,7 +206,7 @@ class Sim {
     for (let i = 0; i < NR; i++) if (cap[i] < 1e18) cap[i] *= S1 * this.capF[i];
     this.mk = 2 * c[B.hut] + c[B.logHouse] + c[B.mansion] + this.mkExtra;
     const hr = -(h(U.ironwood) ? .5 : 0) - (h(U.concreteHuts) ? .3 : 0); this.hutR = 2.5 + ldr(hr + this.extraRatio, 1.5);
-    this.cr = .06 * c[B.workshop];
+    this.crR.fill(.06 * c[B.workshop]); this.dSci = 1; this.dRel = 1; if (rg) oficios(this);
     const yrs = this.t / 4000, skill = Math.min(o.skillCap, yrs * .0012 + (yrs > 3 ? .0125 : 0));
     let unh = 1 - ldr(.048 * c[B.amphitheatre], 1); if (h(P.fascism)) unh = 0;
     const kk = Math.floor(this.k), lux = (this.keep && r[furs] > 0 ? 1 : 0) + (this.keep && r[ivory] > 0 ? 1 : 0) + (r[spice] > 0 ? 1 : 0) + (r[unicorns] >= 1 ? 1 : 0);
@@ -230,17 +260,17 @@ class Sim {
   expand(q, amt, stk, need) {
     const use = Math.min(stk[q], amt); stk[q] -= use; amt -= use; if (amt <= 1e-9) return true;
     const ci = CIDX[q]; if (ci < 0) { need[q] += amt; return true; }
-    const C = CR[ci], inp = C[1], n = amt / (1 + this.cr); let ok = true;
+    const C = CR[ci], inp = C[1], n = amt / (1 + this.crR[q]); let ok = true;
     for (let j = 0; j < inp.length; j++) { let v = C[2][j]; if (q === manuscript && this.h(P.tradition)) v -= inp[j] === culture ? 100 : 5; if (this.cap[inp[j]] < v) ok = false; if (!this.expand(inp[j], v * n, stk, need)) ok = false; }
     return ok;
   }
   feasible(i) { for (let j = 0; j < PR[i].length; j++) if (this.price(i, j) > this.cap[PR[i][j]]) return false; return true; }
   craftFor(q, amt) {
-    const r = this.r; if (r[q] >= amt) return; const ci = CIDX[q]; if (ci < 0) return; const C = CR[ci], inp = C[1], n = (amt - r[q]) / (1 + this.cr);
+    const r = this.r; if (r[q] >= amt) return; const ci = CIDX[q]; if (ci < 0) return; const C = CR[ci], inp = C[1], n = (amt - r[q]) / (1 + this.crR[q]);
     const v = C[2].slice(); if (q === manuscript && this.h(P.tradition)) for (let j = 0; j < inp.length; j++) v[j] -= inp[j] === culture ? 100 : 5;
     for (let j = 0; j < inp.length; j++) this.craftFor(inp[j], v[j] * n);
     let m = n; for (let j = 0; j < inp.length; j++) m = Math.min(m, r[inp[j]] / v[j]); if (m <= 0) return;
-    for (let j = 0; j < inp.length; j++) r[inp[j]] -= v[j] * m; r[q] += m * (1 + this.cr);
+    for (let j = 0; j < inp.length; j++) r[inp[j]] -= v[j] * m; r[q] += m * (1 + this.crR[q]);
   }
   buyShip() {
     const stk = this.stk[2], nd = this.dn; stk.set(this.r); nd.fill(0); if (!this.expand(ship, 1, stk, nd)) return false;
@@ -360,7 +390,7 @@ function avancar(s, plano, o, meta) {
     let trades = 0; if (dem[titanium] > 0 && s.tiT > 0) trades = dem[titanium] / s.tiT;
     if (dem[spice] > 0 && s.h(Tc.currency) && s.t > 80000) trades = Math.max(trades, dem[spice] / s.spiceT);
     const goldNeed = dem[gold] + trades * 15;
-    manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.cr);
+    manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.crR[slab]);
     manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
     if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
@@ -382,9 +412,9 @@ function avancar(s, plano, o, meta) {
     Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.hap * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
     Rt[unicorns] = .001 * c[B.unicornPasture] * s.solarG;
     const mpr = job[J.hunt] * ph, red = s.h(P.stoicism) ? .5 : 1, tp = 1 - Math.min(.9, .04 * c[B.tradepost]);
-    let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.cr) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
+    let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.crR[slab]) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
     let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / 100 : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / 100);
-    Rt[manpower] = mpr - tr * s.tmp - hu * 100; Rt[gold] -= tr * 15; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.cr); }
+    Rt[manpower] = mpr - tr * s.tmp - hu * 100; Rt[gold] -= tr * 15; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.crR[slab]); }
     Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * red * tp; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
     Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * red * tp : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * red * tp : 0); Rt[unicorns] += hu * .05;
     let dt = 1000 - (s.t % 1000); if (dt < 1) dt = 1000;
@@ -436,7 +466,12 @@ function criar(snap, o) {
   s.karmaRes = pres.karma || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
   let pr = 1, extra = 0;
-  for (const p of perks) { const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0; }
+  for (const p of perks) {
+    const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0;
+    for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
+  }
+  s.lider = (v.lider && v.lider.traco) || ''; s.bp = udr(burned, 500); s.nagas = v.embaixadaNagas || 0;
+  for (const i of [B.factory, B.quarry, B.biolab]) { const it = snap.itens && snap.itens[IT[i].key]; if (it && it.on >= 0) s.off[i] = Math.max(0, (it.val || 0) - it.on); }
   const dark = t.ano >= 40000;
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
   s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
