@@ -16,8 +16,13 @@ function lerSnapshot(game) {
   }
   for (const j of game.village.jobs) if (j.value > 0) jobs[j.name] = j.value;
   const c = game.calendar, val = n => game.resPool.get(n).value;
+  // things outside the model's item table that only matter through their effects
+  const outros = {};
+  for (const [kind, list] of [['z', game.religion.zigguratUpgrades], ['tu', game.religion.transcendenceUpgrades],
+    ['sp', game.space.planets.flatMap(p => p.buildings)], ['tm', game.time.chronoforgeUpgrades], ['vs', game.time.voidspaceUpgrades]])
+    for (const x of list) if (x.val > 0) outros[kind + ':' + x.name] = x.val;
   return {
-    schema: 1,
+    schema: 1, outros, tanker: val('tanker'), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,

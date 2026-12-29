@@ -65,6 +65,11 @@ async function photo(save) {
     const real = game.getResourcePerTick(n, true) || 0;
     if (Math.abs(real) > 1e-9 || Math.abs(rt[n]) > 1e-9) cmp('rate:' + n, rt[n], real);
   }
+  // storage effects that differ (only those are listed): shows where a cap error comes from
+  for (const n of Object.keys(s.E || {})) if (/(Max|MaxRatio)$|^(barnRatio|warehouseRatio|maxKittens)$/.test(n)) {
+    const real = game.getEffect(n);
+    if (Math.abs(s.E[n] - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, s.E[n], real);
+  }
   cmp('happiness', s.hap, game.village.happiness);
   cmp('housing', s.mk - s.mkExtra, game.village.maxKittens);   // mkExtra is the model's own correction: left out
   cmp('bonus:paragon production', s.P, game.prestige.getParagonProductionRatio());

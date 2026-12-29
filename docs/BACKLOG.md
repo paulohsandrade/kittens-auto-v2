@@ -1,7 +1,11 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-1. Bloco 1 (falta o PR 2 de 2): motor geral; itens já modelados ≤ 0,1% na foto.
+1. Bloco 1, PR 2, dividido em 4 partes (desenho: `docs/MODEL_ENGINE.md`), nesta ordem:
+   - 1.1 (médio): tabelas de efeitos do jogo + armazéns, moradia e teto de cultura. Pronto: `cap:*` e `housing` ≤ 0,1% na foto; modelparity passa.
+   - 1.2 (pequeno): líder em preços e ofícios. Pronto: `price:*` e `craft:*` ≤ 0,1%.
+   - 1.3 (médio): luxos e fundidoras ligadas/desligadas. Pronto: furs/ivory/spice, ferro ≤ 0,1%.
+   - 1.4 (grande): produção por emprego e o resto. Pronto: todos os valores já modelados ≤ 0,1%.
 2. Bloco 2 (1 PR): energia e indústria.
 3. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
 4. Bloco 4 (2 PRs): prestígio e religião.
