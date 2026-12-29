@@ -35,7 +35,7 @@ const CENAS = {
   vazio: { predios: CHEIO, up: UPS, pol: POL, secos: ['oil', 'uranium', 'thorium', 'coal', 'titanium'] },
   // with and without the Bloco 3 items, same buildings; terraFalta: the tower without an energy surplus
   terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 2e8, espaco: ESPACO, estoque: { ship: 500, manuscript: 1e5 },
-    perks: ['codexVox', 'codexLogos', 'codexAgrum', 'willenfluff', 'pawgan', 'chronomancy', 'astromancy'] },
+    perks: ['codexVox', 'codexLogos', 'codexAgrum', 'willenfluff', 'pawgan', 'chronomancy', 'astromancy', 'diplomacy'] },
   terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, eng: ENG, espaco: ESPACO, estoque: { ship: 500 } },
   terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 1e11, espaco: ESPACO, estoque: { ship: 500 } },
   // films: no kittens, so only the buildings move the stocks
