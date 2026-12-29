@@ -25,15 +25,15 @@ function lerSnapshot(game) {
   const chefe = game.village.leader, nagas = game.diplomacy.get('nagas'), anarquia = game.challenges.getChallenge('anarchy');
   // per kitten with a job: [skill xp in that job, rank, is the leader]
   const oficios = {};
-  for (const k of game.village.sim.kittens) if (k.job) (oficios[k.job] = oficios[k.job] || []).push([k.skills[k.job] || 0, k.rank, k.isLeader ? 1 : 0]);
+  for (const k of game.village.sim.kittens) if (k.job) (oficios[k.job] = oficios[k.job] || []).push([k.skills[k.job] || 0, k.rank, k.isLeader ? 1 : 0, k.engineerSpeciality || '']);
   const desafio = n => { const d = game.challenges.getChallenge(n); return { on: (d && d.on) || 0, ativo: !!(d && d.active), pesquisado: !!(d && d.researched) }; };
   return {
     desafios: { energia: desafio('energy'), inverno: desafio('winterIsComing') }, oficinaTravada: !!game.bld.get('steamworks').jammed,
-    schema: 1, outros, tanker: val('tanker'), poluicao: Object.assign({}, game.bld.pollutionEffects), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
+    schema: 1, outros, tanker: val('tanker'), poluicao: Object.assign({ cathPollution: game.bld.cathPollution || 0, dissipacao: game.bld.pollutionEffects.pollutionDissipationRatio || 0 }, game.bld.pollutionEffects), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
-    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
+    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, embaixadaAranhas: game.diplomacy.get('spiders').embassyLevel || 0, ciclo: game.calendar.cycleYear || 0, mapa: (game.village.map && game.village.map.villageLevel) || 0, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
     religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism') },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },
     desconhecidos: [],

@@ -31,7 +31,8 @@ function rates(s, snap, game) {
   // industry on top, as in Sim avancar
   const Rt = new Float64Array(RES.length);
   for (const n in base) Rt[R[n]] = base[n];
-  s.industriaTick(Rt);
+  Rt[R.furs] += s.mintF; Rt[R.ivory] += s.mintI; Rt[R.gold] -= s.mintG;
+  s.industriaTick(Rt, true);
   for (const n in base) base[n] = Rt[R[n]];
   return base;
 }
