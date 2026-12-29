@@ -45,4 +45,4 @@ Ask me before: deixar algo de fora do bloco 5.
 - Limite de gatos que vale: `village.sim.maxKittens`.
 
 ## Open questions
-- Dono ainda não aprovou deixar fora do modelo: refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo.
+- Nenhuma.
