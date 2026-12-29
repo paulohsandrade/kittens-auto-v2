@@ -3,22 +3,21 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
-2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
-3. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
-4. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
-5. Placar da campanha (vários resets).
-6. Experimento do otimizador (lista x puro x híbrido).
-7. Campanha de Metaphysics completa (resto da F4b).
-8. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
+1. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
+2. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
+3. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
+4. Placar da campanha (vários resets).
+5. Experimento do otimizador (lista x puro x híbrido).
+6. Campanha de Metaphysics completa (resto da F4b).
+7. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
 
 Substituídos (conteúdo vai para os blocos 2, 5 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 Em espera:
-9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
+8. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.2d, Bloco 4 completo (2026-12-29, `aedb0ca`): unicórnios, ciclos, voidOrder no modelo; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes; efeitos deixados fora aguardam o dono (HANDOVER, Open questions).
 - [x] 4.2c (2026-12-29, `bfa521b`): perk diplomacy no modelo; embaixadores e tratados foram para o bloco 6; 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2b2c (2026-12-29, `197bd44`): consumo e dívida de necrocorns, fratura, payDebt, siphoning, upfrontPayment, karma por milênio; 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2b2b (2026-12-29, `7a693d9`): os 6 pactos no modelo; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes.

@@ -25,7 +25,7 @@ function rates(s, snap, game) {
     gold: s.bgold + n('geologist') * s.geoGold,
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? s.geoCoal : 0),
     oil: 0, titanium: s.smTi, uranium: 0, steel: 0, manuscript: 0,
-    unicorns: s.uniR,
+    unicorns: s.uniR, alicorn: s.aliPT,
     furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD - s.spiceCon,
   };
   // industry on top, as in Sim avancar
@@ -98,6 +98,14 @@ async function photo(save, cena) {
   cmp('hunt:ivory', s.ivU, (.45 + .02 * hr) * (25 + 20 * hr));
   // village.js calculateKittensPerTick (a festival speeds it up and is not modelled)
   if (!(game.calendar.festivalDays > 0)) cmp('kittens/tick', .01 * s.nasc / (s.slow > 1 ? s.slow : 1), game.village.calculateKittensPerTick());
+  // calendar.js daily events: average gain per tick from the game's own effects
+  const ucr = (game.prestige.getPerk('unicornmancy').researched ? 1.1 : 1) * (1 + .25 * game.getEffect('timeRatio'));
+  cmp('sky:rift unicorns/tick', s.riftR, game.getEffect('riftChance') * ucr * 500 * (1 + .1 * game.getEffect('unicornsRatioReligion')) / 10);
+  cmp('sky:alicorns/tick', s.aliR, game.getEffect('alicornChance') * (1 + game.getLimitedDR(game.getEffect('alicornPerTickRatio'), 1.2)) / 10);
+  cmp('sky:ivory/tick', s.ivR, game.getEffect('ivoryMeteorChance') * ucr * (250 + 749.5 * (1 + game.getEffect('ivoryMeteorRatio'))) / 10);
+  { // Order of the Void: run once on the disposable copy and put the worship back
+    const was = game.religion.faith; game.religion.triggerOrderOfTheVoid(1);   // keep the worship: solar revolution depends on it
+    cmp('void:worship/tick', rt.faith * s.voidF, game.religion.faith - was); game.religion.faith = was; }
   // diplomacy.js getFinalStanding: a trade with the zebras fails as often as their standing is below zero
   cmp('trade:ok', s.trOk, 1 + Math.min(0, game.diplomacy.getFinalStanding(game.diplomacy.get('zebras'))));
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)

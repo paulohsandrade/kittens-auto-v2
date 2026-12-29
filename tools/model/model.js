@@ -282,7 +282,7 @@ function industria(s, E, solar, pa, auto) {
   const c = s.c, h = i => c[i] > 0, on = i => c[i] - s.off[i], v = k => E[k] || 0, f = k => s.f[k] || 1;
   // +PerTickProd and +PerTick come after the other bonuses: only pacts and policies touch them
   const tail = n => (1 + v('pyramidGlobalProductionRatio')) * (1 + v(n + 'PolicyRatio'));
-  const cheio = n => own(s, E, n) * post(s, E, n, solar) * f(n), maq = n => pa * auto * post(s, E, n, solar) * f(n);
+  const cheio = n => own(s, E, n) * post(s, E, n, solar) * f(n) * fest(s, n), maq = n => pa * auto * post(s, E, n, solar) * f(n) * fest(s, n);
   const flat = s.flat, conv = s.conv = [];
   flat.fill(0);
   const bomba = h(U.pumpjack) && s.autoOff[B.oilWell] === 1 ? .45 : 0;
@@ -302,7 +302,7 @@ function industria(s, E, solar, pa, auto) {
     // steel plants turn part of that iron (with coal) into steel
     if (v('calcinerSteelRatio') > 0 && s.autoOff[B.calciner] !== 1) {
       const apr = solar * (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * pa * (1 + v('productionRatio'));
-      const d = fe * v('calcinerSteelRatio') * apr * (1 + v('ironPolicyRatio'));
+      const d = fe * v('calcinerSteelRatio') * apr * (1 + v('ironPolicyRatio')) * fest(s, 'iron');
       const bonus = (1 + s.craftBase * v('calcinerSteelCraftRatio') + on(B.reactor) * v('calcinerSteelReactorBonus')) * (1 + v('calcinerSteelRatioBonus'));
       conv.push({ n: cal, segue: true, uses: [[coal, d], [iron, d]], gives: [[steel, d / 100 * bonus * tail('steel')]] });
     }
@@ -326,6 +326,8 @@ function own(s, E, n) {
   const sw = n === 'coal' && s.c[B.steamworks] - s.off[B.steamworks] > 0 ? .2 + v('coalRatioGlobalReduction') : 1;
   return (n === 'catnip' ? 1 + s.polCat : 1) * (1 + v(n + 'GlobalRatio')) * (1 + v(n + 'Ratio')) * (1 + v(n + 'RatioReligion')) * (1 + v(n + 'SuperRatio')) * sw * (1 + s.P);
 }
+// numeromancy (calendar.js cycleEffectsFestival): during a festival the cycle and the breweries raise all production of some resources
+const fest = (s, n) => s.festival > 0 && s.festF && s.festF[n] || 1;
 const mult = (s, E, n, solar) => own(s, E, n) * post(s, E, n, solar);
 // mean factor of the kittens of one job (village.js updateResourceProduction): skill, leader, leader's boost to the others.
 // grow = skill expected to be gained since the snapshot; a job nobody held uses the expected skill of the age.
@@ -395,6 +397,9 @@ class Sim {
     this.stand = 0;   // standing with every race from perks (diplomacy.js standingRatio)
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
+    // unicorns, cycles and the Order of the Void (perks, from a snapshot)
+    this.umancy = false; this.amancy = false; this.voidOrder = false; this.zThr = Infinity; this.festF = null;
+    this.riftR = 0; this.aliR = 0; this.ivR = 0; this.aliPT = 0; this.voidF = 0;
     this.cathPol = null; this.polIn = 0; this.dissip = 0; this.clean = 0; this.dirty = 0;   // null: as at the snapshot
     this.eng = []; this.nEng = 0; this.raros = 0; this.spiders = 0; this.cycle = 0; this.mapa = 0; this.huntC = 100; this.tgold = 15; this.mintF = 0; this.mintI = 0; this.mintG = 0;
     // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
@@ -627,9 +632,20 @@ class Sim {
       this.basecat = (E.catnipPerTickBase || 0) * catM; this.catFarm = job('farmer', 'catnip') * catM;
       this.mulH = .06 * job('hunter', 'manpower') * manM;
       // village.js getResProduction: zebras hunt too, without happiness
-      const z = this.zebras, zeb = z > 0 ? .15 + (z > 1 ? ldr((z - 1) * .05, 2 + Math.floor(E.zebraPreparations || 0) * .05) : 0) : 0;
+      // calendar.js: outside Iron Will the hunters leave at the turn of the year, but for those the perks keep
+      const z = this.ironWill || Math.floor(this.t / 4000) <= Math.floor(this.t0 / 4000) ? this.zebras : Math.min(this.zebras, this.zThr), zeb= z > 0 ? .15 + (z > 1 ? ldr((z - 1) * .05, 2 + Math.floor(E.zebraPreparations || 0) * .05) : 0) : 0;
       this.manBase = zeb * (1 + (E.manpowerJobRatio || 0)) * manM * this.hg;
       this.uniR = (E.unicornsPerTickBase || 0) * mult(this, E, 'unicorns', solar);
+      // calendar.js daily events, as their average per tick (10 ticks a day)
+      const ucr = (this.umancy ? 1.1 : 1) * (1 + .25 * ((E.timeRatio || 0) + .1 * c[Cr.blazar]));
+      this.riftR = (E.riftChance || 0) * ucr * 500 * (1 + .1 * (E.unicornsRatioReligion || 0)) / 10;
+      this.aliR = (E.alicornChance || 0) * (1 + ldr(E.alicornPerTickRatio || 0, 1.2)) / 10;
+      this.ivR = (E.ivoryMeteorChance || 0) * ucr * (250 + 749.5 * (1 + (E.ivoryMeteorRatio || 0))) / 10;
+      // religion.js calculateEffects: these buildings make alicorns once there is one, or with alicornmancy
+      const zn = n => c[I['z:' + n]] || 0;
+      this.aliPT = this.amancy || r[alicorn] > 0 ? 2e-5 * zn('skyPalace') + 2.5e-5 * zn('unicornUtopia') + 5e-5 * zn('sunspire') : 0;
+      // religion.js triggerOrderOfTheVoid: share of the faith produced that goes straight to worship
+      this.voidF = this.voidOrder ? .1 * (1 + (E.voidResonance || 0)) * (1 + this.apo / 4) : 0;
       // game.js: the happiness of the kittens with a job makes them eat more
       // a solar farm is no pasture any more
       const eat = .85 * (1 - ldr(.005 * (this.stage[B.pasture] ? 0 : on(B.pasture)) + .0015 * on(B.unicornPasture), 1)) * kk;
@@ -668,6 +684,7 @@ class Sim {
       bcoal = ((E.coalPerTickBase || 0) * gC + (h(U.coalFurnace) ? .005 * sr * conv : 0)) * pC;
       this.geoCoal = (.015 + (h(U.miningDrill) ? .01 : 0) + (h(U.unobtainiumDrill) ? .015 : 0) + (h(U.geodesy) ? .0075 : 0)) * job('geologist', 'coal') * gC * pC;
       this.geoGold = h(U.geodesy) ? (.0008 + (h(U.miningDrill) ? .0005 : 0) + (h(U.unobtainiumDrill) ? .0005 : 0)) * job('geologist', 'gold') * mult(this, E, 'gold', solar) * f.gold : 0;
+      biron *= fest(this, 'iron'); bgold *= fest(this, 'gold'); bcoal *= fest(this, 'coal'); this.geoCoal *= fest(this, 'coal'); this.geoGold *= fest(this, 'gold');
       industria(this, E, solar, pa, auto);
       if (this.eng.length) {
         const v = k => E[k] || 0, lead = (this.rank === 0 ? 1 : (this.rank + 1) / 1.4) * (h(P.authocracy) ? 2 : 1);
@@ -881,6 +898,7 @@ function avancar(s, plano, o, meta) {
     Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD - s.spiceCon; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
     Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * s.luxD : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * s.luxD : 0); Rt[unicorns] += hu * .05;
     Rt[furs] += s.mintF; Rt[ivory] += s.mintI; Rt[gold] -= s.mintG;
+    Rt[unicorns] += s.riftR; Rt[ivory] += s.ivR; Rt[alicorn] += s.aliR + s.aliPT;
     if (s.relGame) s.industriaTick(Rt);
     let dt = 1000 - (s.t % 1000); if (dt < 1) dt = 1000;
     // industry: stop the step where an input runs out, the converters slow down from there
@@ -903,6 +921,7 @@ function avancar(s, plano, o, meta) {
       }
     }
     dt = Math.min(dt, Math.max(1, o.tmax - s.t));
+    if (Rt[faith] > 0) s.worship += Rt[faith] * dt * s.voidF;
     if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
     if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * s.nasc * dt / (s.slow > 1 ? s.slow : 1));
@@ -945,7 +964,10 @@ function criar(snap, o) {
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
   // Cryptotheology ('c:') and the ziggurat items read as items are in the item table: not counted again here
-  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('z:') && (snap.itens || {})[key]) && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, FX[key], n);
+  // numerology (calendar.js cycleEffectsBasics): the cycle scales some effects of the space buildings
+  const perks = pres.perks || [], ciclo = (TB.cycles || [])[v.cicloIdx || 0] || { e: {}, f: {} };
+  const noCiclo = k => perks.includes('numerology') && ciclo.e[k] !== undefined ? ciclo.e[k] : 1;
+  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('z:') && (snap.itens || {})[key]) && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, key.startsWith('sp:') ? FX[key].map(([k, x]) => [k, x * noCiclo(key.slice(3) + '-' + k)]) : FX[key], n);
   const fora_ = snap.outros || {};
   s.deficit = rel.deficit || 0; s.fraturado = !!rel.fraturado; s.cemiterio = fora_['z:unicornGraveyard'] || 0; s.colhedores = fora_['sp:hrHarvester'] || 0;
   for (const [key, n] of Object.entries(fora_)) if (key.startsWith('sp:') && FX[key]) for (const [k, v] of FX[key]) if (k === 'scienceMax') s.ciEspaco += v * n;
@@ -972,7 +994,9 @@ function criar(snap, o) {
   if (pol.cathPollution !== undefined) { s.cathPol = pol.cathPollution; s.dissip = pol.dissipacao || 0; }
   s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1; s.corrupcao = rel.corrupcao || 0; s.ceuNegro = rel.ceuNegro || 0;
   s.karmaRes = pres.karma || 0; s.karmaK = 5 * s.karmaRes * (s.karmaRes + 1) / 2; s.simScaling = rel.simScaling || 0;
-  const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
+  const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0;
+  s.umancy = perks.includes('unicornmancy'); s.amancy = perks.includes('alicornmancy'); s.voidOrder = s.relGame && perks.includes('voidOrder');
+  if (s.relGame) s.zThr = Math.floor((perks.includes('zebraCovenant') ? .5 : perks.includes('zebraDiplomacy') ? .1 : 0) * ((snap.recursos.zebras && snap.recursos.zebras.maximo) || 0));
   let pr = 1, extra = 0;
   for (const p of perks) {
     const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0;
@@ -994,7 +1018,8 @@ function criar(snap, o) {
     const w = s.crews[job] = { n: 0, sk: 0, chief: 0, chiefSk: 0 };
     for (const [xp, , chief] of list) { const sk = an.ativa ? 0 : skillBonus(xp, master); if (chief) { w.chief = 1; w.chiefSk = sk; } else { w.n++; w.sk += sk; } }
   }
-  const stations = (snap.outros || {})['sp:spaceStation'] || 0; if (stations > 0) s.fora.scienceRatio = (s.fora.scienceRatio || 0) + .5 * stations;
+  const stations = (snap.outros || {})['sp:spaceStation'] || 0; if (stations > 0) s.fora.scienceRatio = (s.fora.scienceRatio || 0) + .5 * stations * noCiclo('spaceStation-scienceRatio');
+  if (perks.includes('numeromancy')) { const br = 1 + .01 * (((snap.itens || {})['b:brewery'] || {}).on || 0); s.festF = {}; for (const [k, x] of Object.entries(ciclo.f)) s.festF[k] = x * br; }
   const dark = t.ano >= 40000;
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, (dark ? 4 : 1) * pr);
   s.S = paragon / 1000 * pr + burned / (dark ? 500 : 2000) * pr;
