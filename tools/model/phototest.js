@@ -24,7 +24,7 @@ function rates(s, snap, game) {
     culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul, iron: s.biron,
     gold: s.bgold + n('geologist') * s.geoGold,
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? s.geoCoal : 0),
-    oil: 0, titanium: s.smTi, uranium: 0, steel: 0, manuscript: 0,
+    oil: 0, titanium: s.smTi, uranium: 0, unobtainium: 0, steel: 0, manuscript: 0,
     unicorns: s.uniR, alicorn: s.aliPT,
     furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD - s.spiceCon,
   };

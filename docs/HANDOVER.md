@@ -2,22 +2,23 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 5.2 (BACKLOG item 1, PR 1): produção do `moonOutpost` (urânio, unobtainium, estoque, energia) e bônus da `moonBase` no modelo.
+Goal: passo 5.3 (BACKLOG item 1): tech `metaphysics` e compra dos 11 perks iniciais no modelo.
 Route: sonnet+quick (leitura e busca pelo `quick`)
-Read first (pedir ao `quick`): `docs/PLAN.md` "Bloco 5"; `js/space.js` do jogo (linhas 24 e 332-412); em `tools/model/`: grep "moonOutpost", "moonBase", "Sp", "spFx".
-Do: 1. Modelar produção e bônus, atrás de `relGame`. 2. Conferir com save editado em cópia. 3. `quick` roda `phototest.py`, `modelparity.py` e `gate.py` pelo runner, mais filme de 10 anos.
-Done when: foto ≤ 0,1% (coluna "fora" = 0); filme de 10 anos de unobtainium ≤ 2%; gate PASS; 0 mortes.
-Do NOT: mexer em `kittens-auto.js`; contar efeito de prédio espacial duas vezes (o save já entra por `s.fora`).
-Ask me before: deixar algo de fora do 5.2.
+Read first (pedir ao `quick`): `docs/PLAN.md` "Bloco 5" (lista dos 11 perks); `js/science.js` do jogo (linha 276 e os perks); em `tools/model/`: grep "metaphysics", "perk", "paragon", "reset".
+Do: 1. Modelar a tech e a compra dos perks, atrás de `relGame`. 2. Conferir com save editado em cópia. 3. `quick` roda `phototest.py`, `modelparity.py` e `gate.py` pelo runner.
+Done when: compra igual ao jogo; estado após reset igual; foto coluna "fora" = 0; gate PASS; 0 mortes.
+Do NOT: mexer em `kittens-auto.js`; incluir perks além dos 11 (dono, 2026-12-29).
+Ask me before: deixar algo de fora do 5.3.
 
 ## After that
-- Passo 5.3 (PR 2, só os 11 perks iniciais); blocos 6 e 7; campanha, otimizador, segunda leva.
+- Blocos 6 e 7; campanha, otimizador, segunda leva.
 - Bloco 6: emprego de embaixador, embaixadas e tratados (perks `ambassadors` e `treaties`).
 - Bloco 7: comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Prontos atrás de `relGame`: blocos 1 a 4 e o passo 5.1: 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
-- 5.1: preços e armazenamento iguais ao jogo; outros bônus dos prédios espaciais comprados pelo modelo não conferidos. `sp:` de outros planetas não são compráveis.
+- Prontos atrás de `relGame`: blocos 1 a 4 e os passos 5.1 e 5.2: 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- 5.2: filme de 10 anos (`lua10`) compara só urânio e unobtainium; madeira, ferro, aço e placa desviaram até 15%. Fora: botão desligar de prédio espacial e urânio do planetCracker.
+- 5.1: outros bônus dos prédios espaciais comprados pelo modelo não conferidos. `sp:` de outros planetas não são compráveis.
 - 4.2c sem efeito no modelo: limites de zebras, `navigationDiplomacy`. 4.2d: ciclo fixo no valor do save.
 - Os três `z:` e os pactos só abrem se o save permitir.
 - Nenhum save guardado tem necrocorns nem pactos: conferir com cópia editada. Karma por milênio só comparado sem pactos.

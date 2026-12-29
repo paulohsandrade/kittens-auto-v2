@@ -42,8 +42,13 @@ const CENAS = {
   terraCiclo: { predios: Object.assign({}, CHEIO, TORRE, { unicornPasture: 10 }), up: TODOS, pol: POL.concat(POLT), eng: ENG, espaco: ESPACO, estoque: { ship: 500, alicorn: 3 },
     zig: { unicornTomb: 3, ivoryTower: 3, ivoryCitadel: 3, skyPalace: 3, unicornUtopia: 2, sunspire: 2 }, ciclo: 1, festival: 400,
     perks: ['unicornmancy', 'alicornmancy', 'numerology', 'numeromancy', 'voidOrder', 'zebraDiplomacy'] },
+  // Moon (step 5.2): outposts and bases, with spaceports, uranium to spare or running short
+  lua: { predios: Object.assign({}, CHEIO, { reactor: 0, warehouse: [5, 1] }), up: UPS.concat('orbitalGeodesy', 'spaceManufacturing', 'mWReactor'), pol: POL, espaco: { moonOutpost: 5, moonBase: 3 }, estoque: { uranium: 200, unobtainium: 10 }, perks: ['numerology'], ciclo: 0 },
+  luaFalta: { predios: Object.assign({}, CHEIO, { reactor: 0 }), up: UPS, pol: POL, espaco: { moonOutpost: 8, moonBase: 2 }, estoque: { uranium: .2, unobtainium: 10 } },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
+  // ten years of unobtainium; the quarries (orbital geodesy) feed the outposts
+  lua10: { predios: Object.assign({}, CHEIO, { reactor: 0, quarry: 4000, accelerator: 0 }), up: UPS.concat('orbitalGeodesy'), pol: POL, semGatos: true, espaco: { moonOutpost: 4, moonBase: 30 }, estoque: { uranium: 200 }, ticks: 40000, so: ['uranium', 'unobtainium'] },
   semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
 };
 
@@ -86,10 +91,10 @@ function montar(game, nome, cap) {
 // the game applies the energy penalty when it refreshes its cache, after the converters ran: settle both
 function assentar(game) { for (let i = 0; i < 3; i++) { game.tick(); game.updateCaches(); } }
 
-const FILME = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'oil', 'uranium', 'thorium', 'steel', 'manuscript', 'beam', 'slab', 'plate'];
+const FILME = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'oil', 'uranium', 'thorium', 'steel', 'manuscript', 'beam', 'slab', 'plate', 'unobtainium'];
 
 // same N ticks in the game and in the model, from the same state
-async function filme(save, nome, ticks = 1900) {   // not on a season boundary: energy is read one tick apart there
+async function filme(save, nome, ticks = (CENAS[nome] || {}).ticks || 1900) {   // not on a season boundary: energy is read one tick apart there
   const cap = require('../core/l5cap');
   const { game } = await start({ seed: 1, load: save });
   cap.settleLoad(game); montar(game, nome, cap);
@@ -99,7 +104,7 @@ async function filme(save, nome, ticks = 1900) {   // not on a season boundary: 
   for (let i = t0; i < s.t; i++) game.tick();
   const errors = {};
   const cmp = (check, model, real, folga) => { const d = Math.abs(model - real); errors[check] = [d < 1e-6 ? 0 : d / Math.max(Math.abs(real), folga) * 100, +model.toPrecision(6), +real.toPrecision(6)]; };
-  for (const n of FILME) cmp('res:' + n, n === 'thorium' ? s.thorium : s.r[M.R[n]], game.resPool.get(n).value, 10);
+  for (const n of (CENAS[nome] || {}).so || FILME) cmp('res:' + n, n === 'thorium' ? s.thorium : s.r[M.R[n]], game.resPool.get(n).value, 10);
   for (const n of ['magneto', 'reactor']) cmp('on:' + n, s.c[M.I['b:' + n]] - s.off[M.I['b:' + n]], game.bld.getBuildingExt(n).meta.on, 1);
   cmp('energy:prod', s.eProd, game.resPool.energyProd, 1); cmp('energy:cons', s.eCons, game.resPool.energyCons, 1);
   return { errors, ticks: s.t - t0 };

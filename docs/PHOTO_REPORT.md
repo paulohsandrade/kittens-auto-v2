@@ -19,6 +19,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | cap:oil | 327 | 0 | 0 | 0 |  |
 | cap:science | 327 | 0 | 0 | 0 |  |
 | cap:titanium | 327 | 0 | 0 | 0 |  |
+| cap:unobtainium | 327 | 0 | 0 | 0 |  |
 | cap:uranium | 327 | 0 | 0 | 0 |  |
 | cap:wood | 327 | 0 | 0 | 0 |  |
 | corruption/tick | 327 | 0 | 0 | 0 |  |
@@ -101,7 +102,7 @@ Produção: empregos e construções (sem caça, comércio nem eventos do céu);
 
 nenhum
 
-## Energia e indústria (12 cenas, meta ≤ 0.1%; 2 filmes sem combustível, meta ≤ 2%)
+## Energia e indústria (14 cenas, meta ≤ 0.1%; 3 filmes sem combustível, meta ≤ 2%)
 
 tudo dentro da meta
 

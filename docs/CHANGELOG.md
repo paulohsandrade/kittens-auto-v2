@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Passo 5.2: moonOutpost (urânio, unobtainium, armazenamento, energia) e bônus do moonBase no modelo; phototest 0 fora (14 cenas, 3 filmes), modelparity 0,0000%, gate PASS, 0 mortes; filme lua10 só urânio e unobtainium.
 - 2026-12-29 Passo 5.1 pronto (commit 6b56a84): modelo compra missões orbitalLaunch/moonMission (30 dias) e prédios espaciais da Terra e da Lua, atrás de relGame; preços e armazenamento iguais ao jogo (save editado); foto 327 saves, 0 falhas, 0 fora; modelparity 0%; gate PASS, 0 mortes.
 - 2026-12-29 Bloco 5 quebrado em 5.1–5.3, com a lista do que falta no PLAN (só documentos).
 - 2026-12-29 4.2d (PR 2 do bloco 4 fechado): fendas e unicórnios, marfim e alicórnios dos zigurates, voidOrder, numerology/numeromancy e teto de zebras no modelo, atrás de `relGame`; save editado 415 conferências ≤0,1%; 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest (4 modos) igual ao anterior, gate PASS 0 mortes (`aedb0ca`).

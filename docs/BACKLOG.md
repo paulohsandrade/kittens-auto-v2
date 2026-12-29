@@ -3,8 +3,7 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 5 (2 PRs; 5.1 feito): espaço até a Lua e Metaphysics. Lista do que falta no PLAN.
-   - 5.2 (PR 1) Produção do `moonOutpost` (urânio, unobtainium, estoque, energia) e bônus da `moonBase`. Pronto: foto ≤ 0,1%, filme de 10 anos de unobtainium ≤ 2%, gate PASS, 0 mortes.
+1. Bloco 5 (5.1 e 5.2 feitos): espaço até a Lua e Metaphysics. Lista do que falta no PLAN.
    - 5.3 (PR 2) Tech `metaphysics` e compra dos 11 perks (só esses; dono, 2026-12-29). Pronto: compra igual ao jogo, estado após reset igual, gate PASS, 0 mortes.
 2. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
 3. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
@@ -19,6 +18,7 @@ Em espera:
 8. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 5.2 (2026-12-29, `faab905`): produção do moonOutpost e bônus da moonBase; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.1 Bloco 5 (2026-12-29, `6b56a84`): missões orbitalLaunch/moonMission e prédios sp: da Terra e da Lua no modelo, atrás de relGame; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes.
 - [x] Quebra do bloco 5 em 5.1–5.3 (2026-12-29): lista do que falta no PLAN.
 - [x] 4.2d, Bloco 4 completo (2026-12-29, `aedb0ca`): unicórnios, ciclos, voidOrder no modelo; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes; efeitos deixados fora aprovados pelo dono (DECISIONS).

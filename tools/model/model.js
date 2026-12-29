@@ -131,6 +131,9 @@ function efeitos(s) {
   }
   const add = (k, v) => { E[k] = (E[k] || 0) + v; };
   add('goldMax', 100 * wr * c[B.mint]);
+  // spaceports raise what the Moon bases store (space.js moonBase calculateEffects)
+  if (s.relGame && s.stage[B.warehouse] === 1 && c[Sp.moonBase] > 0)
+    for (const [k, v] of FX['sp:moonBase'] || []) if (k.endsWith('Max')) E[k] = (E[k] || 0) + v * c[Sp.moonBase] * .0085 * (c[B.warehouse] - s.off[B.warehouse]);
   if (s.relGame) {
     E.pactsAvailable = vagas(s);
     piramide(s, E);
@@ -220,6 +223,7 @@ function energia(s, E) {
   s.clean += (s.stage[B.aqueduct] === 1 ? 5 * (1 + v('hydroPlantRatio')) * on(B.aqueduct) : 0) + 5 * (1 + v('reactorEnergyRatio') - (semTorio ? .25 : 0)) * rea + s.sats;
   s.dirty = on(B.steamworks) + 5 * on(B.magneto);
   if (s.stage[B.library] === 1) cons += (s.tem('cryocomputing') ? 1 : 2) * on(B.library);
+  if (s.relGame && s.stage[B.warehouse] === 1) cons += 5 * on(B.warehouse);   // spaceport
   cons += on(B.calciner) + 2 * on(B.accelerator);
   if (c[U.biofuel] > 0) cons += (1 + v('biolabEnergyRatio')) * on(B.biolab);
   cons += 2 * (c[U.carbonSequestration] > 0 && !sem(B.factory) ? 2 : 1) * on(B.factory);
@@ -300,6 +304,17 @@ function industria(s, E, solar, pa, auto) {
   flat[oil] = oleo - s.magOil * on(B.magneto);
   s.urUse = .001 * (1 - v('uraniumRatio'));
   flat[uranium] = v('uraniumPerTickBase') * cheio('uranium') - s.urUse * on(B.reactor) * tail('uranium');
+  // moonOutpost (space.js): burns uranium, a short stock scales both sides. Unobtainium is a PerTickSpace: it comes
+  // after the other bonuses, only spaceRatio (game.js calcResourcePerTick) and the festival touch it
+  const lua = s.relGame ? on(Sp.moonOutpost) : 0;
+  s.luaUse = .35 * lua; // the accelerators (buildings) feed the stock before the outposts take from it
+  s.urIn = flat[uranium] + (s.r[titanium] > 0 ? .0025 * maq('uranium') * on(B.accelerator) : 0); s.luaAmt = luaAmt(s);
+  if (lua > 0) {
+    const curto = s.eCons > s.eProd ? Math.max(.25, s.eProd / s.eCons) : 1;   // a shortage weakens spaceRatio
+    const espaco = (1 + v('spaceRatio') * curto) * (s.tem('spaceManufacturing') ? 1 + on(B.factory) * (h(U.factoryLogistics) ? .06 : .05) * (1 + v('environmentFactoryCraftBonus')) * .75 : 1);
+    flat[uranium] -= s.luaUse * s.luaAmt;
+    flat[R.unobtainium] = .007 * (1 + (s.tem('mWReactor') ? .75 : 0)) * lua * s.luaAmt * s.cicloLua * espaco * fest(s, 'unobtainium');
+  }
   s.thUse = s.tem('thoriumReactors') && s.autoOff[B.reactor] !== 1 && s.thorium > 0 ? -v('reactorThoriumPerTick') * on(B.reactor) : 0;
   if (h(U.printingPress)) flat[manuscript] = .0005 * (h(U.offsetPress) ? 4 : 1) * (h(U.photolithography) ? 4 : 1) * on(B.steamworks) * tail('manuscript');
   s.smTi = h(U.nuclearSmelters) ? .0015 * c[B.smelter] * s.smNow * maq('titanium') : 0;
@@ -317,6 +332,8 @@ function industria(s, E, solar, pa, auto) {
   }
   if (on(B.accelerator) > 0) conv.push({ n: on(B.accelerator), uses: [[titanium, .015]], gives: [[uranium, .0025 * maq('uranium')]] });
 }
+// share of the uranium the Moon outposts want that they get (resources.js getAmtDependsOnStock)
+const luaAmt = s => s.luaUse > 0 ? Math.min(1, (Math.max(0, s.r[uranium]) + s.urIn) / s.luaUse) : 1;
 // magnetos and reactors skip catnip and the resources resources.js marks as transient
 const NO_PLANT = new Set(['catnip', 'manpower', 'science', 'culture', 'faith', 'unicorns']);
 // game.js calcResourcePerTick: own() multiplies a resource's base and job production only; post() also multiplies
@@ -375,6 +392,8 @@ function tetos(s) {
     if (n === 'culture') v *= 1 + (E.onAHillCultureCap || 0);
     s.cap[R[n]] = v * s.capF[R[n]];
   }
+  // unobtainium only has room from space buildings; without any it has no ceiling (a maxValue of 0 in the game)
+  if (s.relGame && E.unobtainiumMax > 0) s.cap[R.unobtainium] = E.unobtainiumMax * S1 * (1 + s.cmbr) * (1 + (E.unobtainiumMaxRatio || 0)) * (1 + (E.globalResourceRatio || 0)) * (1 + (E.pyramidGlobalResourceRatio || 0)) * s.capF[R.unobtainium];
   s.mk0 = (E.maxKittens || 0) + s.mkExtra; s.mk = Math.round(s.mk0 * s.mkR);   // village.js calculateSimMaxKittens
 }
 
@@ -507,6 +526,7 @@ class Sim {
       this.off[B.magneto] = c[B.magneto] - mag;
     }
     if (c[B.reactor] > this.off[B.reactor] && r[uranium] <= this.urUse && Rt[uranium] <= 1e-12) { this.off[B.reactor] = c[B.reactor]; mudou = true; }
+    if (this.luaUse > 0 && Math.abs(luaAmt(this) - this.luaAmt) > .01) mudou = true;
     if (this.thUse > 0) { this.thorium = Math.max(0, this.thorium - this.thUse * dt); if (this.thorium === 0) mudou = true; }
     const sw = c[B.steamworks] - this.off[B.steamworks];
     if (sw > 0 && c[U.factoryAutomation] > 0) {
@@ -1008,7 +1028,7 @@ function criar(snap, o) {
   for (const [key, n] of Object.entries(fora_)) if (key.startsWith('sp:') && FX[key]) for (const [k, v] of FX[key]) if (k === 'scienceMax') s.ciEspaco += v * n;
   // space items: counts from the save; efeitos adds only what the model buys on top
   const esp = snap.espaco || {}, prog = esp.programas || {}, lua = (esp.planetas || {}).moon;
-  s.spBase = new Int32Array(NI); s.spFx = new Array(NI).fill(null); s.cicloEstacao = noCiclo('spaceStation-scienceRatio'); s.rota = esp.rota || 1;
+  s.spBase = new Int32Array(NI); s.spFx = new Array(NI).fill(null); s.cicloEstacao = noCiclo('spaceStation-scienceRatio'); s.cicloLua = noCiclo('moonOutpost-unobtainiumPerTickSpace'); s.rota = esp.rota || 1;
   for (const i of SPI) {
     const key = IT[i].key, n = key.slice(3);
     s.c[i] = s.spBase[i] = key[1] === 'm' ? (prog[n] > 0 ? 1 : 0) : (fora_[key] || 0);
