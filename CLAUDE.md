@@ -2,7 +2,7 @@
 
 Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. Dono não é programador: respostas em português simples e curtas; decisões técnicas são suas.
 
-**Meta:** menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e 0 mortes (`docs/PLAN_MODEL.md`). T(130) é marco e teste de regressão.
+**Meta:** menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e 0 mortes (`docs/PLAN.md`). T(130) é marco e teste de regressão.
 
 ## Regras obrigatórias
 - **Zero sondas que mutam o jogo.** O script e os testes nunca alteram o estado do jogo para medir ou simular (nada de comprar, mudar empregos ou mexer em recursos "para ver"). Só leitura; agir só na decisão real. Exceção (dono, 2026-12-29): saves de teste editados em cópias descartáveis, só para conferir paridade; nunca o save do dono.
@@ -11,11 +11,11 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 
 ## Mapa
 - Leia primeiro: `docs/GAME_KNOWLEDGE.md` (mecânicas, achados, contrato com o simulador).
-- Como o v2, a simulação e a busca funcionam: `docs/HOW_V2_WORKS.md`.
-- Código: `kittens-auto.js` (esqueleto vazio). `loader.user.js`: baixa o v2 da `main` (`kittens-auto-v2`).
+- Plano atual e como o script funciona hoje: `docs/PLAN.md`. Planos antigos (só consulta): `docs/archive/`.
+- Código: `kittens-auto.js` (o userscript). `loader.user.js`: baixa o v2 da `main` (`kittens-auto-v2`).
 - Fonte do jogo: `../nuclear-unicorn/kittensgame` (fora deste repositório; confirme mecânicas nele).
 - `tools/core/`: simulador rápido em Node. `tools/harness/`: testes (`python tools/harness/ka.py <sub>`).
-- `tools/harness/tune.py`: o espaço de busca está vazio; declare `SPACE`/`DEFAULTS` antes de usar. `cmaes.py` e os pares L6 em `ka.py` ainda esperam opções do script antigo.
+- `tools/harness/tune.py`: o espaço de busca é o da v2, que o script atual não tem; revisar `SPACE` antes de usar. `cmaes.py` e os pares L6 em `ka.py` ainda esperam opções do script antigo.
 
 ## Como rodar
 - Python: o `python` do Bash não tem Playwright. Use `C:\Users\Paulo\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe`.

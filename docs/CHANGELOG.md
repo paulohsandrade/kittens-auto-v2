@@ -3,7 +3,7 @@
 - Dono encerrou a F1 (p90 9,8%, meta de 6% abandonada). F3 (religião e conselho de reset, medida por TT/recursos de longo prazo) dividida em F3.1-F3.3; sem mudança de código.
 
 ## Summary (max 12 lines: what the project can do now)
-- No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
+- No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
 - 2026-12-29 V4 F4.2b1 (3.10.0): com o botão Moon, depois da produção o script compra Electronics (líder cientista só na compra; observatórios se o preço passa do teto). 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, desligado = igual, same_game 5/5 sem diferença até k130, gate PASS (jobs moon-b1, sg-b1, gate-b1). Não visto no jogo real.

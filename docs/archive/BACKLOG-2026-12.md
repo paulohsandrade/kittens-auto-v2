@@ -45,3 +45,7 @@ Movidos de `docs/BACKLOG.md` (seção Done), na mesma ordem do original (mais re
 - Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
 - Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
 - Histórico de 2026-12-23 (entradas mais antigas): `docs/archive/BACKLOG-2026-12.md`.
+
+## Itens "Em espera" da V2 (movidos em 2026-12-29: obsoletos, a V2 foi trocada pela V3)
+- 13. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+- 14. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).

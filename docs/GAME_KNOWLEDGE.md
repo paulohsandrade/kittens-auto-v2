@@ -1,6 +1,6 @@
 # Conhecimento do Kittens Game
 
-Fatos do jogo, achados empíricos e o contrato externo. A solução proposta está em `docs/ARCHITECTURE.md`.
+Fatos do jogo, achados empíricos e o contrato externo. O plano atual está em `docs/PLAN.md`.
 Partes: **A** mecânicas (A2 = números conferidos no código em 2026-12-23), **B** achados de estratégia, **C** contrato externo, testes e pegadinhas da API.
 Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira lá antes de confiar neste texto ou no wiki.
 
@@ -14,7 +14,7 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 - Antes de programar: C, "Contrato externo" e "Pegadinhas da API".
 
 ## Objetivo (decisão do dono)
-- Meta da campanha (2026-12-29, detalhes em `docs/PLAN_MODEL.md`): menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e **0 mortes**. A 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos à Lua.
+- Meta da campanha (2026-12-29, detalhes em `docs/PLAN.md`): menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e **0 mortes**. A 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos à Lua.
 - **T(130)** é marco e teste de regressão. Gatinhos ou tecnologias em anos intermediários são só sinais.
 - Run 1 (130 gatinhos, >= 60 paragon). Reset automático: nenhum (padrão) / só religião / completo. Stained Glass é pulado por padrão (opção para comprar). Basilica: permitida quando serve à cultura.
 - Poluição ligada e desligada devem funcionar.
@@ -180,7 +180,7 @@ Medidos com uma automação anterior. São pistas, não leis.
 ## C. Contrato externo (simulador, testes e Tampermonkey)
 
 ### Entrega
-- Um único script `kittens-auto.js`, injetado na página do jogo por `loader.user.js` (que hoje baixa do repositório antigo no GitHub, branch `main`).
+- Um único script `kittens-auto.js`, injetado na página do jogo por `loader.user.js` (que baixa do repositório `kittens-auto-v2` no GitHub, branch `main`).
 - Guarda de carga única: `window.__kgAutoLoaded = VERSION`; `const VERSION = 'x.y.z'` no código.
 
 ### API que o harness usa
@@ -220,7 +220,7 @@ Agir como um jogador, pelos mesmos caminhos da interface:
 - `tune.py`: `'chave': ('mul', min, max)`, `('int', min, max)` ou `('add', min, max, passo)`; ponto na chave = grupo aninhado. `HARD` é o limite que a busca nunca passa.
 
 ### Referências de desempenho
-- **T(130) de referência: ~580-605 anos.** Exatos: 605.8 (desvio 42.5, 24 seeds, núcleo rápido) e 608.7 (desvio 52, 12 seeds, jogo real no navegador), 0 mortes, janela Eldermass. Com pesos ajustados chegou a ~571 no jogo real.
+- **T(130) de referência atual: 378,5 anos (24 seeds, no simulador, medido na 3.7.0).** Os números a seguir são da v2 antiga (~580-605 anos). Exatos: 605.8 (desvio 42.5, 24 seeds, núcleo rápido) e 608.7 (desvio 52, 12 seeds, jogo real no navegador), 0 mortes, janela Eldermass. Com pesos ajustados chegou a ~571 no jogo real.
 - **Velocidade de referência: 159 partidas/h reais** (partida nova até 130, núcleo rápido em Node, 11 em paralelo, 6 núcleos físicos); ~556 "equivalentes" com corrida de seeds (descartar cedo as variantes ruins).
 - Núcleo Node: igual ao navegador em 5 de 5 comparações A/B (mesmo sinal, tamanho 0.7-1.4x). Triagem sim, veredito final no jogo real.
 - Custo por ciclo da automação antiga: ~1-2.5 ms no Chromium; o motor do jogo ~0.25 ms/tick. A automação é o gargalo (65% do tempo), não o motor.
