@@ -71,7 +71,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | price:r | 6867 | 0 | 0 | 0 |  |
 | price:t | 20632 | 0 | 0 | 0 |  |
 | price:u | 69606 | 0 | 0 | 0 |  |
-| price:z | 3924 | 0 | 0 | 0 |  |
+| price:z | 9483 | 0 | 0 | 0 |  |
 | rate:catnip | 327 | 0 | 2.83e-07 | 0.00058 |  |
 | rate:coal | 188 | 0 | 4.73e-06 | 7.98e-05 |  |
 | rate:culture | 254 | 0 | 1.13e-07 | 1.11e-05 |  |
@@ -86,8 +86,12 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | rate:spice | 327 | 0 | 0 | 0.00109 |  |
 | rate:unicorns | 246 | 0 | 2.61e-05 | 0.00107 |  |
 | rate:wood | 309 | 0 | 2.25e-07 | 0.000229 |  |
+| sky:alicorns/tick | 327 | 0 | 0 | 0 |  |
+| sky:ivory/tick | 327 | 0 | 0 | 0 |  |
+| sky:rift unicorns/tick | 327 | 0 | 0 | 0 |  |
 | sky:starcharts/tick | 327 | 0 | 0 | 0 |  |
 | trade:ok | 327 | 0 | 0 | 0 |  |
+| void:worship/tick | 327 | 0 | 0 | 0 |  |
 
 Produção: empregos e construções (sem caça, comércio nem eventos do céu); fundidoras: só as ligadas e com insumo.
 
@@ -95,7 +99,7 @@ Produção: empregos e construções (sem caça, comércio nem eventos do céu);
 
 nenhum
 
-## Energia e indústria (11 cenas, meta ≤ 0.1%; 2 filmes sem combustível, meta ≤ 2%)
+## Energia e indústria (12 cenas, meta ≤ 0.1%; 2 filmes sem combustível, meta ≤ 2%)
 
 tudo dentro da meta
 
