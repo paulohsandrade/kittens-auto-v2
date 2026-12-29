@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.9.0';
+  const VERSION = '3.10.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -107,10 +107,18 @@
       default: return ws.getCraft(x.n).unlocked;
     }
   };
+  // a scientist leader makes techs cheaper in science (the game's getEffectLeader formula)
+  const scientist = () => vil.sim.kittens.filter(z => z.trait.name === 'scientist').sort((a, b) => b.rank - a.rank || b.exp - a.exp)[0];
+  function sagePrices(pr) {
+    if (!scientist()) return pr;
+    const ratio = .05 * (1 + game.prestige.getBurnedParagonRatio()) * (sci.getPolicy('monarchy').researched ? 1.95 : 1);
+    const off = game.getLimitedDR(ratio, 1);
+    return pr.map(p => (p.name === 'science' ? { name: p.name, val: p.val - p.val * off } : p));
+  }
   const prices = x => {
     switch (x.k) {
       case 'b': return bld.getPrices(x.n);
-      case 't': return T[x.n].prices;
+      case 't': return x.sage ? sagePrices(T[x.n].prices) : T[x.n].prices;
       case 'u': return U[x.n].prices;
       case 'p': return P[x.n].prices;
       case 'r': return RU[x.n].prices;
@@ -156,7 +164,14 @@
         const C = meta.stages ? classes.ui.btn.StagingBldBtnController : classes.ui.btn.BuildingBtnModernController;
         return buyWith(C, { key: x.n, name: meta.label || x.n, building: x.n });
       }
-      case 't': return buyWith(ui.TechButtonController, { id: x.n });
+      case 't': {
+        // the scientist leads only for this purchase, then the previous leader is back
+        const prev = vil.leader, lead = x.sage && scientist();
+        if (lead && lead !== prev) vil.makeLeader(lead);
+        const got = buyWith(ui.TechButtonController, { id: x.n });
+        if (lead && lead !== prev && prev) vil.makeLeader(prev);
+        return got;
+      }
       case 'u': return buyWith(ui.UpgradeButtonController, { id: x.n });
       case 'p': {
         const c = new classes.ui.PolicyBtnController(game);
@@ -656,7 +671,8 @@
   // ------------------------------------------------------------------ Moon production (V4 F4.2a): button "Moon",
   // from 130 kittens. A fixed list outside the planner and ahead of it. The oil wells and magnetos are only there
   // to supply the calciners and factories: the city has no oil and no power at 130.
-  const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 } };
+  // With production done, the techs (V4 F4.2b1); observatories while the science storage is below the price.
+  const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 }, techs: ['electronics'] };
   const OIL_USE = { calciner: .024, magneto: .05 };   // per tick (game: buildings.js)
   const moonOn = () => !!settings.toggles.moon && late() && !settings.observeOnly;
   const powered = use => game.resPool.energyCons + mem.added + use * eRatio() <= .95 * game.resPool.energyWinterProd;
@@ -673,6 +689,12 @@
       if (!powered(addedUse(x))) x = entry('magneto');          // no power for it: a magneto first
       if (x && oil < (OIL_USE[x.n] || 0)) x = entry('oilWell');  // no oil for it: a well first
       if (x && !out.some(y => y.n === x.n)) out.push(x);
+    }
+    const next = !out.length && MOON.techs.find(n => !T[n].researched);
+    if (next && T[next].unlocked) {
+      const t = { k: 't', n: next, c: 1, sage: true };
+      const x = prices(t).some(p => p.name === 'science' && p.val > lim('science')) ? entry('observatory') : t;
+      if (x) out.push(x);
     }
     return out;
   }
