@@ -4,7 +4,7 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.1b Religião do PR 1 (só `relGame`): Praise, sunAltar, basilica, fé por tick e Adore no reset, com cenas em `cenas.js`. Lista no `PLAN.md`, fim.
+   - [x] 4.1b Religião do PR 1 (só `relGame`): Praise, sunAltar, basilica, fé por tick e Adore no reset, com cenas em `cenas.js`. Lista no `PLAN.md`, fim.
    - [ ] 4.1c Holy Genocide (`getHGScalingBonus`) na produção e nos engenheiros, com cena.
    - [ ] 4.1d Perks willenfluff, pawgan e os três codex, com cenas.
    - [ ] 4.1e Perks chronomancy, astromancy e anachronomancy (estado após reset), com cenas.
