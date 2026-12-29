@@ -64,3 +64,4 @@
 - 2026-12-25 - Dono: fazer o merge do PR 16 na `main` mesmo com o gate `late` reprovado (52 vs 62,5); o loader não muda.
 - 2026-12-25 - Dono: ligar o replanejamento por padrão (18/20 saves, 0 mortes).
 - 2026-12-26 - Dono: filas por material e regra de sobras ficam desligadas; parar a investigação das sobras.
+- 2026-12-29 - Dono: depois de medir os defeitos do ano 109, não ligar nenhuma variante por padrão ainda (inclusive o líder `engineer`).
