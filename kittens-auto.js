@@ -1957,7 +1957,10 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const ch = Math.min(1, .15 + .0035 * sh);
       const per = ch * (1.5 + .03 * sh);
       tradesWanted = need.titanium > 0 ? need.titanium / per : need.spice / 17.5;
-      need.gold = (need.gold || 0) + Math.max(0, tradesWanted * goldCost - R('gold').value);
+      // wholeTrade (and promote, which drains gold): a trade is whole. Asking for a fraction's gold can leave it
+      // short of one trade with nothing 'missing', so the smelters stay off for good
+      const paid = settings.params.wholeTrade || settings.params.promote ? Math.ceil(tradesWanted) : tradesWanted;
+      need.gold = (need.gold || 0) + Math.max(0, paid * goldCost - R('gold').value);
       let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(R('gold').value / goldCost));
       if (n > 0) {
         craftFor('slab', 50 * n);

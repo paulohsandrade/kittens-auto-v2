@@ -7,6 +7,14 @@ from concurrent.futures import ThreadPoolExecutor
 import fase0
 
 YEARS = 800
+SNAPS = '100,200,300,400,500,600,700'
+# read-only picture of a game, to see where a stuck seed stops
+LOOK = ('{y:game.calendar.year,k:game.village.getKittens(),mk:game.village.maxKittens,'
+        'gold:Math.round(game.resPool.get("gold").value),sci:Math.round(game.resPool.get("science").value),'
+        'register:game.workshop.get("register").researched,'
+        'rank:game.village.leader?game.village.leader.rank:null,'
+        'trait:game.village.leader?game.village.leader.trait.name:null,'
+        'target:kgAuto.state.target&&kgAuto.state.target.name}')
 VARIANTS = {
     'base': {},
     'surplus': {'surplus': True},                     # full wood/minerals/iron become beam/slab/plate
@@ -19,6 +27,7 @@ VARIANTS = {
     'resume': {'resume': True},                       # a lane for the next house, storage when a cap blocks
     'combined': {'promote': True, 'leader': 'engineer', 'surplus': True},   # the winners together
     'store': {'store': True},                         # storage from what the window does not claim
+    'whole': {'wholeTrade': True},                    # ask for the gold of whole trades (promote includes it)
 }
 
 
@@ -26,13 +35,14 @@ def game(args):
     name, seed = args
     p = subprocess.run(['node', 'tools/core/corerun.js', '--seed', str(seed), '--ticks', str(YEARS * 4000), '--fast-core',
                         '--cycle-every', '20', '--stop-when', 'k130', '--log', '0',
-                        '--settings', json.dumps({'params': VARIANTS[name]}), '--eval', 'kgAuto.state.count'],
+                        '--settings', json.dumps({'params': VARIANTS[name]}), '--eval', 'kgAuto.state.count',
+                        '--snap-years', SNAPS, '--snap', LOOK],
                        cwd=fase0.ROOT, capture_output=True, text=True, encoding='utf-8')
     if p.returncode:
-        return {'year': YEARS, 'k': 0, 'deaths': 0, 'errors': 1, 'count': {}}
+        return {'year': YEARS, 'k': 0, 'deaths': 0, 'errors': 1, 'count': {}, 'snaps': []}
     o = json.loads(p.stdout.strip().splitlines()[-1])
     return {'year': o['ticksRun'] / 4000 if o['kittens'] >= 130 else YEARS, 'k': o['kittens'],
-            'deaths': o['deaths'] - o['startDeaths'], 'errors': len(o['errors']), 'count': json.loads(o['eval'])}
+            'deaths': o['deaths'] - o['startDeaths'], 'errors': len(o['errors']), 'count': json.loads(o['eval']), 'snaps': o['snaps']}
 
 
 if __name__ == '__main__':
@@ -49,3 +59,12 @@ if __name__ == '__main__':
         print(f"{v:15} year {statistics.mean(g['year'] for g in gs):6.1f}  gain {statistics.mean(gain):+6.1f} "
               f"(wins {sum(x > 0 for x in gain)}/{n})  130: {sum(g['k'] >= 130 for g in gs)}/{n}  "
               f"deaths {sum(g['deaths'] for g in gs)}  errors {sum(g['errors'] for g in gs)}  | {count}")
+    for v, gs in res.items():
+        for s, b, g in zip(seeds, base, gs):
+            if v == 'base':
+                continue
+            print(f"seed {s} {v}: year {g['year']:.1f} (base {b['year']:.1f}) k {g['k']} count {g['count'].get('promote', 0)}")
+            if g['k'] < 130:
+                for name, x in (('base', b), (v, g)):
+                    for z in x['snaps']:
+                        print(f"  {name:8} {json.dumps(z)}")
