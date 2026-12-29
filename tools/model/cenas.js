@@ -34,7 +34,8 @@ const CENAS = {
   desligadas: { predios: CHEIO, up: UPS, pol: POL, desligar: ['oilWell', 'calciner', 'factory', 'reactor', 'steamworks'] },
   vazio: { predios: CHEIO, up: UPS, pol: POL, secos: ['oil', 'uranium', 'thorium', 'coal', 'titanium'] },
   // with and without the Bloco 3 items, same buildings; terraFalta: the tower without an energy surplus
-  terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 2e8, espaco: ESPACO, estoque: { ship: 500, manuscript: 1e5 } },
+  terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 2e8, espaco: ESPACO, estoque: { ship: 500, manuscript: 1e5 },
+    perks: ['codexVox', 'codexLogos', 'codexAgrum', 'willenfluff', 'pawgan'] },
   terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, eng: ENG, espaco: ESPACO, estoque: { ship: 500 } },
   terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 1e11, espaco: ESPACO, estoque: { ship: 500 } },
   // films: no kittens, so only the buildings move the stocks
@@ -53,6 +54,7 @@ function montar(game, nome, cap) {
   for (const [n, v] of Object.entries(C.espaco || {})) { const b = game.space.getBuilding(n); b.val = v; b.on = v; b.unlocked = true; }
   for (const u of game.workshop.upgrades) u.researched = C.up.includes(u.name) || (u.researched && !TODOS.includes(u.name));
   for (const p of game.science.policies) if (POL.concat(POLT).includes(p.name)) p.researched = C.pol.includes(p.name);
+  for (const p of C.perks ? game.prestige.perks : []) if (C.perks.includes(p.name)) { p.unlocked = true; p.researched = true; }
   // playing the winter challenge itself is not modelled
   if (C.desafio !== undefined) for (const [n, on] of C.desafio ? [['energy', 3]] : [['energy', 3], ['winterIsComing', 2]]) { const d = game.challenges.getChallenge(n); d.researched = true; d.on = on; d.active = C.desafio; }
   if (C.semGatos) { for (const n of ['hut', 'logHouse', 'mansion']) { const b = game.bld.getBuildingExt(n).meta; b.val = 0; b.on = 0; } game.village.sim.kittens.length = 0; game.resPool.get('kittens').value = 0; game.calendar.festivalDays = 0; }

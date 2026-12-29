@@ -81,28 +81,27 @@ Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra
 Pesos do script guloso antigo; ordem fixa à mão; motor em C++/Rust/WASM ou GPU/RL; pular ticks (wake); filas por material; variantes de líder e comércio além da promoção. Motivos no archive.
 
 ## Bloco 4: o que falta de religião e perks (4.1a, 2026-12-29)
-PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi descartado). Caminhos: jogo em `js/`, salvo `game.js`.
+PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi descartado). Caminhos: jogo em `js/`, salvo `game.js`. Efeitos completos da tabela original: `archive/PLAN-2026-12.md`.
 
-| PR | Item | Efeito | No jogo |
-|----|------|--------|---------|
-| 1 | Praise (pronto) | worship += faith × (1+apocrypha) | religion.js:1600 |
-| 1 | sunAltar (pronto) | felicidade +0,4 + 0,1 por altar | buildings.js:1999 |
-| 1 | basilica (pronto) | cultureMax 75 + 50 por unidade | buildings.js:2010 |
-| 1 | fé por tick e Adore no reset (pronto) | conversão e faithRatio | religion.js:630; game.js:5613 |
-| 1 | holyGenocide | `getHGScalingBonus` na produção e nos engenheiros | religion.js:1558; game.js:3694 |
-| 1 | willenfluff, pawgan | nascimento de gatinhos +75% / +150% | prestige.js:281-301 |
-| 1 | codexVox, codexLogos, codexAgrum | bônus de craft (manuscript, compendium, blueprint) | prestige.js:19-59 |
-| 1 | chronomancy, astromancy | chance de eventos ×1,1; estrelas ×2 | calendar.js:262-265 |
-| 1 | anachronomancy | time crystals e chronophysics no reset | game.js:5510, 5649 |
-| 2 | diplomacy, navigationDiplomacy, ambassadors, treaties | standing, relações, embaixadas (usado no bloco 6) | diplomacy.js:588, 669 |
-| 2 | zebraDiplomacy, zebraCovenant | caçadores zebra que ficam | calendar.js:644 |
-| 2 | unicornmancy, alicornmancy | unicórnios e alicórnio | calendar.js:500; religion.js:763 |
-| 2 | numerology, numeromancy | ciclos visíveis e festivais | calendar.js:323, 342 |
-| 2 | voidOrder | fé extra com Apocrypha/4 | religion.js:629 |
-| 2 | megalomania, blackCodex, codexLeviathanianus, carnivals, adjustmentBureau, ascoh | só liberam itens ou telas | prestige.js |
-| 2 | blackObelisk, blackNexus, blackCore, blackLibrary, blackRadiance, blazar, mausoleum, holyGenocide (compra), darkParacosm | Cryptotheology (pedem relics) | religion.js:1259-1461 |
-| 2 | marker, unicornNecropolis, blackPyramid | ziggurats fora do modelo | religion.js:879-967 |
-| 2 | 7 pactos e necrocorns | fora do modelo | religion.js:2578-2880 |
-| 2 | ziggurats no modelo (conferir) | ivoryMeteorRatio, tcRefineRatio, alicornPerTick, limites de desafio | religion.js:636-870 |
+PR 1:
+- Praise (pronto): worship += faith × (1+apocrypha), religion.js:1600
+- sunAltar, basilica (prontos): buildings.js:1999, 2010
+- fé por tick e Adore no reset (pronto): religion.js:630; game.js:5613
+- holyGenocide: `getHGScalingBonus` na produção e nos engenheiros, religion.js:1558; game.js:3694
+- willenfluff, pawgan (nascimento +75% / +150%): prestige.js:281-301
+- codexVox, codexLogos, codexAgrum (bônus de craft): prestige.js:19-59
+- chronomancy, astromancy (eventos ×1,1; estrelas ×2): calendar.js:262-265
+- anachronomancy (time crystals e chronophysics no reset): game.js:5510, 5649
+
+PR 2:
+- diplomacy, navigationDiplomacy, ambassadors, treaties (usado no bloco 6): diplomacy.js:588, 669
+- zebraDiplomacy, zebraCovenant: calendar.js:644
+- unicornmancy, alicornmancy: calendar.js:500; religion.js:763
+- numerology, numeromancy: calendar.js:323, 342
+- voidOrder (fé extra com Apocrypha/4): religion.js:629
+- megalomania, blackCodex, codexLeviathanianus, carnivals, adjustmentBureau, ascoh (só liberam itens ou telas): prestige.js
+- Cryptotheology (pedem relics): blackObelisk, blackNexus, blackCore, blackLibrary, blackRadiance, blazar, mausoleum, holyGenocide (compra), darkParacosm: religion.js:1259-1461
+- ziggurats fora do modelo: marker, unicornNecropolis, blackPyramid (religion.js:879-967); 7 pactos e necrocorns (religion.js:2578-2880)
+- ziggurats no modelo (conferir): ivoryMeteorRatio, tcRefineRatio, alicornPerTick, limites de desafio: religion.js:636-870
 
 4.1b (2026-12-29): as 4 primeiras já estavam no modelo; religiontest 0,0000% em 300 saves (job p41b_relig), fé por tick pior 0,00216% em 179 saves (PHOTO_REPORT). Praise não é ação no modelo: a fé que passa do limite vira worship. A conversão do voidOrder é PR 2.

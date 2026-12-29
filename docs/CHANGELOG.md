@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 4.1d: perks de nascimento (willenfluff, pawgan) no modelo (`kittens/tick` 327 saves 0 erro); os três codex já batiam (cena `terra`); corrigida superlotação do 4.1c (faltava moradia fora das casas: felicidade até 2,35%, taxas até 19%); 327 saves 0 falhas, cenas/filmes 0 fora, gate PASS, 0 mortes; `02fd41c`.
 - 2026-12-29 4.1c: Holy Genocide no modelo (produção, caça das zebras, engenheiros, moradia reduzida + superlotação); HG on=10: 0 de 483 checagens > 0,1% (antes até 77%); 327 saves 0 falhas; 0 mortes; commit `18d4c76`; `kittens-auto.js` ainda com o modelo antigo (`embed_model.js` manual).
 - 2026-12-29 4.1a: lista de religião e perks que faltam no modelo, dividida em PR 1 e PR 2 (fim do `PLAN.md`); Bloco 4 em passos 4.1b–4.2d; `PLAN.md` encurtado, texto antigo em `archive/PLAN-2026-12.md`; só docs.
 - 2026-12-29 4.1b: religião do PR 1 já batia com o jogo (religiontest 0,0000% em 300 saves, job p41b_relig; fé por tick pior 0,00216% em 179 saves); só docs, `PLAN.md` marcado.

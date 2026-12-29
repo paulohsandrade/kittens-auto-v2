@@ -352,6 +352,7 @@ class Sim {
     // converters, zebra hunters and unicorns (relGame); busy = share of kittens with a job (a forecast employs all)
     this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0; this.uniR = 0; this.zebras = 0; this.busy = 1;
     this.polCat = 0; this.polSun = 0; this.polHap = 0; this.slow = 0;   // pollution
+    this.nasc = 1;   // kitten arrival speed (perks: village.js kittenGrowthRatio)
     this.cathPol = null; this.polIn = 0; this.dissip = 0; this.clean = 0; this.dirty = 0;   // null: as at the snapshot
     this.eng = []; this.nEng = 0; this.raros = 0; this.spiders = 0; this.cycle = 0; this.mapa = 0; this.huntC = 100; this.tgold = 15; this.mintF = 0; this.mintI = 0; this.mintG = 0;
     // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
@@ -481,7 +482,7 @@ class Sim {
     let unh = 1 - ldr((tw ? .75 : .048) * amph, 1); if (h(P.fascism)) unh = 0;
     const kk = Math.floor(this.k), lux = (this.keep && r[furs] > 0 ? 1 : 0) + (this.keep && r[ivory] > 0 ? 1 : 0) + (r[spice] > 0 ? 1 : 0) + (r[unicorns] >= 1 ? 1 : 0);
     let hap = 100 + o.hap0 - (kk > 5 ? 2 * (kk - 5) * unh : 0) + (rg ? (10 + (E.luxuryHappinessBonus || 0)) * (lux + this.raros) + (E.consumableLuxuryHappiness || 0) * (lux - (r[unicorns] >= 1 ? 1 : 0)) + (E.environmentHappinessBonus || 0) + (E.environmentUnhappiness || 0) + this.polHap : 10 * lux + (h(P.environmentalism) ? 3 : 0)) + (c[Rl.sunAltar] ? c[B.temple] * (.4 + .1 * c[Rl.sunAltar]) : 0) + this.karma + this.hapOff + this.festival;
-    if (rg) hap -= 2 * Math.max(0, kk - this.mk);   // overpopulation
+    if (rg) hap -= 2 * Math.max(0, kk - Math.round(((E.maxKittens || 0) + this.mkExtra) * this.mkR));   // overpopulation: all housing, not just the three houses
     if (!rg && h(P.clearCutting)) hap -= 2; if (!rg && h(P.stripMining)) hap -= 2; hap = this.hap = Math.max(25, hap) / 100;
     const hm = hap + (h(P.liberty) ? (hap - 1) * .1 : 0), wm = hm * (1 + skill) * o.cal;
     const solar = rg ? 1 + (h(Rl.solarRevolution) ? religion.solar(this) : 0) : h(Rl.solarRevolution) ? 1 + ldr((Math.sqrt(1 + 8 * this.worship / 1000) - 1) / 200, 10) : 1;
@@ -794,7 +795,7 @@ function avancar(s, plano, o, meta) {
     dt = Math.min(dt, Math.max(1, o.tmax - s.t));
     if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
-    if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * dt / (s.slow > 1 ? s.slow : 1));
+    if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * s.nasc * dt / (s.slow > 1 ? s.slow : 1));
     if (s.cathPol !== null) s.cathPol = Math.max(0, s.cathPol + (s.polIn - s.cathPol * s.dissip) * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
@@ -854,6 +855,7 @@ function criar(snap, o) {
   let pr = 1, extra = 0;
   for (const p of perks) {
     const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0;
+    if (s.relGame) s.nasc += e.kittenGrowthRatio || 0;
     for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
   }
   s.lider = (v.lider && v.lider.traco) || ''; s.rank = (v.lider && v.lider.rank) || 0; s.bp = udr(burned, 500); s.nagas = v.embaixadaNagas || 0;

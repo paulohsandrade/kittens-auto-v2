@@ -87,6 +87,8 @@ async function photo(save, cena) {
   const hr = game.getEffect('hunterRatio') + game.village.getEffectLeader('manager', 0);
   cmp('hunt:furs', s.furU, 40 + 32.5 * hr);
   cmp('hunt:ivory', s.ivU, (.45 + .02 * hr) * (25 + 20 * hr));
+  // village.js calculateKittensPerTick (a festival speeds it up and is not modelled)
+  if (!(game.calendar.festivalDays > 0)) cmp('kittens/tick', .01 * s.nasc / (s.slow > 1 ? s.slow : 1), game.village.calculateKittensPerTick());
   cmp('energy:prod', s.eProd, game.resPool.energyProd);
   cmp('energy:cons', s.eCons, game.resPool.energyCons);
   cmp('happiness', s.hap, game.village.happiness);
