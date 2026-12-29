@@ -26,7 +26,7 @@ function lerSnapshot(game) {
   const oficios = {};
   for (const k of game.village.sim.kittens) if (k.job) (oficios[k.job] = oficios[k.job] || []).push([k.skills[k.job] || 0, k.rank, k.isLeader ? 1 : 0]);
   return {
-    schema: 1, outros, tanker: val('tanker'), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
+    schema: 1, outros, tanker: val('tanker'), poluicao: Object.assign({}, game.bld.pollutionEffects), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
