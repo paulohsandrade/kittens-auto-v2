@@ -2,21 +2,22 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: Bloco 3, PR 1 (BACKLOG 1): upgrades, techs e segundo estágio da Terra iguais ao jogo.
+Goal: Bloco 3, PR 2 (BACKLOG 1): políticas, poluição, líder e engenheiros iguais ao jogo, fechando o Bloco 3.
 Route: sonnet+quick
-Read first: `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); `tools/model/cenas.js`; grep os nomes que faltam em `tools/model/model.js` e `gen.js`; fórmulas em `workshop.js`, `science.js`, `buildings.js` e `game.js` do jogo.
-Do: 1. Separar os upgrades e techs sem efeito: o que é da Terra entra, o resto fica para o bloco dele. 2. Modelar só com `relGame` (`node tools/model/gen.js` se mudar a tabela). 3. Cada item em ≥ 1 foto dupla (com e sem), em cena nova do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; medir a velocidade com `relGame`.
-Done when: foto e cenas ≤ 0,1%; todo upgrade/tech da Terra com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
+Read first: `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); `tools/model/cenas.js`; grep os nomes que faltam e `lider`, `polu` em `tools/model/model.js`; fórmulas em `science.js`, `village.js`, `workshop.js` e `game.js` do jogo.
+Do: 1. Separar as políticas sem efeito: o que é da Terra entra, o resto fica para o bloco dele. 2. Modelar só com `relGame`, incluindo engenheiros (`t1..t5CraftRatio`, `neuralNetworks`), poluição e o que falta do líder. 3. Cada item em ≥ 1 foto dupla (com e sem), em cena do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; velocidade com `node tools/model/speed.js SAVE`.
+Done when: foto e cenas ≤ 0,1%; toda política da Terra com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
 Do NOT: usar `calibrar` para esconder erro; ler do jogo taxa já calculada; rodar `embed_model.js`; alterar o save do dono; rodar baterias fora do runner.
 Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
 
 ## After that
-- Bloco 3, PR 2: políticas, poluição, líder, engenheiros.
 - Blocos 4 a 7; campanha, otimizador, segunda leva.
+- Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Blocos 1 e 2 prontos, atrás de `relGame`: 327 saves sem falha, 63 valores ≤ 0,1%, 8 cenas e 2 filmes de energia/indústria na meta; o que falta está em `docs/PHOTO_REPORT.md`.
-- Velocidade com `relGame` igual (50 anos: 14,9 ms num save).
+- Blocos 1, 2 e Bloco 3 PR 1 prontos, atrás de `relGame`: 327 saves sem falha, 65 valores ≤ 0,1%, 11 cenas e 2 filmes na meta.
+- Segundo estágio: preços em `estagios` (`tables.js`); data center e espaçoporto não são compráveis no modelo.
+- Velocidade com save real: 50 anos 15,4 ms.
 - 3.10.0: botão "Moon" (desligado) faz produção para a Lua e Electronics; desligado = 3.8.0 (sem falta de energia após os 130).
 - k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso).
 - Não provado no save real: botão Moon, energia 3.8.0, promoção, Adore/Transcend, painel, replano em mais de 1 save.
@@ -24,7 +25,7 @@ Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
 
 ## Gotchas
 - Filme contra o jogo: um por processo (o `node_game` reaproveita o estado). O jogo só aplica a falta de energia ao atualizar o cache (`cenas.assentar`).
-- `modelspeed.py` sem save mede o ano 0 (`relGame` falso).
+- Script Node que abre o jogo: `console.log` fica mudo, usar `process.stdout.write`.
 - Save carregado mostra fundidoras no valor cheio, mesmo sem minério: `phototest.js` roda 1 tick na cópia; `settleLoad` depois desfaz.
 - `gen.js`: item em `CALC` perde todos os efeitos da tabela; repor à mão em `efeitos` (ex.: Liberty).
 - Jogo novo em Node nasce em Iron Will: `gen.js` não pode copiar efeito que só vale nesse modo (os calculados ficam em `efeitos`, no `model.js`).

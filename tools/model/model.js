@@ -131,7 +131,16 @@ function efeitos(s) {
   if (c[P.sharkRelationsBotanists] > 0) add('manpowerRatio', .01 * brewery(s).n);
   if (c[U.orbitalGeodesy] > 0) add('uraniumPerTickBase', .0005 * on(B.quarry));
   energia(s, E);
+  torre(s, E);
   return E;
+}
+// amphitheatre stage 1 (buildings.js amphitheatre action): the broadcast tower's culture follows the energy surplus
+// (up to 1.75 times) and the satellites; the table carries its flat 1 per tick and 300 of storage
+function torre(s, E) {
+  if (s.stage[B.amphitheatre] !== 1) return;
+  const e = s.eProd / s.eCons, k = e > 1 ? Math.min(e, 1.75) : 1, sat = 1 + s.sats * (s.c[U.satelliteRadio] > 0 ? .005 : 0);
+  s.torre = Math.floor(k * 1000) / 1000 * sat;
+  E.cultureMax = (E.cultureMax || 0) + s.c[B.amphitheatre] * (Math.floor(300 * k * 1000) / 1000 * sat - 300);
 }
 // Energy as resources.js adds it up, from the buildings' computed effects (buildings.js calculateEffects); things
 // outside the item table (s.fora) come with theirs. A shortage cuts what magnetos and reactors give.
@@ -246,7 +255,7 @@ function oficios(s) {
     if (q === slab && c[P.nagaRelationsMasons] > 0) v += .025 * on(B.quarry);
     if (q === compedium && c[U.petri] > 0) { v += .01 * on(B.biolab); g += .001 * on(B.biolab); }
     if (q === blueprint) {
-      if (c[U.cad] > 0) v += .01 * (c[B.library] + c[B.academy] + c[B.observatory] + c[B.biolab]);
+      if (c[U.cadSystems] > 0) v += .01 * (c[B.library] + c[B.academy] + c[B.observatory] + c[B.biolab]);
       if (c[P.nagaRelationsArchitects] > 0 && s.nagas > 40) v += .02 * (s.nagas - 40);
     }
     s.crR[q] = v * (1 + g);
@@ -267,7 +276,7 @@ function tetos(s) {
 class Sim {
   constructor() {
     // game state only a snapshot brings (relGame): effects of things outside the item table, stages, flags
-    this.fora = {}; this.stage = new Uint8Array(NI); this.tanker = 0; this.cmbr = 0; this.ironWill = false; this.E = null;
+    this.fora = {}; this.stage = new Uint8Array(NI); this.PR = PR; this.ratio = RATIO; this.closed = new Uint8Array(NI); this.tanker = 0; this.sats = 0; this.torre = 1; this.cmbr = 0; this.ironWill = false; this.E = null;
     this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.c = new Int32Array(NI);
     this.t = 0; this.k = 0; this.worship = 0; this.mk = 0; this.steps = 0; this.job = new Float64Array(7); this.hap = 1; this.keep = false;
     // from the snapshot; neutral values reproduce a year-0 game
@@ -363,12 +372,12 @@ class Sim {
     const t = TYPE[i];
     if (t === 1) return q / (1 + this.crR[XR[i]]);
     const d = DK[i];
-    if (d !== 0) { const z = PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
+    if (d !== 0) { const z = this.PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
     if (i === B.factory && this.relGame && this.c[P.fullIndustrialization] > 0) q *= .7;   // factoryCostReduction
     if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
     else if (ONCE[i] === 0) {
       const c = this.c[i];
-      if (this.powC[i] !== c) { this.powC[i] = c; this.powV[i] = Math.pow(this.extraRatio !== 0 && t === 3 ? RATIO[i] + ldr(this.extraRatio, RATIO[i] - 1) : RATIO[i], c); }
+      if (this.powC[i] !== c) { this.powC[i] = c; this.powV[i] = Math.pow(this.extraRatio !== 0 && t === 3 ? this.ratio[i] + ldr(this.extraRatio, this.ratio[i] - 1) : this.ratio[i], c); }
       q *= this.powV[i];
     }
     if (i === LOG && this.c[FASC] !== 0) q *= .5;
@@ -401,7 +410,9 @@ class Sim {
     const hr = -(h(U.ironwood) ? .5 : 0) - (h(U.concreteHuts) ? .3 : 0); this.hutR = 2.5 + ldr(hr + this.extraRatio, 1.5);
     this.crR.fill(.06 * c[B.workshop]); this.dSci = 1; this.dRel = 1; if (rg) oficios(this);
     const yrs = this.t / 4000, skill = Math.min(o.skillCap, yrs * .0012 + (yrs > 3 ? .0125 : 0));
-    let unh = 1 - ldr(.048 * c[B.amphitheatre], 1); if (h(P.fascism)) unh = 0;
+    // a broadcast tower calms far more than an amphitheatre
+    const tw = this.stage[B.amphitheatre] === 1, amph = c[B.amphitheatre] - this.off[B.amphitheatre];
+    let unh = 1 - ldr((tw ? .75 : .048) * amph, 1); if (h(P.fascism)) unh = 0;
     const kk = Math.floor(this.k), lux = (this.keep && r[furs] > 0 ? 1 : 0) + (this.keep && r[ivory] > 0 ? 1 : 0) + (r[spice] > 0 ? 1 : 0) + (r[unicorns] >= 1 ? 1 : 0);
     let hap = 100 + o.hap0 - (kk > 5 ? 2 * (kk - 5) * unh : 0) + 10 * lux + (h(P.environmentalism) ? 3 : 0) + (c[Rl.sunAltar] ? c[B.temple] * (.4 + .1 * c[Rl.sunAltar]) : 0) + this.karma + this.hapOff + this.festival;
     if (h(P.clearCutting)) hap -= 2; if (h(P.stripMining)) hap -= 2; hap = this.hap = Math.max(25, hap) / 100;
@@ -456,7 +467,9 @@ class Sim {
       this.spiceCon = .1 * bw.k * bw.n;
       this.manCon = mint > 0 ? .75 * mint * Math.min(1, r[gold] / (.005 * mint), r[manpower] / (.75 * mint)) : 0;
     }
-    const hun = (h(U.bolas) ? 1 : 0) + (h(U.huntingArmor) ? 2 : 0) + (h(U.steelArmor) ? .5 : 0) + (h(U.alloyArmor) ? .5 : 0);
+    // village.js sendHunters: hunting upgrades plus a manager leader
+    const hun = (h(U.bolas) ? 1 : 0) + (h(U.huntingArmor) ? 2 : 0) + (h(U.steelArmor) ? .5 : 0) + (h(U.alloyArmor) ? .5 : 0) + (h(U.nanosuits) ? .5 : 0)
+      + (rg && this.lider === 'manager' ? .5 * (1 + this.bp) * (h(P.monarchy) ? 1.95 : 1) : 0);
     this.furU = 40 + 32.5 * hun; this.ivU = (.45 + .02 * hun) * (25 + 20 * hun);
     // tradeposts lower luxury demand with diminishing returns; policies and the carnival change it
     this.luxD = rg
@@ -465,7 +478,7 @@ class Sim {
     this.starRate = h(Tc.calendar) ? (.0025 + .002 * obs) / 10 : 0;
     const s_ = c[B.smelter] * this.smNow; this.smWood = .05 * s_; this.smMin = .1 * s_;
     // autocracy: the leader's rank boosts automatic conversion, per population building whose next one fits in storage
-    const auto = rg && h(P.authocracy) ? 1 + .004 * this.rank * [B.hut, B.logHouse, B.mansion].filter(i => PR[i].every((z, j) => this.price(i, j) <= Math.max(this.cap[z], r[z]))).length : 1;
+    const auto = rg && h(P.authocracy) ? 1 + .004 * this.rank * [B.hut, B.logHouse, B.mansion].filter(i => this.PR[i].every((z, j) => this.price(i, j) <= Math.max(this.cap[z], r[z]))).length : 1;
     let biron = .02 * s_ * (h(U.electrolyticSmelting) ? 1.95 : 1) * solar * auto, bgold = (h(U.goldOre) ? .001 * s_ * auto : 0);
     let bcoal = ((h(U.deepMining) ? .003 * c[B.mine] : 0) + .015 * c[B.quarry] + (h(U.coalFurnace) ? .005 * s_ * auto : 0)) * (1 + (h(U.pyrolysis) ? .2 : 0));
     const comm = h(P.communism) ? .25 : 0, myst = h(P.mysticism) ? .05 : 0;
@@ -484,7 +497,7 @@ class Sim {
       industria(this, E, solar, pa, auto);
     }
     this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
-    let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
+    let bcul = (tw ? this.torre * amph : .005 * c[B.amphitheatre]) + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
     let bfaith = (h(Tc.theology) ? .0015 * c[B.temple] : 0) + .005 * c[B.chapel];
     this.prK = hap;
     if (rg) { this.faithMul = faithM; bfaith = E.faithPerTickBase || 0; this.prK = priest; }
@@ -499,7 +512,7 @@ class Sim {
   plateT(s) { return 2 * .65 * this.trOk * this.trRatio * (1 + [.05, -.15, .05, .25][s]); }
   open(i) {
     const c = this.c;
-    if (ONCE[i] === 1 && c[i] !== 0) return false;
+    if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
     const bl = BLK[i]; for (let b = 0; b < bl.length; b++) if (c[bl[b]] !== 0) return false;
     if (this.open0[i] === 1) return true;
@@ -516,7 +529,7 @@ class Sim {
     for (let j = 0; j < inp.length; j++) { let v = C[2][j]; if (q === manuscript && this.h(P.tradition)) v -= inp[j] === culture ? 100 : 5; if (this.cap[inp[j]] < v) ok = false; if (!this.expand(inp[j], v * n, stk, need)) ok = false; }
     return ok;
   }
-  feasible(i) { for (let j = 0; j < PR[i].length; j++) if (this.price(i, j) > this.cap[PR[i][j]]) return false; return true; }
+  feasible(i) { const pr = this.PR[i]; for (let j = 0; j < pr.length; j++) if (this.price(i, j) > this.cap[pr[j]]) return false; return true; }
   craftFor(q, amt) {
     const r = this.r; if (r[q] >= amt) return; const ci = CIDX[q]; if (ci < 0) return; const C = CR[ci], inp = C[1], n = (amt - r[q]) / (1 + this.crR[q]);
     const v = C[2].slice(); if (q === manuscript && this.h(P.tradition)) for (let j = 0; j < inp.length; j++) v[j] -= inp[j] === culture ? 100 : 5;
@@ -586,7 +599,7 @@ function avancar(s, plano, o, meta) {
         // the follower holds one window place per research and two per craft; repeats do not take places
         if (o.dedup && KIND[i] !== 'b' && held[i] >= (KIND[i] === 'x' ? 2 : 1)) continue;
         seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
-        n2.fill(0); st2.set(stk); let ok = true; const pr = PR[i];
+        n2.fill(0); st2.set(stk); let ok = true; const pr = s.PR[i];
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
         if (!ok) continue;
         if (o.dedup) held[i]++;
@@ -612,11 +625,11 @@ function avancar(s, plano, o, meta) {
     }
     if (o.room) for (let z = 0; z < NR; z++) if (later[z] > 0) need[z] += CAPPED.includes(z) ? Math.min(later[z], Math.max(cap[z] - r[z], .05 * cap[z])) : later[z];
     if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9 && !o.filme) break;
-    if (target >= 0) for (let j = 0; j < PR[target].length; j++) if (CIDX[PR[target][j]] >= 0) s.craftFor(PR[target][j], s.price(target, j));
+    if (target >= 0) for (let j = 0; j < s.PR[target].length; j++) if (CIDX[s.PR[target][j]] >= 0) s.craftFor(s.PR[target][j], s.price(target, j));
     for (let w = 0; w < nw; w++) {
       const i = wl[w]; if (i === target) continue;
-      for (let j = 0; j < PR[i].length; j++) {
-        const z = PR[i][j]; if (CIDX[z] < 0 || r[z] >= s.price(i, j)) continue; const C = CR[CIDX[z]]; let full = false;
+      for (let j = 0; j < s.PR[i].length; j++) {
+        const z = s.PR[i][j]; if (CIDX[z] < 0 || r[z] >= s.price(i, j)) continue; const C = CR[CIDX[z]]; let full = false;
         for (let a = 0; a < C[1].length; a++) if (r[C[1][a]] >= .97 * cap[C[1][a]]) full = true;
         if (z === compedium && r[culture] >= .97 * cap[culture]) full = true;
         if (z === ship && (r[wood] >= .97 * cap[wood] || r[iron] >= .97 * cap[iron])) full = true;
@@ -678,7 +691,7 @@ function avancar(s, plano, o, meta) {
     // industry: stop the step where an input runs out, the converters slow down from there
     if (s.relGame && (s.conv.length || s.flat[oil] < 0 || s.flat[uranium] < 0)) for (const z of [minerals, coal, iron, titanium, oil, uranium]) if (Rt[z] < -1e-12 && r[z] > 1e-9) dt = Math.min(dt, Math.max(1, Math.ceil(r[z] / -Rt[z])));
     if (target >= 0) {
-      let tt = 0, never = false; st2.set(r); n1.fill(0); for (let j = 0; j < PR[target].length; j++) s.expand(PR[target][j], s.price(target, j), st2, n1);
+      let tt = 0, never = false; st2.set(r); n1.fill(0); for (let j = 0; j < s.PR[target].length; j++) s.expand(s.PR[target][j], s.price(target, j), st2, n1);
       for (let z = 0; z < NR; z++) if (n1[z] > 1e-6) { const lim = cap[z] - r[z]; const w = Math.min(n1[z], Math.max(lim, cap[z] * .02)); if (Rt[z] > 1e-9) tt = Math.max(tt, w / Rt[z]); else never = true; }
       if (!never && tt > 0) dt = Math.min(dt, Math.max(20, Math.ceil(tt / 20) * 20));
     }
@@ -722,13 +735,20 @@ function criar(snap, o) {
     if (i === undefined) { if (val > 0) { unknown.push(key); s.donos.add(key); if (FX[key]) somar(s.fora, FX[key], val); } continue; }
     if (KIND[i] === 'x') continue;
     s.c[i] = val; if (it.liberado) s.open0[i] = 1;
-    if (it.estagio > 0) s.stage[i] = it.estagio;
-    if (val > 0 && it.estagio > 0) unknown.push(key + ' stage ' + it.estagio);
+    if (it.estagio > 0) {   // second stage: its own prices, or not buyable here (data center, spaceport)
+      s.stage[i] = it.estagio;
+      const st = TB.estagios[key];
+      if (st) {
+        if (s.PR === PR) { s.PR = PR.slice(); s.ratio = RATIO.slice(); }
+        s.PR[i] = st.p.map(q => R[q[0]]); s.live[i] = st.p.map(q => q[1]); s.ratio[i] = st.ratio;
+      } else s.closed[i] = 1;
+    }
+    if (val > 0 && it.estagio > 0 && i === B.warehouse) unknown.push(key + ' stage ' + it.estagio);   // spaceport: space
     // non-repeatable items: the live price (discounts) replaces the table's
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
   for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key]) somar(s.fora, FX[key], n);
-  s.tanker = snap.tanker || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
+  s.tanker = snap.tanker || 0; s.sats = (snap.outros || {})['sp:sattelite'] || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   const des = snap.desafios || {}, en = des.energia || {}, inv = des.inverno || {};
   s.des = { en: en.on || 0, enAtivo: !!en.ativo, enPesq: !!en.pesquisado, inv: inv.on || 0, invAtivo: !!inv.ativo };
   s.thorium = (snap.recursos.thorium && snap.recursos.thorium.valor) || 0;

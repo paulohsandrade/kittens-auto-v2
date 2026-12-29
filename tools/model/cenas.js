@@ -7,9 +7,14 @@ const UPS = ['electrolyticSmelting', 'oxidation', 'rotaryKiln', 'fluidizedReacto
   'factoryAutomation', 'pneumaticPress', 'printingPress', 'offsetPress', 'photolithography', 'nuclearSmelters', 'orbitalGeodesy', 'energyRifts', 'stasisChambers', 'lhc', 'uplink',
   'thoriumReactors', 'enrichedThorium', 'enrichedUranium', 'coldFusion', 'factoryLogistics', 'carbonSequestration', 'coalFurnace', 'combustionEngine', 'oilRefinery', 'photovoltaic', 'thinFilm', 'hydroPlantTurbines'];
 const POL = ['lizardRelationsEcologists', 'griffinRelationsMetallurgists', 'griffinRelationsMachinists', 'spiderRelationsPaleontologists', 'dragonRelationsPhysicists', 'sharkRelationsBotanists', 'fullIndustrialization', 'communism', 'rationality'];
+// Bloco 3: upgrades of the Earth and the broadcast tower (amphitheatre stage 1)
+const TERRA = ['nanosuits', 'cadSystems', 'satelliteRadio', 'reactorVessel', 'cargoShips', 'railgun', 'starlink', 'fuelInjectors', 'unicornSelection', 'logistics', 'augumentation', 'oilDistillation'];
+const TODOS = UPS.concat(TERRA);
 // name: count, or [count, stage]
 const CHEIO = { smelter: 30, quarry: 10, calciner: 10, steamworks: 8, magneto: 20, reactor: 30, accelerator: 5, oilWell: 20, biolab: 10, factory: 5, observatory: 10, pasture: [10, 1], aqueduct: [30, 1], library: [10, 1] };
 const APERTO = Object.assign({}, CHEIO, { calciner: 30, factory: 20, reactor: 3, magneto: 8, steamworks: 4, pasture: [4, 1], aqueduct: [9, 1] });
+const TORRE = { amphitheatre: [12, 1], harbor: 10, unicornPasture: 10, academy: 10 };
+const ESPACO = { sattelite: 6 };
 const INPUTS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'oil', 'uranium'];
 
 const CENAS = {
@@ -21,6 +26,10 @@ const CENAS = {
   desafioAtivo: { predios: APERTO, up: UPS, pol: POL, desafio: true },
   desligadas: { predios: CHEIO, up: UPS, pol: POL, desligar: ['oilWell', 'calciner', 'factory', 'reactor', 'steamworks'] },
   vazio: { predios: CHEIO, up: UPS, pol: POL, secos: ['oil', 'uranium', 'thorium', 'coal', 'titanium'] },
+  // with and without the Bloco 3 items, same buildings; terraFalta: the tower without an energy surplus
+  terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
+  terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
+  terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
   semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
@@ -34,11 +43,13 @@ function montar(game, nome, cap) {
     if (stage !== undefined) b.stage = stage;
     b.val = val; b.on = val; b.unlocked = true;
   }
-  for (const u of game.workshop.upgrades) u.researched = C.up.includes(u.name) || (u.researched && !UPS.includes(u.name));
+  for (const [n, v] of Object.entries(C.espaco || {})) { const b = game.space.getBuilding(n); b.val = v; b.on = v; b.unlocked = true; }
+  for (const u of game.workshop.upgrades) u.researched = C.up.includes(u.name) || (u.researched && !TODOS.includes(u.name));
   for (const p of game.science.policies) if (POL.includes(p.name)) p.researched = C.pol.includes(p.name);
   // playing the winter challenge itself is not modelled
   if (C.desafio !== undefined) for (const [n, on] of C.desafio ? [['energy', 3]] : [['energy', 3], ['winterIsComing', 2]]) { const d = game.challenges.getChallenge(n); d.researched = true; d.on = on; d.active = C.desafio; }
   if (C.semGatos) { for (const n of ['hut', 'logHouse', 'mansion']) { const b = game.bld.getBuildingExt(n).meta; b.val = 0; b.on = 0; } game.village.sim.kittens.length = 0; game.resPool.get('kittens').value = 0; game.calendar.festivalDays = 0; }
+  game.workshop.getCraft('blueprint').unlocked = true;
   cap.settleLoad(game);
   for (const n of C.desligar || []) { const b = game.bld.getBuildingExt(n).meta; b.isAutomationEnabled = false; }
   for (const n of INPUTS) { const r = game.resPool.get(n); r.value = r.maxValue * .5; r.unlocked = true; }
@@ -70,4 +81,4 @@ async function filme(save, nome, ticks = 1900) {   // not on a season boundary: 
   return { errors, ticks: s.t - t0 };
 }
 
-module.exports = { CENAS, montar, assentar, filme };
+module.exports = { CENAS, TODOS, montar, assentar, filme };

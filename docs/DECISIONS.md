@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
 - 2026-12-29 - Meta: menor tempo total somando partidas até as Metaphysics com Renaissance; TT total ≥ resets (adiantado conta); 0 mortes; 1ª partida pode passar de 130; da 2ª em diante ir até a Lua. Plano: `docs/PLAN.md`.
 - 2026-12-29 - Modelar tudo antes de otimizar; paridade por foto do save, sem T(130) por mecânica; saves editados só em cópias descartáveis, nunca o save do dono.
 - 2026-12-29 - Lua atrás do botão "Moon" (desligado), teto de 350 anos após os 130; só a promoção do líder fica ligada entre as variantes medidas.
@@ -11,6 +12,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
 - 2026-12-29 - Dono: encerradas as regras da versão anterior que saíram do resumo (ouro para o 1º templo, traços do líder, metas e réguas das fases antigas, campeã da Fase 4 sem merge). Cópia: `docs/archive/DECISIONS-summary-2026-12.md`. Continuam as que estão no resumo.
 - 2026-12-29 - Dono: reorganizar o backlog para modelar tudo do jogo antes de otimizar (em duas levas: primeiro o que os 7-10 primeiros resets usam), conferindo paridade por foto do save, sem rodar T(130) por mecânica. Substitui a F4.2b2 a F4.3 como listas feitas à mão.
 - 2026-12-29 - Dono: permitidos saves de teste editados, só em cópias descartáveis, para conferir paridade; nunca o save do dono.
