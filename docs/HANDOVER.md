@@ -2,23 +2,23 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 4.2b2c (BACKLOG, item 1): consumo de necrocorns e dívida dos pactos no modelo, atrás de `relGame`.
+Goal: passo 4.2c (BACKLOG, item 1): perks de diplomacia e zebras no modelo.
 Route: sonnet+quick (toda leitura e busca pelo `quick`)
-Read first (pedir ao `quick` só o resumo): `religion.js:2719-2936` do jogo; commits `0c6df5f` e `7a693d9`.
-Do: 1. Consumo diário, dívida, penalidade, fratura, payDebt, siphoning, upfrontPayment e karma por milênio. 2. Save de teste editado, só em cópia no scratchpad: rodar `phototest.js` nele. 3. Pelo runner, um por vez: `phototest.py`, `modelparity.py`, `gate.py`, `resettest.py` (os 4 modos).
-Done when: save com pactos e dívida bate (≤0,1%), 327 saves sem falha, coluna "fora" 0, modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
-Do NOT: mexer em `kittens-auto.js`; alterar o save do dono; começar o 4.2c.
+Read first (pedir ao `quick` só o resumo): `docs/PLAN.md` (fim, lista do bloco 4); perks de diplomacia e zebras em `prestige.js`/`diplomacy.js` do jogo; commit `02fd41c` (perks).
+Do: 1. Listar os perks que faltam e o efeito de cada um. 2. Modelar e conferir com save de teste editado, só em cópia no scratchpad (`phototest.js`). 3. Pelo runner, um por vez: `phototest.py`, `modelparity.py`, `gate.py`, `resettest.py`.
+Done when: save com os perks bate (≤0,1%), 327 saves sem falha, coluna "fora" 0, modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
+Do NOT: mexer em `kittens-auto.js`; alterar o save do dono; começar o 4.2d.
 Ask me before: deixar algum efeito de fora.
 
 ## After that
-- Passos 4.2c e 4.2d (fecham o PR 2); blocos 5 a 7; campanha, otimizador, segunda leva.
+- Passo 4.2d (fecha o PR 2); blocos 5 a 7; campanha, otimizador, segunda leva.
 - Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Prontos atrás de `relGame`: blocos 1, 2, 3, PR 1 do bloco 4, 4.2a, 4.2b1, 4.2b2a (produção de necrocorns) e 4.2b2b (6 pactos): 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- Prontos atrás de `relGame`: blocos 1, 2, 3, PR 1 do bloco 4, 4.2a, 4.2b1 e 4.2b2 (necrocorns, pactos e dívida): 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
 - Os três `z:` e os pactos só abrem se o save permitir (liberados ou mausoléu/radicalXenophobia).
 - Nenhum save guardado tem necrocorns nem pactos: conferir sempre com cópia editada.
-- Dívida de necrocorns é só lida do save: o modelo ainda não a acumula nem consome (4.2b2c).
+- Karma por milênio só comparado com o jogo sem pactos comprados.
 - Fora de `relGame`, o `E` do modelo é nulo: proteger leituras novas (o `modelparity.py` quebra).
 - 4.2a: efeitos sem mecânica no modelo não mudam nada (refino de relíquias, sorrow, salto de tempo, paragon por milênio). Itens já comprados não provados contra o jogo.
 - Anachronomancy só carrega cristais e chronophysics pelo reset (`reset.js`, `guardado`); o modelo não os usa.

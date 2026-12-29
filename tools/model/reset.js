@@ -39,7 +39,7 @@ function hg(sim, rel) {
 function carry(sim, prev) {
   const p = (prev && prev.prestigio) || {}, rel = (prev && prev.religiao) || {};
   const k = Math.round(sim.k), anarchy = !!(prev && prev.anarquia);
-  const kk = karmaKittensOf(p.karma || 0) + (k > 35 ? karmaKittens(k, anarchy) : 0);
+  const kk = Math.max(karmaKittensOf(p.karma || 0), sim.karmaK || 0) + (k > 35 ? karmaKittens(k, anarchy) : 0);
   // game.js _resetInternal: anachronomancy keeps the time crystals and the chronophysics research
   const held = (prev && prev.guardado) || { cristais: (((prev && prev.recursos) || {}).timeCrystal || {}).valor || 0, cronofisica: !!(((prev && prev.itens) || {})['t:chronophysics'] || {}).val };
   return {

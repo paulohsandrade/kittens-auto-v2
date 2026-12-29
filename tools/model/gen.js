@@ -53,6 +53,7 @@ for (const n of ['marker', 'unicornNecropolis', 'blackPyramid']) { const t = gam
 // pacts ('a:'): stackable at a flat price, limited by the free pact slots (model.js)
 const PACTS = ['pactOfCleansing', 'pactOfDestruction', 'pactOfExtermination', 'pactOfPurity', 'pactOfArcane', 'pactOfChronicler'].map(n => game.religion.getPact(n));
 for (const t of PACTS) add('a', t, 1, t.prices);
+add('a', game.religion.getPact('payDebt'), 1, [{ name: 'necrocorn', val: 0 }]);   // price = the debt (model.js)
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};

@@ -16,7 +16,8 @@ const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Arra
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
 const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {};
 IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa })[x.key[0]][x.key.slice(2)] = i; });
-const PACTS = Object.values(Pa);
+// payDebt is a purchase, not a pact: no slot, price = the whole debt
+const PD = Pa.payDebt, PACTS = Object.values(Pa).filter(i => i !== PD);
 // religion.js: pact slots from the mausoleum (more with Radical Xenophobia) and the policy itself; each pact takes one
 function vagas(s) {
   if (s.fraturado) return 0;
@@ -27,6 +28,9 @@ function vagas(s) {
 }
 // religion.js blackPyramid: the pacts' effects, times the TT above 24, the pyramids and the debt penalty
 function piramide(s, E) {
+  // necrocorns a day (negative) and the debt recovery of the pacts (religion.js pactsManager, blackPyramid)
+  E.necrocornPerDay = PACTS.reduce((n, i) => n + s.c[i], 0) * (s.upfront ? -.00045 : -.0005);
+  E.deficitRecoveryRatio = (s.c[Pa.pactOfCleansing] * .003 - s.c[Pa.pactOfDestruction] * .0001 + s.c[Pa.pactOfPurity] * .005) * s.c[Zg.blackPyramid];
   const lb = s.sifao ? 5 : 0;
   const pena = s.fraturado || s.deficit >= 50 ? 0 : s.deficit <= lb ? 1 : 1 - (s.deficit - lb) / (50 - lb);
   const k = Math.max(s.tt - 24, 1) * s.c[Zg.blackPyramid] * pena;
@@ -376,7 +380,7 @@ class Sim {
     this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
     this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0; this.corrupcao = 0; this.ceuNegro = 0;
-    this.deficit = 0; this.fraturado = false; this.cemiterio = 0; this.colhedores = 0; this.ciEspaco = 0; this.sifao = false;   // pacts
+    this.deficit = 0; this.fraturado = false; this.cemiterio = 0; this.colhedores = 0; this.ciEspaco = 0; this.sifao = false; this.upfront = false; this.karmaK = 0; this.simScaling = 0;   // pacts
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
     this.lider = ''; this.rank = 0; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
@@ -399,6 +403,46 @@ class Sim {
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
+  // religion.js necrocornConsumptionDays(1): upkeep of the pacts; what the stock cannot pay becomes debt
+  consumir() {
+    const E = this.E || {}, per = E.necrocornPerDay || 0, rec = E.deficitRecoveryRatio || 0, r = this.r;
+    if (this.sifao) { this.deficit -= per; return; }
+    let mod = this.deficit > 0 ? 1 + .15 * (1 + rec / 2) : 1;
+    if (r[necrocorn] + per * mod < 0) { this.deficit += Math.max(-per - r[necrocorn], 0); mod = 1; }
+    else if (this.deficit > 0) this.deficit = Math.max(0, this.deficit + per * .15 * (1 + rec));
+    r[necrocorn] = Math.max(0, r[necrocorn] + per * mod);
+  }
+  // religion.js necrocornDeficitPunishment: skills and alicorns lost, pacts gone for good
+  fraturar() {
+    this.fraturado = true; this.deficit = 0;
+    if (this.r[alicorn] > 0 && this.raros > 0) this.raros--;
+    this.r[alicorn] = 0;
+    for (const i of PACTS) this.c[i] = 0;
+    this.crews = Object.fromEntries(Object.entries(this.crews).map(([j, w]) => [j, { ...w, sk: 0, chiefSk: 0 }]));
+    this.eng = this.eng.map(e => ({ ...e, sk: 0 }));
+    for (const k of ['c:mausoleum', 'p:radicalXenophobia', 'p:feedingFrenzy']) if (I[k] !== undefined) this.open0[I[k]] = 1;
+  }
+  // calendar.js onNewDay and the millennium: debt day by day, fracture at 50, the pacts' karma kittens
+  dias(dt, o) {
+    const d = Math.floor((this.t + dt) / 10) - Math.floor(this.t / 10), antes = this.deficit;
+    for (let n = 0; n < d && ((this.E && this.E.necrocornPerDay) || this.deficit > 0); n++) {
+      this.consumir();
+      if (this.deficit >= 50) { this.fraturar(); this.derive(o); break; }
+    }
+    // the Black Pyramid weakens with the debt
+    if (Math.floor(this.deficit * 10) !== Math.floor(antes * 10)) this.derive(o);
+    const mil = Math.floor((this.t + dt) / 4e6) - Math.floor(this.t / 4e6), v = mil > 0 ? vagas(this) : 0;
+    let k = Math.round(this.k * (1 + this.simScaling));
+    if (v > 0 && k > 35) {
+      if (this.anarchy) k *= 2;
+      this.karmaK += mil * (k - 35) * udr(.0001 * Math.max(1 + .1 * (this.tt - 25), 1) * v, 100);
+      this.karma = this.karmaRes = udr(this.karmaK, 5);
+    }
+  }
+  // a bought pact adds half a necrocorn of debt (not under Upfront Payment); payDebt clears the debt
+  comprouPacto(i) {
+    if (i === PD) { this.c[i] = 0; this.deficit = 0; } else if (!this.upfront) this.deficit += .5;
+  }
   // religion.js getCorruptionEffects: necrocorn progress per tick (markers corrupt alicorns)
   corrupcaoPorTick() {
     const E = this.E || {}, v = k => E[k] || 0, r = this.r;
@@ -414,7 +458,11 @@ class Sim {
     this.corrupcao += this.corrupcaoPorTick() * dt;
     if (this.corrupcao < 1) return;
     const n = Math.floor(Math.min(this.corrupcao, Math.ceil(r[alicorn]) - 1));
-    if (n > 0) { this.corrupcao -= n; r[alicorn] -= n; r[necrocorn] += n; }
+    if (n > 0) {
+      // Siphoning: the corrupted alicorns pay the debt first
+      const pago = this.sifao ? Math.min(Math.floor(this.deficit), n) : 0;
+      this.corrupcao -= n; r[alicorn] -= n; this.deficit -= pago; r[necrocorn] += n - pago;
+    }
     this.corrupcao = Math.min(this.corrupcao, 1);
   }
   // upgrades with prices outside RES are not items: the snapshot only says they are owned
@@ -484,6 +532,7 @@ class Sim {
   // epiphany carried into the next game by a reset now (game.js:5612); the TT is kept as it is
   resetEpiphany() { return this.epiphany + (this.c[Rl.apocripha] > 0 ? religion.adoreGain(this.worship, this.c[Rl.transcendence] > 0 ? this.tt : 0, 1) : 0); }
   price(i, j) {
+    if (i === PD) return Math.ceil(this.deficit);
     let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
     const t = TYPE[i];
     if (t === 1) {
@@ -651,6 +700,7 @@ class Sim {
   plateT(s) { return 2 * .65 * this.trOk * this.trRatio * (1 + [.05, -.15, .05, .25][s]); }
   open(i) {
     const c = this.c;
+    if (i === PD) return this.relGame && this.deficit > 0;
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
     if (KIND[i] === 'z') return this.relGame && this.open0[i] === 1;
@@ -749,7 +799,7 @@ function avancar(s, plano, o, meta) {
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
-          c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
+          c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; if (KIND[i] === 'a') s.comprouPacto(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
         }
         // as the follower: a waiting entry gives back part of what will be produced again during its wait
         if (o.release) {
@@ -858,7 +908,7 @@ function avancar(s, plano, o, meta) {
     if (s.cathPol !== null) s.cathPol = Math.max(0, s.cathPol + (s.polIn - s.cathPol * s.dissip) * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
-    if (s.relGame) { s.combustivel(o, dt, Rt); s.corromper(dt); }
+    if (s.relGame) { s.combustivel(o, dt, Rt); s.corromper(dt); s.dias(dt, o); }
     if (o.hook) o.hook(s, dt, tr);
     s.t += dt;
     if (s.steps % 64 === 0) s.derive(o);
@@ -900,7 +950,8 @@ function criar(snap, o) {
   for (const [key, n] of Object.entries(fora_)) if (key.startsWith('sp:') && FX[key]) for (const [k, v] of FX[key]) if (k === 'scienceMax') s.ciEspaco += v * n;
   s.sifao = ((snap.itens || {})['p:siphoning'] || {}).val > 0;
   // Upfront Payment: each pact also costs necrocorns (science.js pactNecrocornUpfrontCost)
-  if (((snap.itens || {})['p:upfrontPayment'] || {}).val > 0) {
+  s.upfront = ((snap.itens || {})['p:upfrontPayment'] || {}).val > 0;
+  if (s.upfront) {
     if (s.PR === PR) { s.PR = PR.slice(); s.ratio = RATIO.slice(); }
     for (const i of PACTS) { s.PR[i] = [...PR[i], necrocorn]; s.live[i] = [...PV[i], 2]; }
   }
@@ -919,7 +970,7 @@ function criar(snap, o) {
   const pol = snap.poluicao || {}; s.polCat = pol.catnipPollutionRatio || 0; s.polSun = pol.solarRevolutionPollution || 0;
   if (pol.cathPollution !== undefined) { s.cathPol = pol.cathPollution; s.dissip = pol.dissipacao || 0; }
   s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1; s.corrupcao = rel.corrupcao || 0; s.ceuNegro = rel.ceuNegro || 0;
-  s.karmaRes = pres.karma || 0;
+  s.karmaRes = pres.karma || 0; s.karmaK = 5 * s.karmaRes * (s.karmaRes + 1) / 2; s.simScaling = rel.simScaling || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
   let pr = 1, extra = 0;
   for (const p of perks) {

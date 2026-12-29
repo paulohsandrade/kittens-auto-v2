@@ -90,7 +90,7 @@ async function photo(save, cena) {
     if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
   cmp('pacts:slots', (s.E || {}).pactsAvailable || 0, game.getEffect('pactsAvailable') || 0);
-  for (const n of ['pyramidGlobalResourceRatio', 'pyramidGlobalProductionRatio', 'pyramidFaithRatio', 'pyramidSpaceCompendiumRatio', 'blackLibraryBonus', 'UniversalKnowHow', 'umbraBoostRatio']) cmp('effect:' + n, (s.E || {})[n] || 0, game.getEffect(n) || 0);
+  for (const n of ['pyramidGlobalResourceRatio', 'pyramidGlobalProductionRatio', 'pyramidFaithRatio', 'pyramidSpaceCompendiumRatio', 'blackLibraryBonus', 'UniversalKnowHow', 'umbraBoostRatio', 'necrocornPerDay', 'deficitRecoveryRatio']) cmp('effect:' + n, (s.E || {})[n] || 0, game.getEffect(n) || 0);
   cmp('corruption/tick',s.corrupcaoPorTick(), game.religion.getCorruptionPerTick());
   // village.js sendHunters: what a squad brings on average
   const hr = game.getEffect('hunterRatio') + game.village.getEffectLeader('manager', 0);
