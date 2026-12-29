@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 4.1f: phototest 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest 9648 casos 0 erros, gate PASS 0 mortes; velocidade y200 50 anos 24-25 ms, 200 anos 60-61 ms, 130 gatos 214-218 ms; novo `tools/harness/speed.py` (roda `speed.js` pelo runner).
 - 2026-12-29 4.1e: cronomancia (+10% nos eventos de estrela) e astromancia (x2) no modelo, conferidas com o jogo em 327 saves (0 falhas); anachronomancia leva cristais de tempo e cronofísica pelo reset (`reset.js`; resettest 9648 checagens, 0 ruins); gate PASS, 0 mortes; commits `ef886dd` e `a9d9e3e`.
 - 2026-12-29 4.1d: perks de nascimento (willenfluff, pawgan) no modelo (`kittens/tick` 327 saves 0 erro); os três codex já batiam (cena `terra`); corrigida superlotação do 4.1c (faltava moradia fora das casas: felicidade até 2,35%, taxas até 19%); 327 saves 0 falhas, cenas/filmes 0 fora, gate PASS, 0 mortes; `02fd41c`.
 - 2026-12-29 4.1c: Holy Genocide no modelo (produção, caça das zebras, engenheiros, moradia reduzida + superlotação); HG on=10: 0 de 483 checagens > 0,1% (antes até 77%); 327 saves 0 falhas; 0 mortes; commit `18d4c76`; `kittens-auto.js` ainda com o modelo antigo (`embed_model.js` manual).

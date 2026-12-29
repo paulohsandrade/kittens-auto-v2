@@ -4,7 +4,7 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.1f `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
+   - [x] 4.1f (2026-12-29): `phototest.py`, `modelparity.py` e velocidade; PR 1 fechado.
    - [ ] 4.2a PR 2: Cryptotheology (9 itens).
    - [ ] 4.2b PR 2: ziggurats que faltam ou a conferir, pactos e necrocorns.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
