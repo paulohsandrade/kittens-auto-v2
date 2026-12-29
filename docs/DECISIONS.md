@@ -66,3 +66,4 @@
 - 2026-12-29 - Dono: depois de medir os defeitos do ano 109, não ligar nenhuma variante por padrão ainda (inclusive o líder `engineer`).
 - 2026-12-29 - Dono: V4 F4, fazer só a F4.1 agora (a F4 não reduz o tempo até 130); F4.2 e F4.3 decididas depois, com o custo da Lua em anos.
 - 2026-12-29 - Dono: o ganho de XP (skill) um pouco mais rápido com Holy Genocide fica fora do modelo (o ganho de skill já é uma aproximação fixa).
+- 2026-12-29 - Dono: modelar também a anachronomancy, mesmo o modelo não usando cristais de tempo nem cronofísica.
