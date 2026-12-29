@@ -1,25 +1,24 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-1. Bloco 1, parte 1.4 (dividida; desenho: `docs/MODEL_ENGINE.md`), em ordem, 1 PR cada:
-   - 1.4c (média): catnip, manpower e unicórnios. Pronto: todos os valores já modelados ≤ 0,1%.
-2. Bloco 2 (1 PR): energia e indústria.
-3. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
-4. Bloco 4 (2 PRs): prestígio e religião.
-5. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
-6. Bloco 6 (1 PR): comércio e embaixadas.
-7. Bloco 7 (2 PRs): planner escolhe e script executa tudo.
-8. Placar da campanha (vários resets).
-9. Experimento do otimizador (lista x puro x híbrido).
-10. Campanha de Metaphysics completa (resto da F4b).
-11. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios), F7.
+1. Bloco 2 (1 PR): energia e indústria.
+2. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
+3. Bloco 4 (2 PRs): prestígio e religião.
+4. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
+5. Bloco 6 (1 PR): comércio e embaixadas.
+6. Bloco 7 (2 PRs): planner escolhe e script executa tudo.
+7. Placar da campanha (vários resets).
+8. Experimento do otimizador (lista x puro x híbrido).
+9. Campanha de Metaphysics completa (resto da F4b).
+10. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios), F7.
 
 Substituídos (conteúdo vai para os blocos 2, 5 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 Em espera:
-12. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
+11. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Bloco 1 parte 1.4c, Bloco 1 completo (2026-12-29, `e22e176`): catnip, manpower e unicórnios iguais ao jogo; 61/61 valores ≤ 0,1% em 327 saves; script intacto.
 - [x] Bloco 1 parte 1.4b (2026-12-29, `22b0237`): minérios, carvão, ouro, ferro e madeira iguais ao jogo em 327 saves; restam 3 de 61 valores (catnip, manpower, unicórnios); script intacto.
 - [x] Bloco 1 parte 1.4a (2026-12-29, `5eabdd8`): ciência e fé iguais ao jogo em 327 saves, madeira em 308 de 309 (y150 passa para a 1.4b); restam 8 de 61 valores; script intacto.
 - [x] Bloco 1 parte 1.3 (2026-12-29, `f2c60d2`): luxos iguais ao jogo em 327 saves; ferro igual menos no y150 (depende dos minerais, vai na 1.4); restam 10 de 61 valores; script intacto.
