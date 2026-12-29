@@ -1,0 +1,118 @@
+// Photo ruler (PLAN "Como conferir a paridade"): one save, game x model WITHOUT self-correction. READ ONLY.
+//   node tools/model/phototest.js SAVE        -> {errors: {check: [error %, model, game]}, changed}
+//   node tools/model/phototest.js --missing   -> items of the game that have no effect in the model
+const fs = require('fs'), path = require('path');
+const { start } = require('./node_game');
+const M = require('./model'), { lerSnapshot } = require('./reader');
+const TB = require('./tables'), cap = require('../core/l5cap');
+const { RES, R, IT, I } = M;
+const SEASON = [1.5, 1, 1, .25];   // the model's catnip season factor (Sim avancar)
+const CRAFTS = RES.slice(RES.indexOf('beam'));
+const copy = p => p.map(q => ({ name: q.name, val: q.val }));
+const effects = x => Object.values(x.effects || {}).some(v => v !== 0) || !!x.upgrades || !!x.calculateEffects;
+
+// per tick of the model with the jobs of the save: the same terms Sim avancar adds up, without hunts and trades
+function rates(s, snap, game) {
+  const n = k => snap.vila.empregos[k] || 0, I_ = k => s.h(I[k]), c = k => s.c[I[k]], season = snap.tempo.estacao;
+  const kk = Math.floor(s.k), red = I_('p:stoicism') ? .5 : 1, tp = 1 - Math.min(.9, .04 * c('b:tradepost'));
+  const weather = game.calendar.getWeatherMod(game.resPool.get('catnip')) - (game.calendar.getCurSeason().modifiers.catnip || 1);
+  return {
+    catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons,
+    wood: n('woodcutter') * s.mulW - s.smWood, minerals: (I_('b:mine') ? n('miner') * s.mulM : 0) - s.smMin,
+    science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: I_('t:archery') ? n('hunter') * s.mulH : 0,
+    culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.hap * s.faithMul, iron: s.biron,
+    gold: s.bgold + n('geologist') * (I_('u:geodesy') ? .0008 * s.goldMul * (1 + s.P) : 0),
+    coal: s.bcoal + n('geologist') * (I_('t:archeology') ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0),
+    oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
+    unicorns: .001 * c('b:unicornPasture') * s.solarG,
+    furs: -.01 * kk * red * tp, ivory: -.007 * kk * red * tp, spice: -.001 * kk * red * tp,
+  };
+}
+
+function gamePrices(game, key) {
+  const name = key.slice(2), kind = key[0];
+  if (kind === 'b') return game.bld.getPrices(name);
+  if (kind === 't') return game.science.getPrices(copyTech(game.science.get(name)));
+  if (kind === 'p') { const k = Math.pow(1.25, game.getEffect('policyFakeBought')); return game.science.getPolicy(name).prices.map(q => ({ name: q.name, val: q.val * k })); }
+  if (kind === 'u') return game.village.getEffectLeader('scientist', copy(game.workshop.get(name).prices));
+  const u = game.religion.getRU(name), disc = 1 + game.getEffect('religionUpgradesDiscount');
+  const ratio = Math.pow(u.priceRatio || 1, u.val);
+  return game.village.getEffectLeader('wise', u.prices.map(q => ({ name: q.name, val: q.val * ratio * (q.name === 'faith' || q.name === 'gold' ? disc : 1) })));
+}
+const copyTech = t => ({ name: t.name, prices: copy(t.prices) });
+
+const frozen = g => JSON.stringify([g.resPool.resources.map(r => [r.name, r.value, r.maxValue]), g.bld.buildingsData.map(b => [b.val, b.on]),
+  g.science.techs.map(t => !!t.researched), g.science.policies.map(t => !!t.researched), g.workshop.upgrades.map(t => !!t.researched),
+  g.religion.religionUpgrades.map(u => [u.val, u.on]), g.village.jobs.map(j => j.value), g.village.getKittens(), g.village.happiness]);
+
+async function photo(save) {
+  const { game } = await start({ seed: 1, load: save });
+  cap.settleLoad(game);   // recompute derived values after checkEldermass (test copy, nothing is bought or moved)
+  const before = frozen(game), snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false });
+  s.festival = snap.tempo.festival > 0 ? 30 : 0; s.derive(opts);
+  const errors = {};
+  const cmp = (check, model, real) => {
+    if (!Number.isFinite(real) || !Number.isFinite(model)) return;
+    const d = Math.abs(model - real);
+    errors[check] = [d < 1e-9 ? 0 : Math.abs(real) < 1e-9 ? 100 : d / Math.abs(real) * 100, +model.toPrecision(6), +real.toPrecision(6)];
+  };
+  for (const n of RES) {
+    const r = game.resPool.get(n);
+    if (r.maxValue > 0 && s.cap[R[n]] < 1e18) cmp('cap:' + n, s.cap[R[n]], r.maxValue);
+  }
+  const rt = rates(s, snap, game);
+  for (const n in rt) {
+    const real = game.getResourcePerTick(n, true) || 0;
+    if (Math.abs(real) > 1e-9 || Math.abs(rt[n]) > 1e-9) cmp('rate:' + n, rt[n], real);
+  }
+  cmp('happiness', s.hap, game.village.happiness);
+  cmp('housing', s.mk - s.mkExtra, game.village.maxKittens);   // mkExtra is the model's own correction: left out
+  cmp('bonus:paragon production', s.P, game.prestige.getParagonProductionRatio());
+  cmp('bonus:paragon storage', s.S, game.prestige.getParagonStorageRatio());
+  cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());
+  for (let i = 0; i < IT.length; i++) {
+    const key = IT[i].key, kind = key[0];
+    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0)) continue;
+    const real = gamePrices(game, key), want = IT[i].p.map(q => q[0]);
+    for (let j = 0; j < want.length; j++) { const q = real.find(y => y.name === want[j]); cmp('price:' + key + ':' + want[j], s.price(i, j), q ? q.val : 0); }
+    for (const q of real) if (!want.includes(q.name)) cmp('price:' + key + ':' + q.name, 0, q.val);
+  }
+  // craft: raw cost of one unit (recipe and craft ratio together)
+  const caps = Float64Array.from(s.cap);
+  s.cap.fill(1e18);
+  for (const n of CRAFTS) {
+    const craft = game.workshop.getCraft(n), q = R[n];
+    if (!craft || !craft.unlocked) continue;
+    const stk = new Float64Array(RES.length).fill(1e7), need = new Float64Array(RES.length); stk[q] = 0;
+    s.expand(q, 1, stk, need);
+    const real = game.workshop.getCraftPrice(craft), k = 1 + game.getResCraftRatio(n);
+    for (const p of real) if (R[p.name] !== undefined) cmp('craft:' + n + ':' + p.name, 1e7 - stk[R[p.name]] + need[R[p.name]], p.val / k);
+  }
+  s.cap.set(caps);
+  return { errors, changed: frozen(game) !== before };
+}
+
+// an item "has an effect in the model" when model.js names it (B., Tc., P., U., Rl. or X.)
+async function missing() {
+  const { game } = await start({ seed: 1 });
+  const src = fs.readFileSync(path.join(__dirname, 'model.js'), 'utf8'), used = new Set();
+  const PRE = { B: 'b', Tc: 't', P: 'p', U: 'u', Rl: 'r' };
+  for (const m of src.matchAll(/\b(B|Tc|P|U|Rl)\.(\w+)/g)) used.add(PRE[m[1]] + ':' + m[2]);
+  const lists = { buildings: ['b', game.bld.buildingsData], techs: ['t', game.science.techs], policies: ['p', game.science.policies], upgrades: ['u', game.workshop.upgrades], religion: ['r', game.religion.religionUpgrades] };
+  const out = {};
+  for (const [name, [kind, list]] of Object.entries(lists)) {
+    const o = out[name] = { total: list.length, noPrice: [], noEffect: [], unlockOnly: 0 };
+    for (const x of list) {
+      const key = kind + ':' + x.name;
+      if (I[key] === undefined) o.noPrice.push(x.name);
+      else if (!used.has(key)) { if (kind === 'b' || effects(x)) o.noEffect.push(x.name); else o.unlockOnly++; }
+    }
+  }
+  const known = new Set(Object.keys(TB.perks).filter(p => ['paragonRatio', 'priceRatio'].some(e => TB.perks[p].efeitos[e])));
+  out.perks = { total: game.prestige.perks.length, noEffect: game.prestige.perks.map(p => p.name).filter(p => !known.has(p)) };
+  return out;
+}
+
+(process.argv[2] === '--missing' ? missing() : photo(process.argv[2]))
+  .then(o => process.stdout.write(JSON.stringify(o) + '\n', () => process.exit(0)))
+  .catch(e => { process.stderr.write(e.stack + '\n'); process.exit(1); });
