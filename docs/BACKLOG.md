@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.2a PR 2: Cryptotheology (9 itens).
    - [ ] 4.2b PR 2: ziggurats que faltam ou a conferir, pactos e necrocorns.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
    - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
@@ -22,6 +21,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.2a (2026-12-29): 9 itens da Cryptotheology no modelo (chave `c:`), atrás de `relGame`; phototest 327 saves 0 falhas, coluna fora 0; modelparity 0,0000%; gate PASS 0 mortes; resettest formula 9648 ok 0 bad (f42a-reset2); commits 99a3d80 e ebfa146 (reset.js corrigido em commit próprio).
 - [x] 4.1f (2026-12-29, `f98e960`): `phototest.py`, `modelparity.py` e velocidade; PR 1 do bloco 4 validado.
 - [x] 4.1e (2026-12-29, `ef886dd`, `a9d9e3e`): cronomancia e astromancia no modelo, conferidas em 327 saves (0 falhas); anachronomancia leva cristais de tempo e cronofísica pelo reset (resettest 9648 checagens, 0 ruins); 0 mortes; gate PASS.
 - [x] 4.1d (2026-12-29, `02fd41c`): perks de nascimento e codex conferidos; superlotação do 4.1c corrigida; 327 saves 0 falhas; 0 mortes.
