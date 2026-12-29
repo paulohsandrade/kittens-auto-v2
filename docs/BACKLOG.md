@@ -5,7 +5,7 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 2. Bloco 4 (2 PRs): prestígio e religião.
 3. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
 4. Bloco 6 (1 PR): comércio e embaixadas.
-5. Bloco 7 (2 PRs): planner escolhe e script executa tudo.
+5. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
 6. Placar da campanha (vários resets).
 7. Experimento do otimizador (lista x puro x híbrido).
 8. Campanha de Metaphysics completa (resto da F4b).
