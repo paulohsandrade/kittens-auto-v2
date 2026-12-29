@@ -2,29 +2,29 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 4.2b2b (BACKLOG, item 1): os 6 pactos no modelo, atrás de `relGame`.
+Goal: passo 4.2b2c (BACKLOG, item 1): consumo de necrocorns e dívida dos pactos no modelo, atrás de `relGame`.
 Route: sonnet+quick (toda leitura e busca pelo `quick`)
-Read first (pedir ao `quick` só o resumo): `religion.js:2443-2510`, `2578-2717`, `1001-1038` e `1366-1429` do jogo, `resources.js:950-957`; commits `9392e73` e `0c6df5f`.
-Do: 1. Pactos: preços, efeitos, vagas (`pactsAvailable`: mausoléu, radicalXenophobia), leitura do save. 2. Save de teste editado, só em cópia no scratchpad, com pactos: rodar `phototest.js` nele. 3. Pelo runner, um por vez: `phototest.py`, `modelparity.py`, `gate.py`, `resettest.py` (os 4 modos).
-Done when: save com pactos bate (≤0,1%), 327 saves sem falha, coluna "fora" 0, modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
-Do NOT: mexer em `kittens-auto.js`; alterar o save do dono; começar o 4.2b2c (consumo e dívida).
-Ask me before: deixar algum pacto ou efeito de fora.
+Read first (pedir ao `quick` só o resumo): `religion.js:2719-2936` do jogo; commits `0c6df5f` e `7a693d9`.
+Do: 1. Consumo diário, dívida, penalidade, fratura, payDebt, siphoning, upfrontPayment e karma por milênio. 2. Save de teste editado, só em cópia no scratchpad: rodar `phototest.js` nele. 3. Pelo runner, um por vez: `phototest.py`, `modelparity.py`, `gate.py`, `resettest.py` (os 4 modos).
+Done when: save com pactos e dívida bate (≤0,1%), 327 saves sem falha, coluna "fora" 0, modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
+Do NOT: mexer em `kittens-auto.js`; alterar o save do dono; começar o 4.2c.
+Ask me before: deixar algum efeito de fora.
 
 ## After that
-- Passos 4.2b2c, 4.2c e 4.2d (fecham o PR 2); blocos 5 a 7; campanha, otimizador, segunda leva.
+- Passos 4.2c e 4.2d (fecham o PR 2); blocos 5 a 7; campanha, otimizador, segunda leva.
 - Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Blocos 1, 2, 3, o PR 1 do bloco 4, o 4.2a (Cryptotheology) e o 4.2b1 (marker, unicornNecropolis, blackPyramid) prontos, atrás de `relGame`: 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
-- 4.2b1: os três `z:` só abrem se o save já os tiver liberados.
-- 4.2b2a: corrupção de alicórnios vira necrocorns (`corromper`, `model.js`); o progresso zera no reset; nenhum save guardado tem necrocorns, conferir sempre com cópia editada.
-- 4.2a: efeitos sem mecânica no modelo não mudam nada (refino de relíquias, sorrow, salto de tempo, pactos, paragon por milênio). Efeito dos itens já comprados não provado contra o jogo.
-- Anachronomancy só carrega cristais e chronophysics pelo reset (`reset.js`, campo `guardado`); o modelo não os usa.
+- Prontos atrás de `relGame`: blocos 1, 2, 3, PR 1 do bloco 4, 4.2a, 4.2b1, 4.2b2a (produção de necrocorns) e 4.2b2b (6 pactos): 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- Os três `z:` e os pactos só abrem se o save permitir (liberados ou mausoléu/radicalXenophobia).
+- Nenhum save guardado tem necrocorns nem pactos: conferir sempre com cópia editada.
+- Dívida de necrocorns é só lida do save: o modelo ainda não a acumula nem consome (4.2b2c).
+- Fora de `relGame`, o `E` do modelo é nulo: proteger leituras novas (o `modelparity.py` quebra).
+- 4.2a: efeitos sem mecânica no modelo não mudam nada (refino de relíquias, sorrow, salto de tempo, paragon por milênio). Itens já comprados não provados contra o jogo.
+- Anachronomancy só carrega cristais e chronophysics pelo reset (`reset.js`, `guardado`); o modelo não os usa.
 - O "0 falhas" do `phototest.py` não olha os valores: conferir a coluna "fora" do `PHOTO_REPORT.md`.
-- Holy Genocide: ganho de XP fora (decisão do dono).
-- Praise não é ação no modelo: a fé acima do limite vira worship.
-- Segundo estágio: preços em `estagios` (`tables.js`); data center e espaçoporto não são compráveis no modelo.
-- Velocidade em `saves/y200.txt` (`tools/harness/speed.py`): 50 anos 24-25 ms, 200 anos 60-61 ms, até 130 gatos 214-218 ms.
+- Holy Genocide: ganho de XP fora (decisão do dono). Praise não é ação no modelo.
+- Data center e espaçoporto não são compráveis no modelo (preços em `estagios`, `tables.js`).
 - 3.10.0: botão "Moon" (desligado) faz produção para a Lua e Electronics; desligado = 3.8.0.
 - k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso).
 - `kittens-auto.js` ainda embute o modelo antigo (`tools/embed_model.js`, manual).
@@ -33,13 +33,13 @@ Ask me before: deixar algum pacto ou efeito de fora.
 
 ## Gotchas
 - Trava `.claude/hooks/so_quick.py`: o chat principal não busca, não lê arquivo grande nem roda o runner; delegar ao `quick`.
-- Filme contra o jogo: um por processo (o `node_game` reaproveita o estado). O jogo só aplica a falta de energia ao atualizar o cache (`cenas.assentar`).
+- Filme contra o jogo: um por processo (`node_game` reaproveita o estado). O jogo só aplica falta de energia ao atualizar o cache (`cenas.assentar`).
 - Script Node que abre o jogo: `console.log` fica mudo, usar `process.stdout.write`.
-- Save carregado mostra fundidoras no valor cheio, mesmo sem minério: `phototest.js` roda 1 tick na cópia; `settleLoad` depois desfaz.
-- `gen.js`: item em `CALC` perde todos os efeitos da tabela; repor à mão em `efeitos` (ex.: Liberty).
-- Jogo novo em Node nasce em Iron Will: `gen.js` não pode copiar efeito que só vale nesse modo (os calculados ficam em `efeitos`, no `model.js`).
-- Perks e reset também estão em `game.js` (raiz do jogo), não só em `js/`.
-- O limite de gatos do jogo que vale é `village.sim.maxKittens`, não `village.maxKittens`.
+- Save carregado mostra fundidoras no valor cheio mesmo sem minério: `phototest.js` roda 1 tick na cópia.
+- `gen.js`: item em `CALC` perde os efeitos da tabela; repor em `efeitos` (`model.js`).
+- Jogo novo em Node nasce em Iron Will: `gen.js` não pode copiar efeito que só vale nesse modo.
+- Perks e reset também estão em `game.js` (raiz do jogo).
+- Limite de gatos que vale: `village.sim.maxKittens`.
 
 ## Open questions
 - Nenhuma.

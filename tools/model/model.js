@@ -11,11 +11,37 @@ const PR = IT.map(x => x.p.map(q => R[q[0]])), PV = IT.map(x => x.p.map(q => q[1
 const KIND = IT.map(x => x.key[0]), RATIO = IT.map(x => x.ratio);
 const BL = TB.blocks.map(b => [I[b[0]], I[b[1]]]);
 const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
-const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
+const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 && x.key[0] !== 'a' ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
 const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Array.from(IT, x => x.tier || 0), PRAT = IT.map(x => x.ratios || null);
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
-const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {};
-IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg })[x.key[0]][x.key.slice(2)] = i; });
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa })[x.key[0]][x.key.slice(2)] = i; });
+const PACTS = Object.values(Pa);
+// religion.js: pact slots from the mausoleum (more with Radical Xenophobia) and the policy itself; each pact takes one
+function vagas(s) {
+  if (s.fraturado) return 0;
+  const rx = s.c[P.radicalXenophobia] > 0 ? 1 : 0;
+  let n = s.c[Cr.mausoleum] * (1 + rx) + 5 * rx;
+  for (const i of PACTS) n -= s.c[i];
+  return n;
+}
+// religion.js blackPyramid: the pacts' effects, times the TT above 24, the pyramids and the debt penalty
+function piramide(s, E) {
+  const lb = s.sifao ? 5 : 0;
+  const pena = s.fraturado || s.deficit >= 50 ? 0 : s.deficit <= lb ? 1 : 1 - (s.deficit - lb) / (50 - lb);
+  const k = Math.max(s.tt - 24, 1) * s.c[Zg.blackPyramid] * pena;
+  const soma = (de, para, m) => { if (E[de]) E[para] = (E[para] || 0) + E[de] * m; };
+  // the fractured punishment halves storage, production and faith (religion.js pact 'fractured'); pena is 0 then
+  if (s.fraturado) for (const n of ['pyramidGlobalResourceRatio', 'pyramidGlobalProductionRatio', 'pyramidFaithRatio']) E[n] = (E[n] || 0) - .5;
+  soma('pactGlobalResourceRatio','pyramidGlobalResourceRatio', k);
+  soma('pactGlobalProductionRatio', 'pyramidGlobalProductionRatio', k);
+  soma('pactFaithRatio', 'pyramidFaithRatio', k);
+  soma('pactSpaceCompendiumRatio', 'pyramidSpaceCompendiumRatio', k);
+  soma('pactcraftRatio', 'craftRatio', k);
+  soma('pactUniversalKnowHow', 'UniversalKnowHow', k);
+  soma('pacttimeRatio', 'timeRatio', k);
+  soma('pactBlackLibraryBoost', 'blackLibraryBonus', k * .02 * (1 + s.cemiterio));   // unicornGraveyard
+}
 const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
 const LABOR = '';   // labor rules of the follower (same text as LABOR in kittens-auto.js)
 const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
@@ -93,6 +119,10 @@ function efeitos(s) {
   }
   const add = (k, v) => { E[k] = (E[k] || 0) + v; };
   add('goldMax', 100 * wr * c[B.mint]);
+  if (s.relGame) {
+    E.pactsAvailable = vagas(s);
+    piramide(s, E);
+  }
   const lib = c[B.library], dc = s.stage[B.library] === 1;
   // uplink ties data centers and biolabs together (buildings.js library, biolab)
   const up = dc && c[U.uplink] > 0, upDC = up ? 1 + c[B.biolab] * (E.uplinkDCRatio || 0) : 1, upLab = up ? 1 + lib * (E.uplinkLabRatio || 0) : 1;
@@ -119,8 +149,8 @@ function efeitos(s) {
   // the workshop's own base: tankers, compendia, manuscripts
   add('oilMax', Math.floor(s.tanker * 500));
   // workshop.js: with Codex Leviathanianus the compendium limit grows with the TT, more with Black Library
-  const codex = s.codex ? 1 + .05 * (1 + .02 * c[Cr.blackLibrary]) * s.tt : 1;
-  const sciCap = ((E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 * upDC : 0)) * codex;
+  const codex = s.codex ? 1 + .05 * (1 + c[Cr.blackLibrary] * (.02 + (E.blackLibraryBonus || 0))) * s.tt : 1;
+  const sciCap = (((E.scienceMax || 0) + (E.pyramidSpaceCompendiumRatio || 0) * s.ciEspaco) * (s.ironWill ? 10 : 1) +(dc ? lib * 1000 * upDC : 0)) * codex;
   add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
   add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
   // production effects the game computes (buildings.js calculateEffects, science.js)
@@ -161,7 +191,7 @@ function torre(s, E) {
 // outside the item table (s.fora) come with theirs. A shortage cuts what magnetos and reactors give.
 function energia(s, E) {
   const c = s.c, on = i => c[i] - s.off[i], v = k => E[k] || 0, d = s.des, sem = i => s.autoOff[i] === 1;
-  let prod = s.fora.energyProduction || 0, cons = s.fora.energyConsumption || 0;
+  let prod = (s.fora.energyProduction || 0) + (s.relGame ? s.colhedores * ((s.E || {}).umbraBoostRatio || 0) : 0),   /* space.js hrHarvester */ cons = s.fora.energyConsumption || 0;
   if (s.stage[B.pasture] === 1 && on(B.pasture) > 0) {   // solar farms follow the season
     const est = d.invAtivo ? 3 : Math.floor(s.t / 1000) % 4, sr = v('solarFarmSeasonRatio');
     let q = 2 * (1 + v('solarFarmRatio'));
@@ -307,7 +337,7 @@ function oficios(s) {
   s.dSci = s.lider === 'scientist' ? 1 - ldr(.05 * bp * lr, 1) : 1;
   s.dRel = s.lider === 'wise' ? 1 - ldr((.09 + .01 * bp) * lr, 1) : 1;
   const lead = t => t !== undefined && s.lider === t ? (t === 'engineer' ? .05 : t === 'metallurgist' ? .1 : .075) * bp * lr : 0;
-  const base = .06 * c[B.workshop] + lead('engineer')
+  const base = .06 * c[B.workshop] + ((s.E || {}).craftRatio || 0) + lead('engineer')
     + (c[B.factory] > 0 ? on(B.factory) * (c[U.factoryLogistics] > 0 ? .06 : .05) * (1 + (s.E.environmentFactoryCraftBonus || 0)) : 0);
   s.craftBase = base;
   for (const craft of CR) {
@@ -325,7 +355,7 @@ function oficios(s) {
 function tetos(s) {
   const E = s.E, S1 = 1 + s.S;
   for (const n of CAPS) {
-    let v = (E[n + 'Max'] || 0) * S1 * (1 + s.cmbr) * (1 + (E[n + 'MaxRatio'] || 0)) * (n !== 'catnip' && NO_PLANT.has(n) ? 1 : 1 + (E.globalResourceRatio || 0));   // resources.js: not the transient ones
+    let v = (E[n + 'Max'] || 0) * S1 * (1 + s.cmbr) * (1 + (E[n + 'MaxRatio'] || 0)) * (n !== 'catnip' && NO_PLANT.has(n) ? 1 : (1 + (E.globalResourceRatio || 0)) * (1 + (E.pyramidGlobalResourceRatio || 0)));   // resources.js: not the transient ones
     if (BASE_METAL.has(n)) v *= 1 + (E.baseMetalMaxRatio || 0);
     if (n === 'science') v *= 1 + (E.technocracyScienceCap || 0);
     if (n === 'culture') v *= 1 + (E.onAHillCultureCap || 0);
@@ -346,6 +376,7 @@ class Sim {
     this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
     this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0; this.corrupcao = 0; this.ceuNegro = 0;
+    this.deficit = 0; this.fraturado = false; this.cemiterio = 0; this.colhedores = 0; this.ciEspaco = 0; this.sifao = false;   // pacts
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
     this.lider = ''; this.rank = 0; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
@@ -595,7 +626,7 @@ class Sim {
       }
     }
     this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
-    let bcul = (tw ? this.torre * amph : .005 * c[B.amphitheatre]) + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
+    let bcul = (tw ? this.torre * amph : .005 * c[B.amphitheatre]) + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture * (1 + ((E || {}).pyramidGlobalProductionRatio || 0));
     let bfaith = (h(Tc.theology) ? .0015 * c[B.temple] : 0) + .005 * c[B.chapel];
     this.prK = hap;
     if (rg) { this.faithMul = faithM; bfaith = E.faithPerTickBase || 0; this.prK = priest; }
@@ -623,6 +654,7 @@ class Sim {
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
     if (KIND[i] === 'z') return this.relGame && this.open0[i] === 1;
+    if (KIND[i] === 'a') return this.relGame && (this.open0[i] === 1 || c[P.radicalXenophobia] > 0 || c[Cr.mausoleum] > 0) && vagas(this) >= 1;
     if (CRY[i] === 1) return this.open0[i] === 1 || (this.relGame && TIER[i] > 0 && this.tt >= TIER[i]);
     const bl = BLK[i]; for (let b = 0; b < bl.length; b++) if (c[bl[b]] !== 0) return false;
     if (this.open0[i] === 1) return true;
@@ -863,6 +895,15 @@ function criar(snap, o) {
   }
   // Cryptotheology ('c:') and the ziggurat items read as items are in the item table: not counted again here
   for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('z:') && (snap.itens || {})[key]) && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, FX[key], n);
+  const fora_ = snap.outros || {};
+  s.deficit = rel.deficit || 0; s.fraturado = !!rel.fraturado; s.cemiterio = fora_['z:unicornGraveyard'] || 0; s.colhedores = fora_['sp:hrHarvester'] || 0;
+  for (const [key, n] of Object.entries(fora_)) if (key.startsWith('sp:') && FX[key]) for (const [k, v] of FX[key]) if (k === 'scienceMax') s.ciEspaco += v * n;
+  s.sifao = ((snap.itens || {})['p:siphoning'] || {}).val > 0;
+  // Upfront Payment: each pact also costs necrocorns (science.js pactNecrocornUpfrontCost)
+  if (((snap.itens || {})['p:upfrontPayment'] || {}).val > 0) {
+    if (s.PR === PR) { s.PR = PR.slice(); s.ratio = RATIO.slice(); }
+    for (const i of PACTS) { s.PR[i] = [...PR[i], necrocorn]; s.live[i] = [...PV[i], 2]; }
+  }
   s.tanker = snap.tanker || 0; s.sats = (snap.outros || {})['sp:sattelite'] || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   const des = snap.desafios || {}, en = des.energia || {}, inv = des.inverno || {};
   s.des = { en: en.on || 0, enAtivo: !!en.ativo, enPesq: !!en.pesquisado, inv: inv.on || 0, invAtivo: !!inv.ativo };
