@@ -22,6 +22,7 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-29 - Dono: ligar a promoção do líder por padrão no script (3.7.0).
 - 2026-12-28 - Dono (F3.3): o conselho de reset pode supor que ele faz o Adore à mão quando o painel indicar (regra de TT).
 - 2026-12-28 - Dono (F3.2): o modelo novo entra no script só para o Adore; o replanejamento continua calculando como antes.
 - 2026-12-26 - Dono: a F3 não visa reduzir o tempo até 130; visa criar recursos de longo prazo (principalmente TT). Medir a F3 por esse ganho.

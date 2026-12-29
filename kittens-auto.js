@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.6.1';
+  const VERSION = '3.7.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -1769,7 +1769,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   const tally = (key, n = 1) => { state.count[key] = (state.count[key] || 0) + n; };
 
   // ------------------------------------------------------------------ trials: the defects seen at year 109, all off
-  // unless set in settings.params (measured by tools/harness/defectvalue.py)
+  // unless set in settings.params (measured by tools/harness/defectvalue.py). promote is on unless set to false
   // store: barns, warehouses and harbours from what the window did not claim
   function buyStore(stk) {
     for (const n of ['barn', 'warehouse', 'harbor']) {
@@ -1791,7 +1791,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const best = vil.sim.kittens.filter(z => z.trait.name === trait).sort((a, b) => b.rank - a.rank || b.exp - a.exp)[0];
       if (best) { vil.makeLeader(best); tally('leader'); }
     }
-    if (!settings.params.promote) return;
+    if (!promoting()) return;
     if (!U.register.researched) {
       const x = { k: 'u', n: 'register', c: 1 };
       if (U.register.unlocked && prices(x).every(q => R(q.name).value >= q.val) && guard.canBuy(x) && buy(x)) log('upgrade register');
@@ -1957,7 +1957,10 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const ch = Math.min(1, .15 + .0035 * sh);
       const per = ch * (1.5 + .03 * sh);
       tradesWanted = need.titanium > 0 ? need.titanium / per : need.spice / 17.5;
-      need.gold = (need.gold || 0) + Math.max(0, tradesWanted * goldCost - R('gold').value);
+      // goldFix (part of promote, which drains gold): a trade is whole. Asking for a fraction's gold can leave it
+      // short of one trade with nothing 'missing', so the smelters stay off for good
+      const paid = goldFix() ? Math.ceil(tradesWanted) : tradesWanted;
+      need.gold = (need.gold || 0) + Math.max(0, paid * goldCost - R('gold').value);
       let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(R('gold').value / goldCost));
       if (n > 0) {
         craftFor('slab', 50 * n);
@@ -1979,6 +1982,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const sm = bld.get('smelter');
     if (sm.val) {
       const minersOK = R('minerals').value > 200 && R('wood').value > 100;
+      // goldFix: without wood the smelters (the gold) stay off and nothing else asks for wood: cut some to start them
+      if (goldFix() && need.gold > 0 && R('wood').value <= 100) need.wood = Math.max(need.wood || 0, 500);
       const want = (need.iron > 0 || need.coal > 0 || need.gold > 0 || R('iron').value < .5 * lim('iron')) && minersOK;
       const C = new classes.ui.btn.BuildingBtnModernController(game);
       const m = C.fetchModel({ building: 'smelter' });
@@ -1990,12 +1995,15 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     // jobs
     if (k > 0) assignJobs(F, k, mk, need, { manNeed, huntNeed, tradesWanted, furU, ivU, man, t, faith: leadFaith });
     if (vil.sim.kittens.length && !vil.leader && T.civil.researched) vil.makeLeader(vil.sim.kittens[0]);
-    if (settings.params.leader || settings.params.promote) lead(need);
+    if (settings.params.leader || promoting()) lead(need);
   }
 
   // labor rules (none: no gain measured, docs/EXPERIMENTS.md 2026-12-26). settings.params.labor sets them in tests; keep equal to LABOR in tools/model/model.js, and what the jobs can produce, hunting and trading included
   const labor = rule => (settings.params.labor === undefined ? LABOR : settings.params.labor).includes(rule);
   const LABOR = '';
+  // not in DEFAULTS.params: the params a browser already saved would hide it
+  const promoting = () => settings.params.promote !== false;
+  const goldFix = () => settings.params.goldFix || promoting();
   const WORKED = new Set(['catnip', 'wood', 'minerals', 'science', 'coal', 'manpower', 'furs', 'ivory', 'titanium', 'spice']);
 
   function assignJobs(F, k, mk, need, o) {

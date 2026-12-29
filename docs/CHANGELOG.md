@@ -6,6 +6,8 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Script 3.7.0 (`fa264dc`): promoção do líder ligada por padrão (decisão do dono; `promote: false` desliga), com as duas correções de ouro; gate PASS (fresh 42,0, late 62,0), 0 mortes. Base das próximas medições: 378,5 anos até 130 (24 seeds).
+- 2026-12-29 Trava da promoção resolvida (`535e250`, `a975ead`; só dentro de `promote`/`goldFix`, desligados): faltava ouro para uma troca inteira, ou madeira para ligar os fundidores, e o jogo parava em 121 gatinhos; `promote` agora 24/24 aos 130, ganho +17,6 anos (396,1 -> 378,5), 0 mortes; `goldfix` sozinho +0,1; job prom24c.
 - 2026-12-29 Defeitos do ano 109 medidos (`0dd9dc6`, `bd161d2`, `defectvalue.py`; variantes desligadas, padrão igual): nenhum ligado; promoção do líder é o maior ganho (≈20 anos), mas trava 3 de 24 partidas antes dos 130; 0 mortes. Gate PASS antes do merge (fresh 41,25, late 61,0, finish-gate). Números em EXPERIMENTS.
 - 2026-12-28 Script 3.6.1: `food()` usa os multiplicadores de catnip e o consumo do próprio jogo (antes subestimava os dois); `cons` 0,00% de diferença nas 4 estações, 0 mortes (também aba escondida), taptest e gate PASS; k130 em 24 seeds: 394,0 -> 396,1 (dentro do ruído). plannerbrowser ganhou `--hidden` e `--check`.
 - 2026-12-28 Bug da fome no `g08_y200` era do TESTE, não do script: o hook do `plannerbrowser.py` deixava um setInterval posterior do jogo substituir o tick do script, que parava após ~20 ciclos. Corrigido (só fica o intervalo do script); g08 60 e 120 min sem salto PASS com 0 mortes, g07 60 min PASS com 0 mortes; gate PASS (st_gate).

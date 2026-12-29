@@ -1,25 +1,25 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-29; defeitos do ano 109 medidos; próximo: a promoção do líder que trava
+Updated: 2026-12-29; 3.7.0 com a promoção do líder ligada; próximo: V4 F4 (energia e Lua)
 
 ## Next step (read ONLY this section when /next runs)
-Goal: descobrir por que a promoção do líder deixa 3 de 24 partidas sem chegar a 130 gatinhos (BACKLOG 1).
-Route: sonnet+quick
-Read first: `kittens-auto.js` (grep `function lead|promote|register`); `tools/harness/defectvalue.py`; `../nuclear-unicorn/kittensgame/js/village.js` (grep `promote|getEffectLeader`).
-Do: 1. Fazer o `defectvalue.py` imprimir o resultado por seed e rodar `bash tools/runner/run.sh prom24 "python tools/harness/defectvalue.py 24 promote"`. 2. Numa seed que trava, comparar com a base (só leitura) onde o progresso para: ouro, `register`, ciência. 3. Corrigir só na variante e repetir as 24.
-Done when: `promote` com 24/24 chegando a 130, 0 mortes, e o ganho médio contra a base informado.
-Do NOT: ligar por padrão; alterar o jogo para medir.
-Ask me before: ligar `promote` ou outra variante por padrão.
+Goal: planejar a V4 F4 (energia e Lua) e dividir em subitens antes de mexer no código (BACKLOG 1, grande).
+Route: planner (opus), com `quick` antes para juntar arquivos e linhas
+Read first: `docs/ARCHITECTURE_V4.md` (grep `F4|Energia|Metaphysics`); `kittens-auto.js` e `tools/core/` (grep `energy|oil|uranium|moon|metaphysics`).
+Do: 1. `quick` lista o que já existe de energia, óleo, urânio, espaço e Metaphysics. 2. `planner` divide a F4 em 2 a 4 subitens, cada um com tamanho e "pronto". 3. Gravar no `BACKLOG.md` e mostrar a divisão ao dono em até 5 linhas.
+Done when: subitens no BACKLOG, com o primeiro pronto para o próximo `/next`; nada no código.
+Do NOT: implementar nesta conversa; alterar o jogo para medir; juntar a F4b (campanha de Metaphysics) na F4.
+Ask me before: mudar a ordem ou o alvo da F4.
 
 ## After that
-- BACKLOG 2 (F4 a F7).
+- V4 F4b a F7 (`ARCHITECTURE_V4.md`, `ARCHITECTURE_V4_ENDGAME.md`).
 
 ## Now
-- Defeitos do ano 109 medidos até k130 (`defectvalue.py`, base 396,1 anos, 0 mortes); variantes em `settings.params`, todas desligadas por decisão do dono.
-- Ganhos: promoção ≈20 anos (trava 3/24), líder `engineer` +5,6, sobras +0,7; trocas e armazéns sem ganho; "poucas casas" não medido.
-- Script 3.6.1 joga igual ao de antes com os padrões (md5 igual em 200k ticks, seed 3).
+- Script 3.7.0: promoção do líder ligada por padrão, com as duas correções de ouro; `settings.params.promote: false` volta ao 3.6.1.
+- k130: 378,5 anos em 24 seeds (sem promoção 396,1), 24/24, 0 mortes, gate PASS. Comparar novas medições com 378,5.
+- Outras variantes desligadas: líder `engineer` +5,6 e sobras +0,7 (medidos sem a promoção); trocas e armazéns sem ganho.
 - O painel mostra o conselho de reset (`resetAdvice`, TT alvo `resetTT` 5; desde 71 gatinhos, a cada 5 anos) e nunca reseta; supõe o Adore à mão (decisão do dono).
 - Adore e Transcend com chaves desligadas (só sugere).
-- Não provado: Adore/Transcend e o painel no save real; cliques do replano em mais de 1 save.
+- Não provado no save real: promoção, Adore/Transcend, o painel; cliques do replano em mais de 1 save.
 - O modelo às vezes congela (g48 y45) e pode pedir replano falso.
 
 ## Gotchas
@@ -32,4 +32,4 @@ Ask me before: ligar `promote` ou outra variante por padrão.
 - `relax_script.py [n]`: antes (`saves/local/relax/before.js`) x atual, até k130.
 
 ## Open questions
-- BACKLOG 1 (promoção) antes do BACKLOG 2 (F4)?
+- <none>
