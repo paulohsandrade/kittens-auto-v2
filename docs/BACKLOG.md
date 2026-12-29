@@ -1,7 +1,10 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-1. Bloco 1 (falta o PR 2 de 2): motor geral; itens já modelados ≤ 0,1% na foto.
+1. Bloco 1, PR 2, partes que faltam (desenho: `docs/MODEL_ENGINE.md`), nesta ordem:
+   - 1.2 (pequeno): líder em preços e ofícios. Pronto: `price:*` e `craft:*` ≤ 0,1%.
+   - 1.3 (médio): luxos e fundidoras ligadas/desligadas. Pronto: furs/ivory/spice, ferro ≤ 0,1%.
+   - 1.4 (grande): produção por emprego e o resto. Pronto: todos os valores já modelados ≤ 0,1%.
 2. Bloco 2 (1 PR): energia e indústria.
 3. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
 4. Bloco 4 (2 PRs): prestígio e religião.
@@ -19,6 +22,7 @@ Em espera:
 12. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Bloco 1 parte 1.1 (2026-12-29, `a1a63ae`): tetos, moradia e teto de cultura iguais ao jogo em 327 saves; script intacto.
 - [x] Bloco 1 PR 1, régua da foto (2026-12-29, `0c5a124`): 327 saves, 49/61 valores acima de 0,1%, lista do que falta em `docs/PHOTO_REPORT.md`, jogo intacto.
 - [x] Documentos reorganizados (2026-12-29, `4308d89`): plano único `docs/PLAN.md`, antigos em `docs/archive/`, regras antigas encerradas.
 - [x] V4 F4.2b1 (2026-12-29, 3.10.0): Electronics com líder cientista; 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.

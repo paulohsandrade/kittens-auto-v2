@@ -40,8 +40,80 @@ const religion = {
   faithMax: (temples, sunAltar, goldenSpire, chapels, frescoes, karma) => temples * (100 + 50 * sunAltar) * (goldenSpire > 0 ? 1.4 + .1 * goldenSpire : 1) + (frescoes > 0 ? chapels * udr(frescoes, 1.65) * karma : 0),
 };
 
+// Storage and housing as the game adds them up (core.js updateEffectCached, resources.js updateMaxValue):
+// static effects from the game's tables, plus the ones the game computes (buildings.js calculateEffects).
+const FX = TB.fx || {}, FXI = IT.map(x => FX[x.key] || null), FXI1 = IT.map(x => FX[x.key + '#1'] || FX[x.key] || null);
+const CAPS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'gold', 'oil', 'uranium', 'manpower', 'science', 'culture', 'faith'];
+const BASE_METAL = new Set(['iron', 'titanium', 'gold', 'uranium']);
+const somar = (E, list, n) => { for (const [k, v] of list) E[k] = (E[k] || 0) + v * n; };
+const udrS = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
+function efeitos(s) {
+  const c = s.c, r = s.r, E = {};
+  for (let i = 0; i < NI; i++) { if (c[i] > 0) { const l = s.stage[i] ? FXI1[i] : FXI[i]; if (l !== null) somar(E, l, c[i]); } }
+  somar(E, Object.entries(s.fora), 1);
+  const br = E.barnRatio || 0, wr = 1 + (E.warehouseRatio || 0), silos = c[U.silos] > 0;
+  // barn/warehouse ratios apply to the buildings AND to the base storage
+  const bw = (vals, n) => {
+    if (n <= 0) return;
+    for (const k in vals) {
+      let v = vals[k];
+      if (k === 'catnipMax' && silos) v *= 1 + br * .25;
+      if (k === 'woodMax' || k === 'mineralsMax' || k === 'ironMax') v *= (1 + br) * wr;
+      if (k === 'coalMax' || k === 'titaniumMax' || k === 'goldMax') v *= wr;
+      E[k] = (E[k] || 0) + v * n;
+    }
+  };
+  bw(TB.fxBase, 1);
+  bw({ catnipMax: 5000, woodMax: 200, mineralsMax: 250, coalMax: 60, ironMax: 50, titaniumMax: 2, goldMax: 10 }, c[B.barn]);
+  if (!s.stage[B.warehouse]) bw({ catnipMax: silos ? 750 : 0, woodMax: 150, mineralsMax: 200, coalMax: 30, ironMax: 25, titaniumMax: 10, goldMax: 5 }, c[B.warehouse]);
+  if (c[B.harbor] > 0) {
+    const h = { catnipMax: 2500, woodMax: 700, mineralsMax: 950, coalMax: 100 * (1 + (E.harborCoalRatio || 0)), ironMax: 150, titaniumMax: 50, goldMax: 25 };
+    if (c[U.cargoShips] > 0) {
+      const lim = 2.25 + (E.shipLimit || 0) * c[B.reactor] * (1 + (E.harborLimitRatioPolicy || 0)), k = 1 + ldr((E.harborRatio || 0) * r[ship], lim);
+      for (const n in h) h[n] *= k;
+    }
+    bw(h, c[B.harbor]);
+  }
+  const add = (k, v) => { E[k] = (E[k] || 0) + v; };
+  add('goldMax', 100 * wr * c[B.mint]);
+  const lib = c[B.library], dc = s.stage[B.library] === 1;
+  add('scienceMax', lib * 250 * (1 + c[B.observatory] * (E.libraryRatio || 0)) * (dc ? 3 : 1));
+  add('cultureMax', lib * (dc ? 250 : 10) + 200 * c[B.chapel]);
+  add('scienceMax', c[B.observatory] * (1 + (E.observatoryRatio || 0)) * (c[U.astrolabe] > 0 ? 1500 : 1000)
+    + c[B.biolab] * 1500 * (c[U.biofuel] > 0 ? 1 + (E.biolabBiofuelScienceMaxRatio || 0) * c[B.biolab] : 1));
+  const t = c[B.temple], sch = c[Rl.scholasticism], tpl = c[Rl.templars], bas = c[Rl.basilica];
+  if (tpl) add('manpowerMax', t * (50 + 25 * tpl));
+  if (sch) add('scienceMax', t * (400 + 100 * sch));
+  if (bas) add('cultureMax', t * (75 + 50 * bas));
+  // temple base 100 and chapel frescoes (religion.faithMax is the same formula plus nothing else)
+  add('faithMax', religion.faithMax(t, c[Rl.sunAltar], c[Rl.goldenSpire], c[B.chapel], c[Rl.frescoes], s.karmaRes));
+  add('cultureMaxRatio', c[B.ziggurat] * (.08 + (E.cultureMaxRatioBonus || 0)));
+  if (c[P.liberty] > 0 && !s.ironWill) add('maxKittens', 1);
+  // the game gives these hunting upgrades storage only in Iron Will
+  if (s.ironWill) add('manpowerMax', 100 * c[U.compositeBow] + 200 * c[U.bolas] + 600 * c[U.huntingArmor]);
+  // the workshop's own base: tankers, compendia, manuscripts
+  add('oilMax', Math.floor(s.tanker * 500));
+  const sciCap = (E.scienceMax || 0) * (s.ironWill ? 10 : 1) + (dc ? lib * 1000 : 0);
+  add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
+  add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
+  return E;
+}
+function tetos(s) {
+  const E = s.E = efeitos(s), S1 = 1 + s.S;
+  for (const n of CAPS) {
+    let v = (E[n + 'Max'] || 0) * S1 * (1 + s.cmbr) * (1 + (E[n + 'MaxRatio'] || 0)) * (1 + (E.globalResourceRatio || 0));
+    if (BASE_METAL.has(n)) v *= 1 + (E.baseMetalMaxRatio || 0);
+    if (n === 'science') v *= 1 + (E.technocracyScienceCap || 0);
+    if (n === 'culture') v *= 1 + (E.onAHillCultureCap || 0);
+    s.cap[R[n]] = v * s.capF[R[n]];
+  }
+  s.mk = (E.maxKittens || 0) + s.mkExtra;
+}
+
 class Sim {
   constructor() {
+    // game state only a snapshot brings (relGame): effects of things outside the item table, stages, flags
+    this.fora = {}; this.stage = new Uint8Array(NI); this.tanker = 0; this.cmbr = 0; this.ironWill = false; this.E = null;
     this.r = new Float64Array(NR); this.cap = new Float64Array(NR); this.rate = new Float64Array(NR); this.c = new Int32Array(NI);
     this.t = 0; this.k = 0; this.worship = 0; this.mk = 0; this.steps = 0; this.job = new Float64Array(7); this.hap = 1; this.keep = false;
     // from the snapshot; neutral values reproduce a year-0 game
@@ -139,6 +211,7 @@ class Sim {
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph;
     this.trOk = 1 - Math.max(0, .3 - (h(U.caravanserai) ? .0035 * tp : 0)); this.trRatio = 1 + .015 * tp; this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
     this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = h(P.diplomacy) ? 45 : 50;
+    if (rg) tetos(this);
   }
   ironT(s) { return 300 * this.trOk * this.trRatio * (1 + [0, .15, -.1, -.2][s]); }
   plateT(s) { return 2 * .65 * this.trOk * this.trRatio * (1 + [.05, -.15, .05, .25][s]); }
@@ -348,13 +421,16 @@ function criar(snap, o) {
   s.live = new Array(NI).fill(null);
   for (const [key, it] of Object.entries(snap.itens || {})) {
     const i = I[key], val = it.val || 0;
-    if (i === undefined) { if (val > 0) unknown.push(key); continue; }
+    if (i === undefined) { if (val > 0) { unknown.push(key); if (FX[key]) somar(s.fora, FX[key], val); } continue; }
     if (KIND[i] === 'x') continue;
     s.c[i] = val; if (it.liberado) s.open0[i] = 1;
+    if (it.estagio > 0) s.stage[i] = it.estagio;
     if (val > 0 && it.estagio > 0) unknown.push(key + ' stage ' + it.estagio);
     // non-repeatable items: the live price (discounts) replaces the table's
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
+  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key]) somar(s.fora, FX[key], n);
+  s.tanker = snap.tanker || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   s.k = v.gatinhos; s.worship = rel.worship || 0;
   s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
   s.karmaRes = pres.karma || 0;
