@@ -3,7 +3,12 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
+1. Bloco 6 (1 PR): comércio e embaixadas, atrás de `relGame`. Pronto, em cada passo: foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
+   - 6.1 Raças: descoberta, `navigationDiplomacy`, standing e falha de troca. Pronto quando: raças abertas e standing do modelo iguais aos do save.
+   - 6.2 Trocas com lagartos, tubarões, grifos, nagas, aranhas e dragões (zebras já há). Pronto quando: custo e ganho de cada troca iguais aos do jogo.
+   - 6.3 Embaixadas: preço, compra e efeito na troca. Pronto quando: níveis lidos do save e preço igual ao do jogo.
+   - 6.4 Perks `ambassadors` e `treaties`, emprego de embaixador (limite, efeitos, consumo). Pronto quando: os dois perks compráveis no reset e o emprego com os números do jogo.
+   - 6.5 Leviatãs e anciões (troca, alimentação). Pronto quando: troca e energia iguais às do jogo.
 2. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
 3. Placar da campanha (vários resets).
 4. Experimento do otimizador (lista x puro x híbrido).
