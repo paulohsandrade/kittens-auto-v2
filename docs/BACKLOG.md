@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 6 (1 PR): comércio e embaixadas, atrás de `relGame`. Pronto, em cada passo: foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
-   - 6.1 Raças: descoberta, `navigationDiplomacy`, standing e falha de troca. Pronto quando: raças abertas e standing do modelo iguais aos do save.
    - 6.2 Trocas com lagartos, tubarões, grifos, nagas, aranhas e dragões (zebras já há). Pronto quando: custo e ganho de cada troca iguais aos do jogo.
    - 6.3 Embaixadas: preço, compra e efeito na troca. Pronto quando: níveis lidos do save e preço igual ao do jogo.
    - 6.4 Perks `ambassadors` e `treaties`, emprego de embaixador (limite, efeitos, consumo). Pronto quando: os dois perks compráveis no reset e o emprego com os números do jogo.
@@ -21,6 +20,7 @@ Em espera:
 7. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 6.1 (2026-12-29, `4c093c2`): raças, standing e falha de troca no modelo; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.3, Bloco 5 completo (2026-12-29, `476b2b3`): metaphysics e 11 perks no modelo; foto 0 fora, modelparity 0, gate PASS 0 mortes; reset conferido só no modelo.
 - [x] 5.2 (2026-12-29, `faab905`): produção do moonOutpost e bônus da moonBase; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.1 Bloco 5 (2026-12-29, `6b56a84`): missões orbitalLaunch/moonMission e prédios sp: da Terra e da Lua no modelo, atrás de relGame; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes.
@@ -55,14 +55,6 @@ Em espera:
 - [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
 - [x] V4 F4.1 (2026-12-29, `501e1a8`/`72df8c2`, 3.8.0): sem falta de energia depois dos 130 (10 seeds × 20 anos), jogo igual até 130, gate PASS, 0 mortes; conta da Lua: 1.235 anos como está, 236 com geólogos e calcinadoras.
 - [x] V4 F4 planejada e dividida (2026-12-29, `4a4931e`; `docs/archive/PLAN_F4.md`); sem código.
-- [x] Promoção do líder destravada e ligada por padrão (2026-12-29, `a975ead`/`fa264dc`, 3.7.0, decisão do dono): 24/24 aos 130, 378,5 anos contra 396,1 (-17,6), 0 mortes, gate PASS; `promote: false` desliga; não testada no save real.
-- [x] Defeitos do ano 109 medidos (2026-12-29, `bd161d2`): só a promoção do líder vale muito (≈20 anos, mas trava 3/24); líder `engineer` +5,6, sobras +0,7, trocas e armazéns sem ganho; "poucas casas" não medido (a variante trava o jogo); 0 mortes; nada ligado.
-- [x] `food()` corrigido (2026-12-28, `050f301`, 3.6.1): `cons` igual ao jogo nas 4 estações, 0 mortes, gate PASS, k130 394,0 -> 396,1.
-- [x] BUG fome no `g08_y200` (2026-12-28, teste `plannerbrowser.py`, não o script): hook deixava outro setInterval substituir o tick do script; corrigido, g08 60/120 min e g07 60 min sem salto, 0 mortes, gate PASS.
-- [x] V4 F3.3c (2026-12-28, `d218206`, 3.6.0): conselho de reset no painel, 0 cliques, 0 mortes no taptest e gate PASS; fecha a F3.3; painel não visto no save real.
-- [x] V4 F3.3b (2026-12-28, `01b5d40`): `advise()` no modelo, 19/20 melhor que "sempre aos 130"; nunca mandou "resetar agora" nos saves do ano 300; não embutido no script.
-- [x] V4 F3.3a (2026-12-28, `278bdfd`): fórmulas do reset no modelo iguais ao jogo, Worship 200→300 com erro mediano 4,5%, ruído mediano 12 anos; não embutido no script.
-- V4 F3.2 (2026-12-28, `16c1b5a`, 3.5.0): Adore e Transcend no script, chaves desligadas (só sugere); taptest 10/10, gate PASS, 0 mortes; não testado no save real.
 - Itens mais antigos (até a F3.1): `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user

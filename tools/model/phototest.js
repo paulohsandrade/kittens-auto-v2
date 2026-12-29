@@ -114,9 +114,10 @@ async function photo(save, cena) {
     cmp('void:worship/tick', rt.faith * s.voidF, game.religion.faith - was); game.religion.faith = was; }
   // diplomacy.js getFinalStanding: a trade with the zebras fails as often as their standing is below zero
   cmp('trade:ok', s.trOk, 1 + Math.min(0, game.diplomacy.getFinalStanding(game.diplomacy.get('zebras'))));
-  for (const r of game.diplomacy.races) {
-    cmp('race:met:' + r.name, s.abertas.includes(r.name) ? 1 : 0, r.unlocked ? 1 : 0);
-    cmp('race:standing:' + r.name, s.standing(r.name), game.diplomacy.getFinalStanding(r));
+  { // one row each in the report: the race that is furthest off
+    const pior = pares => pares.reduce((a, b) => Math.abs(b[0] - b[1]) > Math.abs(a[0] - a[1]) ? b : a);
+    cmp('race:met', ...pior(game.diplomacy.races.map(r => [s.abertas.includes(r.name) ? 1 : 0, r.unlocked ? 1 : 0])));
+    cmp('race:standing', ...pior(game.diplomacy.races.map(r => [s.standing(r.name), game.diplomacy.getFinalStanding(r)])));
   }
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
   if (s.starRate > 0) {
