@@ -14,8 +14,8 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 - Antes de programar: C, "Contrato externo" e "Pegadinhas da API".
 
 ## Objetivo (decisão do dono)
-- Minimizar o tempo total até 130 gatinhos, **T(130)**, em anos do jogo, com **0 mortes**.
-- Gatinhos ou tecnologias em anos intermediários são só sinais. Mudança que perde gatinhos no ano 400 mas chega antes a 130 é vitória.
+- Meta da campanha (2026-12-29, detalhes em `docs/PLAN_MODEL.md`): menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e **0 mortes**. A 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos à Lua.
+- **T(130)** é marco e teste de regressão. Gatinhos ou tecnologias em anos intermediários são só sinais.
 - Run 1 (130 gatinhos, >= 60 paragon). Reset automático: nenhum (padrão) / só religião / completo. Stained Glass é pulado por padrão (opção para comprar). Basilica: permitida quando serve à cultura.
 - Poluição ligada e desligada devem funcionar.
 

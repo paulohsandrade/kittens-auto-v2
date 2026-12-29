@@ -2,10 +2,10 @@
 
 Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. Dono não é programador: respostas em português simples e curtas; decisões técnicas são suas.
 
-**Meta:** menor tempo até 130 gatinhos, com 0 mortes.
+**Meta:** menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e 0 mortes (`docs/PLAN_MODEL.md`). T(130) é marco e teste de regressão.
 
 ## Regras obrigatórias
-- **Zero sondas que mutam o jogo.** O script e os testes nunca alteram o estado do jogo para medir ou simular (nada de comprar, mudar empregos ou mexer em recursos "para ver"). Só leitura; agir só na decisão real.
+- **Zero sondas que mutam o jogo.** O script e os testes nunca alteram o estado do jogo para medir ou simular (nada de comprar, mudar empregos ou mexer em recursos "para ver"). Só leitura; agir só na decisão real. Exceção (dono, 2026-12-29): saves de teste editados em cópias descartáveis, só para conferir paridade; nunca o save do dono.
 - **0 mortes.** Qualquer morte reprova a mudança.
 - **1 job pesado por vez** (benchmark, corrida longa, tune).
 

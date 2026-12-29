@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-29 - Meta da campanha (menor tempo total somando partidas, TT total ≥ resets, 0 mortes) e modelar tudo antes de otimizar: `docs/PLAN_MODEL.md`.
 - 2026-12-28 - Dono: investigar a fome no `g08_y200` antes do resto do backlog.
 - 2026-12-26 - Dono: F1 concluída com p90 9,8% (meta de 6% abandonada); 3.3.2 desfeita, fica a 3.3.1; próximo é planejar F3 a F7.
 - 2026-12-25 - Autorizado: loader baixa o v2 da `main`; uso no save real começa em "Observe only".
@@ -22,6 +23,10 @@
 - Medições (seeds.py/corerun.js) usam `--stop-when <marco>`; `--years` é só teto de segurança (dono, 2026-12-23).
 
 ## Log
+- 2026-12-29 - Dono: reorganizar o backlog para modelar tudo do jogo antes de otimizar (em duas levas: primeiro o que os 7-10 primeiros resets usam), conferindo paridade por foto do save, sem rodar T(130) por mecânica. Substitui a F4.2b2 a F4.3 como listas feitas à mão.
+- 2026-12-29 - Dono: permitidos saves de teste editados, só em cópias descartáveis, para conferir paridade; nunca o save do dono.
+- 2026-12-29 - Dono: TT adiantado conta (TT total ≥ número de resets).
+- 2026-12-29 - Dono (substitui "menor tempo até 130"): sim para as Metaphysics como linha de chegada; ganhar um TT por reset, mesmo pondo todos os gatinhos disponíveis como priests (se os resultados forem ruins demais, o dono avisa e recalibra com menos TT); a 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos até a Lua para comprar Metaphysics com paragon.
 - 2026-12-29 - Dono: seguir com a F4.2, teto de 350 anos de jogo depois dos 130; a Lua fica atrás de um botão próprio no painel, desligado por padrão.
 - 2026-12-29 - Dono: ligar a promoção do líder por padrão no script (3.7.0).
 - 2026-12-28 - Dono (F3.3): o conselho de reset pode supor que ele faz o Adore à mão quando o painel indicar (regra de TT).
