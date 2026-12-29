@@ -2,21 +2,21 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: Bloco 1 (BACKLOG 1), PR 1 de 2: régua da foto. Comparar jogo x modelo nos saves atuais, sem autocorreção, para o que o modelo já tem, e listar o que falta.
-Route: sonnet+quick.
-Read first: `docs/PLAN.md`; `tools/model/religiontest.js` (molde da foto); em `tools/model/model.js` grep `calibrar`; `tools/model/reader.js` (`lerSnapshot`); `tools/model/genrun.js` (gera saves); `tools/core/loadgame.js`.
-Do: 1. Teste novo: carrega cada save no jogo (só leitura) e no modelo com `calibrar: false`; compara produção, tetos, preços, felicidade e moradia. 2. Relatório: erro por item e lista do que não tem efeito no modelo (conferir as contagens do PLAN). 3. Rodar pelo runner.
-Done when: relatório com o erro de cada valor nos saves atuais e a lista do que falta; meta de erro ≤ 0,1% nos itens já modelados (pode fechar só no PR 2); `kittens-auto.js` intacto.
-Do NOT: embutir o modelo no script (`embed_model.js`) antes do bloco 7; alterar o save do dono; rodar T(130) para validar mecânica; rodar baterias fora do runner.
+Goal: Bloco 1 (BACKLOG 1), PR 2 de 2: motor geral; os itens já modelados ficam com erro ≤ 0,1% na foto.
+Route: planner (opus) desenha o motor geral; sonnet+quick fazem.
+Read first: `docs/PLAN.md`; `docs/PHOTO_REPORT.md`; `tools/model/phototest.js`; em `tools/model/model.js` grep `derive`, `price`, `avancar`, `calibrar`; `tools/model/reader.js`; `tools/model/gen.js`.
+Do: 1. Achar a causa de cada erro. Pistas (a confirmar): preços 5,26% em ciência = líder cientista; 11,1% em fé/ouro = líder sábio; ofícios e produção por emprego = líder e habilidade dos gatinhos; o modelo conta todo forno como ligado; tetos de madeira, minerais e ferro (até 20%) sem causa conhecida. 2. Ler do jogo o que falta (líder, habilidades, o que está ligado) e aplicar efeitos pelas tabelas do jogo, não item por item. 3. `python tools/harness/phototest.py` pelo runner.
+Done when: foto com os valores já modelados ≤ 0,1% em todos os saves; testes do modelo que já existem seguem passando; `kittens-auto.js` intacto.
+Do NOT: embutir o modelo no script (`embed_model.js`) antes do bloco 7; usar `calibrar` para esconder erro; alterar o save do dono; rodar T(130) para validar mecânica; rodar baterias fora do runner.
 Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
 
 ## After that
-- Bloco 1, PR 2 (motor geral, a partir do relatório) e blocos 2 a 7.
+- Blocos 2 a 7 (energia e indústria primeiro).
 - Placar da campanha, experimento do otimizador, F4b completa, segunda leva.
 
 ## Now
-- 3.10.0: botão "Moon" (`toggles.moon`, desligado): depois dos 130 compra Electronics (mediana 98,5 anos, pior 110) e 2 brocas, oxidação, 11 calcinadoras, 5 fábricas, ~23 poços e 5 magnetos. Desligado = 3.8.0.
-- A lista leva mediana de 97 anos (pior 109); com ela pronta os geólogos voltam a 0 (carvão cheio). `budget.py` estimou 236 anos até a Lua com alavancas: o teto de 350 está apertado.
+- Régua da foto pronta (Bloco 1, PR 1): 327 saves, jogo intacto, 49 de 61 valores acima de 0,1% em algum save. Preços de construções e políticas batem 100%.
+- 3.10.0: botão "Moon" (`toggles.moon`, desligado): depois dos 130 compra Electronics (mediana 98,5 anos, pior 110) e a produção para a Lua; `budget.py` estimou 236 anos até a Lua (teto 350 apertado). Desligado = 3.8.0.
 - 3.8.0: depois dos 130 não deixa faltar energia.
 - k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso).
 - Não provado no save real: botão Moon, energia 3.8.0, promoção, Adore/Transcend, painel, replano em mais de 1 save.
@@ -28,8 +28,7 @@ Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
 - Interface em inglês. Testes das chaves precisam de `tap: 1`.
 - `embed_model.js` leva o modelo ao script: conferir os replanos.
 - `follow.js` usa caminho fixo `D:/claude-projects/kittens-auto-v2/tools/core/`.
-- plannerbrowser: o gancho guarda só o 1º setInterval; PASS exige todos os ciclos. Flags: `--hidden`, `--check`, `--no-jump`, `--off`, `--trace`.
-- `relax_script.py [n]`: antes (`saves/local/relax/before.js`) x atual, até k130.
+- plannerbrowser: o gancho guarda só o 1º setInterval; PASS exige todos os ciclos.
 - Energia: `k130saves.py` gera os saves (`saves/local/k130/`) que `energylate.py`, `budget.py` e `moon.py` usam.
 - `temporalFlux` segue o relógio do PC: deixar fora de comparações entre execuções.
 
