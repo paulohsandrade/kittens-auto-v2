@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 4.2b2a: produção de necrocorns no modelo, atrás de `relGame`; `corruption/tick` 0% de erro em saves de teste editados; corrigidos efeito do Black Radiance ignorado e `globalResourceRatio` em tetos de recursos transitórios; phototest 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest ok, gate PASS 0 mortes; 4.2b2 dividido em a, b, c.
 - 2026-12-29 4.2b1: marker, unicornNecropolis e blackPyramid no modelo (chave `z:`), atrás de `relGame`; phototest 327 saves 0 falhas, price:z 3924 casos 0 fora, modelparity 0,0000%, resettest 9648 ok 0 ruins, gate PASS 0 mortes; 4.2b dividido em b1 e b2 (pactos e necrocorns).
 - 2026-12-29 4.2a: 9 itens da Cryptotheology no modelo (chave `c:`), atrás de `relGame`; phototest 327 saves 0 falhas, coluna fora 0, modelparity 0,0000%, gate PASS 0 mortes; efeitos sem mecânica no modelo (refino de relíquias, sorrow, ganho no salto de tempo, pactos, paragon por milênio) não mudam nada; corrigidos obeliscos zerados no planner e limite de ciência com Codex Leviathanianus + Black Library.
 - 2026-12-29 4.1f: phototest 327 saves 0 falhas e 0 fora, modelparity 0,0000%, resettest 9648 casos 0 erros, gate PASS 0 mortes; velocidade y200 50 anos 24-25 ms, 200 anos 60-61 ms, 130 gatos 214-218 ms; novo `tools/harness/speed.py` (roda `speed.js` pelo runner).

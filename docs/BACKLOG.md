@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [x] 4.2b2a PR 2: produção de necrocorns (corrupção de alicórnios pelo marker, Black Sky, Black Radiance, Feeding Frenzy), atrás de `relGame`. Pronto: igual ao 4.2b1, mais `corruption/tick` conferido em save de teste editado.
    - [ ] 4.2b2b PR 2: os 6 pactos (religion.js:2578-2717 do jogo): preços, efeitos, vagas (`pactsAvailable`: mausoléu, radicalXenophobia), leitura do save. Pronto: igual ao 4.2b1, com save de teste com pactos.
    - [ ] 4.2b2c PR 2: consumo diário de necrocorns, dívida, penalidade, fratura, payDebt, siphoning, upfrontPayment e o karma por milênio (religion.js:2719-2936). Pronto: igual ao 4.2b2b.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
@@ -23,6 +22,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.2b2a (2026-12-29, `0c6df5f`): produção de necrocorns no modelo; Black Radiance e teto de recursos transitórios corrigidos; 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2b1 (2026-12-29): marker, unicornNecropolis e blackPyramid no modelo (`z:`); meteoro de marfim, refino de cristais e alicórnios não existem no modelo (nada a corrigir); 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2a (2026-12-29): 9 itens da Cryptotheology no modelo (chave `c:`), atrás de `relGame`; phototest 327 saves 0 falhas, coluna fora 0; modelparity 0,0000%; gate PASS 0 mortes; resettest formula 9648 ok 0 bad (f42a-reset2); commits 99a3d80 e ebfa146 (reset.js corrigido em commit próprio).
 - [x] 4.1f (2026-12-29, `f98e960`): `phototest.py`, `modelparity.py` e velocidade; PR 1 do bloco 4 validado.
