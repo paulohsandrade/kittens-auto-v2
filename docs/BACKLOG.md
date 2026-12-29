@@ -4,12 +4,15 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.1a Listar perks e efeitos de religião sem efeito no modelo; dividir entre PR 1 e PR 2.
-   - [ ] 4.1b Modelar a religião do PR 1 (só `relGame`), com cenas em `cenas.js`.
-   - [ ] 4.1c Modelar o bônus Holy Genocide nos engenheiros (`getHGScalingBonus`), com cena.
-   - [ ] 4.1d Modelar os perks do PR 1, com cenas.
-   - [ ] 4.1e `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
-   - [ ] 4.2 PR 2 (quebrar em passos depois do 4.1a).
+   - [ ] 4.1b Religião do PR 1 (só `relGame`): Praise, sunAltar, basilica, fé por tick e Adore no reset, com cenas em `cenas.js`. Lista no `PLAN.md`, fim.
+   - [ ] 4.1c Holy Genocide (`getHGScalingBonus`) na produção e nos engenheiros, com cena.
+   - [ ] 4.1d Perks willenfluff, pawgan e os três codex, com cenas.
+   - [ ] 4.1e Perks chronomancy, astromancy e anachronomancy (estado após reset), com cenas.
+   - [ ] 4.1f `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
+   - [ ] 4.2a PR 2: Cryptotheology (9 itens).
+   - [ ] 4.2b PR 2: ziggurats que faltam ou a conferir, pactos e necrocorns.
+   - [ ] 4.2c PR 2: perks de diplomacia e zebras.
+   - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
 2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
 3. Bloco 6 (1 PR): comércio e embaixadas.
 4. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
@@ -24,6 +27,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.1a (2026-12-29): lista de religião e perks que faltam, com PR definido (`PLAN.md`, fim).
 - [x] Economia de tokens (2026-12-29, `db54049`): trava para delegar leituras ao `quick`; Bloco 4 PR 1 em passos 4.1a–4.1e.
 - [x] Bloco 3 PR 2, Bloco 3 completo (2026-12-29, `49f24e9`): políticas, poluição, líder e engenheiros da Terra iguais ao jogo; 327 saves, cenas e filmes na meta, modelparity 0%; script intacto.
 - [x] Bloco 3 PR 1 (2026-12-29, `c9b08d8`): upgrades, techs e preços do segundo estágio da Terra iguais ao jogo; 327 saves, 65 valores ≤ 0,1%, 11 cenas; script intacto.
