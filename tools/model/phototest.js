@@ -82,6 +82,10 @@ async function photo(save, cena) {
     const real = game.getEffect(n) || 0, model = (s.E || {})[n] || 0;
     if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
+  // village.js sendHunters: what a squad brings on average
+  const hr = game.getEffect('hunterRatio') + game.village.getEffectLeader('manager', 0);
+  cmp('hunt:furs', s.furU, 40 + 32.5 * hr);
+  cmp('hunt:ivory', s.ivU, (.45 + .02 * hr) * (25 + 20 * hr));
   cmp('energy:prod', s.eProd, game.resPool.energyProd);
   cmp('energy:cons', s.eCons, game.resPool.energyCons);
   cmp('happiness', s.hap, game.village.happiness);
@@ -91,8 +95,8 @@ async function photo(save, cena) {
   cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());
   for (let i = 0; i < IT.length; i++) {
     const key = IT[i].key, kind = key[0];
-    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0) || s.stage[i] > 0) continue;   // stage buildings have no prices in the model
-    const real = gamePrices(game, key), want = IT[i].p.map(q => q[0]);
+    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0) || s.closed[i]) continue;   // closed: second stage the model does not buy
+    const real = gamePrices(game, key), want = Array.from(s.PR[i], z => RES[z]);
     for (let j = 0; j < want.length; j++) { const q = real.find(y => y.name === want[j]); cmp('price:' + key + ':' + want[j], s.price(i, j), q ? q.val : 0); }
     for (const q of real) if (!want.includes(q.name)) cmp('price:' + key + ':' + q.name, 0, q.val);
   }
@@ -111,7 +115,14 @@ async function photo(save, cena) {
   return { errors, changed: frozen(game) !== before };
 }
 
-// an item "has an effect in the model" when model.js names it (B., Tc., P., U., Rl. or X.)
+// items whose effect on the Earth is left to a later block
+const DEPOIS = {
+  'Bloco 3 PR 2 (engineers)': ['u:factoryOptimization', 'u:factoryRobotics', 'u:spaceEngineers', 'u:aiEngineers', 'u:chronoEngineers', 'u:neuralNetworks', 't:construction'],
+  'Bloco 3 PR 2 (pollution)': ['t:ecology'],
+  'Bloco 5 (space)': ['u:solarSatellites', 'u:spaceManufacturing', 'u:factoryProcessing', 'u:hubbleTelescope', 'u:satnav', 't:rocketry'],
+};
+// an item "has an effect in the model" when model.js names it (B., Tc., P., U., Rl. or X.) or when all its effects
+// come from the game's tables (byTable: the scenes of cenas.js check them)
 async function missing() {
   const { game } = await start({ seed: 1 });
   const src = fs.readFileSync(path.join(__dirname, 'model.js'), 'utf8'), used = new Set();
@@ -120,11 +131,19 @@ async function missing() {
   const lists = { buildings: ['b', game.bld.buildingsData], techs: ['t', game.science.techs], policies: ['p', game.science.policies], upgrades: ['u', game.workshop.upgrades], religion: ['r', game.religion.religionUpgrades] };
   const out = {};
   for (const [name, [kind, list]] of Object.entries(lists)) {
-    const o = out[name] = { total: list.length, noPrice: [], noEffect: [], unlockOnly: 0 };
+    const o = out[name] = { total: list.length, noPrice: [], noEffect: [], unlockOnly: 0, byTable: [], later: [] };
     for (const x of list) {
       const key = kind + ':' + x.name;
       if (I[key] === undefined) o.noPrice.push(x.name);
-      else if (!used.has(key)) { if (kind === 'b' || effects(x)) o.noEffect.push(x.name); else o.unlockOnly++; }
+      else if (!used.has(key)) {
+        // explorerAtk only counts in map expeditions, which produce nothing on the Earth
+        const own = Object.entries(x.effects || {}).filter(([k, v]) => v !== 0 && k !== 'explorerAtk').map(([k]) => k), table = (TB.fx[key] || []).map(([k]) => k);
+        const block = Object.keys(DEPOIS).find(k => DEPOIS[k].includes(key));
+        if (block) o.later.push(x.name + ': ' + block);
+        else if (kind !== 'b' && own.length && own.every(k => table.includes(k))) o.byTable.push(x.name);
+        else if (kind === 'b' || effects(x)) o.noEffect.push(x.name);
+        else o.unlockOnly++;
+      }
     }
   }
   const known = new Set(Object.keys(TB.perks).filter(p => ['paragonRatio', 'priceRatio'].some(e => TB.perks[p].efeitos[e])));
