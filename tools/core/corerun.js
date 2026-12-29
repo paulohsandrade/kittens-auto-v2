@@ -7,7 +7,7 @@
 //        [--stop-when NAME[,NAME]]  (end the game once every named goal of STOP is reached; --ticks stays as the ceiling)
 //        [--wake N]  (P8: run the script only on change, at least every N ticks; 0 = off)
 //        [--snap-years 300,500 --snap JS]  (evaluate the read-only JS when each of those years starts)
-//        [--scenario NAME]  (tools/harness/scenarios/NAME.js, run after load and before the script, as in kg.py)
+//        [--scenario NAME]  (tools/harness/scenarios/NAME.js, several with commas, run after load and before the script, as in kg.py)
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const KEY = 'com.nuclearunicorn.kittengame.savedata';
@@ -20,6 +20,9 @@ const STOP = {
   ironwood: g => g.workshop.get('ironwood').researched,
   concrete: g => g.workshop.get('concreteHuts').researched,
   k130: g => g.village.getKittens() >= 130,
+  rocketry: g => g.science.get('rocketry').researched,
+  outpost: g => g.space.getBuilding('moonOutpost').val > 0,
+  metaphysics: g => g.science.get('metaphysics').researched,
 };
 
 function parse(argv) {
@@ -84,7 +87,7 @@ async function main() {
   cap.installDom(game);
   game.checkEldermass();                  // the browser's UI does this: Dec 15-31 a free elderBox = +10 happiness
   game.save = () => {};
-  if (a.scenario) new Function('game', fs.readFileSync(path.join(ROOT, 'tools', 'harness', 'scenarios', a.scenario + '.js'), 'utf8'))(game);
+  for (const n of a.scenario.split(',').filter(Boolean)) new Function('game', fs.readFileSync(path.join(ROOT, 'tools', 'harness', 'scenarios', n + '.js'), 'utf8'))(game);
   const startDeaths = snapshot(game).deaths;
 
   let ka = null;
