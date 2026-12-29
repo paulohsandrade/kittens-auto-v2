@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Bloco 3 PR 2: cenas de engenheiro, poluição e políticas; corrigidos preços de fascismo e religião; modelparity pior 0,0000% (12 casos, 9064 valores); velocidade 50 anos 24,3 ms, 200 anos 62,5 ms (save y200, não comparável com 15,4 ms do PR 1); `kittens-auto.js` intacto.
 - 2026-12-29 Bloco 3 PR 1: upgrades da Terra e segundo estágio (torre de transmissão, preços de fazenda solar e hidrelétrica; data center e espaçoporto não compráveis no modelo), nanosuits na caça e bônus do CAD corrigido, atrás de `relGame`; 327 saves, 0 falhas, 0 de 65 valores fora de 0,1%; modelparity pior 0,0000%; 11 cenas ≤ 0,1%, 2 filmes ≤ 2%; upgrades faltando 0/143; velocidade com save real 50 anos 15,4 ms (ano 0: 9,7 ms); corerun 0 mortes; `kittens-auto.js` intacto.
 - 2026-12-29 Bloco 2: energia e indústria no modelo como no jogo (steamworks, magneto, reactor, calciner, accelerator, óleo, urânio), atrás de `relGame`; 327 saves, 0 falhas, 0 de 63 valores fora de 0,1%; modelparity pior 0%; 8 cenas ≤ 0,1% com e sem falta de energia, 2 filmes sem combustível ≤ 2%; velocidade igual (50 anos 14,9 ms); corerun 0 mortes; `kittens-auto.js` intacto.
 - 2026-12-29 Bloco 1 parte 1.4c, fecha o Bloco 1 (`e22e176`): catnip (consumo, poluição, cervejaria, biolab), manpower (caçadores, zebras, mint) e unicórnios como no jogo; 61/61 valores ≤ 0,1% em 327 saves; modelparity pior 0%; corerun 0 mortes; script intacto.

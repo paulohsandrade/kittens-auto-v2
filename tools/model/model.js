@@ -130,6 +130,7 @@ function efeitos(s) {
   if (c[U.compositeBow] > 0) add('manpowerJobRatio', .5);
   if (c[P.sharkRelationsBotanists] > 0) add('manpowerRatio', .01 * brewery(s).n);
   if (c[U.orbitalGeodesy] > 0) add('uraniumPerTickBase', .0005 * on(B.quarry));
+  if (c[FASC] > 0) add('logHouseCostReduction', .5);
   if (c[P.spiderRelationsGeologists] > 0) { const b = Math.min(.002 * s.spiders, .15); add('mineralsPolicyRatio', b); add('coalPolicyRatio', b); add('goldPolicyRatio', b); }
   if (c[P.dragonRelationsAstrologers] > 0) {   // follow the year of the cycle; the table has one step
     const cy = (s.cycle + Math.floor((s.t - s.t0) / 4000)) % 5 + 1;
@@ -435,7 +436,7 @@ class Sim {
     }
     const d = DK[i];
     if (d !== 0) { const z = this.PR[i][j]; if (d === 1) { if (z === science) q *= this.dSci; } else if (z === faith || z === gold) q *= this.dRel; }
-    const desc = this.relGame && this.E !== null && (KIND[i] === 'b' || KIND[i] === 'r');   // core.js getPrices
+    const desc = this.relGame && this.E !== null && KIND[i] === 'b';   // buildings.js getPrices
     if (desc) q *= (1 - ldr(this.E[IT[i].key.slice(2) + 'CostReduction'] || 0, 1)) * (1 - ldr(this.E[RES[this.PR[i][j]] + 'CostReduction'] || 0, 1));
     if (t === 2) q *= Math.pow(this.hutR, this.c[i]);
     else if (ONCE[i] === 0) {
