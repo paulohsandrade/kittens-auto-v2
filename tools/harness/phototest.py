@@ -1,6 +1,6 @@
 """Photo ruler: every current save, game x model without self-correction (tools/model/phototest.js), read only.
 Writes docs/PHOTO_REPORT.md. Goal: every modelled value within 0.1%.
-Usage: python tools/harness/phototest.py [--n 0] [--procs N]   (--n = sample of the corpus, 0 = all)"""
+Usage: python tools/harness/phototest.py [--n 0] [--procs N] [--show CHECK]   (--show lists the saves out of goal in one check; --n = sample of the corpus, 0 = all)"""
 import argparse, concurrent.futures as cf, json, os, statistics, subprocess
 from pathlib import Path
 
@@ -26,6 +26,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--n", type=int, default=0)
     a.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 4) - 2))
+    a.add_argument("--show", default="")
     a = a.parse_args()
     fixed = sorted(SAVES.glob("*.txt")) + sorted(SAVES.glob("keep/*.txt")) + sorted(SAVES.glob("local/k130/*.sav"))
     corpus = sorted((ROOT / "tools" / "model" / "corpus").glob("*.txt"))
@@ -62,7 +63,7 @@ if __name__ == "__main__":
     for k, v in items.items():
         kind, name, resource = k.split(":")
         same.setdefault((kind, resource, f"{v:.3g}"), []).append(name)
-    out += ["", "Produção: empregos e construções (sem caça, comércio nem eventos do céu); o modelo conta todo forno como ligado.",
+    out += ["", "Produção: empregos e construções (sem caça, comércio nem eventos do céu); fundidoras: só as ligadas e com insumo.",
             "", "## Preços fora da meta (tipo, recurso, pior erro %)", ""]
     out += [f"- {kind} {resource} {err}%: {len(n)} itens ({', '.join(n[:4])}{', ...' if len(n) > 4 else ''})"
             for (kind, resource, err), n in sorted(same.items(), key=lambda x: -len(x[1]))] or ["nenhum"]
@@ -85,4 +86,7 @@ if __name__ == "__main__":
     print(f"values checked {len(rows)}, out of goal {len(bad_groups)}: {' '.join(bad_groups)[:600]}")
     print("missing: " + ", ".join(f"{k} {len(g['noEffect'])}/{g['total']}" for k, g in gaps.items()))
     print(f"report: {REPORT.relative_to(ROOT)}")
+    for err, model, real, name in rows.get(a.show, []):
+        if err > GOAL:
+            print(f"  {a.show} {name}: model {model} game {real}")
     raise SystemExit(1 if fails or changed else 0)

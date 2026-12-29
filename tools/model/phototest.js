@@ -14,7 +14,7 @@ const effects = x => Object.values(x.effects || {}).some(v => v !== 0) || !!x.up
 // per tick of the model with the jobs of the save: the same terms Sim avancar adds up, without hunts and trades
 function rates(s, snap, game) {
   const n = k => snap.vila.empregos[k] || 0, I_ = k => s.h(I[k]), c = k => s.c[I[k]], season = snap.tempo.estacao;
-  const kk = Math.floor(s.k), red = I_('p:stoicism') ? .5 : 1, tp = 1 - Math.min(.9, .04 * c('b:tradepost'));
+  const kk = Math.floor(s.k);
   const weather = game.calendar.getWeatherMod(game.resPool.get('catnip')) - (game.calendar.getCurSeason().modifiers.catnip || 1);
   return {
     catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons,
@@ -25,7 +25,7 @@ function rates(s, snap, game) {
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0),
     oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
     unicorns: .001 * c('b:unicornPasture') * s.solarG,
-    furs: -.01 * kk * red * tp, ivory: -.007 * kk * red * tp, spice: -.001 * kk * red * tp,
+    furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD,
   };
 }
 
@@ -49,7 +49,7 @@ async function photo(save) {
   const { game } = await start({ seed: 1, load: save });
   cap.settleLoad(game);   // recompute derived values after checkEldermass (test copy, nothing is bought or moved)
   const before = frozen(game), snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false });
-  s.festival = snap.tempo.festival > 0 ? 30 : 0; s.derive(opts);
+  s.festival = snap.tempo.festival > 0 ? 30 : 0; s.deriveSnap(opts, snap.vila.empregos || {});
   const errors = {};
   const cmp = (check, model, real) => {
     if (!Number.isFinite(real) || !Number.isFinite(model)) return;
