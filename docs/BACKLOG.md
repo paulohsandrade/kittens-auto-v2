@@ -2,7 +2,6 @@
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
 1. Bloco 1, parte 1.4 (dividida; desenho: `docs/MODEL_ENGINE.md`), em ordem, 1 PR cada:
-   - [x] 1.4a (2026-12-29): fator por gatinho e fórmula do jogo. `rate:science` e `rate:faith` 0 fora; `rate:wood` 1 fora de 309 (`y150.txt`: fundidora sem minério, passa para a 1.4b); paridade 0,0000%.
    - 1.4b (média): minérios, carvão, ouro e ferro (fundidora sem insumo, steamworks, geólogo; ferro e madeira do `y150.txt`). Pronto: as 4 taxas e `rate:wood` ≤ 0,1%.
    - 1.4c (média): catnip, manpower e unicórnios. Pronto: todos os valores já modelados ≤ 0,1%.
 2. Bloco 2 (1 PR): energia e indústria.
@@ -22,6 +21,7 @@ Em espera:
 12. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Bloco 1 parte 1.4a (2026-12-29, `5eabdd8`): ciência e fé iguais ao jogo em 327 saves, madeira em 308 de 309 (y150 passa para a 1.4b); restam 8 de 61 valores; script intacto.
 - [x] Bloco 1 parte 1.3 (2026-12-29, `f2c60d2`): luxos iguais ao jogo em 327 saves; ferro igual menos no y150 (depende dos minerais, vai na 1.4); restam 10 de 61 valores; script intacto.
 - [x] Bloco 1 parte 1.2 (2026-12-29, `174429b`): preços e ofícios com líder iguais ao jogo em 327 saves; restam 13 de 61 valores (taxas); script intacto.
 - [x] Bloco 1 parte 1.1 (2026-12-29, `a1a63ae`): tetos, moradia e teto de cultura iguais ao jogo em 327 saves; script intacto.
