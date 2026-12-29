@@ -85,10 +85,10 @@ PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi desc
 
 | PR | Item | Efeito | No jogo |
 |----|------|--------|---------|
-| 1 | Praise | worship += faith × (1+apocrypha) | religion.js:1600 |
-| 1 | sunAltar (parcial) | felicidade +0,4 + 0,1 por altar | buildings.js:1999 |
-| 1 | basilica (conferir) | cultureMax 75 + 50 por unidade | buildings.js:2010 |
-| 1 | fé por tick e Adore no reset (conferir) | conversão e faithRatio | religion.js:630; game.js:5613 |
+| 1 | Praise (pronto) | worship += faith × (1+apocrypha) | religion.js:1600 |
+| 1 | sunAltar (pronto) | felicidade +0,4 + 0,1 por altar | buildings.js:1999 |
+| 1 | basilica (pronto) | cultureMax 75 + 50 por unidade | buildings.js:2010 |
+| 1 | fé por tick e Adore no reset (pronto) | conversão e faithRatio | religion.js:630; game.js:5613 |
 | 1 | holyGenocide | `getHGScalingBonus` na produção e nos engenheiros | religion.js:1558; game.js:3694 |
 | 1 | willenfluff, pawgan | nascimento de gatinhos +75% / +150% | prestige.js:281-301 |
 | 1 | codexVox, codexLogos, codexAgrum | bônus de craft (manuscript, compendium, blueprint) | prestige.js:19-59 |
@@ -104,3 +104,5 @@ PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi desc
 | 2 | marker, unicornNecropolis, blackPyramid | ziggurats fora do modelo | religion.js:879-967 |
 | 2 | 7 pactos e necrocorns | fora do modelo | religion.js:2578-2880 |
 | 2 | ziggurats no modelo (conferir) | ivoryMeteorRatio, tcRefineRatio, alicornPerTick, limites de desafio | religion.js:636-870 |
+
+4.1b (2026-12-29): as 4 primeiras já estavam no modelo; religiontest 0,0000% em 300 saves (job p41b_relig), fé por tick pior 0,00216% em 179 saves (PHOTO_REPORT). Praise não é ação no modelo: a fé que passa do limite vira worship. A conversão do voidOrder é PR 2.

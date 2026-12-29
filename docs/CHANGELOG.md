@@ -7,6 +7,7 @@
 
 ## Log
 - 2026-12-29 4.1a: lista de religião e perks que faltam no modelo, dividida em PR 1 e PR 2 (fim do `PLAN.md`); Bloco 4 em passos 4.1b–4.2d; `PLAN.md` encurtado, texto antigo em `archive/PLAN-2026-12.md`; só docs.
+- 2026-12-29 4.1b: religião do PR 1 já batia com o jogo (religiontest 0,0000% em 300 saves, job p41b_relig; fé por tick pior 0,00216% em 179 saves); só docs, `PLAN.md` marcado.
 - 2026-12-29: trava `.claude/hooks/so_quick.py` obriga o chat principal a ler/buscar pelo `quick` (8/8 casos de teste); Bloco 4 PR 1 quebrado em 4.1a–4.1e (`db54049`).
 - 2026-12-29 Bloco 3 PR 2: cenas de engenheiro, poluição e políticas; corrigidos preços de fascismo e religião; modelparity pior 0,0000% (12 casos, 9064 valores); velocidade 50 anos 24,3 ms, 200 anos 62,5 ms (save y200, não comparável com 15,4 ms do PR 1); `kittens-auto.js` intacto.
 - 2026-12-29 Bloco 3 PR 1: upgrades da Terra e segundo estágio (torre de transmissão, preços de fazenda solar e hidrelétrica; data center e espaçoporto não compráveis no modelo), nanosuits na caça e bônus do CAD corrigido, atrás de `relGame`; 327 saves, 0 falhas, 0 de 65 valores fora de 0,1%; modelparity pior 0,0000%; 11 cenas ≤ 0,1%, 2 filmes ≤ 2%; upgrades faltando 0/143; velocidade com save real 50 anos 15,4 ms (ano 0: 9,7 ms); corerun 0 mortes; `kittens-auto.js` intacto.
