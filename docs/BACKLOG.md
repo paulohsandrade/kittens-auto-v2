@@ -1,7 +1,10 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-1. Bloco 1, parte 1.4 (grande; desenho: `docs/MODEL_ENGINE.md`): produção por emprego e o resto, incluindo o ferro do `y150.txt`. Pronto: todos os valores já modelados ≤ 0,1%.
+1. Bloco 1, parte 1.4 (dividida; desenho: `docs/MODEL_ENGINE.md`), em ordem, 1 PR cada:
+   - [x] 1.4a (2026-12-29): fator por gatinho e fórmula do jogo. `rate:science` e `rate:faith` 0 fora; `rate:wood` 1 fora de 309 (`y150.txt`: fundidora sem minério, passa para a 1.4b); paridade 0,0000%.
+   - 1.4b (média): minérios, carvão, ouro e ferro (fundidora sem insumo, steamworks, geólogo; ferro e madeira do `y150.txt`). Pronto: as 4 taxas e `rate:wood` ≤ 0,1%.
+   - 1.4c (média): catnip, manpower e unicórnios. Pronto: todos os valores já modelados ≤ 0,1%.
 2. Bloco 2 (1 PR): energia e indústria.
 3. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
 4. Bloco 4 (2 PRs): prestígio e religião.

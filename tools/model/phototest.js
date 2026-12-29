@@ -20,7 +20,7 @@ function rates(s, snap, game) {
     catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons,
     wood: n('woodcutter') * s.mulW - s.smWood, minerals: (I_('b:mine') ? n('miner') * s.mulM : 0) - s.smMin,
     science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: I_('t:archery') ? n('hunter') * s.mulH : 0,
-    culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.hap * s.faithMul, iron: s.biron,
+    culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul, iron: s.biron,
     gold: s.bgold + n('geologist') * (I_('u:geodesy') ? .0008 * s.goldMul * (1 + s.P) : 0),
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0),
     oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
@@ -66,9 +66,11 @@ async function photo(save) {
     if (Math.abs(real) > 1e-9 || Math.abs(rt[n]) > 1e-9) cmp('rate:' + n, rt[n], real);
   }
   // storage effects that differ (only those are listed): shows where a cap error comes from
-  for (const n of Object.keys(s.E || {})) if (/(Max|MaxRatio)$|^(barnRatio|warehouseRatio|maxKittens)$/.test(n)) {
-    const real = game.getEffect(n);
-    if (Math.abs(s.E[n] - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, s.E[n], real);
+  const work = ['skillMultiplier', 'boostFromLeader', 'happinessKittenProductionRatio'];
+  for (const n of ['wood', 'science', 'faith']) for (const k of ['Ratio', 'JobRatio', 'PolicyRatio', 'RatioReligion', 'SuperRatio', 'GlobalRatio', 'PerTickBase']) work.push(n + k);
+  for (const n of new Set(Object.keys(s.E || {}).filter(n => /(Max|MaxRatio)$|^(barnRatio|warehouseRatio|maxKittens)$/.test(n)).concat(work))) {
+    const real = game.getEffect(n) || 0, model = (s.E || {})[n] || 0;
+    if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
   cmp('happiness', s.hap, game.village.happiness);
   cmp('housing', s.mk - s.mkExtra, game.village.maxKittens);   // mkExtra is the model's own correction: left out
