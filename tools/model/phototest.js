@@ -90,7 +90,7 @@ async function photo(save, cena) {
   cmp('energy:prod', s.eProd, game.resPool.energyProd);
   cmp('energy:cons', s.eCons, game.resPool.energyCons);
   cmp('happiness', s.hap, game.village.happiness);
-  cmp('housing', s.mk - s.mkExtra, game.village.maxKittens);   // mkExtra is the model's own correction: left out
+  cmp('housing', s.mk - s.mkExtra, game.village.sim.maxKittens);   // mkExtra is the model's own correction: left out
   cmp('bonus:paragon production', s.P, game.prestige.getParagonProductionRatio());
   cmp('bonus:paragon storage', s.S, game.prestige.getParagonStorageRatio());
   cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());

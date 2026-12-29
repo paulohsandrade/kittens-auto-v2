@@ -22,7 +22,7 @@ function adaptSnapshot(s) {
     tempo: { tick: t.tick, ano: t.year, estacao: t.season, dia: t.day, festival: t.festival },
     recursos, itens,
     vila: { gatinhos: v.kittens, maximo: v.max, felicidade: v.happiness, empregos: v.jobs, lider: v.leader || null, embaixadaNagas: v.nagaEmbassies || 0 },
-    religiao: { fe: rel.faith, worship: rel.worship, epifania: rel.epiphany, TT: rel.tt, obeliscos: (itens['tr:blackObelisk'] || {}).on || 0, ateismo: ((s.challenges || {}).atheism || {}).done || 0 },
+    religiao: { fe: rel.faith, worship: rel.worship, epifania: rel.epiphany, TT: rel.tt, obeliscos: (itens['tr:blackObelisk'] || {}).on || 0, ateismo: ((s.challenges || {}).atheism || {}).done || 0, hg: rel.hg || 1, mkR: rel.mkR || 1 },
     prestigio: { paragon: p.paragon, burnedParagon: p.burnedParagon, karma: p.karma, perks: Array.isArray(p.perks) ? p.perks : Object.keys(p.perks || {}) },
     desconhecidos: s.unknown || s.desconhecidos || [],
   };

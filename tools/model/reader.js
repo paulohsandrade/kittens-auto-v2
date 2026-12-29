@@ -1,4 +1,8 @@
 // Read-only snapshot of a game (ARCHITECTURE_V4 section 3). Never changes the game.
+// Holy Genocide with every level bought active, as it is after a reset: the housing ratio and the bonus
+const hgHousing = (game, u) => u && u.on ? 1 + game.getLimitedDR(u.effects.maxKittensRatio * u.on, 1) : 1;
+const hgBonus = (game, u) => u && u.on ? (1 + u.effects.simScalingRatio * u.on) / hgHousing(game, u) : 1;
+
 function lerSnapshot(game) {
   const itens = {}, recursos = {}, jobs = {};
   const put = (kind, x, extra) => { itens[kind + ':' + x.name] = Object.assign({ val: x.val !== undefined ? x.val : (x.researched ? 1 : 0), liberado: !!x.unlocked }, extra); };
@@ -34,7 +38,10 @@ function lerSnapshot(game) {
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
     vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, embaixadaAranhas: game.diplomacy.get('spiders').embassyLevel || 0, ciclo: game.calendar.cycleYear || 0, mapa: (game.village.map && game.village.map.villageLevel) || 0, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
-    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism') },
+    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism'),
+      // Holy Genocide: bonus now, and after a reset (all the levels bought count then)
+      hg: game.religion.getHGScalingBonus(), hgReset: hgBonus(game, game.religion.getTU('holyGenocide')),
+      mkR: 1 + game.getLimitedDR(game.getEffect('maxKittensRatio'), 1), mkRReset: hgHousing(game, game.religion.getTU('holyGenocide')) },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },
     desconhecidos: [],
   };
