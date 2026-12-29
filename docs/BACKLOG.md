@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.1f `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
    - [ ] 4.2a PR 2: Cryptotheology (9 itens).
    - [ ] 4.2b PR 2: ziggurats que faltam ou a conferir, pactos e necrocorns.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
@@ -23,6 +22,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.1f (2026-12-29, `f98e960`): `phototest.py`, `modelparity.py` e velocidade; PR 1 do bloco 4 validado.
 - [x] 4.1e (2026-12-29, `ef886dd`, `a9d9e3e`): cronomancia e astromancia no modelo, conferidas em 327 saves (0 falhas); anachronomancia leva cristais de tempo e cronofísica pelo reset (resettest 9648 checagens, 0 ruins); 0 mortes; gate PASS.
 - [x] 4.1d (2026-12-29, `02fd41c`): perks de nascimento e codex conferidos; superlotação do 4.1c corrigida; 327 saves 0 falhas; 0 mortes.
 - [x] 4.1c (2026-12-29, `18d4c76`): Holy Genocide na produção, caça, engenheiros e moradia (reduzida + superlotação); HG on=10: 0 de 483 checagens > 0,1% (antes até 77%); 327 saves 0 falhas; 0 mortes; `kittens-auto.js` ainda com o modelo antigo.
