@@ -9,6 +9,10 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 - **0 mortes.** Qualquer morte reprova a mudança.
 - **1 job pesado por vez** (benchmark, corrida longa, tune).
 
+## Economia de tokens (dono, 2026-12-29)
+- Ler e buscar em arquivos: **sempre** pelo subagente `quick`. No chat principal só o trecho que vai editar (até 80 linhas). A trava `.claude/hooks/so_quick.py` bloqueia o resto; não contorne (nem com outro comando ou outro tipo de agente), e só a mude se o dono pedir.
+- Um passo do `docs/BACKLOG.md` por chat; passo grande demais: quebrar antes de começar.
+
 ## Mapa
 - Leia primeiro: `docs/GAME_KNOWLEDGE.md` (mecânicas, achados, contrato com o simulador).
 - Plano atual e como o script funciona hoje: `docs/PLAN.md`. Planos antigos (só consulta): `docs/archive/`.

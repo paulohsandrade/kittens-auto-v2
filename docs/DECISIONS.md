@@ -12,6 +12,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-29 (dono): ler e buscar em arquivos sempre pelo subagente `quick`; quebrar tarefas do backlog em passos menores.
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
 - 2026-12-29 - Dono: encerradas as regras da versão anterior que saíram do resumo (ouro para o 1º templo, traços do líder, metas e réguas das fases antigas, campeã da Fase 4 sem merge). Cópia: `docs/archive/DECISIONS-summary-2026-12.md`. Continuam as que estão no resumo.
 - 2026-12-29 - Dono: reorganizar o backlog para modelar tudo do jogo antes de otimizar (em duas levas: primeiro o que os 7-10 primeiros resets usam), conferindo paridade por foto do save, sem rodar T(130) por mecânica. Substitui a F4.2b2 a F4.3 como listas feitas à mão.
