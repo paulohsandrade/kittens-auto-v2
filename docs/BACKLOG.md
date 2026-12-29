@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.2b1 PR 2: ziggurats que faltam (marker, unicornNecropolis, blackPyramid) e conferir ivoryMeteorRatio, tcRefineRatio, alicornPerTick e limites de desafio. Pronto: phototest sem falha e sem "fora", modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
    - [ ] 4.2b2 PR 2: 7 pactos e necrocorns (religion.js:2578-2880 e 323-395 do jogo), atrás de `relGame`; inclui o fator do Black Sky no marker (`corruptionBoostRatioChallenge`). Pronto: igual ao 4.2b1.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
    - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
@@ -22,6 +21,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.2b1 (2026-12-29): marker, unicornNecropolis e blackPyramid no modelo (`z:`); meteoro de marfim, refino de cristais e alicórnios não existem no modelo (nada a corrigir); 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2a (2026-12-29): 9 itens da Cryptotheology no modelo (chave `c:`), atrás de `relGame`; phototest 327 saves 0 falhas, coluna fora 0; modelparity 0,0000%; gate PASS 0 mortes; resettest formula 9648 ok 0 bad (f42a-reset2); commits 99a3d80 e ebfa146 (reset.js corrigido em commit próprio).
 - [x] 4.1f (2026-12-29, `f98e960`): `phototest.py`, `modelparity.py` e velocidade; PR 1 do bloco 4 validado.
 - [x] 4.1e (2026-12-29, `ef886dd`, `a9d9e3e`): cronomancia e astromancia no modelo, conferidas em 327 saves (0 falhas); anachronomancia leva cristais de tempo e cronofísica pelo reset (resettest 9648 checagens, 0 ruins); 0 mortes; gate PASS.
