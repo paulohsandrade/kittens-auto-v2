@@ -17,3 +17,35 @@ Movidos de `docs/BACKLOG.md` (seção Done), na mesma ordem do original (mais re
 - Fase 2c-3: Tradition comprada no simulador (2026-12-23): 20/20 seeds, 0 mortes, 33,5 gatinhos.
 - Fase 2c-4: priests e religião (2026-12-23): 20/20 seeds, 0 mortes, 33,5 gatinhos; `gate.py` só reprova `late` (esperado até a Fase 3). Fase 2c fechada.
 - Runner de testes no PC (`tools/runner/`, 1 job por vez) (2026-12-23).
+
+## Arquivado em 2026-12-29
+- V4 F3.1 (2026-12-28, `34f699c`): religião do modelo igual à do jogo (só previsão), erro 0,0000% em 300 saves, paridade 0,0000%, 0 mortes; não embutido no script.
+- Divisão de trabalho, ciência e fé (2026-12-26, `3377a17`): regras `lead`/`room`/`faith` sem ganho (melhor em 19/36 partidas; jogo novo 78,9 x 79,8), desligadas; script segue 3.4.0.
+- Pedidos do dono no ano 100 (2026-12-26, 3.4.0): pastagem, ordem de compra, tema; filas por material e sobras testadas (`queuevalue.py`), sem ganho, desligadas; sobras quase nunca agem (causa não confirmada, dono mandou parar).
+- [x] V4 F1 encerrada pelo dono (2026-12-26): previsão de +50 anos fica em p90 9,8% (meta de 6% não atingida, abandonada).
+- Modelo com liberação de estoque e repetidos na janela (2026-12-26, 3.3.1): previsão p90 13,9% -> 9,8%, `plannervalue` 18/20, 0 mortes; `sim.h` (busca offline) não mudou.
+- Liberar estoque segurado (2026-12-25, 3.3.0): 130 no ano 392,8 contra 408,8, 0 mortes.
+- V4 F2 (2026-12-25, `a947d93`/`777fcbf`): replan ganha em 18/20, 0 mortes, ligado por padrão; falta ver o painel/frequência no navegador e cliques em mais saves.
+- v2 no jogo real (2026-12-25, `4c5166a`/`80c6051`): loader baixa o v2 da `main`, dono viu o painel; "Observe only" 0 ações; aceita o jogo 1.6.1.12.
+- V3.5, correções e veredito (2026-12-25, `9d8547c`): sobe para a `main` com replanejamento desligado; o que falta está no item 1.
+- V4 F0, F1 e F2 (2026-12-25, `3fda2fb`/`07e5dfc`/`50a5585`): F0 completa (late 61,5; 406,1); F1 e F2 implementadas, pendências no item 1.
+- Projeto V3.5/V4 (2026-12-25): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+- Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
+- Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
+- Fase 1, modelo fiel (2026-12-24): erro até 2,8%, mesma ordem nos 5 planos, 0 mortes (`tools/harness/fase1.py`).
+- Fase 0 do caminho rápido (2026-12-24): aprovada, ano 444 vs V2 667 em 12 seeds, 0 mortes (núcleo Node).
+- Pesquisa do caminho rápido (2026-12-24): protótipo chegou a 130 no ano 438 na seed 1 (V2: 640), 0 mortes; `docs/CAMINHO_RAPIDO.md`.
+- Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
+- Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
+- Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
+- Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
+- Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
+- Fase 3d + platô de 103 (2026-12-24): T(130) em 19/24 seeds, média 772,2 (antigo ~605,8), 0 mortes; `fresh` 28,0 aceito como falha conhecida.
+- Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).
+- Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
+- Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
+- Histórico de 2026-12-23 (entradas mais antigas): `docs/archive/BACKLOG-2026-12.md`.
+
+## Itens "Em espera" da V2 (movidos em 2026-12-29: obsoletos, a V2 foi trocada pela V3)
+- 13. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+- 14. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).

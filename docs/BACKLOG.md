@@ -1,24 +1,30 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
-(Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
-Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-F4.2 (dono, 2026-12-29): teto de 350 anos depois dos 130; botão "Moon" no painel, desligado por padrão. Vale em todas as partes: desligado = igual ao 3.8.0, `same_game` idêntico até k130, 0 déficit, 0 mortes, gate PASS. Detalhes em `docs/PLAN_F4.md`.
-1. V4 F4.2b2 (M): teto de ciência ≥166k (preços com o desconto do cientista), Nuclear Fission e Rocketry. Pronto: 20/20 saves com as duas; medir antes a cultura (gargalo dos blueprints).
-2. V4 F4.2b3 (M): teto de ciência ≥176k e Particle Physics. Pronto: 20/20 saves com a técnica.
-3. V4 F4.2c (M): óleo (~36 poços; a F4.2a já faz 23) e urânio (2 reactors; primeiros 25 com dragões, resto com accelerator). Pronto: 20/20 saves com teto de óleo ≥55k e 500 urânio em até 350 anos depois dos 130.
-4. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
-5. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-6. Ticks lentos por estoque baixo no `fastcore.js`.
-7. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-8. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+1. Bloco 1 (2 PRs): motor geral e régua da foto.
+2. Bloco 2 (1 PR): energia e indústria.
+3. Bloco 3 (2 PRs): resto da Terra (upgrades, políticas, poluição, líder).
+4. Bloco 4 (2 PRs): prestígio e religião.
+5. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
+6. Bloco 6 (1 PR): comércio e embaixadas.
+7. Bloco 7 (2 PRs): planner escolhe e script executa tudo.
+8. Placar da campanha (vários resets).
+9. Experimento do otimizador (lista x puro x híbrido).
+10. Campanha de Metaphysics completa (resto da F4b).
+11. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios), F7.
+
+Substituídos (conteúdo vai para os blocos 2, 5 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
+
+Em espera:
+12. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Documentos reorganizados (2026-12-29, `4308d89`): plano único `docs/PLAN.md`, antigos em `docs/archive/`, regras antigas encerradas.
 - [x] V4 F4.2b1 (2026-12-29, 3.10.0): Electronics com líder cientista; 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2a (2026-12-29, `609d3fe`, 3.9.0): botão "Moon" desligado por padrão e produção; 20/20 saves k130 completam a lista em mediana de 97 anos (pior 109), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
 - [x] V4 F4.1 (2026-12-29, `501e1a8`/`72df8c2`, 3.8.0): sem falta de energia depois dos 130 (10 seeds × 20 anos), jogo igual até 130, gate PASS, 0 mortes; conta da Lua: 1.235 anos como está, 236 com geólogos e calcinadoras.
-- [x] V4 F4 planejada e dividida (2026-12-29, `4a4931e`; `docs/PLAN_F4.md`); sem código.
+- [x] V4 F4 planejada e dividida (2026-12-29, `4a4931e`; `docs/archive/PLAN_F4.md`); sem código.
 - [x] Promoção do líder destravada e ligada por padrão (2026-12-29, `a975ead`/`fa264dc`, 3.7.0, decisão do dono): 24/24 aos 130, 378,5 anos contra 396,1 (-17,6), 0 mortes, gate PASS; `promote: false` desliga; não testada no save real.
 - [x] Defeitos do ano 109 medidos (2026-12-29, `bd161d2`): só a promoção do líder vale muito (≈20 anos, mas trava 3/24); líder `engineer` +5,6, sobras +0,7, trocas e armazéns sem ganho; "poucas casas" não medido (a variante trava o jogo); 0 mortes; nada ligado.
 - [x] `food()` corrigido (2026-12-28, `050f301`, 3.6.1): `cons` igual ao jogo nas 4 estações, 0 mortes, gate PASS, k130 394,0 -> 396,1.
@@ -27,32 +33,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 - [x] V4 F3.3b (2026-12-28, `01b5d40`): `advise()` no modelo, 19/20 melhor que "sempre aos 130"; nunca mandou "resetar agora" nos saves do ano 300; não embutido no script.
 - [x] V4 F3.3a (2026-12-28, `278bdfd`): fórmulas do reset no modelo iguais ao jogo, Worship 200→300 com erro mediano 4,5%, ruído mediano 12 anos; não embutido no script.
 - V4 F3.2 (2026-12-28, `16c1b5a`, 3.5.0): Adore e Transcend no script, chaves desligadas (só sugere); taptest 10/10, gate PASS, 0 mortes; não testado no save real.
-- V4 F3.1 (2026-12-28, `34f699c`): religião do modelo igual à do jogo (só previsão), erro 0,0000% em 300 saves, paridade 0,0000%, 0 mortes; não embutido no script.
-- Divisão de trabalho, ciência e fé (2026-12-26, `3377a17`): regras `lead`/`room`/`faith` sem ganho (melhor em 19/36 partidas; jogo novo 78,9 x 79,8), desligadas; script segue 3.4.0.
-- Pedidos do dono no ano 100 (2026-12-26, 3.4.0): pastagem, ordem de compra, tema; filas por material e sobras testadas (`queuevalue.py`), sem ganho, desligadas; sobras quase nunca agem (causa não confirmada, dono mandou parar).
-- [x] V4 F1 encerrada pelo dono (2026-12-26): previsão de +50 anos fica em p90 9,8% (meta de 6% não atingida, abandonada).
-- Modelo com liberação de estoque e repetidos na janela (2026-12-26, 3.3.1): previsão p90 13,9% -> 9,8%, `plannervalue` 18/20, 0 mortes; `sim.h` (busca offline) não mudou.
-- Liberar estoque segurado (2026-12-25, 3.3.0): 130 no ano 392,8 contra 408,8, 0 mortes.
-- V4 F2 (2026-12-25, `a947d93`/`777fcbf`): replan ganha em 18/20, 0 mortes, ligado por padrão; falta ver o painel/frequência no navegador e cliques em mais saves.
-- v2 no jogo real (2026-12-25, `4c5166a`/`80c6051`): loader baixa o v2 da `main`, dono viu o painel; "Observe only" 0 ações; aceita o jogo 1.6.1.12.
-- V3.5, correções e veredito (2026-12-25, `9d8547c`): sobe para a `main` com replanejamento desligado; o que falta está no item 1.
-- V4 F0, F1 e F2 (2026-12-25, `3fda2fb`/`07e5dfc`/`50a5585`): F0 completa (late 61,5; 406,1); F1 e F2 implementadas, pendências no item 1.
-- Projeto V3.5/V4 (2026-12-25): `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
-- Fase 3, script V3 3.0.0 (2026-12-24): seguidor + plano embutido, 24 seeds 301-324 média 406,1 (pior 420,5), 0 mortes; navegador 411; reload ok; retomada cresce devagar; gate `late` reprovado (52 vs 62,5), não liberado.
-- Fase 2, busca longa (2026-12-24): campeão chega a 130 no ano 408,9 (11 seeds, 0 mortes); meta <= 420 atingida na rodada 1.
-- Fase 1, modelo fiel (2026-12-24): erro até 2,8%, mesma ordem nos 5 planos, 0 mortes (`tools/harness/fase1.py`).
-- Fase 0 do caminho rápido (2026-12-24): aprovada, ano 444 vs V2 667 em 12 seeds, 0 mortes (núcleo Node).
-- Pesquisa do caminho rápido (2026-12-24): protótipo chegou a 130 no ano 438 na seed 1 (V2: 640), 0 mortes; `docs/CAMINHO_RAPIDO.md`.
-- Validar `wake 200` para triagem (2026-12-24): reprovado, ordem das variantes diferente do ciclo 20; ver EXPERIMENTS.
-- Perfil de velocidade (2026-12-24): o motor é o gargalo (69-75%); `wake 200` mediu 241 partidas/hora contra 99; `docs/PERF_PROFILE.md`.
-- Fase 4 rodada 1 (2026-12-24): `faithShare` 0,02; 24 seeds novas 663,5 vs 684,2, 0 mortes.
-- Velocidade antes da Fase 4 (2026-12-24): script 21% mais rápido, busca no Node, ciclo 40 na triagem, ~114 partidas/hora.
-- Ferro e carvão no final (2026-12-24): T(130) em 24/24 seeds, média 678,6 (antes 772,2), 0 mortes.
-- Fase 3d + platô de 103 (2026-12-24): T(130) em 19/24 seeds, média 772,2 (antigo ~605,8), 0 mortes; `fresh` 28,0 aceito como falha conhecida.
-- Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).
-- Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
-- Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
-- Histórico de 2026-12-23 (entradas mais antigas): `docs/archive/BACKLOG-2026-12.md`.
+- Itens mais antigos (até a F3.1): `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
 - <none>

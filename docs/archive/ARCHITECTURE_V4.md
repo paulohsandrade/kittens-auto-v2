@@ -2,6 +2,8 @@
 
 Projeto de 2026-12-25 (planner), revisto no mesmo dia com as decisões do dono (seção 12). Nada aqui foi implementado. Marcas: **[medido]**, **[fonte]** (lido no código do jogo, pasta `../nuclear-unicorn/kittensgame`), **[a medir]**. Números de limite sem marca são pontos de partida a calibrar.
 
+**2026-12-29:** a meta e a ordem das fases mudaram; vale `PLAN_MODEL.md`. O resto segue como referência técnica.
+
 ## Resumo
 - **Recomendação:** manter o que deu certo (um modelo pequeno planeja, o seguidor executa) e fazer o modelo **partir do estado atual do jogo**. Hoje ele só sabe começar do ano 0.
 - **Ordem:** F0 retomada e segurança → F1 modelo a partir de um save, com prestígio → F2 replanejar no navegador → F3 religião e conselho de reset → F4 energia e Lua → F4b campanha de Metaphysics → F5 resto do espaço → F6 desafios → F7 unicórnios, Leviathans e Time Crystals. V3.5 = F0 a F2; V4 = F3 em diante.
