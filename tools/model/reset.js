@@ -28,7 +28,7 @@ function carry(sim, prev) {
   const kk = karmaKittensOf(p.karma || 0) + (k > 35 ? karmaKittens(k, anarchy) : 0);
   return {
     prestigio: { paragon: (p.paragon || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks: p.perks || [] },
-    religiao: { epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: rel.obeliscos || 0, ateismo: rel.ateismo || 0 }, anarquia: anarchy,
+    religiao: { epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: rel.obeliscos || 0, ateismo: rel.ateismo || 0, hg: rel.hgReset || rel.hg || 1, mkR: rel.mkRReset || rel.mkR || 1 }, anarquia: anarchy,
   };
 }
 
@@ -41,7 +41,7 @@ function afterReset(c, o) {
   s.P = ldr(paragon * .01 * pr, 2 * pr) + ldr(burned * .01 * pr, pr);
   s.S = paragon / 1000 * pr + burned / 2000 * pr;
   s.karma = s.karmaRes = p.karma || 0; s.extraRatio = extra;
-  s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
+  s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1;
   return { sim: s, opts };
 }
 

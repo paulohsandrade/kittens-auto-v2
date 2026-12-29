@@ -327,7 +327,7 @@ function tetos(s) {
     if (n === 'culture') v *= 1 + (E.onAHillCultureCap || 0);
     s.cap[R[n]] = v * s.capF[R[n]];
   }
-  s.mk = (E.maxKittens || 0) + s.mkExtra;
+  s.mk0 = (E.maxKittens || 0) + s.mkExtra; s.mk = Math.round(s.mk0 * s.mkR);   // village.js calculateSimMaxKittens
 }
 
 class Sim {
@@ -341,7 +341,7 @@ class Sim {
     this.f = {}; for (const n of FACT) this.f[n] = 1;
     this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
-    this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0;
+    this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0;
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
     this.lider = ''; this.rank = 0; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
@@ -470,7 +470,7 @@ class Sim {
     if (rg && c[Rl.templars]) cap[manpower] += c[B.temple] * (50 + 25 * c[Rl.templars]);
     const S1 = 1 + this.S;
     for (let i = 0; i < NR; i++) if (cap[i] < 1e18) cap[i] *= S1 * this.capF[i];
-    this.mk = 2 * c[B.hut] + c[B.logHouse] + c[B.mansion] + this.mkExtra;
+    this.mk0 = 2 * c[B.hut] + c[B.logHouse] + c[B.mansion] + this.mkExtra; this.mk = Math.round(this.mk0 * this.mkR);
     const hr = -(h(U.ironwood) ? .5 : 0) - (h(U.concreteHuts) ? .3 : 0); this.hutR = 2.5 + ldr(hr + this.extraRatio, 1.5);
     this.crR.fill(.06 * c[B.workshop]); this.dSci = 1; this.dRel = 1;
     const E = rg ? (this.E = efeitos(this)) : null;
@@ -481,6 +481,7 @@ class Sim {
     let unh = 1 - ldr((tw ? .75 : .048) * amph, 1); if (h(P.fascism)) unh = 0;
     const kk = Math.floor(this.k), lux = (this.keep && r[furs] > 0 ? 1 : 0) + (this.keep && r[ivory] > 0 ? 1 : 0) + (r[spice] > 0 ? 1 : 0) + (r[unicorns] >= 1 ? 1 : 0);
     let hap = 100 + o.hap0 - (kk > 5 ? 2 * (kk - 5) * unh : 0) + (rg ? (10 + (E.luxuryHappinessBonus || 0)) * (lux + this.raros) + (E.consumableLuxuryHappiness || 0) * (lux - (r[unicorns] >= 1 ? 1 : 0)) + (E.environmentHappinessBonus || 0) + (E.environmentUnhappiness || 0) + this.polHap : 10 * lux + (h(P.environmentalism) ? 3 : 0)) + (c[Rl.sunAltar] ? c[B.temple] * (.4 + .1 * c[Rl.sunAltar]) : 0) + this.karma + this.hapOff + this.festival;
+    if (rg) hap -= 2 * Math.max(0, kk - this.mk);   // overpopulation
     if (!rg && h(P.clearCutting)) hap -= 2; if (!rg && h(P.stripMining)) hap -= 2; hap = this.hap = Math.max(25, hap) / 100;
     const hm = hap + (h(P.liberty) ? (hap - 1) * .1 : 0), wm = hm * (1 + skill) * o.cal;
     const solar = rg ? 1 + (h(Rl.solarRevolution) ? religion.solar(this) : 0) : h(Rl.solarRevolution) ? 1 + ldr((Math.sqrt(1 + 8 * this.worship / 1000) - 1) / 200, 10) : 1;
@@ -497,8 +498,9 @@ class Sim {
       const v = k => E[k] || 0, age = this.anarchy ? 0 : skillByAge(this.t, o), grow = this.anarchy ? 0 : Math.max(0, age - skillByAge(this.t0, o));
       const lead = rank => (rank === 0 ? 1 : (rank + 1) / 1.4) * (h(P.authocracy) ? 2 : 1);
       const lm = this.chefia ? 1 + (lead(this.rank) - 1) * v('boostFromLeader') : 1, sm = 1 + v('skillMultiplier');
-      const happy = (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal;
-      job = (name, res) => happy * crew(this, this.crews[name], grow, age, sm, lead(this.rank), lm) * (1 + v(res + 'JobRatio'));
+      // religion.getHGScalingBonus: Holy Genocide raises all the kittens bring and craft
+      const happy = (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal * this.hg;
+      job =(name, res) => happy * crew(this, this.crews[name], grow, age, sm, lead(this.rank), lm) * (1 + v(res + 'JobRatio'));
       const all = n => mult(this, E, n, solar);
       this.sciR = v('scienceRatio');
       this.mulW = .018 * job('woodcutter', 'wood') * all('wood') * f.wood;
@@ -519,7 +521,7 @@ class Sim {
       this.mulH = .06 * job('hunter', 'manpower') * manM;
       // village.js getResProduction: zebras hunt too, without happiness
       const z = this.zebras, zeb = z > 0 ? .15 + (z > 1 ? ldr((z - 1) * .05, 2 + Math.floor(E.zebraPreparations || 0) * .05) : 0) : 0;
-      this.manBase = zeb * (1 + (E.manpowerJobRatio || 0)) * manM;
+      this.manBase = zeb * (1 + (E.manpowerJobRatio || 0)) * manM * this.hg;
       this.uniR = (E.unicornsPerTickBase || 0) * mult(this, E, 'unicorns', solar);
       // game.js: the happiness of the kittens with a job makes them eat more
       // a solar farm is no pasture any more
@@ -563,7 +565,7 @@ class Sim {
       if (this.eng.length) {
         const v = k => E[k] || 0, lead = (this.rank === 0 ? 1 : (this.rank + 1) / 1.4) * (h(P.authocracy) ? 2 : 1);
         const grow = this.anarchy ? 0 : Math.max(0, skillByAge(this.t, o) - skillByAge(this.t0, o));
-        engenheiros(this, E, (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal, grow, 1 + v('skillMultiplier'), lead, this.chefia ? 1 + (lead - 1) * v('boostFromLeader') : 1);
+        engenheiros(this, E, (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal * this.hg, grow, 1 + v('skillMultiplier'), lead, this.chefia ? 1 + (lead - 1) * v('boostFromLeader') : 1);
       }
     }
     this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
@@ -846,7 +848,7 @@ function criar(snap, o) {
   s.zebras = (snap.recursos.zebras && snap.recursos.zebras.valor) || 0;
   const pol = snap.poluicao || {}; s.polCat = pol.catnipPollutionRatio || 0; s.polSun = pol.solarRevolutionPollution || 0;
   if (pol.cathPollution !== undefined) { s.cathPol = pol.cathPollution; s.dissip = pol.dissipacao || 0; }
-  s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
+  s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1;
   s.karmaRes = pres.karma || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
   let pr = 1, extra = 0;
@@ -876,7 +878,7 @@ function criar(snap, o) {
   s.keep = s.r[furs] > 0 || s.r[ivory] > 0;
   s.festival = t.festival > 0 ? 30 : 0;
   s.derive(op);
-  s.mkExtra = Math.max(0, (v.maximo || 0) - s.mk); s.mk += s.mkExtra;
+  s.mkExtra = Math.max(0, (v.maximo || 0) - s.mk0); s.mk0 += s.mkExtra; s.mk = Math.round(s.mk0 * s.mkR);
   if (op.calibrar !== false) calibrar(s, snap, op);
   s.festival = 0; s.derive(op);
   // op.socorro (barn rescue) is opt-in: tried on training saves, mixed results
