@@ -2,6 +2,14 @@
 
 Movidos de `docs/BACKLOG.md` (seção Done), na mesma ordem do original (mais recente primeiro). Nada apagado.
 
+- [x] Promoção do líder destravada e ligada por padrão (2026-12-29, `a975ead`/`fa264dc`, 3.7.0, decisão do dono): 24/24 aos 130, 378,5 anos contra 396,1 (-17,6), 0 mortes, gate PASS; `promote: false` desliga; não testada no save real.
+- [x] Defeitos do ano 109 medidos (2026-12-29, `bd161d2`): só a promoção do líder vale muito (≈20 anos, mas trava 3/24); líder `engineer` +5,6, sobras +0,7, trocas e armazéns sem ganho; "poucas casas" não medido (a variante trava o jogo); 0 mortes; nada ligado.
+- [x] `food()` corrigido (2026-12-28, `050f301`, 3.6.1): `cons` igual ao jogo nas 4 estações, 0 mortes, gate PASS, k130 394,0 -> 396,1.
+- [x] BUG fome no `g08_y200` (2026-12-28, teste `plannerbrowser.py`, não o script): hook deixava outro setInterval substituir o tick do script; corrigido, g08 60/120 min e g07 60 min sem salto, 0 mortes, gate PASS.
+- [x] V4 F3.3c (2026-12-28, `d218206`, 3.6.0): conselho de reset no painel, 0 cliques, 0 mortes no taptest e gate PASS; fecha a F3.3; painel não visto no save real.
+- [x] V4 F3.3b (2026-12-28, `01b5d40`): `advise()` no modelo, 19/20 melhor que "sempre aos 130"; nunca mandou "resetar agora" nos saves do ano 300; não embutido no script.
+- [x] V4 F3.3a (2026-12-28, `278bdfd`): fórmulas do reset no modelo iguais ao jogo, Worship 200→300 com erro mediano 4,5%, ruído mediano 12 anos; não embutido no script.
+- V4 F3.2 (2026-12-28, `16c1b5a`, 3.5.0): Adore e Transcend no script, chaves desligadas (só sugere); taptest 10/10, gate PASS, 0 mortes; não testado no save real.
 - Fase 3c-1: produção de ferro (2026-12-23): 20 seeds, 0 mortes, 0 erros; Navigation mediana no ano 197 (antes 367), 47 gatinhos; ano 50 em 24,9; gate `late` 55 (igual), `fresh` 24,25.
 - Fase 3b-4: Navigation (2026-12-23): 20 seeds até o ano 450, 0 mortes, 0 erros, Navigation em 20/20 (anos 364 a 372; meta: 18/20 até o ano 380), 45 gatinhos.
 - Fase 3b-3: Astronomy (2026-12-23): 20 seeds até o ano 200, 0 mortes, 0 erros, Astronomy em 20/20 (anos 153 a 157; meta: 18/20 até o ano 160), 45 gatinhos.
