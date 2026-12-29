@@ -59,6 +59,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | price:r | 6867 | 0 | 0 | 0 |  |
 | price:t | 20632 | 0 | 0 | 0 |  |
 | price:u | 69606 | 0 | 0 | 0 |  |
+| price:z | 3924 | 0 | 0 | 0 |  |
 | rate:catnip | 327 | 0 | 2.83e-07 | 0.00058 |  |
 | rate:coal | 188 | 0 | 4.73e-06 | 7.98e-05 |  |
 | rate:culture | 254 | 0 | 1.13e-07 | 1.11e-05 |  |
