@@ -8,7 +8,7 @@ const TB = require('./tables'), cap = require('../core/l5cap');
 const { RES, R, IT, I } = M;
 const CENAS = require('./cenas');
 const SEASON = [1.5, 1, 1, .25];   // the model's catnip season factor (Sim avancar)
-const CRAFTS = RES.slice(RES.indexOf('beam'));
+const CRAFTS = RES.slice(RES.indexOf('beam'), RES.indexOf('plastic') + 1);   // Cryptotheology resources follow
 const copy = p => p.map(q => ({ name: q.name, val: q.val }));
 const effects = x => Object.values(x.effects || {}).some(v => v !== 0) || !!x.upgrades || !!x.calculateEffects;
 
@@ -43,6 +43,10 @@ function gamePrices(game, key) {
   if (kind === 't') return game.science.getPrices(copyTech(game.science.get(name)));
   if (kind === 'p') { const k = Math.pow(1.25, game.getEffect('policyFakeBought')); return game.science.getPolicy(name).prices.map(q => ({ name: q.name, val: q.val * k })); }
   if (kind === 'u') return game.village.getEffectLeader('scientist', copy(game.workshop.get(name).prices));
+  if (kind === 'c') {
+    const t = game.religion.getTU(name);
+    return t.prices.map(q => ({ name: q.name, val: q.val * Math.pow(t.priceRules && q.priceRatio || t.priceRatio, t.val) }));
+  }
   const u = game.religion.getRU(name), disc = 1 + game.getEffect('religionUpgradesDiscount');
   const ratio = Math.pow(u.priceRatio || 1, u.val);
   return game.village.getEffectLeader('wise', u.prices.map(q => ({ name: q.name, val: q.val * ratio * (q.name === 'faith' || q.name === 'gold' ? disc : 1) })));
@@ -109,7 +113,7 @@ async function photo(save, cena) {
   cmp('bonus:solar revolution', s.h(I['r:solarRevolution']) ? M.religion.solar(s) : 0, game.religion.getSolarRevolutionRatio());
   for (let i = 0; i < IT.length; i++) {
     const key = IT[i].key, kind = key[0];
-    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && s.c[i] > 0) || s.closed[i]) continue;   // closed: second stage the model does not buy
+    if (kind === 'x' || (kind !== 'b' && kind !== 'r' && kind !== 'c' && s.c[i] > 0) || s.closed[i]) continue;   // closed: second stage the model does not buy
     const real = gamePrices(game, key), want = Array.from(s.PR[i], z => RES[z]);
     for (let j = 0; j < want.length; j++) { const q = real.find(y => y.name === want[j]); cmp('price:' + key + ':' + want[j], s.price(i, j), q ? q.val : 0); }
     for (const q of real) if (!want.includes(q.name)) cmp('price:' + key + ':' + q.name, 0, q.val);

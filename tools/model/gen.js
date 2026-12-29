@@ -6,11 +6,14 @@ const { boot } = require('../core/l2'); const { game, load } = boot(); load('-')
 const { KG } = require('../core/loadgame');
 const EN = JSON.parse(fs.readFileSync(path.join(KG, 'res/i18n/en.json'), 'utf8'));
 const nome = x => { const s = x.label || x.title || (x.stages && x.stages[0].label) || x.name; const m = /^\$(.+)\$$/.exec(s); return m ? (EN[m[1]] || x.name) : s; };
-const RES = 'catnip wood minerals coal iron titanium gold oil uranium manpower science culture faith furs ivory spice starchart unicorns beam slab plate steel concrate gear alloy scaffold ship parchment manuscript compedium blueprint megalith plastic'.split(' ');
+const BASE = 'catnip wood minerals coal iron titanium gold oil uranium manpower science culture faith furs ivory spice starchart unicorns beam slab plate steel concrate gear alloy scaffold ship parchment manuscript compedium blueprint megalith plastic'.split(' ');
+// paid only by Cryptotheology: at the end, because model.js names the resources above by position
+const CRYPTO_RES = ['relic', 'void', 'necrocorn', 'paragon'];
+const RES = BASE.concat(CRYPTO_RES);
 const items = [], ix = {};
 function add(kind, x, ratio, prices) {
   const p = prices.map(q => [q.name, q.val]);
-  if (!p.every(q => RES.includes(q[0]))) return;
+  if (!p.every(q => (kind === 'c' ? RES : BASE).includes(q[0]))) return;
   const key = kind + ':' + x.name; ix[key] = items.length;
   items.push({ key, nome: nome(x), ratio, p, pre: [], start: false });
 }
@@ -35,6 +38,16 @@ for (const [n, t] of X) items[ix['x:' + n]].pre.push('t:' + t);
 for (const k of ['b:field', 'b:hut', 'b:library', 'b:workshop', 't:calendar']) items[ix[k]].start = true;
 for (const b of game.workshop.upgrades) if (b.unlocked && ix['u:' + b.name] !== undefined) items[ix['u:' + b.name]].start = true;
 for (const b of rel) if (ix['r:' + b.name] !== undefined) { items[ix['r:' + b.name]].start = true; items[ix['r:' + b.name]].worship = b.faith; }
+// Cryptotheology ('c:'): stackable, opened by the transcendence tier; mausoleum and darkParacosm also need a
+// feature flag, so they only open when the snapshot says so (tier 0). Added last: the other indexes stay
+const CRYPTO = ['blackObelisk', 'blackNexus', 'blackCore', 'blackLibrary', 'blackRadiance', 'blazar', 'mausoleum', 'holyGenocide', 'darkParacosm'];
+for (const n of CRYPTO) {
+  const t = game.religion.getTU(n);
+  add('c', t, t.priceRatio, t.prices);
+  const it = items[ix['c:' + n]];
+  it.tier = t.evaluateLocks ? 0 : t.tier;
+  if (t.prices.some(q => q.priceRatio)) it.ratios = t.prices.map(q => q.priceRatio || t.priceRatio);   // price ratio per resource
+}
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};
@@ -54,7 +67,7 @@ const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lum
   + '|hunterRatio|luxuryHappinessBonus|consumableLuxuryHappiness|environmentHappinessBonus|environmentUnhappiness|mintRatio|mintIvoryRatio'
   + '|goldCostReduction|factoryCostReduction|cathPollutionRatio|environmentFactoryCraftBonus|t[1-5]CraftRatio|UniversalKnowHow|huntCatpowerDiscount'
   + '|tradeCatpowerDiscount|tradeGoldDiscount|globalRelationsBonus|arrivalSlowdown|faithFromManuscripts|[A-Za-z]+AutomationBonus';
-const FX = new RegExp('(Max|MaxRatio)$|^(' + STORE + '|' + WORK + ')$|^(' + RES.join('|') + ')(Ratio|JobRatio|PolicyRatio|RatioReligion|SuperRatio|GlobalRatio|PerTickBase)$');
+const FX = new RegExp('(Max|MaxRatio)$|^(' + STORE + '|' + WORK + ')$|^(' + BASE.join('|') + ')(Ratio|JobRatio|PolicyRatio|RatioReligion|SuperRatio|GlobalRatio|PerTickBase)$');
 const CALC = ['b:barn', 'b:warehouse', 'b:harbor', 'b:library', 'b:observatory', 'b:biolab', 'b:mint', 'b:temple', 'b:chapel', 'b:ziggurat', 'p:liberty', 'u:compositeBow', 'u:bolas', 'u:huntingArmor'];
 const fx = {};
 const put = (key, effects) => { const l = Object.entries(effects || {}).filter(([n, v]) => v && FX.test(n)); if (l.length) fx[key] = l; };
@@ -70,7 +83,7 @@ for (const [kind, list] of [['b', game.bld.buildingsData], ['t', game.science.te
 const estagios = {};
 for (const b of game.bld.buildingsData) {
   const st = b.stages && b.stages[1];
-  if (st && st.prices.every(q => RES.includes(q.name))) estagios['b:' + b.name] = { ratio: st.priceRatio || b.priceRatio, p: st.prices.map(q => [q.name, q.val]) };
+  if (st && st.prices.every(q => BASE.includes(q.name)))estagios['b:' + b.name] = { ratio: st.priceRatio || b.priceRatio, p: st.prices.map(q => [q.name, q.val]) };
 }
 const fxBase = Object.fromEntries(Object.entries(game.bld.effectsBase).filter(([n, v]) => v && FX.test(n)));
 // what engineers need of each craft (village.js updateResourceProduction, workshop.js getEffectEngineer)

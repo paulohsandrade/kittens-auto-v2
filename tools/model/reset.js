@@ -4,7 +4,7 @@
 'use strict';
 const node = typeof require === 'function';
 const M = node ? require('./model.js') : g.KAModel, TB = node ? require('./tables.js') : g.KA_TABLES;
-const { religion, I, R } = M;
+const { religion, I, R, Cr } = M;
 const WINDOWS = [20, 22, 24, 26, 30], HORIZON = 3000, CHOOSE = [20, 24, 26], MARGIN = 50;
 
 const udr = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
@@ -21,6 +21,20 @@ const paragonGain = kittens => kittens > 70 ? kittens - 70 : 0;
 const karmaOf = kk => udr(kk, 5);                          // the karma resource
 const karmaKittensOf = karma => 5 * karma * (karma + 1) / 2;   // and back: the snapshot only has the resource
 
+// Cryptotheology is kept by a reset: {name: levels}
+function cripto(sim, rel) {
+  const out = Object.assign({}, rel.cripto);
+  for (const [n, i] of Object.entries(Cr)) if (sim.c[i] > 0) out[n] = sim.c[i];
+  return out;
+}
+// Holy Genocide after the reset (reader.js hgBonus, hgHousing): every level bought is active then
+function hg(sim, rel) {
+  const n = sim.c[Cr.holyGenocide];
+  if (!(n > 0)) return { hg: rel.hgReset || rel.hg || 1, mkR: rel.mkRReset || rel.mkR || 1 };
+  const mkR = 1 + ldr(-.01 * n, 1);
+  return { hg: (1 + .02 * n) / mkR, mkR };
+}
+
 // what survives a reset, from the finished game: `prev` = the snapshot's prestigio and religiao (both optional)
 function carry(sim, prev) {
   const p = (prev && prev.prestigio) || {}, rel = (prev && prev.religiao) || {};
@@ -31,7 +45,7 @@ function carry(sim, prev) {
   return {
     guardado: (p.perks || []).includes('anachronomancy') ? held : { cristais: 0, cronofisica: false },
     prestigio:{ paragon: (p.paragon || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks: p.perks || [] },
-    religiao: { epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: rel.obeliscos || 0, ateismo: rel.ateismo || 0, hg: rel.hgReset || rel.hg || 1, mkR: rel.mkRReset || rel.mkR || 1 }, anarquia: anarchy,
+    religiao: Object.assign({ epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: Math.max(rel.obeliscos || 0, sim.obelisks), ateismo: rel.ateismo || 0 }, hg(sim, rel), { cripto: cripto(sim, rel) }), anarquia: anarchy,
   };
 }
 
@@ -46,6 +60,8 @@ function afterReset(c, o) {
   s.karma = s.karmaRes = p.karma || 0; s.extraRatio = extra;
   s.guardado = c.guardado || { cristais: 0, cronofisica: false };   // carried only: the model has neither item
   s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1;
+  for (const [n, v] of Object.entries(rel.cripto || {})) s.c[Cr[n]] = v;
+  s.codex = (p.perks || []).includes('codexLeviathanianus');
   return { sim: s, opts };
 }
 
