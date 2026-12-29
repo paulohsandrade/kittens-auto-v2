@@ -1957,9 +1957,9 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const ch = Math.min(1, .15 + .0035 * sh);
       const per = ch * (1.5 + .03 * sh);
       tradesWanted = need.titanium > 0 ? need.titanium / per : need.spice / 17.5;
-      // wholeTrade (and promote, which drains gold): a trade is whole. Asking for a fraction's gold can leave it
+      // goldFix (part of promote, which drains gold): a trade is whole. Asking for a fraction's gold can leave it
       // short of one trade with nothing 'missing', so the smelters stay off for good
-      const paid = settings.params.wholeTrade || settings.params.promote ? Math.ceil(tradesWanted) : tradesWanted;
+      const paid = goldFix() ? Math.ceil(tradesWanted) : tradesWanted;
       need.gold = (need.gold || 0) + Math.max(0, paid * goldCost - R('gold').value);
       let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(R('gold').value / goldCost));
       if (n > 0) {
@@ -1982,6 +1982,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const sm = bld.get('smelter');
     if (sm.val) {
       const minersOK = R('minerals').value > 200 && R('wood').value > 100;
+      // goldFix: without wood the smelters (the gold) stay off and nothing else asks for wood: cut some to start them
+      if (goldFix() && need.gold > 0 && R('wood').value <= 100) need.wood = Math.max(need.wood || 0, 500);
       const want = (need.iron > 0 || need.coal > 0 || need.gold > 0 || R('iron').value < .5 * lim('iron')) && minersOK;
       const C = new classes.ui.btn.BuildingBtnModernController(game);
       const m = C.fetchModel({ building: 'smelter' });
@@ -1999,6 +2001,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   // labor rules (none: no gain measured, docs/EXPERIMENTS.md 2026-12-26). settings.params.labor sets them in tests; keep equal to LABOR in tools/model/model.js, and what the jobs can produce, hunting and trading included
   const labor = rule => (settings.params.labor === undefined ? LABOR : settings.params.labor).includes(rule);
   const LABOR = '';
+  const goldFix = () => settings.params.goldFix || settings.params.promote;
   const WORKED = new Set(['catnip', 'wood', 'minerals', 'science', 'coal', 'manpower', 'furs', 'ivory', 'titanium', 'spice']);
 
   function assignJobs(F, k, mk, need, o) {

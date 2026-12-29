@@ -27,7 +27,7 @@ VARIANTS = {
     'resume': {'resume': True},                       # a lane for the next house, storage when a cap blocks
     'combined': {'promote': True, 'leader': 'engineer', 'surplus': True},   # the winners together
     'store': {'store': True},                         # storage from what the window does not claim
-    'whole': {'wholeTrade': True},                    # ask for the gold of whole trades (promote includes it)
+    'goldfix': {'goldFix': True},                     # the two gold deadlocks alone (promote includes them)
 }
 
 
