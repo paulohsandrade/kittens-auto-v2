@@ -16,6 +16,7 @@ function lerSnapshot(game) {
   for (const x of game.religion.religionUpgrades) put('r', x, {});
   for (const x of game.religion.transcendenceUpgrades) put('c', x, {});   // Cryptotheology
   for (const x of game.religion.zigguratUpgrades) if (['marker', 'unicornNecropolis', 'blackPyramid'].includes(x.name)) put('z', x, {});
+  for (const x of game.religion.pactsManager.pacts) if (x.name.startsWith('pactOf')) put('a', x, {});
   for (const r of game.resPool.resources) {
     if (!(r.value > 0 || r.maxValue > 0)) continue;
     const porTick = game.getResourcePerTick(r.name, true);
@@ -44,6 +45,8 @@ function lerSnapshot(game) {
       // Holy Genocide: bonus now, and after a reset (all the levels bought count then)
       // necrocorns: progress towards the next one; Black Sky reward on the markers (0 while that challenge runs)
       corrupcao: game.religion.corruption || 0, ceuNegro: game.getEffect('corruptionBoostRatioChallenge') || 0,
+      // pacts: necrocorn debt (weakens the Black Pyramid) and the fractured punishment
+      deficit: game.religion.pactsManager.necrocornDeficit || 0, fraturado: !!game.religion.getPact('fractured').on,
       hg: game.religion.getHGScalingBonus(),hgReset: hgBonus(game, game.religion.getTU('holyGenocide')),
       mkR: 1 + game.getLimitedDR(game.getEffect('maxKittensRatio'), 1), mkRReset: hgHousing(game, game.religion.getTU('holyGenocide')) },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },

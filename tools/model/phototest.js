@@ -39,6 +39,7 @@ function rates(s, snap, game) {
 
 function gamePrices(game, key) {
   const name = key.slice(2), kind = key[0];
+  if (kind === 'a') { const up = game.getEffect('pactNecrocornUpfrontCost'), p = game.religion.getPact(name).prices; return up > 0 ? p.concat({ name: 'necrocorn', val: up }) : p; }
   if (kind === 'b') return game.bld.getPrices(name);
   if (kind === 't') return game.science.getPrices(copyTech(game.science.get(name)));
   if (kind === 'p') { const k = Math.pow(1.25, game.getEffect('policyFakeBought')); return game.science.getPolicy(name).prices.map(q => ({ name: q.name, val: q.val * k })); }
@@ -88,7 +89,9 @@ async function photo(save, cena) {
     const real = game.getEffect(n) || 0, model = (s.E || {})[n] || 0;
     if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
-  cmp('corruption/tick', s.corrupcaoPorTick(), game.religion.getCorruptionPerTick());
+  cmp('pacts:slots', (s.E || {}).pactsAvailable || 0, game.getEffect('pactsAvailable') || 0);
+  for (const n of ['pyramidGlobalResourceRatio', 'pyramidGlobalProductionRatio', 'pyramidFaithRatio', 'pyramidSpaceCompendiumRatio', 'blackLibraryBonus', 'UniversalKnowHow', 'umbraBoostRatio']) cmp('effect:' + n, (s.E || {})[n] || 0, game.getEffect(n) || 0);
+  cmp('corruption/tick',s.corrupcaoPorTick(), game.religion.getCorruptionPerTick());
   // village.js sendHunters: what a squad brings on average
   const hr = game.getEffect('hunterRatio') + game.village.getEffectLeader('manager', 0);
   cmp('hunt:furs', s.furU, 40 + 32.5 * hr);

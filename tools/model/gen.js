@@ -13,7 +13,7 @@ const RES = BASE.concat(CRYPTO_RES);
 const items = [], ix = {};
 function add(kind, x, ratio, prices) {
   const p = prices.map(q => [q.name, q.val]);
-  if (!p.every(q => (kind === 'c' || kind === 'z' ? RES : BASE).includes(q[0]))) return;
+  if (!p.every(q => (kind === 'c' || kind === 'z' || kind === 'a' ? RES : BASE).includes(q[0]))) return;
   const key = kind + ':' + x.name; ix[key] = items.length;
   items.push({ key, nome: nome(x), ratio, p, pre: [], start: false });
 }
@@ -50,6 +50,9 @@ for (const n of CRYPTO) {
 }
 // ziggurat upgrades ('z:'), stackable, open only when the snapshot says so. The unicorn ones come in 4.2d
 for (const n of ['marker', 'unicornNecropolis', 'blackPyramid']) { const t = game.religion.getZU(n); add('z', t, t.priceRatio, t.prices); }
+// pacts ('a:'): stackable at a flat price, limited by the free pact slots (model.js)
+const PACTS = ['pactOfCleansing', 'pactOfDestruction', 'pactOfExtermination', 'pactOfPurity', 'pactOfArcane', 'pactOfChronicler'].map(n => game.religion.getPact(n));
+for (const t of PACTS) add('a', t, 1, t.prices);
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};
@@ -68,14 +71,16 @@ const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lum
   // policies, pollution, leader and engineers (Bloco 3 PR 2)
   + '|hunterRatio|luxuryHappinessBonus|consumableLuxuryHappiness|environmentHappinessBonus|environmentUnhappiness|mintRatio|mintIvoryRatio'
   + '|goldCostReduction|factoryCostReduction|cathPollutionRatio|environmentFactoryCraftBonus|t[1-5]CraftRatio|UniversalKnowHow|huntCatpowerDiscount'
-  + '|tradeCatpowerDiscount|tradeGoldDiscount|globalRelationsBonus|arrivalSlowdown|faithFromManuscripts|[A-Za-z]+AutomationBonus';
+  + '|tradeCatpowerDiscount|tradeGoldDiscount|globalRelationsBonus|arrivalSlowdown|faithFromManuscripts|[A-Za-z]+AutomationBonus'
+  // pacts: what each one adds (the Black Pyramid multiplies it, model.js), Umbra and Black Library boosts
+  + '|pact(GlobalResourceRatio|GlobalProductionRatio|FaithRatio|SpaceCompendiumRatio|BlackLibraryBoost|craftRatio|UniversalKnowHow|timeRatio)|umbraBoostRatio|blackLibraryBonus';
 const FX = new RegExp('(Max|MaxRatio)$|^(' + STORE + '|' + WORK + ')$|^(' + BASE.join('|') + ')(Ratio|JobRatio|PolicyRatio|RatioReligion|SuperRatio|GlobalRatio|PerTickBase)$');
 const CALC = ['b:barn', 'b:warehouse', 'b:harbor', 'b:library', 'b:observatory', 'b:biolab', 'b:mint', 'b:temple', 'b:chapel', 'b:ziggurat', 'p:liberty', 'u:compositeBow', 'u:bolas', 'u:huntingArmor'];
 const fx = {};
 const put = (key, effects) => { const l = Object.entries(effects || {}).filter(([n, v]) => v && FX.test(n)); if (l.length) fx[key] = l; };
 for (const [kind, list] of [['b', game.bld.buildingsData], ['t', game.science.techs], ['p', game.science.policies], ['u', game.workshop.upgrades], ['r', rel],
   ['z', game.religion.zigguratUpgrades], ['tu', game.religion.transcendenceUpgrades], ['sp', game.space.planets.flatMap(p => p.buildings)],
-  ['tm', game.time.chronoforgeUpgrades], ['vs', game.time.voidspaceUpgrades]])
+  ['tm', game.time.chronoforgeUpgrades], ['vs', game.time.voidspaceUpgrades], ['a', PACTS]])
   for (const x of list) {
     const key = kind + ':' + x.name;
     if (CALC.includes(key)) continue;
