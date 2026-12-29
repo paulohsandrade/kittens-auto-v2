@@ -17,15 +17,15 @@ function rates(s, snap, game) {
   const kk = Math.floor(s.k);
   const weather = game.calendar.getWeatherMod(game.resPool.get('catnip')) - (game.calendar.getCurSeason().modifiers.catnip || 1);
   return {
-    catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons,
+    catnip: s.basecat * (SEASON[season] + weather) + n('farmer') * s.catFarm - s.cons - s.catCon,
     wood: n('woodcutter') * s.mulW - s.smWood, minerals: (I_('b:mine') ? n('miner') * s.mulM : 0) - s.smMin,
-    science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: I_('t:archery') ? n('hunter') * s.mulH : 0,
+    science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: (I_('t:archery') ? n('hunter') * s.mulH : 0) + s.manBase - s.manCon,
     culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul, iron: s.biron,
     gold: s.bgold + n('geologist') * s.geoGold,
     coal: s.bcoal + n('geologist') * (I_('t:archeology') ? s.geoCoal : 0),
     oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
-    unicorns: .001 * c('b:unicornPasture') * s.solarG,
-    furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD,
+    unicorns: s.uniR,
+    furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD - s.spiceCon,
   };
 }
 

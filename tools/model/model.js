@@ -52,6 +52,11 @@ const CAPS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'gold', 
 const BASE_METAL = new Set(['iron', 'titanium', 'gold', 'uranium']);
 const somar = (E, list, n) => { for (const [k, v] of list) E[k] = (E[k] || 0) + v * n; };
 const udrS = (v, s) => (Math.sqrt(1 + v / s * 8) - 1) / 2;
+// breweries at work: switched on, slowed when catnip or spice run short (buildings.js brewery); k = consumption ratio
+function brewery(s) {
+  const on = s.c[B.brewery] - s.off[B.brewery], k = 1 - (s.c[P.stoicism] > 0 ? .25 : 0);
+  return { k, n: on > 0 ? on * Math.min(1, s.r[catnip] / (k * on), s.r[spice] / (.1 * k * on)) : 0 };
+}
 function efeitos(s) {
   const c = s.c, r = s.r, E = {};
   for (let i = 0; i < NI; i++) {
@@ -114,20 +119,26 @@ function efeitos(s) {
   if (c[P.liberty] > 0) add('happinessKittenProductionRatio', .1);
   if (c[U.deepMining] > 0) add('coalPerTickBase', .003 * on(B.mine));
   if (!s.atheismNow) add('faithPerTickBase', (c[Tc.theology] > 0 ? .0015 * on(B.temple) : 0) + .005 * on(B.chapel));
+  if (c[U.compositeBow] > 0) add('manpowerJobRatio', .5);
+  if (c[P.sharkRelationsBotanists] > 0) add('manpowerRatio', .01 * brewery(s).n);
   return E;
 }
+// magnetos and reactors skip catnip and the resources resources.js marks as transient
+const NO_PLANT = new Set(['catnip', 'manpower', 'science', 'culture', 'faith', 'unicorns']);
 // game.js calcResourcePerTick: own() multiplies a resource's base and job production only; post() also multiplies
 // what converters make (coal gets no cosmic radiation)
 function post(s, E, n, solar) {
   const v = k => E[k] || 0;
-  return (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (1 + v('productionRatio')) * solar * (n === 'coal' ? 1 : 1 + s.cmbr)
+  const plant = NO_PLANT.has(n) ? 1 : (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (1 + v('productionRatio'));
+  const sun = n === 'wood' || n === 'catnip' ? 1 + (solar - 1) * (1 + s.polSun) : solar;   // smog dims the sun
+  return plant * sun * (n === 'coal' ? 1 : 1 + s.cmbr)
     * (1 + v('pyramidGlobalProductionRatio')) * (n === 'faith' ? 1 + v('pyramidFaithRatio') : 1) * (1 + v(n + 'PolicyRatio'));
 }
 function own(s, E, n) {
   const v = k => E[k] || 0;
   // any steamworks switched on cuts coal (buildings.js coalRatioGlobal)
   const sw = n === 'coal' && s.c[B.steamworks] - s.off[B.steamworks] > 0 ? .2 + v('coalRatioGlobalReduction') : 1;
-  return (1 + v(n + 'GlobalRatio')) * (1 + v(n + 'Ratio')) * (1 + v(n + 'RatioReligion')) * (1 + v(n + 'SuperRatio')) * sw * (1 + s.P);
+  return (n === 'catnip' ? 1 + s.polCat : 1) * (1 + v(n + 'GlobalRatio')) * (1 + v(n + 'Ratio')) * (1 + v(n + 'RatioReligion')) * (1 + v(n + 'SuperRatio')) * sw * (1 + s.P);
 }
 const mult = (s, E, n, solar) => own(s, E, n) * post(s, E, n, solar);
 // mean factor of the kittens of one job (village.js updateResourceProduction): skill, leader, leader's boost to the others.
@@ -189,18 +200,23 @@ class Sim {
     // kittens per job (relGame), the leader, anarchy and atheism being played now
     this.crews = {}; this.chefia = false; this.t0 = 0; this.anarchy = false; this.atheismNow = false; this.prK = 1;
     this.smNow = 1; this.luxD = 1;   // share of smelters running (1 in a forecast: the follower switches them); luxury demand per kitten
+    // converters, zebra hunters and unicorns (relGame); busy = share of kittens with a job (a forecast employs all)
+    this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0; this.uniR = 0; this.zebras = 0; this.busy = 1;
+    this.polCat = 0; this.polSun = 0;   // pollution, as at the snapshot
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
   // derive for the snapshot itself: only the smelters that are switched on and fed count. As in the game,
   // this tick's production reaches the stock before the converters take from it (game getAmtDependsOnStock).
   deriveSnap(o, jobs) {
+    const kk = Math.floor(this.k);
+    this.busy = kk > 0 ? Math.min(1, Object.values(jobs).reduce((a, x) => a + x, 0) / kk) : 1;
     this.smNow = 1; this.derive(o);
     const n = this.c[B.smelter], on = Math.max(0, n - this.off[B.smelter]);
-    if (n === 0) return;
+    if (n === 0) { this.busy = 1; return; }
     const wd = this.r[wood] + (jobs.woodcutter || 0) * this.mulW, mn = this.r[minerals] + (this.h(B.mine) ? (jobs.miner || 0) * this.mulM : 0);
     this.smNow = on === 0 ? 0 : on / n * Math.min(1, wd / (.05 * on), mn / (.1 * on));
-    this.derive(o);
+    this.derive(o); this.busy = 1;
   }
   // the two religion actions without return, on the simulation only; false = the game would refuse
   adore() {
@@ -285,10 +301,31 @@ class Sim {
       this.mulS = .035 * job('scholar', 'science') * all('science') * f.science;
       faithM = all('faith') * f.faith; priest = job('priest', 'faith');
     }
+    this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0;
     this.mulH = .06 * wm * (1 + (h(U.compositeBow) ? .5 : 0) + (h(U.crossbow) ? .25 : 0)) * solar * pp * f.manpower;
     const catMul = (1 + .03 * c[B.aqueduct]) * solar * pp * f.catnip;
     this.basecat = .125 * c[B.field] * catMul; this.catFarm = wm * (1 + (h(U.mineralHoes) ? .5 : 0) + (h(U.ironHoes) ? .3 : 0)) * catMul;
     const dem = .85 * (1 - ldr(.005 * c[B.pasture] + .0015 * c[B.unicornPasture], 1)); this.cons = dem * kk * (hap > 1 ? hap : 1);
+    this.uniR = .001 * c[B.unicornPasture];
+    if (rg) {
+      const all = n => mult(this, E, n, solar) * f[n], on = i => c[i] - this.off[i];
+      const catM = all('catnip'), manM = mult(this, E, 'manpower', solar) * f.manpower;
+      this.basecat = (E.catnipPerTickBase || 0) * catM; this.catFarm = job('farmer', 'catnip') * catM;
+      this.mulH = .06 * job('hunter', 'manpower') * manM;
+      // village.js getResProduction: zebras hunt too, without happiness
+      const z = this.zebras, zeb = z > 0 ? .15 + (z > 1 ? ldr((z - 1) * .05, 2 + Math.floor(E.zebraPreparations || 0) * .05) : 0) : 0;
+      this.manBase = zeb * (1 + (E.manpowerJobRatio || 0)) * manM;
+      this.uniR = (E.unicornsPerTickBase || 0) * mult(this, E, 'unicorns', solar);
+      // game.js: the happiness of the kittens with a job makes them eat more
+      const eat = .85 * (1 - ldr(.005 * on(B.pasture) + .0015 * on(B.unicornPasture), 1)) * kk;
+      const hc = hap > 1 ? Math.max(hap * (h(P.rationing) ? .9 : 1) - 1, 0) : 0;
+      this.cons = eat * (1 + hc * (h(U.assistance) ? .75 : 1) * (this.anarchy ? 1 : this.busy));
+      // converters that eat catnip, spice and manpower
+      const bw = brewery(this), mint = on(B.mint);
+      this.catCon = bw.k * bw.n + (h(U.biofuel) ? Math.min(on(B.biolab), r[catnip]) : 0);
+      this.spiceCon = .1 * bw.k * bw.n;
+      this.manCon = mint > 0 ? .75 * mint * Math.min(1, r[gold] / (.005 * mint), r[manpower] / (.75 * mint)) : 0;
+    }
     const hun = (h(U.bolas) ? 1 : 0) + (h(U.huntingArmor) ? 2 : 0) + (h(U.steelArmor) ? .5 : 0) + (h(U.alloyArmor) ? .5 : 0);
     this.furU = 40 + 32.5 * hun; this.ivU = (.45 + .02 * hun) * (25 + 20 * hun);
     // tradeposts lower luxury demand with diminishing returns; policies and the carnival change it
@@ -360,7 +397,7 @@ class Sim {
     const stk = this.stk[2], nd = this.dn; stk.set(this.r); nd.fill(0); if (!this.expand(ship, 1, stk, nd)) return false;
     for (let q = 0; q < NR; q++) if (nd[q] > 1e-6) return false; this.r.set(stk); this.r[ship] += 1; return true;
   }
-  foodOK(kk) { let cn = this.cons / Math.max(1, Math.floor(this.k)) * kk; if (this.k < 1) cn = .85 * kk; const maxF = kk * .45; const win = (this.basecat * .10 + this.catFarm * maxF - cn) * 1000; const yr = this.basecat * .8 + this.catFarm * maxF - cn; return yr > 0 && this.cap[catnip] * .9 + win > 0; }
+  foodOK(kk) { let cn = this.cons / Math.max(1, Math.floor(this.k)) * kk; if (this.k < 1) cn = .85 * kk; const maxF = kk * .45; const win = (this.basecat * .10 + this.catFarm * maxF - cn - this.catCon) * 1000; const yr = this.basecat * .8 + this.catFarm * maxF - cn - this.catCon; return yr > 0 && this.cap[catnip] * .9 + win > 0; }
 }
 
 // plan: array of [itemIndex, n] (or the text format "key n" / "key;key*n")
@@ -459,8 +496,8 @@ function avancar(s, plano, o, meta) {
     const season = Math.floor((s.t / 1000) % 4), kk = Math.floor(s.k);
     let avail = kk; const job = s.job; job.fill(0);
     if (s.h(Tc.agriculture) && kk > 0) {
-      const yr = s.basecat * .85 - s.cons * 1.02; let nd = yr < 0 ? -yr / s.catFarm : 0;
-      const tw = season === 3 ? 1000 * (1 - (s.t % 1000) / 1000) : 0; if (season === 3 && r[catnip] + (s.basecat * .1 - s.cons) * tw < 0) nd = Math.max(nd, (s.cons - s.basecat * .1 - r[catnip] / Math.max(1, tw)) / s.catFarm);
+      const yr = s.basecat * .85 - s.cons * 1.02 - s.catCon; let nd = yr < 0 ? -yr / s.catFarm : 0;
+      const tw = season === 3 ? 1000 * (1 - (s.t % 1000) / 1000) : 0; if (season === 3 && r[catnip] + (s.basecat * .1 - s.cons - s.catCon) * tw < 0) nd = Math.max(nd, (s.cons + s.catCon - s.basecat * .1 - r[catnip] / Math.max(1, tw)) / s.catFarm);
       job[J.farm] = Math.min(avail, Math.ceil(nd)); avail -= job[J.farm];
     }
     let luxH = 0; s.keep = false;
@@ -491,15 +528,15 @@ function avancar(s, plano, o, meta) {
       const left = avail - used; if (left > 0) { const sci = ps > 0 && r[science] < cap[science] ? .3 : 0, mm = pm > 0 ? .4 : 0; job[J.sci] += left * sci; job[J.mine] += left * mm; job[J.wood] += left * (1 - sci - mm); }
     }
     const Rt = s.rate; Rt.fill(0);
-    Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons;
+    Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons - s.catCon;
     Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * s.geoGold;
     Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.prK * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
-    Rt[unicorns] = .001 * c[B.unicornPasture] * s.solarG;
-    const mpr = job[J.hunt] * ph;
+    Rt[unicorns] = s.uniR;
+    const mpr = job[J.hunt] * ph + s.manBase - s.manCon;
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / 15); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.crR[slab]) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
     let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / 100 : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / 100);
     Rt[manpower] = mpr - tr * s.tmp - hu * 100; Rt[gold] -= tr * 15; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.crR[slab]); }
-    Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
+    Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD - s.spiceCon; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
     Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * s.luxD : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * s.luxD : 0); Rt[unicorns] += hu * .05;
     let dt = 1000 - (s.t % 1000); if (dt < 1) dt = 1000;
     if (target >= 0) {
@@ -546,6 +583,8 @@ function criar(snap, o) {
   for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key]) somar(s.fora, FX[key], n);
   s.tanker = snap.tanker || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   s.k = v.gatinhos; s.worship = rel.worship || 0;
+  s.zebras = (snap.recursos.zebras && snap.recursos.zebras.valor) || 0;
+  const pol = snap.poluicao || {}; s.polCat = pol.catnipPollutionRatio || 0; s.polSun = pol.solarRevolutionPollution || 0;
   s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany);
   s.karmaRes = pres.karma || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
@@ -587,7 +626,7 @@ function calibrar(s, snap, op) {
   const smF = 1;
   const model = {
     wood: n('woodcutter') * s.mulW - s.smWood * smF, minerals: (s.h(B.mine) ? n('miner') * s.mulM : 0) - s.smMin * smF,
-    science: s.h(B.library) ? n('scholar') * s.mulS : 0, manpower: n('hunter') * s.mulH, culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul,
+    science: s.h(B.library) ? n('scholar') * s.mulS : 0, manpower: n('hunter') * s.mulH + s.manBase - s.manCon, culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul,
   };
   s.calib = {};
   for (const k in model) {

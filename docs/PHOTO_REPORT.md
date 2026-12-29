@@ -52,7 +52,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | price:r | 6867 | 0 | 0 | 0 |  |
 | price:t | 20632 | 0 | 0 | 0 |  |
 | price:u | 69606 | 0 | 0 | 0 |  |
-| rate:catnip | 327 | 321 | 7.38 | 1.38e+03 | 29.6997 / 2.00629, s315.sav |
+| rate:catnip | 327 | 0 | 1.36e-07 | 6.2e-05 |  |
 | rate:coal | 188 | 0 | 4.73e-06 | 7.98e-05 |  |
 | rate:culture | 254 | 0 | 1.13e-07 | 1.11e-05 |  |
 | rate:faith | 179 | 0 | 0.000123 | 0.00216 |  |
@@ -60,11 +60,11 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | rate:gold | 155 | 0 | 4.01e-05 | 0.000861 |  |
 | rate:iron | 170 | 0 | 1.12e-06 | 1.66e-05 |  |
 | rate:ivory | 327 | 0 | 0 | 0.000106 |  |
-| rate:manpower | 238 | 236 | 5.76 | 58 | 1.30116 / 3.09724, s302.sav |
+| rate:manpower | 238 | 0 | 2.61e-06 | 9.96e-05 |  |
 | rate:minerals | 254 | 0 | 4.38e-08 | 0.000138 |  |
 | rate:science | 143 | 0 | 1.71e-06 | 7.92e-05 |  |
 | rate:spice | 327 | 0 | 0 | 0.00109 |  |
-| rate:unicorns | 246 | 100 | 0.000373 | 65.1 | 0.0126902 / 0.0363648, g53_y200.txt |
+| rate:unicorns | 246 | 0 | 2.61e-05 | 0.00107 |  |
 | rate:wood | 309 | 0 | 2.25e-07 | 0.000229 |  |
 
 Produção: empregos e construções (sem caça, comércio nem eventos do céu); fundidoras: só as ligadas e com insumo.
@@ -77,10 +77,10 @@ nenhum
 
 Sem efeito = o modelo nem cita o item (ter efeito citado não garante a fórmula certa).
 
-- **buildings**: 4/40 sem efeito: calciner, magneto, accelerator, brewery; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
+- **buildings**: 3/40 sem efeito: calciner, magneto, accelerator; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
 - **techs**: 3/62 sem efeito: construction, ecology, rocketry; fora da tabela (12): metaphysics, quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 39
-- **policies**: 34/64 sem efeito: republic, socialism, scientificCommunism, liberalism, technocracy, expansionism, transkittenism, necrocracy, radicalXenophobia, isolationism, bigStickPolicy, cityOnAHill, outerSpaceTreaty, militarizeSpace, lizardRelationsEcologists, lizardRelationsPriests, lizardRelationsDiplomats, sharkRelationsMerchants, griffinRelationsMetallurgists, griffinRelationsScouts, griffinRelationsMachinists, nagaRelationsCultists, spiderRelationsGeologists, spiderRelationsChemists, spiderRelationsPaleontologists, dragonRelationsPhysicists, dragonRelationsAstrologers, dragonRelationsDynamicists, epicurianism, rationing, frugality, sustainability, conservation, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
-- **upgrades**: 40/143 sem efeito: energyRifts, photovoltaic, solarSatellites, reactorVessel, railgun, nanosuits, oxidation, steelPlants, automatedPlants, nuclearPlants, rotaryKiln, fluidizedReactors, nuclearSmelters, orbitalGeodesy, printingPress, offsetPress, photolithography, uplink, starlink, combustionEngine, fuelInjectors, carbonSequestration, factoryOptimization, factoryRobotics, spaceEngineers, spaceManufacturing, unicornSelection, gmo, cadSystems, logistics, augumentation, neuralNetworks, assistance, enrichedUranium, hubbleTelescope, satnav, satelliteRadio, oilRefinery, oilDistillation, factoryProcessing; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 11
+- **policies**: 33/64 sem efeito: republic, socialism, scientificCommunism, liberalism, technocracy, expansionism, transkittenism, necrocracy, radicalXenophobia, isolationism, bigStickPolicy, cityOnAHill, outerSpaceTreaty, militarizeSpace, lizardRelationsEcologists, lizardRelationsPriests, lizardRelationsDiplomats, sharkRelationsMerchants, griffinRelationsMetallurgists, griffinRelationsScouts, griffinRelationsMachinists, nagaRelationsCultists, spiderRelationsGeologists, spiderRelationsChemists, spiderRelationsPaleontologists, dragonRelationsPhysicists, dragonRelationsAstrologers, dragonRelationsDynamicists, epicurianism, frugality, sustainability, conservation, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
+- **upgrades**: 39/143 sem efeito: energyRifts, photovoltaic, solarSatellites, reactorVessel, railgun, nanosuits, oxidation, steelPlants, automatedPlants, nuclearPlants, rotaryKiln, fluidizedReactors, nuclearSmelters, orbitalGeodesy, printingPress, offsetPress, photolithography, uplink, starlink, combustionEngine, fuelInjectors, carbonSequestration, factoryOptimization, factoryRobotics, spaceEngineers, spaceManufacturing, unicornSelection, gmo, cadSystems, logistics, augumentation, neuralNetworks, enrichedUranium, hubbleTelescope, satnav, satelliteRadio, oilRefinery, oilDistillation, factoryProcessing; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 11
 - **religion**: 0/11 sem efeito: -
 - **perks**: 25/40 sem efeito: codexVox, codexLogos, codexAgrum, megalomania, blackCodex, codexLeviathanianus, diplomacy, zebraDiplomacy, zebraCovenant, navigationDiplomacy, ambassadors, treaties, chronomancy, astromancy, unicornmancy, alicornmancy, anachronomancy, carnivals, willenfluff, pawgan, numerology, numeromancy, voidOrder, adjustmentBureau, ascoh
 - **sistemas inteiros fora**: energia, poluição, segundo estágio, engenheiros, líder, embaixadas, desafios, espaço, ziggurat, cryptotheology, time, pactos; comércio só com zebras.
