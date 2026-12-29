@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.7.0';
+  const VERSION = '3.8.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -57,7 +57,7 @@
     'smelter', 'observatory', 'temple', 'hut', 'logHouse', 'mansion', 'amphitheatre', 'tradepost', 'harbor', 'quarry'];
 
   function reset() {
-    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0 });
+    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0, shed: {}, moved: {}, short: false, added: 0 });
     if (pl.req && pl.link) pl.link.send({ type: 'cancel', id: pl.req.id });
     Object.assign(pl, { req: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, policy: null });
   }
@@ -144,6 +144,11 @@
   // ------------------------------------------------------------------ actions
   const buyWith = (C, m) => { const c = new C(game); const model = c.fetchModel(m); return !!c.buyItem(model, {}).itemBought; };
   function buy(x) {
+    const use = late() ? addedUse(x) * eRatio() : 0, got = purchase(x);
+    if (got) mem.added += use;
+    return got;
+  }
+  function purchase(x) {
     const ui = com.nuclearunicorn.game.ui;
     switch (x.k) {
       case 'b': {
@@ -383,7 +388,7 @@
   // What the game state cannot tell (craft entries already used, spare craft output, counters) is kept in
   // localStorage, and only taken back if the loaded game still looks like the one it was written for.
   const HASH = PLAN.split('').reduce((h, c) => (h * 33 + c.charCodeAt(0)) | 0, 5381);
-  const KEPT = ['credit', 't', 'lastJobs', 'idle', 'trades', 'resume', 'foreign', 'houses', 'houseT'];
+  const KEPT = ['credit', 't', 'lastJobs', 'idle', 'trades', 'resume', 'foreign', 'houses', 'houseT', 'shed', 'moved'];
   const counts = () => ({
     blds: bld.buildingsData.reduce((n, b) => n + b.val, 0),
     known: sci.techs.filter(x => x.researched).length + ws.upgrades.filter(x => x.researched).length,
@@ -399,11 +404,12 @@
   function restore() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) { return false; }
+    if (s && s.shed) mem.shed = s.shed;   // what was switched off for energy is switched back on, whatever the order
     if (!s || s.hash !== HASH || s.custom) return false;   // a replanned order is planned again after a reload
     const age = now() - s.time, c = counts();   // negative age: the game's last autosave is older than the progress
     if (!(age >= -4000 && age <= 40000)) return false;
     if (c.blds < s.blds * .9 - 3 || c.blds > s.blds * 1.2 + 5 || c.known < s.known - 3 || c.known > s.known + 8) return false;
-    for (const k of KEPT) mem[k] = s[k];
+    for (const k of KEPT) if (s[k] !== undefined) mem[k] = s[k];
     for (const i of s.used) if (mem.plan[i] && mem.plan[i].k === 'x') mem.plan[i].c = 0;
     return true;
   }
@@ -560,12 +566,92 @@
       return true;
     } catch (e) { console.error('[KG Auto] backup failed: ' + (e && e.message)); return false; }
   }
-  // energy: no purchase that would push consumption above 95% of the winter production
+  // ------------------------------------------------------------------ energy (V4 F4.1): all but the old purchase
+  // rule starts at 130 kittens
+  const late = () => vil.getKittens() >= 130;
+  const eRatio = () => game.resPool.getEnergyConsumptionRatio();
+  // switched off in this order when consumption is above what winter gives
+  const SHED = ['oilWell', 'calciner', 'accelerator', 'factory', 'biolab', 'moonOutpost'];
+  // W a purchase adds, before the consumption ratio
+  function addedUse(x) {
+    if (x.k === 'b') {
+      const m = bld.get(x.n), meta = m.stages ? m.stages[m.stage || 0] : m;
+      return (meta.effects && meta.effects.energyConsumption) || 0;
+    }
+    if (!late()) return 0;
+    if (x.k === 's') return game.space.getBuilding(x.n).effects.energyConsumption || 0;
+    if (x.k !== 'u') return 0;
+    if (x.n === 'pumpjack') return bld.get('oilWell').on;
+    if (x.n === 'biofuel') return bld.get('biolab').on * (1 + E('biolabEnergyRatio'));
+    if (x.n === 'carbonSequestration') return 2 * bld.get('factory').on;
+    return 0;
+  }
+  // no purchase that would push consumption above 95% of the winter production
   function energySafe(x) {
-    if (x.k !== 'b') return true;
-    const m = bld.get(x.n), meta = m.stages ? m.stages[m.stage || 0] : m;
-    const use = (meta.effects && meta.effects.energyConsumption) || 0;
-    return !(use > 0) || game.resPool.energyCons + use <= .95 * game.resPool.energyWinterProd;
+    const use = addedUse(x) * (late() ? eRatio() : 1);
+    if (!(use > 0) || game.resPool.energyCons + (late() ? mem.added : 0) + use <= .95 * game.resPool.energyWinterProd) return true;
+    if (late()) mem.short = true;
+    return false;
+  }
+  // consumption above the winter production: switch consumers off; back on only up to 90% of it. One change per
+  // building per season; only what the script switched off is switched on again
+  function shedEnergy() {
+    if (!late() || settings.observeOnly) return;
+    const pool = game.resPool, limit = pool.energyWinterProd, ratio = eRatio();
+    const season = game.calendar.year * 4 + game.calendar.season;
+    if (pool.energyCons > pool.energyProd) tally('deficit');
+    let cons = pool.energyCons + mem.added;
+    const parts = n => {
+      const space = n === 'moonOutpost';
+      const m = space ? game.space.getBuilding(n) : bld.get(n);
+      const C = space ? new classes.ui.space.PlanetBuildingBtnController(game) : new classes.ui.btn.BuildingBtnModernController(game);
+      // oil wells draw only with the pumpjack automation on, and it is all of them or none
+      const unit = ratio * (n === 'oilWell' ? m.on : m.effects.energyConsumption || 0);
+      return { m, C, unit, model: () => C.fetchModel(space ? { id: n } : { building: n }) };
+    };
+    const moved = (n, what) => { mem.moved[n] = season; tally('energy ' + what); log('energy ' + what + ' ' + n); };
+    let off = false;
+    for (const n of SHED) {
+      if (cons <= limit + 1e-9) break;
+      const { m, C, unit, model } = parts(n);
+      if (mem.moved[n] === season || !(unit > 0) || !(m.on > 0)) continue;
+      if (n === 'oilWell') {
+        if (!m.isAutomationEnabled) continue;
+        C.handleToggleAutomationLinkClick(model());
+        mem.shed[n] = 1;
+        cons -= unit;
+      } else {
+        const c = Math.min(m.on, Math.ceil((cons - limit) / unit - 1e-9));
+        C.off(model(), c);
+        mem.shed[n] = (mem.shed[n] || 0) + c;
+        cons -= c * unit;
+      }
+      off = true;
+      moved(n, 'off');
+    }
+    for (const n of off ? [] : SHED.slice().reverse()) {
+      if (!(mem.shed[n] > 0) || mem.moved[n] === season || pl.hold[n] > game.calendar.year) continue;
+      const { m, C, unit, model } = parts(n);
+      const room = .9 * limit - cons;
+      if (n === 'oilWell') {
+        if (m.isAutomationEnabled !== false) { delete mem.shed[n]; continue; }
+        if (unit > room) continue;
+        C.handleToggleAutomationLinkClick(model());
+        delete mem.shed[n];
+        cons += unit;
+      } else {
+        const left = Math.min(mem.shed[n], m.val - m.on);
+        const c = unit > 0 ? Math.min(left, Math.floor(room / unit + 1e-9)) : left;
+        if (!(left > 0)) { delete mem.shed[n]; continue; }
+        if (!(c > 0)) continue;
+        C.on(model(), c);
+        mem.shed[n] -= c;
+        cons += c * unit;
+      }
+      moved(n, 'on');
+    }
+    // something is off, or still too much: a source is worth buying
+    mem.short = cons > limit + 1e-9 || SHED.some(n => mem.shed[n] > 0);
   }
   const guard = {
     canBuy(x) {
@@ -1670,7 +1756,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     for (const n in s.b) {
       if (s.b[n] > (before.b[n] || 0)) stranger('b', n);
       else if (s.b[n] < (before.b[n] || 0)) { ev.sold.push('b:' + n); pl.hold[n] = game.calendar.year + 10; }
-      else if (s.on[n] < before.on[n] && n !== 'smelter') { ev.off.push('b:' + n); pl.hold[n] = game.calendar.year + 10; }
+      else if (s.on[n] < before.on[n] && !['smelter', 'magneto', 'reactor'].includes(n)) { ev.off.push('b:' + n); pl.hold[n] = game.calendar.year + 10; }
     }
     for (const key in s.got) if (!before.got[key]) {
       const k = key[0], n = key.slice(2);
@@ -1771,16 +1857,21 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   // ------------------------------------------------------------------ trials: the defects seen at year 109, all off
   // unless set in settings.params (measured by tools/harness/defectvalue.py). promote is on unless set to false
   // store: barns, warehouses and harbours from what the window did not claim
-  function buyStore(stk) {
-    for (const n of ['barn', 'warehouse', 'harbor']) {
+  const buyStore = stk => buyLeft(['barn', 'warehouse', 'harbor'], stk, 'store');
+  // a purchase was held back or something was switched off for lack of energy: a source (reactor, hydro plant,
+  // solar farm) from what the window did not claim. Never one that may run dry: no magneto (it burns oil), and a
+  // reactor only while uranium comes in faster than it burns
+  const buyPower = stk => buyLeft(['reactor', 'aqueduct', 'pasture'], stk, 'power') && !(mem.short = false);   // one a cycle
+  function buyLeft(names, stk, key) {
+    for (const n of names) {
       const m = bld.get(n);
-      if (!m.unlocked) continue;
+      if (!m.unlocked || key === 'power' && (n === 'reactor' ? game.getResourcePerTick('uranium', true) < .001 : (n === 'aqueduct' || n === 'pasture') && m.stage !== 1)) continue;
       const x = { k: 'b', n, c: 1, ord: m.val + 1 }, pr = prices(x), s2 = Object.assign({}, stk), n2 = {};
       let ok = !pr.some(q => q.val > lim(q.name));
       for (const q of pr) ok = ok && expand(q.name, q.val, s2, n2);
       if (!ok || Object.keys(n2).length) continue;
       for (const q of pr) craftFor(q.name, q.val);
-      if (guard.canBuy(x) && buy(x)) { tally('store'); log('build ' + n); return true; }
+      if (guard.canBuy(x) && buy(x)) { tally(key); log('build ' + n); return true; }
     }
     return false;
   }
@@ -1875,6 +1966,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       }
       if (!again && settings.params.side && settings.params.side !== 'off') again = buySide(F, k, mk, stk, win);
       if (!again && settings.params.store) again = buyStore(stk);
+      if (!again && mem.short && late()) again = buyPower(stk);
       if (!again) break;
     }
     mem.idle = planSeen ? 0 : mem.idle + STEP;
@@ -2134,7 +2226,9 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       }
       mem.t += STEP;
       if (plannerOn()) watch(jumped);
+      mem.added = 0;
       follow();
+      shedEnergy();
       pl.seen = plannerOn() ? look() : null;
       watchHouses();
       persist();
@@ -2159,7 +2253,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   const logText = line => line.replace(/^y(\d+) plan updated$/, 'Year $1: plan updated').replace(/^y(\d+) replanning$/, 'Year $1: replanning').replace(/^y(\d+) (build|tech|upgrade|policy|religion) (\w+)$/, (m, y, what, id) => {
     const k = { build: 'b', tech: 't', upgrade: 'u', policy: 'p', religion: 'r' }[what];
     return 'Year ' + y + ': ' + VERB[k] + ' ' + nameOf(k, id);
-  }).replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
+  }).replace(/^y(\d+) energy (on|off) (\w+)$/, (m, y, what, id) => 'Year ' + y + ': Switched ' + what + ' ' + nameOf('b', id) + ' (energy)').replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
   function panel() {
     const el = (tag, parent, text, css) => {
       const e = document.createElement(tag);
