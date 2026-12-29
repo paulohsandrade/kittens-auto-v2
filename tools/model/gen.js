@@ -13,7 +13,7 @@ const RES = BASE.concat(CRYPTO_RES);
 const items = [], ix = {};
 function add(kind, x, ratio, prices) {
   const p = prices.map(q => [q.name, q.val]);
-  if (!p.every(q => (kind === 'c' || kind === 'z' || kind === 'a' ? RES : BASE).includes(q[0]))) return;
+  if (!p.every(q => (['c', 'z', 'a', 'sm', 'sp'].includes(kind) ? RES : BASE).includes(q[0]))) return;
   const key = kind + ':' + x.name; ix[key] = items.length;
   items.push({ key, nome: nome(x), ratio, p, pre: [], start: false });
 }
@@ -54,6 +54,15 @@ for (const n of game.religion.zigguratUpgrades.map(x => x.name)) { const t = gam
 const PACTS = ['pactOfCleansing', 'pactOfDestruction', 'pactOfExtermination', 'pactOfPurity', 'pactOfArcane', 'pactOfChronicler'].map(n => game.religion.getPact(n));
 for (const t of PACTS) add('a', t, 1, t.prices);
 add('a', game.religion.getPact('payDebt'), 1, [{ name: 'necrocorn', val: 0 }]);   // price = the debt (model.js)
+// space missions ('sm:') and the Earth and Moon buildings ('sp:'). `pre` here needs ALL entries (model.js open)
+for (const [m, planet, antes] of [['orbitalLaunch', 'cath', 't:rocketry'], ['moonMission', 'moon', 'sm:orbitalLaunch']]) {
+  const pg = game.space.programs.find(x => x.name === m);
+  add('sm', pg, 1, pg.prices); items[ix['sm:' + m]].pre.push(antes);
+  for (const b of game.space.planets.find(p => p.name === planet).buildings) {
+    add('sp', b, b.priceRatio || 1.15, b.prices);
+    if (ix['sp:' + b.name] !== undefined) items[ix['sp:' + b.name]].pre.push('sm:' + m, ...(b.requiredTech || []).map(t => 't:' + t));
+  }
+}
 const blocks = [];
 for (const t of game.science.policies) for (const n of t.blocks || []) if (ix['p:' + n] !== undefined && ix['p:' + t.name] !== undefined) blocks.push(['p:' + t.name, 'p:' + n]);
 const perks = {};

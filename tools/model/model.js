@@ -14,8 +14,10 @@ const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
 const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 && x.key[0] !== 'a' ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
 const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Array.from(IT, x => x.tier || 0), PRAT = IT.map(x => x.ratios || null);
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
-const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {};
-IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa })[x.key[0]][x.key.slice(2)] = i; });
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {}, Pa = {}, Sp = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg, a: Pa, s: Sp })[x.key[0]][x.key.slice(x.key.indexOf(':') + 1)] = i; });
+// space missions ('sm:') and buildings ('sp:'); LUA = needs the Moon reached
+const SPI = IT.map((x, i) => i).filter(i => KIND[i] === 's'), LUA = Uint8Array.from(IT, x => x.key.startsWith('sp:') && x.pre.includes('sm:moonMission') ? 1 : 0);
 // payDebt is a purchase, not a pact: no slot, price = the whole debt
 const PD = Pa.payDebt, PACTS = Object.values(Pa).filter(i => i !== PD);
 // religion.js: pact slots from the mausoleum (more with Radical Xenophobia) and the policy itself; each pact takes one
@@ -79,7 +81,7 @@ const religion = {
 
 // Storage and housing as the game adds them up (core.js updateEffectCached, resources.js updateMaxValue):
 // static effects from the game's tables, plus the ones the game computes (buildings.js calculateEffects).
-const FX = TB.fx || {}, FXI = IT.map(x => FX[x.key] || null), FXI1 = IT.map(x => FX[x.key + '#1'] || FX[x.key] || null);
+const FX = TB.fx || {}, FXI = IT.map((x, i) => KIND[i] !== 's' && FX[x.key] || null), FXI1 = IT.map((x, i) => KIND[i] !== 's' && (FX[x.key + '#1'] || FX[x.key]) || null);   // 's': s.fora + spFx
 const CAPS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'gold', 'oil', 'uranium', 'manpower', 'science', 'culture', 'faith'];
 const BASE_METAL = new Set(['iron', 'titanium', 'gold', 'uranium']);
 const somar = (E, list, n) => { for (const [k, v] of list) E[k] = (E[k] || 0) + v * n; };
@@ -98,6 +100,12 @@ function efeitos(s) {
     if (s.off[i] > 0) for (const [k, v] of l) if (!k.endsWith('Max') && !(i === B.biolab && k.endsWith('Ratio'))) E[k] -= v * s.off[i];
   }
   somar(E, Object.entries(s.fora), 1);
+  // space buildings bought by the model: the ones in the save are already in s.fora
+  if (s.spBase !== null) for (const i of SPI) {
+    const n = c[i] - s.spBase[i]; if (n <= 0 || s.spFx[i] === null) continue;
+    somar(E, s.spFx[i], n);
+    if (i === Sp.spaceStation) E.scienceRatio = (E.scienceRatio || 0) + .5 * n * s.cicloEstacao;
+  }
   const br = E.barnRatio || 0, wr = 1 + (E.warehouseRatio || 0), silos = c[U.silos] > 0;
   // barn/warehouse ratios apply to the buildings AND to the base storage
   const bw = (vals, n) => {
@@ -383,6 +391,8 @@ class Sim {
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
     this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0; this.corrupcao = 0; this.ceuNegro = 0;
     this.deficit = 0; this.fraturado = false; this.cemiterio = 0; this.colhedores = 0; this.ciEspaco = 0; this.sifao = false; this.upfront = false; this.karmaK = 0; this.simScaling = 0;   // pacts
+    // space: what the save already had of each sp: item, its effects, the Moon arrival tick, route speed
+    this.spBase = null; this.spFx = null; this.chegada = 0; this.rota = 1; this.cicloEstacao = 1; this.ceuAtivo = false;
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
     this.lider = ''; this.rank = 0; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
@@ -537,7 +547,30 @@ class Sim {
   }
   // epiphany carried into the next game by a reset now (game.js:5612); the TT is kept as it is
   resetEpiphany() { return this.epiphany + (this.c[Rl.apocripha] > 0 ? religion.adoreGain(this.worship, this.c[Rl.transcendence] > 0 ? this.tt : 0, 1) : 0); }
+  // space.js getPrices: missions (flat) and planet buildings; oil grows at 1.05 and space elevators cheapen it
+  precoEspaco(i, j) {
+    const z = this.PR[i][j], c = this.c[i], nome = IT[i].key.slice(3), ceu = this.ceuAtivo;
+    const oleo = z === oil ? 1 - ldr(.05 * (Sp.spaceElevator === undefined ? 0 : this.c[Sp.spaceElevator]), .75) : 1;
+    let q = PV[i][j];
+    if (ONCE[i] === 1) {   // mission
+      q *= oleo;
+      if (z === manpower && this.c[P.dragonRelationsDynamicists] > 0) q *= 1 - ldr(.5, .75);
+      if (ceu && i === Sp.orbitalLaunch) q *= z === starchart ? 0 : 11;
+      return q;
+    }
+    q *= Math.pow(z === oil ? 1.05 : this.ratio[i], c) * oleo;
+    if (this.E !== null) q *= (1 - ldr(this.E[nome + 'CostReduction'] || 0, 1)) * (1 - ldr(this.E[RES[z] + 'CostReduction'] || 0, 1));
+    if (ceu && i === Sp.sattelite && c === 0) q *= z === starchart ? 0 : 14;
+    return q;
+  }
+  // what a purchase changes besides the effects (efeitos); moonMission starts the 30 day trip
+  comprouEspaco(i) {
+    if (i === Sp.moonMission) this.chegada = this.t + Math.ceil(300 / this.rota);
+    if (i === Sp.sattelite) this.sats++;
+    for (const [k, v] of FX[IT[i].key] || []) if (k === 'scienceMax') this.ciEspaco += v;
+  }
   price(i, j) {
+    if (KIND[i] === 's') return this.precoEspaco(i, j);
     if (i === PD) return Math.ceil(this.deficit);
     let q = this.live === null || this.live[i] === null ? PV[i][j] : this.live[i][j];
     const t = TYPE[i];
@@ -720,6 +753,7 @@ class Sim {
     const c = this.c;
     if (i === PD) return this.relGame && this.deficit > 0;
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
+    if (KIND[i] === 's') return this.relGame && PRE[i].every(x => c[x] !== 0) && !(LUA[i] === 1 && this.t < this.chegada);
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
     if (KIND[i] === 'z') return this.relGame && this.open0[i] === 1;
     if (KIND[i] === 'a') return this.relGame && (this.open0[i] === 1 || c[P.radicalXenophobia] > 0 || c[Cr.mausoleum] > 0) && vagas(this) >= 1;
@@ -758,7 +792,7 @@ class Sim {
 function parsePlan(text) {
   const out = [];
   for (const tok of text.split(/[;\n]+/)) {
-    const m = /^\s*([a-z]:\w+)(?:[ *](\d+))?/.exec(tok);
+    const m = /^\s*([a-z]+:\w+)(?:[ *](\d+))?/.exec(tok);
     if (m && I[m[1]] !== undefined) out.push([I[m[1]], +(m[2] || 1)]);
   }
   return out;
@@ -807,7 +841,7 @@ function avancar(s, plano, o, meta) {
         if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
         if (!s.feasible(i)) continue;
         // the follower holds one window place per research and two per craft; repeats do not take places
-        if (o.dedup && KIND[i] !== 'b' && held[i] >= (KIND[i] === 'x' ? 2 : 1)) continue;
+        if (o.dedup && KIND[i] !== 'b' && !(KIND[i] === 's' && ONCE[i] === 0) && held[i] >=(KIND[i] === 'x' ? 2 : 1)) continue;
         seen++; const house = i === B.hut || i === B.logHouse || i === B.mansion; if (house && !s.foodOK(Math.floor(s.mk) + (i === B.hut ? 2 : 1))) continue;
         n2.fill(0); st2.set(stk); let ok = true; const pr = s.PR[i];
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
@@ -817,7 +851,7 @@ function avancar(s, plano, o, meta) {
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
-          c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; if (KIND[i] === 'a') s.comprouPacto(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
+          c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; if (KIND[i] === 'a') s.comprouPacto(i); if (KIND[i] === 's') s.comprouEspaco(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
         }
         // as the follower: a waiting entry gives back part of what will be produced again during its wait
         if (o.release) {
@@ -921,6 +955,7 @@ function avancar(s, plano, o, meta) {
       }
     }
     dt = Math.min(dt, Math.max(1, o.tmax - s.t));
+    if (s.chegada > s.t) dt = Math.min(dt, s.chegada - s.t);   // stop the step where the Moon is reached
     if (Rt[faith] > 0) s.worship += Rt[faith] * dt * s.voidF;
     if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
@@ -971,6 +1006,16 @@ function criar(snap, o) {
   const fora_ = snap.outros || {};
   s.deficit = rel.deficit || 0; s.fraturado = !!rel.fraturado; s.cemiterio = fora_['z:unicornGraveyard'] || 0; s.colhedores = fora_['sp:hrHarvester'] || 0;
   for (const [key, n] of Object.entries(fora_)) if (key.startsWith('sp:') && FX[key]) for (const [k, v] of FX[key]) if (k === 'scienceMax') s.ciEspaco += v * n;
+  // space items: counts from the save; efeitos adds only what the model buys on top
+  const esp = snap.espaco || {}, prog = esp.programas || {}, lua = (esp.planetas || {}).moon;
+  s.spBase = new Int32Array(NI); s.spFx = new Array(NI).fill(null); s.cicloEstacao = noCiclo('spaceStation-scienceRatio'); s.rota = esp.rota || 1;
+  for (const i of SPI) {
+    const key = IT[i].key, n = key.slice(3);
+    s.c[i] = s.spBase[i] = key[1] === 'm' ? (prog[n] > 0 ? 1 : 0) : (fora_[key] || 0);
+    if (FX[key]) s.spFx[i] = FX[key].map(([k, x]) => [k, x * noCiclo(n + '-' + k)]);
+  }
+  if (lua && !lua.chegou && s.c[Sp.moonMission] > 0) s.chegada = s.t + Math.ceil(lua.dias * 10 / s.rota);
+  s.ceuAtivo = !!(snap.desafios && snap.desafios.ceuNegro);
   s.sifao = ((snap.itens || {})['p:siphoning'] || {}).val > 0;
   // Upfront Payment: each pact also costs necrocorns (science.js pactNecrocornUpfrontCost)
   s.upfront = ((snap.itens || {})['p:upfrontPayment'] || {}).val > 0;
