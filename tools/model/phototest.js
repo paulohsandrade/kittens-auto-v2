@@ -21,8 +21,8 @@ function rates(s, snap, game) {
     wood: n('woodcutter') * s.mulW - s.smWood, minerals: (I_('b:mine') ? n('miner') * s.mulM : 0) - s.smMin,
     science: I_('b:library') ? n('scholar') * s.mulS : 0, manpower: I_('t:archery') ? n('hunter') * s.mulH : 0,
     culture: s.bcul, faith: s.bfaith + n('priest') * .0015 * s.prK * s.faithMul, iron: s.biron,
-    gold: s.bgold + n('geologist') * (I_('u:geodesy') ? .0008 * s.goldMul * (1 + s.P) : 0),
-    coal: s.bcoal + n('geologist') * (I_('t:archeology') ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0),
+    gold: s.bgold + n('geologist') * s.geoGold,
+    coal: s.bcoal + n('geologist') * (I_('t:archeology') ? s.geoCoal : 0),
     oil: .02 * c('b:oilWell') * (I_('u:pumpjack') ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG,
     unicorns: .001 * c('b:unicornPasture') * s.solarG,
     furs: -.01 * kk * s.luxD, ivory: -.007 * kk * s.luxD, spice: -.001 * kk * s.luxD,
@@ -48,6 +48,8 @@ const frozen = g => JSON.stringify([g.resPool.resources.map(r => [r.name, r.valu
 async function photo(save) {
   const { game } = await start({ seed: 1, load: save });
   cap.settleLoad(game);   // recompute derived values after checkEldermass (test copy, nothing is bought or moved)
+  // one tick of the throwaway copy: until then converters show full speed even with nothing to feed them
+  game.tick();
   const before = frozen(game), snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false });
   s.festival = snap.tempo.festival > 0 ? 30 : 0; s.deriveSnap(opts, snap.vila.empregos || {});
   const errors = {};

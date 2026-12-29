@@ -112,16 +112,24 @@ function efeitos(s) {
   // the table already has the mill's .1 and the botanists' .25 (only real in Iron Will)
   add('woodRatio', .1 * (E.lumberMillRatio || 0) * on(B.lumberMill) - (!s.ironWill && c[P.sharkRelationsBotanists] > 0 ? .25 : 0));
   if (c[P.liberty] > 0) add('happinessKittenProductionRatio', .1);
+  if (c[U.deepMining] > 0) add('coalPerTickBase', .003 * on(B.mine));
   if (!s.atheismNow) add('faithPerTickBase', (c[Tc.theology] > 0 ? .0015 * on(B.temple) : 0) + .005 * on(B.chapel));
   return E;
 }
-// everything the game multiplies a resource's own production and its jobs by (game.js calcResourcePerTick)
-function mult(s, E, n, solar) {
+// game.js calcResourcePerTick: own() multiplies a resource's base and job production only; post() also multiplies
+// what converters make (coal gets no cosmic radiation)
+function post(s, E, n, solar) {
   const v = k => E[k] || 0;
-  return (1 + v(n + 'GlobalRatio')) * (1 + v(n + 'Ratio')) * (1 + v(n + 'RatioReligion')) * (1 + v(n + 'SuperRatio')) * (1 + s.P)
-    * (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (1 + v('productionRatio')) * solar * (1 + s.cmbr)
+  return (1 + v('magnetoRatio') * (1 + v('magnetoBoostRatio'))) * (1 + v('productionRatio')) * solar * (n === 'coal' ? 1 : 1 + s.cmbr)
     * (1 + v('pyramidGlobalProductionRatio')) * (n === 'faith' ? 1 + v('pyramidFaithRatio') : 1) * (1 + v(n + 'PolicyRatio'));
 }
+function own(s, E, n) {
+  const v = k => E[k] || 0;
+  // any steamworks switched on cuts coal (buildings.js coalRatioGlobal)
+  const sw = n === 'coal' && s.c[B.steamworks] - s.off[B.steamworks] > 0 ? .2 + v('coalRatioGlobalReduction') : 1;
+  return (1 + v(n + 'GlobalRatio')) * (1 + v(n + 'Ratio')) * (1 + v(n + 'RatioReligion')) * (1 + v(n + 'SuperRatio')) * sw * (1 + s.P);
+}
+const mult = (s, E, n, solar) => own(s, E, n) * post(s, E, n, solar);
 // mean factor of the kittens of one job (village.js updateResourceProduction): skill, leader, leader's boost to the others.
 // grow = skill expected to be gained since the snapshot; a job nobody held uses the expected skill of the age.
 const skillBonus = (xp, master) => xp < 100 ? 0 : xp < 500 ? .0125 : xp < 1200 ? .025 : xp < 2500 ? .045 : xp < 5000 ? .075 : xp < 9000 ? .125 : .1875 * (1 + master);
@@ -262,19 +270,20 @@ class Sim {
     this.sciR = .1 * c[B.library] + .2 * c[B.academy] + .25 * obs + .35 * c[B.biolab];
     this.mulS = .035 * wm * (1 + this.sciR) * (1 + (h(P.knowledgeSharing) ? .05 : 0) + (h(P.rationality) ? .05 : 0)) * solar * pp * f.science;
     // wood, science and faith as the game adds them up; per kitten output replaces the uniform skill
-    let E = null, faithM = 0, priest = 0;
+    let E = null, faithM = 0, priest = 0, job = null;
     if (rg) {
       E = this.E = efeitos(this);
       const v = k => E[k] || 0, age = this.anarchy ? 0 : skillByAge(this.t, o), grow = this.anarchy ? 0 : Math.max(0, age - skillByAge(this.t0, o));
       const lead = rank => (rank === 0 ? 1 : (rank + 1) / 1.4) * (h(P.authocracy) ? 2 : 1);
       const lm = this.chefia ? 1 + (lead(this.rank) - 1) * v('boostFromLeader') : 1, sm = 1 + v('skillMultiplier');
       const happy = (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal;
-      const job = (name, res) => happy * crew(this, this.crews[name], grow, age, sm, lead(this.rank), lm) * (1 + v(res + 'JobRatio'));
-      const own = n => mult(this, E, n, solar);
+      job = (name, res) => happy * crew(this, this.crews[name], grow, age, sm, lead(this.rank), lm) * (1 + v(res + 'JobRatio'));
+      const all = n => mult(this, E, n, solar);
       this.sciR = v('scienceRatio');
-      this.mulW = .018 * job('woodcutter', 'wood') * own('wood') * f.wood;
-      this.mulS = .035 * job('scholar', 'science') * own('science') * f.science;
-      faithM = own('faith') * f.faith; priest = job('priest', 'faith');
+      this.mulW = .018 * job('woodcutter', 'wood') * all('wood') * f.wood;
+      this.mulM = .05 * job('miner', 'minerals') * all('minerals') * f.minerals;
+      this.mulS = .035 * job('scholar', 'science') * all('science') * f.science;
+      faithM = all('faith') * f.faith; priest = job('priest', 'faith');
     }
     this.mulH = .06 * wm * (1 + (h(U.compositeBow) ? .5 : 0) + (h(U.crossbow) ? .25 : 0)) * solar * pp * f.manpower;
     const catMul = (1 + .03 * c[B.aqueduct]) * solar * pp * f.catnip;
@@ -295,6 +304,17 @@ class Sim {
     const comm = h(P.communism) ? .25 : 0, myst = h(P.mysticism) ? .05 : 0;
     biron *= (1 + comm + (h(P.rationality) ? .05 : 0)) * pa * f.iron; bcoal *= (1 + comm) * pp * f.coal; this.solarG = rg ? solar : 1; bcoal *= this.solarG;   // sim.h leaves coal, oil and unicorns without the solar bonus
     this.goldMul = solar * (1 - (h(P.monarchy) ? .1 : 0) - (h(P.zebraRelationsAppeasement) ? .05 : 0)); bgold *= this.goldMul * pa * f.gold;
+    // per geologist (village.js: the drills raise what one brings)
+    this.geoCoal = .015 * this.hap * 1.1 * (1 + this.P) * f.coal * this.solarG; this.geoGold = h(U.geodesy) ? .0008 * this.goldMul * (1 + this.P) : 0;
+    if (rg) {
+      // converters: electrolytic smelting raises coal as it does iron, but not gold
+      const sr = h(U.electrolyticSmelting) ? 1.95 : 1, conv = s_ * pa * auto, gC = own(this, E, 'coal'), pC = post(this, E, 'coal', solar) * f.coal;
+      biron = .02 * sr * conv * post(this, E, 'iron', solar) * f.iron;
+      bgold = (h(U.goldOre) ? .001 * conv : 0) * post(this, E, 'gold', solar) * f.gold;
+      bcoal = ((E.coalPerTickBase || 0) * gC + (h(U.coalFurnace) ? .005 * sr * conv : 0)) * pC;
+      this.geoCoal = (.015 + (h(U.miningDrill) ? .01 : 0) + (h(U.unobtainiumDrill) ? .015 : 0) + (h(U.geodesy) ? .0075 : 0)) * job('geologist', 'coal') * gC * pC;
+      this.geoGold = h(U.geodesy) ? (.0008 + (h(U.miningDrill) ? .0005 : 0) + (h(U.unobtainiumDrill) ? .0005 : 0)) * job('geologist', 'gold') * mult(this, E, 'gold', solar) * f.gold : 0;
+    }
     this.faithMul = solar * (1 + (rg ? .1 * c[Rl.solarchant] : c[Rl.solarchant] ? .1 : 0)) * (1 + myst + (h(P.theocracy) ? .2 : 0)) * pp * f.faith;
     let bcul = .005 * c[B.amphitheatre] + .05 * c[B.chapel] + c[B.temple] * (.1 + (c[Rl.basilica] ? .2 + (rg ? .05 * (c[Rl.basilica] - 1) : 0) : 0) + (rg ? .05 * c[Rl.stainedGlass] : 0)); bcul *= solar * (1 + myst + (h(P.culturalExchange) ? .05 : 0)) * pp * f.culture;
     let bfaith = (h(Tc.theology) ? .0015 * c[B.temple] : 0) + .005 * c[B.chapel];
@@ -460,7 +480,7 @@ function avancar(s, plano, o, meta) {
     if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
     b[science] = s.starRate * 25 * 1.2 * (1 + s.sciR); b[starchart] = s.h(Tc.astronomy) ? s.starRate : 0; b[oil] = .02 * c[B.oilWell] * (s.h(U.pumpjack) ? 1.45 : 1) * (1 + s.P) * s.f.oil * s.solarG;
-    const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? .015 * s.hap * 1.1 * (1 + s.P) * s.f.coal * s.solarG : 0;
+    const pw = s.mulW, pm = s.h(B.mine) ? s.mulM : 0, ps = s.h(B.library) ? s.mulS : 0, ph = hunt ? s.mulH : 0, pg = s.h(Tc.archeology) ? s.geoCoal : 0;
     dem[manpower] += manNeed;
     ls[0].d = dem[wood]; ls[0].p = pw; ls[0].b = b[wood]; ls[1].d = dem[minerals]; ls[1].p = pm; ls[1].b = b[minerals]; ls[2].d = dem[science]; ls[2].p = ps; ls[2].b = b[science];
     ls[3].d = dem[manpower]; ls[3].p = ph; ls[3].b = 0; ls[4].d = dem[coal]; ls[4].p = pg; ls[4].b = b[coal];
@@ -472,7 +492,7 @@ function avancar(s, plano, o, meta) {
     }
     const Rt = s.rate; Rt.fill(0);
     Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons;
-    Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * (s.h(U.geodesy) ? .0008 * s.goldMul * (1 + s.P) : 0);
+    Rt[wood] = job[J.wood] * pw + b[wood]; Rt[minerals] = job[J.mine] * pm + b[minerals]; Rt[science] = job[J.sci] * ps + b[science]; Rt[iron] = b[iron]; Rt[gold] = b[gold] + job[J.geo] * s.geoGold;
     Rt[coal] = b[coal] + job[J.geo] * pg; Rt[culture] = b[culture]; Rt[faith] = b[faith] + job[J.priest] * .0015 * s.prK * s.faithMul; Rt[starchart] = b[starchart]; Rt[oil] = b[oil];
     Rt[unicorns] = .001 * c[B.unicornPasture] * s.solarG;
     const mpr = job[J.hunt] * ph;
