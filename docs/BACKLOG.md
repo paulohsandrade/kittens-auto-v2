@@ -4,7 +4,9 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.2b2 PR 2: 7 pactos e necrocorns (religion.js:2578-2880 e 323-395 do jogo), atrás de `relGame`; inclui o fator do Black Sky no marker (`corruptionBoostRatioChallenge`). Pronto: igual ao 4.2b1.
+   - [x] 4.2b2a PR 2: produção de necrocorns (corrupção de alicórnios pelo marker, Black Sky, Black Radiance, Feeding Frenzy), atrás de `relGame`. Pronto: igual ao 4.2b1, mais `corruption/tick` conferido em save de teste editado.
+   - [ ] 4.2b2b PR 2: os 6 pactos (religion.js:2578-2717 do jogo): preços, efeitos, vagas (`pactsAvailable`: mausoléu, radicalXenophobia), leitura do save. Pronto: igual ao 4.2b1, com save de teste com pactos.
+   - [ ] 4.2b2c PR 2: consumo diário de necrocorns, dívida, penalidade, fratura, payDebt, siphoning, upfrontPayment e o karma por milênio (religion.js:2719-2936). Pronto: igual ao 4.2b2b.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
    - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
 2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.

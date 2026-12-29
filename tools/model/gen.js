@@ -60,7 +60,7 @@ for (const r of RES) resources[r] = nome(game.resPool.get(r));
 // left out here and written in model.js (efeitos).
 const STORE = 'barnRatio|warehouseRatio|maxKittens|harborRatio|harborCoalRatio|globalResourceRatio|cultureFromManuscripts|technocracyScienceCap|onAHillCultureCap|cultureMaxRatioBonus|observatoryRatio|libraryRatio|biolabBiofuelScienceMaxRatio|shipLimit|harborLimitRatioPolicy|zigguratTempleEffectPolicy';
 // production: per resource multipliers, plus what changes the output of the kittens
-const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction|corruptionRatio|corruptionBoostRatio'
+const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction|corruptionRatio|corruptionBoostRatio|blsCorruptionRatio|necrocornCorruptionInterference'
   // energy and industry (Bloco 2)
   + '|energyProduction|energyConsumption|energyProductionRatio|energyConsumptionRatio|energyConsumptionIncrease|oilWellRatio|smelterRatio'
   + '|calcinerRatio|calcinerSteelRatio|calcinerSteelCraftRatio|calcinerSteelReactorBonus|calcinerSteelRatioBonus|magnetoBoostBonusPolicy'
@@ -81,6 +81,8 @@ for (const [kind, list] of [['b', game.bld.buildingsData], ['t', game.science.te
     if (CALC.includes(key)) continue;
     if (x.stages) x.stages.forEach((st, n) => put(key + (n ? '#' + n : ''), st.effects)); else put(key, x.effects);
   }
+// the Cryptotheology items ('c:') carry the effects of their transcendence upgrade
+for (const x of game.religion.transcendenceUpgrades) if (fx['tu:' + x.name] && ix['c:' + x.name] !== undefined) fx['c:' + x.name] = fx['tu:' + x.name];
 // prices of the second stage of a building; absent when one of its resources is not modelled (data center, spaceport)
 const estagios = {};
 for (const b of game.bld.buildingsData) {
