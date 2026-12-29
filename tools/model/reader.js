@@ -5,6 +5,7 @@ function lerSnapshot(game) {
   for (const b of game.bld.buildingsData) {
     const st = b.stages ? b.stages[b.stage || 0] : b;
     put('b', b, { on: b.on, estagio: b.stage || 0, precos: null, razao: st.priceRatio || b.priceRatio });
+    if (b.isAutomationEnabled === false) itens['b:' + b.name].auto = false;   // the player switched its automation off
   }
   for (const [kind, list] of [['t', game.science.techs], ['p', game.science.policies], ['u', game.workshop.upgrades]])
     for (const x of list) itens[kind + ':' + x.name] = { val: x.researched ? 1 : 0, liberado: !!x.unlocked };
@@ -25,7 +26,9 @@ function lerSnapshot(game) {
   // per kitten with a job: [skill xp in that job, rank, is the leader]
   const oficios = {};
   for (const k of game.village.sim.kittens) if (k.job) (oficios[k.job] = oficios[k.job] || []).push([k.skills[k.job] || 0, k.rank, k.isLeader ? 1 : 0]);
+  const desafio = n => { const d = game.challenges.getChallenge(n); return { on: (d && d.on) || 0, ativo: !!(d && d.active), pesquisado: !!(d && d.researched) }; };
   return {
+    desafios: { energia: desafio('energy'), inverno: desafio('winterIsComing') }, oficinaTravada: !!game.bld.get('steamworks').jammed,
     schema: 1, outros, tanker: val('tanker'), poluicao: Object.assign({}, game.bld.pollutionEffects), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },

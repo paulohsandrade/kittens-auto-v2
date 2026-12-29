@@ -45,7 +45,11 @@ for (const r of RES) resources[r] = nome(game.resPool.get(r));
 // left out here and written in model.js (efeitos).
 const STORE = 'barnRatio|warehouseRatio|maxKittens|harborRatio|harborCoalRatio|globalResourceRatio|cultureFromManuscripts|technocracyScienceCap|onAHillCultureCap|cultureMaxRatioBonus|observatoryRatio|libraryRatio|biolabBiofuelScienceMaxRatio|shipLimit|harborLimitRatioPolicy|zigguratTempleEffectPolicy';
 // production: per resource multipliers, plus what changes the output of the kittens
-const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction';
+const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio|coalRatioGlobalReduction'
+  // energy and industry (Bloco 2)
+  + '|energyProduction|energyConsumption|energyProductionRatio|energyConsumptionRatio|energyConsumptionIncrease|oilWellRatio|smelterRatio'
+  + '|calcinerRatio|calcinerSteelRatio|calcinerSteelCraftRatio|calcinerSteelReactorBonus|calcinerSteelRatioBonus|magnetoBoostBonusPolicy'
+  + '|reactorEnergyRatio|reactorThoriumPerTick|solarFarmRatio|hydroPlantRatio|solarFarmSeasonRatio|biofuelRatio|biolabEnergyRatio|acceleratorRatio|uplinkDCRatio|uplinkLabRatio';
 const FX = new RegExp('(Max|MaxRatio)$|^(' + STORE + '|' + WORK + ')$|^(' + RES.join('|') + ')(Ratio|JobRatio|PolicyRatio|RatioReligion|SuperRatio|GlobalRatio|PerTickBase)$');
 const CALC = ['b:barn', 'b:warehouse', 'b:harbor', 'b:library', 'b:observatory', 'b:biolab', 'b:mint', 'b:temple', 'b:chapel', 'b:ziggurat', 'p:liberty', 'u:compositeBow', 'u:bolas', 'u:huntingArmor'];
 const fx = {};

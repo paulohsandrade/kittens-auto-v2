@@ -1,4 +1,6 @@
 """Photo ruler: every current save, game x model without self-correction (tools/model/phototest.js), read only.
+Also the energy and industry scenes of tools/model/cenas.js (in-memory copies of one test save: no corpus save has those
+buildings), as photos (0.1%) and as films without fuel (game and model run the same ticks, 2%).
 Writes docs/PHOTO_REPORT.md. Goal: every modelled value within 0.1%.
 Usage: python tools/harness/phototest.py [--n 0] [--procs N] [--show CHECK]   (--show lists the saves out of goal in one check; --n = sample of the corpus, 0 = all)"""
 import argparse, concurrent.futures as cf, json, os, statistics, subprocess
@@ -8,10 +10,15 @@ ROOT = Path(__file__).resolve().parents[2]
 SAVES = ROOT / "tools" / "harness" / "saves"
 REPORT = ROOT / "docs" / "PHOTO_REPORT.md"
 GOAL = 0.1
+SCENE_SAVE = "tools/harness/saves/pc-s2-y300.txt"
+SCENES = ["sobra", "falta", "apagao", "simples", "desafio", "desafioAtivo", "desligadas", "vazio"]
+FILMS = ["semCombustivel", "semCombustivelSimples"]
+FILM_GOAL = 2   # the game switches magnetos off one per tick, the model all at once
 
 
-def node(arg):
-    p = subprocess.run(["node", "tools/model/phototest.js", str(arg)], cwd=ROOT, capture_output=True, text=True, timeout=600)
+def node(*args):
+    arg = " ".join(str(x) for x in args)
+    p = subprocess.run(["node", "tools/model/phototest.js", *map(str, args)], cwd=ROOT, capture_output=True, text=True, timeout=600)
     if p.stdout.strip():
         return json.loads(p.stdout)
     return {"fail": f"{arg}: {p.stderr.strip()[-300:]}"}
@@ -35,8 +42,12 @@ if __name__ == "__main__":
     files = fixed + corpus
     with cf.ThreadPoolExecutor(a.procs) as ex:
         res = list(ex.map(node, files))
+        cenas = list(ex.map(lambda n: node("--scene", SCENE_SAVE, n), SCENES))
+        films = list(ex.map(lambda n: node("--film", SCENE_SAVE, n), FILMS))
     gaps = node("--missing")
-    fails = [r["fail"] for r in res if "fail" in r]
+    scene_bad = [f"{name} {check}: model {model} game {real}" for names, rs, goal in ((SCENES, cenas, GOAL), (FILMS, films, FILM_GOAL))
+                 for name, r in zip(names, rs) for check, (err, model, real) in r.get("errors", {}).items() if err > goal]
+    fails = [r["fail"] for r in res + cenas + films if "fail" in r]
     changed = sum(1 for r in res if r.get("changed"))
 
     rows, items = {}, {}   # group -> [(error, model, game, save)], price check -> worst error
@@ -67,6 +78,8 @@ if __name__ == "__main__":
             "", "## Preços fora da meta (tipo, recurso, pior erro %)", ""]
     out += [f"- {kind} {resource} {err}%: {len(n)} itens ({', '.join(n[:4])}{', ...' if len(n) > 4 else ''})"
             for (kind, resource, err), n in sorted(same.items(), key=lambda x: -len(x[1]))] or ["nenhum"]
+    out += ["", f"## Energia e indústria ({len(SCENES)} cenas, meta ≤ {GOAL}%; {len(FILMS)} filmes sem combustível, meta ≤ {FILM_GOAL}%)", ""]
+    out += [f"- {x}" for x in scene_bad] or ["tudo dentro da meta"]
     out += ["",
             "## O que falta no modelo", "",
             "Sem efeito = o modelo nem cita o item (ter efeito citado não garante a fórmula certa).", ""]
@@ -77,7 +90,7 @@ if __name__ == "__main__":
         out.append(f"- **{name}**: {len(g['noEffect'])}/{g['total']} sem efeito: {', '.join(g['noEffect']) or '-'}"
                    + (f"; fora da tabela ({len(g['noPrice'])}): {', '.join(g['noPrice'])}" if g["noPrice"] else "")
                    + (f"; só liberam outros: {g['unlockOnly']}" if g["unlockOnly"] else ""))
-    out += ["- **sistemas inteiros fora**: energia, poluição, segundo estágio, engenheiros, líder, embaixadas, desafios, espaço, ziggurat, cryptotheology, time, pactos; comércio só com zebras.", ""]
+    out += ["- **sistemas inteiros fora**: poluição, segundo estágio, engenheiros, líder, embaixadas, desafios, espaço, ziggurat, cryptotheology, time, pactos; comércio só com zebras.", ""]
     if fails:
         out += ["## Falhas", ""] + [f"- {x}" for x in fails[:10]] + [""]
     REPORT.write_text("\n".join(out), encoding="utf-8")
@@ -85,8 +98,11 @@ if __name__ == "__main__":
     print(f"saves {len(files)} fails {len(fails)} changed {changed}")
     print(f"values checked {len(rows)}, out of goal {len(bad_groups)}: {' '.join(bad_groups)[:600]}")
     print("missing: " + ", ".join(f"{k} {len(g['noEffect'])}/{g['total']}" for k, g in gaps.items()))
+    print(f"scenes {len(SCENES)} films {len(FILMS)}: out of goal {len(scene_bad)}")
+    for x in scene_bad[:10]:
+        print("  " + x)
     print(f"report: {REPORT.relative_to(ROOT)}")
     for err, model, real, name in rows.get(a.show, []):
         if err > GOAL:
             print(f"  {a.show} {name}: model {model} game {real}")
-    raise SystemExit(1 if fails or changed else 0)
+    raise SystemExit(1 if fails or changed or scene_bad else 0)

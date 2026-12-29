@@ -1,0 +1,73 @@
+// Industry scenes (Bloco 2) for phototest.js: no saved game has these buildings, so a DISPOSABLE copy of a test
+// save is edited in memory and compared game x model. Never used on the owner's save, never written back.
+const { start } = require('./node_game');
+const M = require('./model'), { lerSnapshot } = require('./reader');
+
+const UPS = ['electrolyticSmelting', 'oxidation', 'rotaryKiln', 'fluidizedReactors', 'steelPlants', 'automatedPlants', 'nuclearPlants', 'pumpjack', 'biofuel', 'gmo',
+  'factoryAutomation', 'pneumaticPress', 'printingPress', 'offsetPress', 'photolithography', 'nuclearSmelters', 'orbitalGeodesy', 'energyRifts', 'stasisChambers', 'lhc', 'uplink',
+  'thoriumReactors', 'enrichedThorium', 'enrichedUranium', 'coldFusion', 'factoryLogistics', 'carbonSequestration', 'coalFurnace', 'combustionEngine', 'oilRefinery', 'photovoltaic', 'thinFilm', 'hydroPlantTurbines'];
+const POL = ['lizardRelationsEcologists', 'griffinRelationsMetallurgists', 'griffinRelationsMachinists', 'spiderRelationsPaleontologists', 'dragonRelationsPhysicists', 'sharkRelationsBotanists', 'fullIndustrialization', 'communism', 'rationality'];
+// name: count, or [count, stage]
+const CHEIO = { smelter: 30, quarry: 10, calciner: 10, steamworks: 8, magneto: 20, reactor: 30, accelerator: 5, oilWell: 20, biolab: 10, factory: 5, observatory: 10, pasture: [10, 1], aqueduct: [30, 1], library: [10, 1] };
+const APERTO = Object.assign({}, CHEIO, { calciner: 30, factory: 20, reactor: 3, magneto: 8, steamworks: 4, pasture: [4, 1], aqueduct: [9, 1] });
+const INPUTS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'oil', 'uranium'];
+
+const CENAS = {
+  sobra: { predios: CHEIO, up: UPS, pol: POL },
+  falta: { predios: APERTO, up: UPS, pol: POL },
+  apagao: { predios: Object.assign({}, APERTO, { calciner: 80, reactor: 1, magneto: 2, steamworks: 1, pasture: [1, 1], aqueduct: [2, 1] }), up: UPS, pol: POL },
+  simples: { predios: CHEIO, up: [], pol: [] },
+  desafio: { predios: APERTO, up: UPS, pol: POL, desafio: false },
+  desafioAtivo: { predios: APERTO, up: UPS, pol: POL, desafio: true },
+  desligadas: { predios: CHEIO, up: UPS, pol: POL, desligar: ['oilWell', 'calciner', 'factory', 'reactor', 'steamworks'] },
+  vazio: { predios: CHEIO, up: UPS, pol: POL, secos: ['oil', 'uranium', 'thorium', 'coal', 'titanium'] },
+  // films: no kittens, so only the buildings move the stocks
+  semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
+  semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
+};
+
+function montar(game, nome, cap) {
+  const C = CENAS[nome];
+  if (!C) throw new Error('unknown scene ' + nome);
+  for (const [n, v] of Object.entries(C.predios)) {
+    const b = game.bld.get(n).meta || game.bld.getBuildingExt(n).meta, [val, stage] = [].concat(v);
+    if (stage !== undefined) b.stage = stage;
+    b.val = val; b.on = val; b.unlocked = true;
+  }
+  for (const u of game.workshop.upgrades) u.researched = C.up.includes(u.name) || (u.researched && !UPS.includes(u.name));
+  for (const p of game.science.policies) if (POL.includes(p.name)) p.researched = C.pol.includes(p.name);
+  // playing the winter challenge itself is not modelled
+  if (C.desafio !== undefined) for (const [n, on] of C.desafio ? [['energy', 3]] : [['energy', 3], ['winterIsComing', 2]]) { const d = game.challenges.getChallenge(n); d.researched = true; d.on = on; d.active = C.desafio; }
+  if (C.semGatos) { for (const n of ['hut', 'logHouse', 'mansion']) { const b = game.bld.getBuildingExt(n).meta; b.val = 0; b.on = 0; } game.village.sim.kittens.length = 0; game.resPool.get('kittens').value = 0; game.calendar.festivalDays = 0; }
+  cap.settleLoad(game);
+  for (const n of C.desligar || []) { const b = game.bld.getBuildingExt(n).meta; b.isAutomationEnabled = false; }
+  for (const n of INPUTS) { const r = game.resPool.get(n); r.value = r.maxValue * .5; r.unlocked = true; }
+  game.resPool.get('thorium').value = 1000;
+  for (const [n, v] of Object.entries(C.estoque || {})) game.resPool.get(n).value = v;
+  for (const n of C.secos || []) game.resPool.get(n).value = 0;
+  cap.settleLoad(game);
+}
+
+// the game applies the energy penalty when it refreshes its cache, after the converters ran: settle both
+function assentar(game) { for (let i = 0; i < 3; i++) { game.tick(); game.updateCaches(); } }
+
+const FILME = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'oil', 'uranium', 'thorium', 'steel', 'manuscript', 'beam', 'slab', 'plate'];
+
+// same N ticks in the game and in the model, from the same state
+async function filme(save, nome, ticks = 1900) {   // not on a season boundary: energy is read one tick apart there
+  const cap = require('../core/l5cap');
+  const { game } = await start({ seed: 1, load: save });
+  cap.settleLoad(game); montar(game, nome, cap);
+  assentar(game);
+  const snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false }), t0 = s.t;
+  M.avancar(s, [], Object.assign({}, opts, { tmax: t0 + ticks, filme: true }), { nunca: true });
+  for (let i = t0; i < s.t; i++) game.tick();
+  const errors = {};
+  const cmp = (check, model, real, folga) => { const d = Math.abs(model - real); errors[check] = [d < 1e-6 ? 0 : d / Math.max(Math.abs(real), folga) * 100, +model.toPrecision(6), +real.toPrecision(6)]; };
+  for (const n of FILME) cmp('res:' + n, n === 'thorium' ? s.thorium : s.r[M.R[n]], game.resPool.get(n).value, 10);
+  for (const n of ['magneto', 'reactor']) cmp('on:' + n, s.c[M.I['b:' + n]] - s.off[M.I['b:' + n]], game.bld.getBuildingExt(n).meta.on, 1);
+  cmp('energy:prod', s.eProd, game.resPool.energyProd, 1); cmp('energy:cons', s.eCons, game.resPool.energyCons, 1);
+  return { errors, ticks: s.t - t0 };
+}
+
+module.exports = { CENAS, montar, assentar, filme };
