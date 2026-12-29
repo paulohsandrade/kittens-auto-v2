@@ -48,6 +48,8 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | craft:steel:iron | 209 | 0 | 0 | 0 |  |
 | effect:UniversalKnowHow | 327 | 0 | 0 | 0 |  |
 | effect:blackLibraryBonus | 327 | 0 | 0 | 0 |  |
+| effect:deficitRecoveryRatio | 327 | 0 | 0 | 0 |  |
+| effect:necrocornPerDay | 327 | 0 | 0 | 0 |  |
 | effect:pyramidFaithRatio | 327 | 0 | 0 | 0 |  |
 | effect:pyramidGlobalProductionRatio | 327 | 0 | 0 | 0 |  |
 | effect:pyramidGlobalResourceRatio | 327 | 0 | 0 | 0 |  |
@@ -62,7 +64,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | hunt:ivory | 327 | 0 | 0 | 0 |  |
 | kittens/tick | 327 | 0 | 0 | 0 |  |
 | pacts:slots | 327 | 0 | 0 | 0 |  |
-| price:a | 1962 | 0 | 0 | 0 |  |
+| price:a | 2289 | 0 | 0 | 0 |  |
 | price:b | 27795 | 0 | 0 | 0 |  |
 | price:c | 4578 | 0 | 0 | 0 |  |
 | price:p | 18875 | 0 | 0 | 0 |  |
