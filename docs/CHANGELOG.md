@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Bloco 1 parte 1.3 (`f2c60d2`): demanda de luxo, fundidoras ligadas e com insumo e bônus da autocracia no modelo; `rate:furs/ivory/spice` 0 fora de 0,1% em 327 saves; `rate:iron` 1 fora (y150, minerais da 1.4); restam 10 de 61 valores (taxas). modelparity pior 0%; corerun 0 mortes; script intacto.
 - 2026-12-29 Bloco 1 parte 1.2 (`174429b`): líder, fábrica, edifícios e perks nos preços e ofícios do modelo; `price:*` e `craft:*` 0 fora de 0,1% em 327 saves; restam 13 de 61 valores (taxas de produção). modelparity PASS (12 casos, pior 0%); script intacto.
 - 2026-12-29 Bloco 1 parte 1.1 (`a1a63ae`): armazéns, moradia e teto de cultura do modelo pelas tabelas de efeitos do jogo; `cap:*` e `housing` 0 fora de 0,1% em 327 saves; restam 40 de 61 valores (preços, ofícios, produção). modelparity, religiontest, resettest, modelpredict (+50 anos mediana 1,6%) PASS; script intacto.
 - 2026-12-29 Bloco 1 PR 1: regua da foto (tools/harness/phototest.py, relatorio docs/PHOTO_REPORT.md). 327 saves, 0 falhas; 49 de 61 valores fora de 0,1% (lider nos precos 5%/11%, producao por emprego, tetos); contagens do que falta conferem com o PLAN.
