@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.1c Holy Genocide (`getHGScalingBonus`) na produção e nos engenheiros, com cena.
    - [ ] 4.1d Perks willenfluff, pawgan e os três codex, com cenas.
    - [ ] 4.1e Perks chronomancy, astromancy e anachronomancy (estado após reset), com cenas.
    - [ ] 4.1f `phototest.py`, `modelparity.py` e velocidade; fechar o PR 1.
@@ -26,6 +25,7 @@ Em espera:
 9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 4.1c (2026-12-29, `18d4c76`): Holy Genocide na produção, caça, engenheiros e moradia (reduzida + superlotação); HG on=10: 0 de 483 checagens > 0,1% (antes até 77%); 327 saves 0 falhas; 0 mortes; `kittens-auto.js` ainda com o modelo antigo.
 - [x] 4.1b (2026-12-29): religião do PR 1 (Praise, sunAltar, basilica, fé por tick e Adore no reset) com cenas em `cenas.js`; modelo já batia; religiontest 0,0000% em 300 saves.
 - [x] 4.1a (2026-12-29): lista de religião e perks que faltam, com PR definido (`PLAN.md`, fim).
 - [x] Economia de tokens (2026-12-29, `db54049`): trava para delegar leituras ao `quick`; Bloco 4 PR 1 em passos 4.1a–4.1e.

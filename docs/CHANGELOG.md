@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 4.1c: Holy Genocide no modelo (produção, caça das zebras, engenheiros, moradia reduzida + superlotação); HG on=10: 0 de 483 checagens > 0,1% (antes até 77%); 327 saves 0 falhas; 0 mortes; commit `18d4c76`; `kittens-auto.js` ainda com o modelo antigo (`embed_model.js` manual).
 - 2026-12-29 4.1a: lista de religião e perks que faltam no modelo, dividida em PR 1 e PR 2 (fim do `PLAN.md`); Bloco 4 em passos 4.1b–4.2d; `PLAN.md` encurtado, texto antigo em `archive/PLAN-2026-12.md`; só docs.
 - 2026-12-29 4.1b: religião do PR 1 já batia com o jogo (religiontest 0,0000% em 300 saves, job p41b_relig; fé por tick pior 0,00216% em 179 saves); só docs, `PLAN.md` marcado.
 - 2026-12-29: trava `.claude/hooks/so_quick.py` obriga o chat principal a ler/buscar pelo `quick` (8/8 casos de teste); Bloco 4 PR 1 quebrado em 4.1a–4.1e (`db54049`).
