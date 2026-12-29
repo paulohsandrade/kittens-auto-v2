@@ -8,7 +8,14 @@ const UPS = ['electrolyticSmelting', 'oxidation', 'rotaryKiln', 'fluidizedReacto
   'thoriumReactors', 'enrichedThorium', 'enrichedUranium', 'coldFusion', 'factoryLogistics', 'carbonSequestration', 'coalFurnace', 'combustionEngine', 'oilRefinery', 'photovoltaic', 'thinFilm', 'hydroPlantTurbines'];
 const POL = ['lizardRelationsEcologists', 'griffinRelationsMetallurgists', 'griffinRelationsMachinists', 'spiderRelationsPaleontologists', 'dragonRelationsPhysicists', 'sharkRelationsBotanists', 'fullIndustrialization', 'communism', 'rationality'];
 // Bloco 3: upgrades of the Earth and the broadcast tower (amphitheatre stage 1)
-const TERRA = ['nanosuits', 'cadSystems', 'satelliteRadio', 'reactorVessel', 'cargoShips', 'railgun', 'starlink', 'fuelInjectors', 'unicornSelection', 'logistics', 'augumentation', 'oilDistillation'];
+const TERRA = ['nanosuits', 'cadSystems', 'satelliteRadio', 'reactorVessel', 'cargoShips', 'railgun', 'starlink', 'fuelInjectors', 'unicornSelection', 'logistics', 'augumentation', 'oilDistillation',
+  'factoryOptimization', 'factoryRobotics', 'spaceEngineers', 'aiEngineers', 'chronoEngineers', 'neuralNetworks'];
+// PR 2: the other policies of the Earth, engineers by craft
+const POLT = ['tradition', 'monarchy', 'republic', 'liberalism', 'technocracy', 'theocracy', 'diplomacy', 'isolationism', 'zebraRelationsAppeasement', 'knowledgeSharing',
+  'culturalExchange', 'cityOnAHill', 'lizardRelationsPriests', 'griffinRelationsScouts', 'nagaRelationsCultists', 'dragonRelationsAstrologers', 'dragonRelationsDynamicists',
+  'epicurianism', 'extravagance', 'rationing', 'frugality', 'mysticism', 'stripMining', 'clearCutting', 'environmentalism', 'sustainability', 'conservation', 'openWoodlands',
+  'fascism', 'spiderRelationsGeologists'];
+const ENG = ['plate', 'beam', 'slab', 'steel', 'gear', 'manuscript'];
 const TODOS = UPS.concat(TERRA);
 // name: count, or [count, stage]
 const CHEIO = { smelter: 30, quarry: 10, calciner: 10, steamworks: 8, magneto: 20, reactor: 30, accelerator: 5, oilWell: 20, biolab: 10, factory: 5, observatory: 10, pasture: [10, 1], aqueduct: [30, 1], library: [10, 1] };
@@ -27,9 +34,9 @@ const CENAS = {
   desligadas: { predios: CHEIO, up: UPS, pol: POL, desligar: ['oilWell', 'calciner', 'factory', 'reactor', 'steamworks'] },
   vazio: { predios: CHEIO, up: UPS, pol: POL, secos: ['oil', 'uranium', 'thorium', 'coal', 'titanium'] },
   // with and without the Bloco 3 items, same buildings; terraFalta: the tower without an energy surplus
-  terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
-  terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
-  terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL, espaco: ESPACO, estoque: { ship: 500 } },
+  terra: { predios: Object.assign({}, CHEIO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 2e8, espaco: ESPACO, estoque: { ship: 500, manuscript: 1e5 } },
+  terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, eng: ENG, espaco: ESPACO, estoque: { ship: 500 } },
+  terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 1e11, espaco: ESPACO, estoque: { ship: 500 } },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
   semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
@@ -45,11 +52,19 @@ function montar(game, nome, cap) {
   }
   for (const [n, v] of Object.entries(C.espaco || {})) { const b = game.space.getBuilding(n); b.val = v; b.on = v; b.unlocked = true; }
   for (const u of game.workshop.upgrades) u.researched = C.up.includes(u.name) || (u.researched && !TODOS.includes(u.name));
-  for (const p of game.science.policies) if (POL.includes(p.name)) p.researched = C.pol.includes(p.name);
+  for (const p of game.science.policies) if (POL.concat(POLT).includes(p.name)) p.researched = C.pol.includes(p.name);
   // playing the winter challenge itself is not modelled
   if (C.desafio !== undefined) for (const [n, on] of C.desafio ? [['energy', 3]] : [['energy', 3], ['winterIsComing', 2]]) { const d = game.challenges.getChallenge(n); d.researched = true; d.on = on; d.active = C.desafio; }
   if (C.semGatos) { for (const n of ['hut', 'logHouse', 'mansion']) { const b = game.bld.getBuildingExt(n).meta; b.val = 0; b.on = 0; } game.village.sim.kittens.length = 0; game.resPool.get('kittens').value = 0; game.calendar.festivalDays = 0; }
   game.workshop.getCraft('blueprint').unlocked = true;
+  (C.eng || []).forEach((craft, i) => {
+    const k = game.village.sim.kittens[i], c = game.workshop.getCraft(craft);
+    const antes = k.job && game.village.getJob(k.job);
+    if (antes) antes.value--;
+    game.village.getJob('engineer').value++; game.village.getJob('engineer').unlocked = true;
+    k.job = 'engineer'; k.engineerSpeciality = craft; c.unlocked = true; c.value = 1;
+  });
+  if (C.poluicao) game.bld.cathPollution = C.poluicao;
   cap.settleLoad(game);
   for (const n of C.desligar || []) { const b = game.bld.getBuildingExt(n).meta; b.isAutomationEnabled = false; }
   for (const n of INPUTS) { const r = game.resPool.get(n); r.value = r.maxValue * .5; r.unlocked = true; }

@@ -1,22 +1,22 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
 
-1. Bloco 3, PR 2 de 2: resto da Terra (políticas, poluição, líder e engenheiros).
-2. Bloco 4 (2 PRs): prestígio e religião.
-3. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
-4. Bloco 6 (1 PR): comércio e embaixadas.
-5. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
-6. Placar da campanha (vários resets).
-7. Experimento do otimizador (lista x puro x híbrido).
-8. Campanha de Metaphysics completa (resto da F4b).
-9. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
+1. Bloco 4 (2 PRs): prestígio e religião.
+2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.
+3. Bloco 6 (1 PR): comércio e embaixadas.
+4. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
+5. Placar da campanha (vários resets).
+6. Experimento do otimizador (lista x puro x híbrido).
+7. Campanha de Metaphysics completa (resto da F4b).
+8. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
 
 Substituídos (conteúdo vai para os blocos 2, 5 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 Em espera:
-10. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
+9. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Bloco 3 PR 2, Bloco 3 completo (2026-12-29, `49f24e9`): políticas, poluição, líder e engenheiros da Terra iguais ao jogo; 327 saves, cenas e filmes na meta, modelparity 0%; script intacto.
 - [x] Bloco 3 PR 1 (2026-12-29, `c9b08d8`): upgrades, techs e preços do segundo estágio da Terra iguais ao jogo; 327 saves, 65 valores ≤ 0,1%, 11 cenas; script intacto.
 - [x] Bloco 2 (2026-12-29, `4dbbb00`): energia e indústria iguais ao jogo; 8 cenas ≤ 0,1% com e sem falta de energia, 2 filmes sem combustível ≤ 2%, 327 saves sem falha; script intacto.
 - [x] Bloco 1 parte 1.4c, Bloco 1 completo (2026-12-29, `e22e176`): catnip, manpower e unicórnios iguais ao jogo; 61/61 valores ≤ 0,1% em 327 saves; script intacto.

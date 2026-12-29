@@ -31,7 +31,8 @@ function rates(s, snap, game) {
   // industry on top, as in Sim avancar
   const Rt = new Float64Array(RES.length);
   for (const n in base) Rt[R[n]] = base[n];
-  s.industriaTick(Rt);
+  Rt[R.furs] += s.mintF; Rt[R.ivory] += s.mintI; Rt[R.gold] -= s.mintG;
+  s.industriaTick(Rt, true);
   for (const n in base) base[n] = Rt[R[n]];
   return base;
 }
@@ -112,13 +113,18 @@ async function photo(save, cena) {
     for (const p of real) if (R[p.name] !== undefined) cmp('craft:' + n + ':' + p.name, 1e7 - stk[R[p.name]] + need[R[p.name]], p.val / k);
   }
   s.cap.set(caps);
+  // workshop.js getEffectEngineer: what the engineers make per tick, before and after the craft bonus
+  for (const cv of s.conv) if (cv.eng) {
+    const [q, k] = cv.gives[0], n = RES[q];
+    cmp('engineer:' + n, cv.n, game.workshop.getEffectEngineer(n, false));
+    cmp('engineer+bonus:' + n, cv.n * k, game.workshop.getEffectEngineer(n, true));
+  }
+  cmp('engineer count', s.conv.filter(cv => cv.eng).length, game.workshop.crafts.filter(c => game.workshop.getEffectEngineer(c.name, false) > 0).length);
   return { errors, changed: frozen(game) !== before };
 }
 
 // items whose effect on the Earth is left to a later block
 const DEPOIS = {
-  'Bloco 3 PR 2 (engineers)': ['u:factoryOptimization', 'u:factoryRobotics', 'u:spaceEngineers', 'u:aiEngineers', 'u:chronoEngineers', 'u:neuralNetworks', 't:construction'],
-  'Bloco 3 PR 2 (pollution)': ['t:ecology'],
   'Bloco 5 (space)': ['u:solarSatellites', 'u:spaceManufacturing', 'u:factoryProcessing', 'u:hubbleTelescope', 'u:satnav', 't:rocketry'],
 };
 // an item "has an effect in the model" when model.js names it (B., Tc., P., U., Rl. or X.) or when all its effects

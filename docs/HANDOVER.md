@@ -2,22 +2,22 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: Bloco 3, PR 2 (BACKLOG 1): políticas, poluição, líder e engenheiros iguais ao jogo, fechando o Bloco 3.
-Route: sonnet+quick
-Read first: `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); `tools/model/cenas.js`; grep os nomes que faltam e `lider`, `polu` em `tools/model/model.js`; fórmulas em `science.js`, `village.js`, `workshop.js` e `game.js` do jogo.
-Do: 1. Separar as políticas sem efeito: o que é da Terra entra, o resto fica para o bloco dele. 2. Modelar só com `relGame`, incluindo engenheiros (`t1..t5CraftRatio`, `neuralNetworks`), poluição e o que falta do líder. 3. Cada item em ≥ 1 foto dupla (com e sem), em cena do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; velocidade com `node tools/model/speed.js SAVE`.
-Done when: foto e cenas ≤ 0,1%; toda política da Terra com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
+Goal: Bloco 4, PR 1 de 2 (BACKLOG 1): prestígio e religião iguais ao jogo.
+Route: sonnet+quick (delegar leituras ao `quick`)
+Read first: `docs/PLAN.md` (bloco 4); `docs/MODEL_ENGINE.md`; `docs/PHOTO_REPORT.md` ("O que falta no modelo"); grep `religion`, `perk`, `apocrypha` em `tools/model/model.js`; `religion.js` e `prestige.js` do jogo.
+Do: 1. Listar perks e efeitos de religião sem efeito no modelo e dividir o que vai no PR 1 e no PR 2. 2. Modelar só com `relGame`, incluindo o bônus Holy Genocide nos engenheiros (`getHGScalingBonus`). 3. Cada item em foto dupla em cena do `cenas.js`. 4. `phototest.py` e `modelparity.py` pelo runner; velocidade com `node tools/model/speed.js tools/harness/saves/y200.txt`.
+Done when: foto e cenas ≤ 0,1%; itens do PR 1 com efeito no modelo; modelparity passa; `kittens-auto.js` intacto.
 Do NOT: usar `calibrar` para esconder erro; ler do jogo taxa já calculada; rodar `embed_model.js`; alterar o save do dono; rodar baterias fora do runner.
-Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
+Ask me before: deixar de modelar um item por ser caro demais.
 
 ## After that
-- Blocos 4 a 7; campanha, otimizador, segunda leva.
+- Bloco 4 PR 2; blocos 5 a 7; campanha, otimizador, segunda leva.
 - Bloco 7 inclui comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
-- Blocos 1, 2 e Bloco 3 PR 1 prontos, atrás de `relGame`: 327 saves sem falha, 65 valores ≤ 0,1%, 11 cenas e 2 filmes na meta.
+- Blocos 1, 2 e 3 prontos, atrás de `relGame`: 327 saves sem falha, valores ≤ 0,1%, cenas e filmes na meta, modelparity 0%.
 - Segundo estágio: preços em `estagios` (`tables.js`); data center e espaçoporto não são compráveis no modelo.
-- Velocidade com save real: 50 anos 15,4 ms.
+- Velocidade em `saves/y200.txt`: 50 anos 24 ms, 200 anos 63 ms, até 130 gatos 223 ms.
 - 3.10.0: botão "Moon" (desligado) faz produção para a Lua e Electronics; desligado = 3.8.0 (sem falta de energia após os 130).
 - k130: 378,5 anos em 24 seeds, 0 mortes (comparar com isso).
 - Não provado no save real: botão Moon, energia 3.8.0, promoção, Adore/Transcend, painel, replano em mais de 1 save.
