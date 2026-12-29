@@ -1,17 +1,17 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-29; backlog e documentos reorganizados (plano único em `docs/PLAN.md`); próximo: Bloco 1
+Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
 Goal: Bloco 1 (BACKLOG 1), PR 1 de 2: régua da foto. Comparar jogo x modelo nos saves atuais, sem autocorreção, para o que o modelo já tem, e listar o que falta.
 Route: sonnet+quick.
 Read first: `docs/PLAN.md`; `tools/model/religiontest.js` (molde da foto); em `tools/model/model.js` grep `calibrar`; `tools/model/reader.js` (`lerSnapshot`); `tools/model/genrun.js` (gera saves); `tools/core/loadgame.js`.
-Do: 1. Teste novo: carrega cada save no jogo (só leitura) e no modelo com `calibrar: false`; compara produção, tetos, preços, felicidade e moradia. 2. Relatório: erro por item e lista do que não tem efeito no modelo (conferir as contagens do PLAN). 3. Rodar pelo runner. 4. O PR 2 (motor geral de efeitos) parte desse relatório.
+Do: 1. Teste novo: carrega cada save no jogo (só leitura) e no modelo com `calibrar: false`; compara produção, tetos, preços, felicidade e moradia. 2. Relatório: erro por item e lista do que não tem efeito no modelo (conferir as contagens do PLAN). 3. Rodar pelo runner.
 Done when: relatório com o erro de cada valor nos saves atuais e a lista do que falta; meta de erro ≤ 0,1% nos itens já modelados (pode fechar só no PR 2); `kittens-auto.js` intacto.
 Do NOT: embutir o modelo no script (`embed_model.js`) antes do bloco 7; alterar o save do dono; rodar T(130) para validar mecânica; rodar baterias fora do runner.
 Ask me before: deixar de modelar um item da primeira leva por ser caro demais.
 
 ## After that
-- Bloco 1, PR 2 (motor geral) e blocos 2 a 7 (`docs/PLAN.md`).
+- Bloco 1, PR 2 (motor geral, a partir do relatório) e blocos 2 a 7.
 - Placar da campanha, experimento do otimizador, F4b completa, segunda leva.
 
 ## Now

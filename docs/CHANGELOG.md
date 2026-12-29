@@ -6,6 +6,8 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Documentos reorganizados (`4308d89`, `e926650`): plano único em `docs/PLAN.md`, 14 planos e desenhos antigos em `docs/archive/`, regras da versão anterior encerradas; sem mudança de código.
+- 2026-12-29 Nova meta da campanha e backlog em blocos 1-11: modelar tudo antes de otimizar, paridade por foto do save (`f60af72`).
 - 2026-12-29 V4 F4.2b1 (3.10.0): com o botão Moon, depois da produção o script compra Electronics (líder cientista só na compra; observatórios se o preço passa do teto). 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, desligado = igual, same_game 5/5 sem diferença até k130, gate PASS (jobs moon-b1, sg-b1, gate-b1). Não visto no jogo real.
 - 2026-12-29 V4 F4.2a, script 3.9.0 (`609d3fe`): botão "Moon" (desligado por padrão); ligado e com 130 gatinhos compra 2 brocas, oxidação, 11 calcinadoras e 5 fábricas, com poços e magnetos para petróleo e energia. `moon.py` 20/20 (lista em 86-109 anos, mediana 97), 0 déficit, 0 mortes, desligado igual à 3.8.0, `same_game` 5/5, gate PASS.
 - 2026-12-29 V4 F4.2 aprovada pelo dono (teto de 350 anos depois dos 130, botão "Moon" desligado por padrão) e dividida em F4.2a/b/c (`ab45fda`); histórico antigo do BACKLOG em `docs/archive/BACKLOG-2026-12.md`; sem mudança de código.

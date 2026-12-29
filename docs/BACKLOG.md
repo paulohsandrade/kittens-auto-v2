@@ -19,6 +19,7 @@ Em espera:
 12. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] Documentos reorganizados (2026-12-29, `4308d89`): plano único `docs/PLAN.md`, antigos em `docs/archive/`, regras antigas encerradas.
 - [x] V4 F4.2b1 (2026-12-29, 3.10.0): Electronics com líder cientista; 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2a (2026-12-29, `609d3fe`, 3.9.0): botão "Moon" desligado por padrão e produção; 20/20 saves k130 completam a lista em mediana de 97 anos (pior 109), 0 déficit, 0 mortes, gate PASS; botão não visto no jogo real.
 - [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
