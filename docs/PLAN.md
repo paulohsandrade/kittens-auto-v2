@@ -64,18 +64,12 @@ Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra
 - Saves de 130 não têm óleo nem Rocketry. Até a Lua: 1.235 anos sem mexer, 236 com geólogos, brocas e calcinadoras. Electronics em 98,5 anos (mediana). Teto do dono: 350 anos após os 130.
 
 ## Bloco 5: o que falta (2026-12-29)
-Já há: prédios `sp:` gerados; `moonBase` (8 máximos, energia 10); techs até `orbitalEngineering`; perks lidos do save.
+Já há: prédios `sp:`, `moonBase`, techs até `orbitalEngineering`, perks lidos do save.
 
-PR 1 (Lua):
-- Missões `orbitalLaunch` e `moonMission`, com viagem (30 dias): space.js:24, 332. Cadeia: electronics, rocketry.
-- `moonOutpost`: só energia; faltam urânio −0,35 e unobtainium +0,007 por tick, fator de estoque: space.js:336-372.
-- Conferir: preços `sp:`, `spaceElevator`, `moonBaseStorageBonus`, compra de tech.
+- PR 1: missões `orbitalLaunch` e `moonMission` (30 dias); produção do `moonOutpost` (só energia hoje): space.js:24, 332-412. Conferir preços, `spaceElevator`, `moonBaseStorageBonus`, compra de tech.
+- PR 2: tech `metaphysics` (science.js:276) e compra dos perks: engeneering, megalomania, goldenRatio, divineProportion, vitruvianFeline, renaissance, chronomancy, astromancy, anachronomancy, diplomacy, adjustmentBureau (soma 1.375).
 
-PR 2 (Metaphysics):
-- Tech `metaphysics` (55 mil science, 5 unobtainium, após `physics`): science.js:276.
-- Comprar perks: engeneering, megalomania, goldenRatio, divineProportion, vitruvianFeline, renaissance, chronomancy, astromancy, anachronomancy, diplomacy, adjustmentBureau (soma 1.375): prestige.js.
-
-Depois da Lua (e kerosene) fica na F5.
+Depois da Lua: F5.
 
 ## Fases posteriores
 - **F5 (espaço):** foguetes com preço, viagem, requisito; óleo +5% por unidade. Pronto: Helios em 20/20 seeds, p90 ≤ 8%.
