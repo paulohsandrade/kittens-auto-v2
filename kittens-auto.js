@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.8.0';
+  const VERSION = '3.9.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -653,9 +653,47 @@
     // something is off, or still too much: a source is worth buying
     mem.short = cons > limit + 1e-9 || SHED.some(n => mem.shed[n] > 0);
   }
+  // ------------------------------------------------------------------ Moon production (V4 F4.2a): button "Moon",
+  // from 130 kittens. A fixed list outside the planner and ahead of it. The oil wells and magnetos are only there
+  // to supply the calciners and factories: the city has no oil and no power at 130.
+  const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 } };
+  const OIL_USE = { calciner: .024, magneto: .05 };   // per tick (game: buildings.js)
+  const moonOn = () => !!settings.toggles.moon && late() && !settings.observeOnly;
+  const powered = use => game.resPool.energyCons + mem.added + use * eRatio() <= .95 * game.resPool.energyWinterProd;
+  function moonList() {
+    if (!moonOn()) return [];
+    const out = ws.upgrades.filter(u => MOON.upgrades.includes(u.name) && u.unlocked && !u.researched).map(u => ({ k: 'u', n: u.name, c: 1 }));
+    const c = bld.get('calciner');
+    const oil = game.getResourcePerTick('oil', true) - (c.val - c.on) * OIL_USE.calciner;
+    const entry = n => { const m = bld.get(n); return m.unlocked ? { k: 'b', n, c: 1, ord: m.val + 1 } : null; };
+    for (const n in MOON.build) {
+      const m = bld.get(n);
+      if (!m.unlocked || m.val >= MOON.build[n]) continue;
+      let x = entry(n);
+      if (!powered(addedUse(x))) x = entry('magneto');          // no power for it: a magneto first
+      if (x && oil < (OIL_USE[x.n] || 0)) x = entry('oilWell');  // no oil for it: a well first
+      if (x && !out.some(y => y.n === x.n)) out.push(x);
+    }
+    return out;
+  }
+  // a purchase that empties the oil would switch a magneto off, and the city would be short of energy
+  const oilKept = x => !moonOn() || !(bld.get('magneto').on > 0) || prices(x).every(p => p.name !== 'oil' || R('oil').value - p.val >= 1);
+  // the game switches magnetos and calciners off when the oil runs out, and never back on
+  function moonRestart() {
+    if (!moonOn()) return;
+    for (const n of ['magneto', 'calciner']) {
+      const m = bld.get(n);
+      if (!(m.val - m.on > (mem.shed[n] || 0)) || pl.hold[n] > game.calendar.year) continue;
+      if (R('oil').value < 1 || game.getResourcePerTick('oil', true) < OIL_USE[n]) continue;
+      if (n === 'calciner' && !powered(addedUse({ k: 'b', n }))) continue;
+      const C = new classes.ui.btn.BuildingBtnModernController(game);
+      C.on(C.fetchModel({ building: n }), 1);
+      tally('moon on');
+    }
+  }
   const guard = {
     canBuy(x) {
-      if (settings.observeOnly || !energySafe(x)) return false;
+      if (settings.observeOnly || !energySafe(x) || !oilKept(x)) return false;
       // what the player sold or switched off is not rebuilt for 10 years, unless food depends on it
       if (x.k === 'b' && pl.hold[x.n] > game.calendar.year && !['field', 'pasture', 'aqueduct'].includes(x.n)) return false;
       if (x.k === 'p') return !gameChanged() && backup('policy ' + x.n);
@@ -1927,14 +1965,17 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const extra = mem.head >= mem.plan.length || mem.idle >= STUCK ? fallback() : [];
     for (let pass = 0; pass < 200; pass++) {
       let again = false; need = {};
+      const moon = moonList();
       const stk = {}; stk.catnip = Math.max(0, cat.value - foodRes); target = null; win = [];
       const plan = mem.plan;
       while (mem.head < plan.length && (plan[mem.head].c <= 0 || done(plan[mem.head]))) mem.head++;
       const seq = mem.resume ? resumeOrder(F, k, mk, extra, []) : null;
       const total = seq ? seq.length : plan.length + extra.length;
       const size = PLAN_WINDOW + (seq ? 2 : 0);   // room for the promoted entries
-      for (let p = seq ? 0 : mem.head; p < total && win.length < size; p++) {
-        const x = seq ? seq[p] : p < plan.length ? plan[p] : extra[p - plan.length];
+      const start = seq ? 0 : mem.head;
+      for (let i = 0; i < moon.length + total - start && win.length < size + moon.length; i++) {
+        const p = start + i - moon.length;
+        const x = i < moon.length ? moon[i] : seq ? seq[p] : p < plan.length ? plan[p] : extra[p - plan.length];
         if (x.k === 'x' && x.c > 0 && credit[x.n] >= 1) { credit[x.n]--; x.c--; }
         if (x.c <= 0 || done(x) || !open(x)) continue;
         if ((x.k !== 'b' || mem.resume) && win.filter(y => y.k === x.k && y.n === x.n).length >= (x.k === 'x' ? 2 : 1)) continue;
@@ -1947,7 +1988,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (!ok) continue;
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked && x.n !== 'ship') ok = expand('ship', 1, s2, n2);
         win.push(x);
-        if (!extra.includes(x)) planSeen = true;
+        if (!extra.includes(x) && !moon.includes(x)) planSeen = true;
         if (!Object.keys(n2).length) {
           for (const q of pr) craftFor(q.name, q.val);
           if (guard.canBuy(x) && buy(x)) {
@@ -2228,6 +2269,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       if (plannerOn()) watch(jumped);
       mem.added = 0;
       follow();
+      moonRestart();
       shedEnergy();
       pl.seen = plannerOn() ? look() : null;
       watchHouses();
@@ -2275,6 +2317,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const run = el('button', box, '', 'width:100%;cursor:pointer;background:transparent;color:inherit;font:inherit;border:1px solid var(--button-border-color,#888)');
     check(box, 'Observe only (no actions)', settings.observeOnly, v => { settings.observeOnly = v; reset(); });
     check(box, 'Replan in the background', settings.replan, v => { settings.replan = v; pl.seen = null; });
+    check(box, 'Moon (production from 130 kittens)', !!settings.toggles.moon, v => { settings.toggles.moon = v; });
     const status = el('div', box, '', 'margin:4px 0');
     const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
