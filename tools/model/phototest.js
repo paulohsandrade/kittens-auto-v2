@@ -89,6 +89,17 @@ async function photo(save, cena) {
   cmp('hunt:ivory', s.ivU, (.45 + .02 * hr) * (25 + 20 * hr));
   // village.js calculateKittensPerTick (a festival speeds it up and is not modelled)
   if (!(game.calendar.festivalDays > 0)) cmp('kittens/tick', .01 * s.nasc / (s.slow > 1 ? s.slow : 1), game.village.calculateKittensPerTick());
+  // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
+  if (s.starRate > 0) {
+    const cal = game.calendar, pool = game.resPool, keep = [cal.getAreAstroEventsUnlocked, cal.getAstroEventAutoChance, pool.addResEvent], days = 1e7;
+    let got = 0;
+    cal.getAreAstroEventsUnlocked = () => true; cal.getAstroEventAutoChance = () => 1;
+    pool.addResEvent = (n, v) => { if (n === 'starchart' && !got) got = v; return 0; };
+    const astro = game.science.get('astronomy'), had = astro.researched; astro.researched = true;
+    cal.fastForward(days);
+    astro.researched = had; [cal.getAreAstroEventsUnlocked, cal.getAstroEventAutoChance, pool.addResEvent] = keep;
+    cmp('sky:starcharts/tick', s.starRate, got / days / 10);
+  }
   cmp('energy:prod', s.eProd, game.resPool.energyProd);
   cmp('energy:cons', s.eCons, game.resPool.energyCons);
   cmp('happiness', s.hap, game.village.happiness);

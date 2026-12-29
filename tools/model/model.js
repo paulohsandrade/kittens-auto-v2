@@ -353,6 +353,7 @@ class Sim {
     this.catCon = 0; this.spiceCon = 0; this.manCon = 0; this.manBase = 0; this.uniR = 0; this.zebras = 0; this.busy = 1;
     this.polCat = 0; this.polSun = 0; this.polHap = 0; this.slow = 0;   // pollution
     this.nasc = 1;   // kitten arrival speed (perks: village.js kittenGrowthRatio)
+    this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.cathPol = null; this.polIn = 0; this.dissip = 0; this.clean = 0; this.dirty = 0;   // null: as at the snapshot
     this.eng = []; this.nEng = 0; this.raros = 0; this.spiders = 0; this.cycle = 0; this.mapa = 0; this.huntC = 100; this.tgold = 15; this.mintF = 0; this.mintI = 0; this.mintG = 0;
     // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
@@ -543,7 +544,7 @@ class Sim {
     this.luxD = rg
       ? (1 - ldr(.04 * c[B.tradepost], 1)) * (1 - (h(P.stoicism) ? .5 : 0) + (h(P.extravagance) ? 2 : 0)) * (1 + (this.festival > 0 && h(P.carnivale) ? .3 : 0))
       : (h(P.stoicism) ? .5 : 1) * (1 - Math.min(.9, .04 * c[B.tradepost]));
-    this.starRate = h(Tc.calendar) ? (.0025 + (rg ? E.starEventChance || 0 : 0) + .002 * obs) / 10 : 0;
+    this.starRate = h(Tc.calendar) ? (.0025 + (rg ? E.starEventChance || 0 : 0) + .002 * obs) * (rg ? this.ceu * (1 + .25 * (E.timeRatio || 0)) : 1) / 10 : 0;
     const s_ = c[B.smelter] * this.smNow; this.smWood = .05 * s_; this.smMin = .1 * s_;
     // autocracy: the leader's rank boosts automatic conversion, per population building whose next one fits in storage
     const auto = rg && h(P.authocracy) ? 1 + .004 * this.rank * [B.hut, B.logHouse, B.mansion].filter(i => this.PR[i].every((z, j) => this.price(i, j) <= Math.max(this.cap[z], r[z]))).length : 1;
@@ -856,6 +857,7 @@ function criar(snap, o) {
   for (const p of perks) {
     const e = (TB.perks[p] || {}).efeitos || {}; pr += e.paragonRatio || 0; extra += e.priceRatio || 0;
     if (s.relGame) s.nasc += e.kittenGrowthRatio || 0;
+    s.ceu *= p === 'chronomancy' ? 1.1 : p === 'astromancy' ? 2 : 1;
     for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
   }
   s.lider = (v.lider && v.lider.traco) || ''; s.rank = (v.lider && v.lider.rank) || 0; s.bp = udr(burned, 500); s.nagas = v.embaixadaNagas || 0;

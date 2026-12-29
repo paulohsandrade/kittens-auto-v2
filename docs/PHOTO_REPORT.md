@@ -72,6 +72,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | rate:spice | 327 | 0 | 0 | 0.00109 |  |
 | rate:unicorns | 246 | 0 | 2.61e-05 | 0.00107 |  |
 | rate:wood | 309 | 0 | 2.25e-07 | 0.000229 |  |
+| sky:starcharts/tick | 327 | 0 | 0 | 0 |  |
 
 Produção: empregos e construções (sem caça, comércio nem eventos do céu); fundidoras: só as ligadas e com insumo.
 
