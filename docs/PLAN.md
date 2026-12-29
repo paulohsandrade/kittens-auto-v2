@@ -93,3 +93,30 @@ Mecânica pronta = o modelo simula, o planner escolhe (hoje ~96 itens, só os da
 
 ## Não tentar de novo (sem motivo novo)
 Ajustar pesos do script guloso antigo (travou em ~660 anos); ordem fixa à mão; motor em C++/Rust/WASM ou GPU/RL; pular ticks (wake); filas por material, sobras ou divisão de trabalho; variantes de líder e comércio além da promoção.
+
+## Bloco 4: o que falta de religião e perks (4.1a, 2026-12-29)
+PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi descartado). Caminhos: jogo em `js/`, salvo `game.js`.
+
+Já no modelo: 15 perks (engeneering, goldenRatio, divineProportion, vitruvianFeline, renaissance, malkuth a keter); 9 upgrades da Order of the Sun; priests; solar revolution, apocrypha, Adore, preço do Transcend; 7 ziggurats; `tu` singularity e darkNova.
+
+| PR | Item | Efeito | No jogo |
+|----|------|--------|---------|
+| 1 | Praise | worship += faith × (1+apocrypha) | religion.js:1600 |
+| 1 | sunAltar (parcial) | felicidade +0,4 + 0,1 por altar | buildings.js:1999 |
+| 1 | basilica (conferir) | cultureMax 75 + 50 por unidade | buildings.js:2010 |
+| 1 | fé por tick e Adore no reset (conferir) | conversão e faithRatio | religion.js:630; game.js:5613 |
+| 1 | holyGenocide | `getHGScalingBonus` na produção e nos engenheiros | religion.js:1558; game.js:3694 |
+| 1 | willenfluff, pawgan | nascimento de gatinhos +75% / +150% | prestige.js:281-301 |
+| 1 | codexVox, codexLogos, codexAgrum | bônus de craft (manuscript, compendium, blueprint) | prestige.js:19-59 |
+| 1 | chronomancy, astromancy | chance de eventos ×1,1; estrelas ×2 | calendar.js:262-265 |
+| 1 | anachronomancy | time crystals e chronophysics no reset | game.js:5510, 5649 |
+| 2 | diplomacy, navigationDiplomacy, ambassadors, treaties | standing, relações, embaixadas (usado no bloco 6) | diplomacy.js:588, 669 |
+| 2 | zebraDiplomacy, zebraCovenant | caçadores zebra que ficam | calendar.js:644 |
+| 2 | unicornmancy, alicornmancy | unicórnios e alicórnio | calendar.js:500; religion.js:763 |
+| 2 | numerology, numeromancy | ciclos visíveis e festivais | calendar.js:323, 342 |
+| 2 | voidOrder | fé extra com Apocrypha/4 | religion.js:629 |
+| 2 | megalomania, blackCodex, codexLeviathanianus, carnivals, adjustmentBureau, ascoh | só liberam itens ou telas | prestige.js |
+| 2 | blackObelisk, blackNexus, blackCore, blackLibrary, blackRadiance, blazar, mausoleum, holyGenocide (compra), darkParacosm | Cryptotheology (pedem relics) | religion.js:1259-1461 |
+| 2 | marker, unicornNecropolis, blackPyramid | ziggurats fora do modelo | religion.js:879-967 |
+| 2 | 7 pactos e necrocorns | fora do modelo | religion.js:2578-2880 |
+| 2 | ziggurats no modelo (conferir) | ivoryMeteorRatio, tcRefineRatio, alicornPerTick, limites de desafio | religion.js:636-870 |
