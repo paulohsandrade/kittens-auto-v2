@@ -38,6 +38,10 @@ const CENAS = {
     perks: ['codexVox', 'codexLogos', 'codexAgrum', 'willenfluff', 'pawgan', 'chronomancy', 'astromancy', 'diplomacy'] },
   terraSem: { predios: Object.assign({}, CHEIO, TORRE), up: UPS, pol: POL, eng: ENG, espaco: ESPACO, estoque: { ship: 500 } },
   terraFalta: { predios: Object.assign({}, APERTO, TORRE), up: TODOS, pol: POL.concat(POLT), eng: ENG, poluicao: 1e11, espaco: ESPACO, estoque: { ship: 500 } },
+  // unicorns, cycle (umbra: iron during a festival) and the Order of the Void
+  terraCiclo: { predios: Object.assign({}, CHEIO, TORRE, { unicornPasture: 10 }), up: TODOS, pol: POL.concat(POLT), eng: ENG, espaco: ESPACO, estoque: { ship: 500, alicorn: 3 },
+    zig: { unicornTomb: 3, ivoryTower: 3, ivoryCitadel: 3, skyPalace: 3, unicornUtopia: 2, sunspire: 2 }, ciclo: 1, festival: 400,
+    perks: ['unicornmancy', 'alicornmancy', 'numerology', 'numeromancy', 'voidOrder', 'zebraDiplomacy'] },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
   semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
@@ -67,6 +71,9 @@ function montar(game, nome, cap) {
     k.job = 'engineer'; k.engineerSpeciality = craft; c.unlocked = true; c.value = 1;
   });
   if (C.poluicao) game.bld.cathPollution = C.poluicao;
+  for (const [n, v] of Object.entries(C.zig || {})) { const z = game.religion.getZU(n); z.val = v; z.on = v; z.unlocked = true; }
+  if (C.ciclo !== undefined) game.calendar.cycle = C.ciclo;
+  if (C.festival) game.calendar.festivalDays = C.festival;
   cap.settleLoad(game);
   for (const n of C.desligar || []) { const b = game.bld.getBuildingExt(n).meta; b.isAutomationEnabled = false; }
   for (const n of INPUTS) { const r = game.resPool.get(n); r.value = r.maxValue * .5; r.unlocked = true; }

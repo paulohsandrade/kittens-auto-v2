@@ -15,7 +15,7 @@ function lerSnapshot(game) {
     for (const x of list) itens[kind + ':' + x.name] = { val: x.researched ? 1 : 0, liberado: !!x.unlocked };
   for (const x of game.religion.religionUpgrades) put('r', x, {});
   for (const x of game.religion.transcendenceUpgrades) put('c', x, {});   // Cryptotheology
-  for (const x of game.religion.zigguratUpgrades) if (['marker', 'unicornNecropolis', 'blackPyramid'].includes(x.name)) put('z', x, {});
+  for (const x of game.religion.zigguratUpgrades) put('z', x, {});
   for (const x of game.religion.pactsManager.pacts) if (x.name.startsWith('pactOf') || x.name === 'payDebt') put('a', x, {});
   for (const r of game.resPool.resources) {
     if (!(r.value > 0 || r.maxValue > 0)) continue;
@@ -40,7 +40,7 @@ function lerSnapshot(game) {
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
-    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, embaixadaAranhas: game.diplomacy.get('spiders').embassyLevel || 0, ciclo: game.calendar.cycleYear || 0, mapa: (game.village.map && game.village.map.villageLevel) || 0, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
+    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, embaixadaAranhas: game.diplomacy.get('spiders').embassyLevel || 0, ciclo: game.calendar.cycleYear || 0, cicloIdx: game.calendar.cycle || 0, mapa: (game.village.map && game.village.map.villageLevel) || 0, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
     religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism'),
       // Holy Genocide: bonus now, and after a reset (all the levels bought count then)
       // necrocorns: progress towards the next one; Black Sky reward on the markers (0 while that challenge runs)
