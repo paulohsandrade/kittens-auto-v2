@@ -21,6 +21,45 @@ def read(seed):
     return json.loads(json.loads(p.stdout.strip().splitlines()[-1])['eval'])
 
 
+def levers(runs, free, jobs, per, other):
+    """Same chain with geologists, their drills, calciners and oxidation; picks the number of calciners."""
+    def med(get):
+        return median(v for v in (get(r['lever']) for r in runs) if v is not None)
+    per_geo, auto = med(lambda x: x['perGeo']), med(lambda x: x['auto'])
+    keys = {k for r in runs for part in ('upgrades', 'calciner') for k in r['lever'][part]}
+    up = {k: med(lambda x: x['upgrades'].get(k, 0)) for k in keys}
+    one = {k: med(lambda x: x['calciner'].get(k, 0)) for k in keys}
+    # a calciner a year with oxidation: iron, titanium (times the autoprod bonus); oil and minerals it eats
+    iron, titanium, oil, minerals = .15 * 1.95 * 4000 * auto, .0005 * 3.85 * 4000 * auto, .024 * 4000, 1.5 * 4000
+
+    def solve(n):
+        units = sum(1.15 ** i for i in range(n))
+        extra = lambda k: up.get(k, 0) + one.get(k, 0) * units
+        workers = free - n * minerals / per['minerals']
+        work = sum((jobs[j] + extra(j)) / per[j] for j in jobs)
+        need = {k: v + extra(k) for k, (v, _) in other.items()}
+        rate = {k: r for k, (_, r) in other.items()}
+        rate['iron'] += n * iron
+        rate['titanium'] += n * titanium
+        rate['oil'] -= n * oil
+        coal, passive = need.pop('coal'), rate.pop('coal')
+        t_work = work / workers
+        if coal > passive * t_work:
+            t_work = (work + coal / per_geo) / (workers + passive / per_geo)
+        years = {k: need[k] / rate[k] if rate[k] > 0 else float('inf') for k in need}
+        years['work (with geologists)'] = t_work
+        total = max(years.values())
+        geo = max(0, coal - passive * total) / total / per_geo
+        return total, n, years, geo
+
+    total, n, years, geo = min(solve(n) for n in range(61))
+    print(f'with geologists, drills and oxidation: {n} calciners, {geo:.0f} geologists on average'
+          f' ({per_geo:,.0f} coal per geologist a year); their power not counted')
+    for k, v in sorted(years.items(), key=lambda x: -x[1]):
+        print(f'  {k}: {v:,.0f} years')
+    print(f'BUDGET WITH LEVERS: {total:,.0f} years')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=20)
@@ -49,6 +88,8 @@ def main():
         print(f'  {n}: {fmt(years)}' if need is None else f'  {n}: {need:,.0f} / {rate:,.0f} = {fmt(years)} (stock {has:,.0f})')
     for ky, n, need, rate, has in sorted(people, reverse=True):
         print(f'    work {n}: {need:,.0f} / {rate:,.0f} per kitten = {ky:,.0f} kitten-years (stock {has:,.0f})')
+    levers(runs, free, {n: need for _, n, need, _, _ in people}, {n: rate for _, n, _, rate, _ in people},
+           {n: (need, rate) for _, n, need, rate, _ in rows if need is not None})
     r = runs[0]
     print('chain (seed', a.first, '):', ', '.join(r['list']))
     print('crafts (seed', a.first, '):', ', '.join(f'{k} {v:,.0f}' for k, v in sorted(r['craft'].items())))

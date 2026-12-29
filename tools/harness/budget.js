@@ -3,11 +3,11 @@
   const g = game, E = n => g.getEffect(n);
   const RAW = ['catnip', 'wood', 'minerals', 'iron', 'coal', 'titanium', 'gold', 'oil', 'uranium', 'science', 'culture', 'manpower', 'starchart', 'unobtainium', 'furs'];
   const need = {}, craft = {}, list = [], done = {};
-  const add = (name, val) => {
-    if (RAW.includes(name)) { need[name] = (need[name] || 0) + val; return; }
-    craft[name] = (craft[name] || 0) + val;
+  const add = (name, val, t = need) => {
+    if (RAW.includes(name)) { t[name] = (t[name] || 0) + val; return; }
+    if (t === need) craft[name] = (craft[name] || 0) + val;
     const n = val / (1 + g.getResCraftRatio(name));
-    for (const p of g.workshop.getCraftPrice(g.workshop.getCraft(name))) add(p.name, p.val * n);
+    for (const p of g.workshop.getCraftPrice(g.workshop.getCraft(name))) add(p.name, p.val * n, t);
   };
   const tech = name => {
     const t = g.science.get(name);
@@ -58,7 +58,20 @@
   rate.titanium = rate.gold === null ? null : rate.gold / 15 * perTrade;   // gold is what limits the trades
   // astronomical events only (400 days a year), no satellites
   rate.starchart = Math.min(1, .0025 + E('starEventChance')) * 400;
-  return { year: g.calendar.year, kittens: g.village.getKittens(), list, need, craft, rate, ships,
+  // what the city has unlocked and does not use: geologists, their two drills, calciners with oxidation
+  const cost = prices => { const t = {}; for (const p of prices) add(p.name, p.val, t); return t; };
+  const upgrades = {};
+  for (const n of ['miningDrill', 'geodesy', 'oxidation']) {
+    const u = g.workshop.get(n);
+    if (!u.researched) for (const [k, v] of Object.entries(cost(u.prices))) upgrades[k] = (upgrades[k] || 0) + v;
+  }
+  const boost = (1 + g.prestige.getParagonProductionRatio()) * (1 + g.religion.getSolarRevolutionRatio()) * g.village.happiness;
+  // one geologist a year with both drills (.015 + .010 + .0075 a tick); skill not counted
+  const perGeo = ['coalJobRatio', 'coalGlobalRatio', 'coalRatio', 'coalRatioReligion', 'coalSuperRatio']
+    .reduce((m, e) => m * (1 + E(e)), .0325 * 4000 * boost);
+  const lever = { upgrades, calciner: cost(g.bld.get('calciner').prices), perGeo,
+    auto: smelting && smelter.on ? rate.iron / (smelter.on * .02 * 4000) : null };
+  return { lever, year: g.calendar.year, kittens: g.village.getKittens(), list, need, craft, rate, ships,
     free: g.village.getKittens() - count('farmer') - count('priest'),
     sciMax: g.resPool.get('science').maxValue, has: Object.fromEntries(Object.keys(need).map(n => [n, (g.resPool.get(n) || {}).value || 0])) };
 })()
