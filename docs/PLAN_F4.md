@@ -31,7 +31,5 @@ Pronto: Metaphysics em 20/20 saves k130 dentro do teto; 0 déficit; recarregar n
 ## Decisão do dono (2026-12-29)
 Fazer só a F4.1 agora; F4.2 e F4.3 se decidem depois, com o orçamento em mãos.
 
-## Perguntas ao dono (sem resposta)
-2. Teto de anos das 20/20 (fixar após o orçamento; estimativa não medida: décadas a séculos sem paragon).
-3. A técnica se perde no reset: Lua já na 1ª partida ou só nas seguintes? (sugestão: só nas seguintes)
-4. Botão próprio para a Lua, desligado por padrão? (sugestão: sim)
+Depois do orçamento (mesmo dia): seguir com a F4.2, teto de **350 anos** depois dos 130; botão "Moon" próprio,
+desligado por padrão (o dono liga na partida em que quiser ir à Lua). F4.2 dividida em F4.2a/b/c no BACKLOG.

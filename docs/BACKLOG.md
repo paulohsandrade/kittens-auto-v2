@@ -1,16 +1,20 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. V4 F4.2 (G, dividir antes do código): técnicas, óleo e urânio após 130. Pronto: 20/20 saves com Rocketry, teto de óleo ≥55k e 500 urânio. Só após o dono decidir o teto de anos (conta da F4.1: Lua em 1.235 anos como está, 236 com geólogos e calcinadoras).
-2. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
-3. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
+F4.2 (dono, 2026-12-29): teto de 350 anos depois dos 130; botão "Moon" no painel, desligado por padrão. Vale em todas as partes: desligado = igual ao 3.8.0, `same_game` idêntico até k130, 0 déficit, 0 mortes, gate PASS. Detalhes em `docs/PLAN_F4.md`.
+1. V4 F4.2a (M): botão "Moon" e produção: geólogos, 2 brocas, calcinadoras (~11), oxidação e fábricas. Pronto: 20/20 saves k130 com o botão ligado têm essas compras e usam os geólogos; ferro, carvão e trabalho por ano medidos contra o `budget.py`.
+2. V4 F4.2b (M): teto de ciência ≥185k, compra de armazenamento quando o preço passa do teto, Electronics → Rocketry, Nuclear Fission e Particle Physics. Pronto: 20/20 saves com as três técnicas finais (Rocketry, Fission, Particle Physics).
+3. V4 F4.2c (M): óleo (~36 poços) e urânio (2 reactors; primeiros 25 com dragões, resto com accelerator). Pronto: 20/20 saves com teto de óleo ≥55k e 500 urânio em até 350 anos depois dos 130.
+4. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
+5. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
-4. Ticks lentos por estoque baixo no `fastcore.js`.
-5. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
-6. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
+6. Ticks lentos por estoque baixo no `fastcore.js`.
+7. Rodada 2 da V2 (`growthW`, `cultureW`, `sideDelay`, `storageSlack`, `shipW`).
+8. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- [x] V4 F4.2 decidida e dividida (2026-12-29, `ab45fda`): teto de 350 anos, botão "Moon" desligado por padrão; sem código.
 - [x] V4 F4.1 (2026-12-29, `501e1a8`/`72df8c2`, 3.8.0): sem falta de energia depois dos 130 (10 seeds × 20 anos), jogo igual até 130, gate PASS, 0 mortes; conta da Lua: 1.235 anos como está, 236 com geólogos e calcinadoras.
 - [x] V4 F4 planejada e dividida (2026-12-29, `4a4931e`; `docs/PLAN_F4.md`); sem código.
 - [x] Promoção do líder destravada e ligada por padrão (2026-12-29, `a975ead`/`fa264dc`, 3.7.0, decisão do dono): 24/24 aos 130, 378,5 anos contra 396,1 (-17,6), 0 mortes, gate PASS; `promote: false` desliga; não testada no save real.
@@ -46,21 +50,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 - Fase 3c-4: lotes de navios, harbor, compendiums, Concrete Huts (2026-12-23): 20 seeds até 500, 0 mortes, 0 erros; architecture 20/20 (237), physics 20/20 (358), electricity+ 0/20; 75 gatinhos (antes 64); ano 50 24,9; gate late 62,0, fresh 24,75; pior ciclo 0,87 ms (meta 0,15 já estourada). Concrete Huts: cadeia provada a partir de save (ano 613), não alcançada do zero até 800 (82 gatinhos).
 - Fase 3c-3: aço, carvão, Ironwood Huts (2026-12-23): 20 seeds, 0 mortes, 0 erros; Ironwood 20/20 (anos 169-174); no ano 300: 64 gatinhos (antes 46), Navigation 20/20 (189-194), titânio 19/20; ano 50 24,9; gate `late` 62,0 (antes 55; ref 62,5), `fresh` 24,75.
 - Fase 3c-2: navio, Zebras, titânio (2026-12-23): 20 seeds, 0 mortes, 0 erros; titânio 20/20 (anos 212-224), goldOre e troca 20/20; ano 50 24,9; gate `late` 55, `fresh` 24,75.
-- Fase 3c-1: produção de ferro (2026-12-23): 20 seeds, 0 mortes, 0 erros; Navigation mediana no ano 197 (antes 367), 47 gatinhos; ano 50 em 24,9; gate `late` 55 (igual), `fresh` 24,25.
-- Fase 3b-4: Navigation (2026-12-23): 20 seeds até o ano 450, 0 mortes, 0 erros, Navigation em 20/20 (anos 364 a 372; meta: 18/20 até o ano 380), 45 gatinhos.
-- Fase 3b-3: Astronomy (2026-12-23): 20 seeds até o ano 200, 0 mortes, 0 erros, Astronomy em 20/20 (anos 153 a 157; meta: 18/20 até o ano 160), 45 gatinhos.
-- Fase 3b-2: 1º templo e gasto de religião (2026-12-23): 20 seeds até o ano 150, 0 mortes, 0 erros, templo e theology em 20/20 (ano mediano 99), 42 gatinhos; gate reprova `fresh` e `late` como antes (esperado).
-- Fase 3b-1: theology e priests (2026-12-23): 20 seeds até o ano 150, 0 mortes, 0 erros, theology e priest em 20/20 (ano mediano 99), 42 gatinhos; ano 50 caiu para 24,9 (aceito pelo dono).
-- Fase 3a: ferro e primeiras trocas (2026-12-23): fundição só ligada enquanto falta ferro; 20 seeds até o ano 50, 0 mortes, 0 erros, 34,3 gatinhos; gate só reprova `late` (55). Requisito de Gold Ore e trocas passou para a 3c por decisão do dono.
-- Fase 0: arquitetura e genoma aprovados (2026-12-23).
-- Fase 1: leitura, comida, início e "zero sondas" (2026-12-23): 20 seeds até o ano 50, 0 mortes, 14 gatinhos.
-- Fase 2a: preço em trabalho, meta de moradia e armazéns (2026-12-23): 20 seeds até o ano 50, 0 mortes, 18 gatinhos (trava no portão da comida), ≤ 0,045 ms por ciclo.
-- Fase 2b: notas por T(130) para comida e produção (2026-12-23): 20 seeds até o ano 50, 0 mortes, 34 gatinhos em todas, ~0,1 ms por ciclo.
-- Fase 2c-1: caça e luxos (2026-12-23): 20 seeds até o ano 50, 0 mortes, 36.2 gatinhos (antes 34).
-- Fase 2c-2: líder por lista de traços (2026-12-23): 20 seeds até o ano 50, 0 mortes.
-- Fase 2c-3: Tradition comprada no simulador (2026-12-23): 20/20 seeds, 0 mortes, 33,5 gatinhos.
-- Fase 2c-4: priests e religião (2026-12-23): 20/20 seeds, 0 mortes, 33,5 gatinhos; `gate.py` só reprova `late` (esperado até a Fase 3). Fase 2c fechada.
-- Runner de testes no PC (`tools/runner/`, 1 job por vez) (2026-12-23).
+- Histórico de 2026-12-23 (entradas mais antigas): `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
 - <none>

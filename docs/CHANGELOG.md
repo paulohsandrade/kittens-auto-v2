@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 V4 F4.2 aprovada pelo dono (teto de 350 anos depois dos 130, botão "Moon" desligado por padrão) e dividida em F4.2a/b/c (`ab45fda`); histórico antigo do BACKLOG em `docs/archive/BACKLOG-2026-12.md`; sem mudança de código.
 - 2026-12-29 V4 F4.1, script 3.8.0 (`501e1a8`): depois dos 130 o script não deixa faltar energia; 3 cenários com 10 seeds × 20 anos sem déficit (religar não exercitado neles), `same_game` 5/5 até 130, gate PASS, 0 mortes. Conta da Lua (`72df8c2`, `budget.py`, 20 saves): 1.235 anos com a cidade como está (carvão); 236 com geólogos (já liberados, sem uso), 2 brocas, 11 calcinadoras e oxidação (sem contar energia nem fábricas).
 - 2026-12-29 V4 F4 planejada e dividida em F4.1-F4.3 (`docs/PLAN_F4.md`, `4a4931e`); age só depois dos 130; dono autorizou só a F4.1; nada no código.
 - 2026-12-29 Script 3.7.0 (`fa264dc`): promoção do líder ligada por padrão (decisão do dono; `promote: false` desliga), com as duas correções de ouro; gate PASS (fresh 42,0, late 62,0), 0 mortes. Base das próximas medições: 378,5 anos até 130 (24 seeds).
