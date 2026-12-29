@@ -66,3 +66,4 @@
 - 2026-12-25 - Dono: ligar o replanejamento por padrão (18/20 saves, 0 mortes).
 - 2026-12-26 - Dono: filas por material e regra de sobras ficam desligadas; parar a investigação das sobras.
 - 2026-12-29 - Dono: depois de medir os defeitos do ano 109, não ligar nenhuma variante por padrão ainda (inclusive o líder `engineer`).
+- 2026-12-29 - Dono: V4 F4, fazer só a F4.1 agora (a F4 não reduz o tempo até 130); F4.2 e F4.3 decididas depois, com o custo da Lua em anos.

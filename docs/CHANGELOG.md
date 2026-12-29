@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds (média no ano 664, seeds 101-124), com 0 mortes; 28,0 no ano 50; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 V4 F4 planejada e dividida em F4.1-F4.3 (`docs/PLAN_F4.md`, `4a4931e`); age só depois dos 130; dono autorizou só a F4.1; nada no código.
 - 2026-12-29 Script 3.7.0 (`fa264dc`): promoção do líder ligada por padrão (decisão do dono; `promote: false` desliga), com as duas correções de ouro; gate PASS (fresh 42,0, late 62,0), 0 mortes. Base das próximas medições: 378,5 anos até 130 (24 seeds).
 - 2026-12-29 Trava da promoção resolvida (`535e250`, `a975ead`; só dentro de `promote`/`goldFix`, desligados): faltava ouro para uma troca inteira, ou madeira para ligar os fundidores, e o jogo parava em 121 gatinhos; `promote` agora 24/24 aos 130, ganho +17,6 anos (396,1 -> 378,5), 0 mortes; `goldfix` sozinho +0,1; job prom24c.
 - 2026-12-29 Defeitos do ano 109 medidos (`0dd9dc6`, `bd161d2`, `defectvalue.py`; variantes desligadas, padrão igual): nenhum ligado; promoção do líder é o maior ganho (≈20 anos), mas trava 3 de 24 partidas antes dos 130; 0 mortes. Gate PASS antes do merge (fresh 41,25, late 61,0, finish-gate). Números em EXPERIMENTS.
