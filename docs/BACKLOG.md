@@ -1,7 +1,7 @@
 # BACKLOG (priority order; /finish proposes the top items as next steps)
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
-1. Medir quanto vale cada defeito visto no jogo do dono (ano 109) antes de programar: recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas. Falta o dono decidir se vem antes da F4.
+1. Descobrir por que a promoção do líder (`params.promote`) deixa 3 de 24 partidas sem chegar a 130 (ganho ≈20 anos nas que chegam). Falta o dono decidir se vem antes da F4.
 2. V4 F4 a F7 (inclui a campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
 Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
@@ -10,6 +10,7 @@ Em espera (a Fase 0 passou; só se o caminho rápido for abandonado):
 5. Promover a campeã da V2 para `main` (régua `fresh` do `gate.py`).
 
 ## Done
+- [x] Defeitos do ano 109 medidos (2026-12-29, `bd161d2`): só a promoção do líder vale muito (≈20 anos, mas trava 3/24); líder `engineer` +5,6, sobras +0,7, trocas e armazéns sem ganho; "poucas casas" não medido (a variante trava o jogo); 0 mortes; nada ligado.
 - [x] `food()` corrigido (2026-12-28, `050f301`, 3.6.1): `cons` igual ao jogo nas 4 estações, 0 mortes, gate PASS, k130 394,0 -> 396,1.
 - [x] BUG fome no `g08_y200` (2026-12-28, teste `plannerbrowser.py`, não o script): hook deixava outro setInterval substituir o tick do script; corrigido, g08 60/120 min e g07 60 min sem salto, 0 mortes, gate PASS.
 - [x] V4 F3.3c (2026-12-28, `d218206`, 3.6.0): conselho de reset no painel, 0 cliques, 0 mortes no taptest e gate PASS; fecha a F3.3; painel não visto no save real.

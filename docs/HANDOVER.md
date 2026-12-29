@@ -1,24 +1,23 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-28; food() corrigido (script 3.6.1); próximo: medir os defeitos do ano 109
+Updated: 2026-12-29; defeitos do ano 109 medidos; próximo: a promoção do líder que trava
 
 ## Next step (read ONLY this section when /next runs)
-Goal: medir quantos anos até k130 cada defeito do ano 109 custa, antes de corrigir (BACKLOG 1).
+Goal: descobrir por que a promoção do líder deixa 3 de 24 partidas sem chegar a 130 gatinhos (BACKLOG 1).
 Route: sonnet+quick
-Read first: `kittens-auto.js` (grep `trade|leader|promot|barn|warehouse|HOUSES`); `tools/harness/relax_script.py`; `tools/harness/queuevalue.py` (início).
-Do: 1. Para cada defeito (recursos parados no limite, trocas só com zebras, líder nunca promovido, poucos armazéns/casas), confirmar no código se ainda acontece. 2. Fazer uma variante por defeito sem mudar o padrão. 3. Pelo runner, comparar até k130 com 8 seeds; repetir com 24 as que ganharem.
-Done when: tabela com anos ganhos por defeito e 0 mortes em todas as partidas.
-Do NOT: ligar nada por padrão; alterar o jogo para medir; reusar `before.js` velho (recriar com `git show main:kittens-auto.js`).
-Ask me before: ligar qualquer variante; incluir outro defeito.
+Read first: `kittens-auto.js` (grep `function lead|promote|register`); `tools/harness/defectvalue.py`; `../nuclear-unicorn/kittensgame/js/village.js` (grep `promote|getEffectLeader`).
+Do: 1. Fazer o `defectvalue.py` imprimir o resultado por seed e rodar `bash tools/runner/run.sh prom24 "python tools/harness/defectvalue.py 24 promote"`. 2. Numa seed que trava, comparar com a base (só leitura) onde o progresso para: ouro, `register`, ciência. 3. Corrigir só na variante e repetir as 24.
+Done when: `promote` com 24/24 chegando a 130, 0 mortes, e o ganho médio contra a base informado.
+Do NOT: ligar por padrão; alterar o jogo para medir.
+Ask me before: ligar `promote` ou outra variante por padrão.
 
 ## After that
 - BACKLOG 2 (F4 a F7).
 
 ## Now
-- F3 concluída. Script 3.6.1: `food()` usa os multiplicadores e o consumo do próprio jogo; `cons` bate 0,00% nas 4 estações, também com aba escondida, 0 mortes.
-- Até k130 (24 seeds): 396,1 anos contra 394,0 do 3.6.0 (dentro do ruído).
-- O painel mostra o conselho de reset (`resetAdvice`, TT alvo `resetTT` 5; desde 71 gatinhos, a cada 5 anos) e nunca reseta.
-- O conselho supõe o Adore à mão (decisão do dono): com a regra de Adore do script o TT fica em 0.
-- 20 saves do ano 300: nunca "resetar agora"; falta um caso em que o certo seja resetar.
+- Defeitos do ano 109 medidos até k130 (`defectvalue.py`, base 396,1 anos, 0 mortes); variantes em `settings.params`, todas desligadas por decisão do dono.
+- Ganhos: promoção ≈20 anos (trava 3/24), líder `engineer` +5,6, sobras +0,7; trocas e armazéns sem ganho; "poucas casas" não medido.
+- Script 3.6.1 joga igual ao de antes com os padrões (md5 igual em 200k ticks, seed 3).
+- O painel mostra o conselho de reset (`resetAdvice`, TT alvo `resetTT` 5; desde 71 gatinhos, a cada 5 anos) e nunca reseta; supõe o Adore à mão (decisão do dono).
 - Adore e Transcend com chaves desligadas (só sugere).
 - Não provado: Adore/Transcend e o painel no save real; cliques do replano em mais de 1 save.
 - O modelo às vezes congela (g48 y45) e pode pedir replano falso.
@@ -33,4 +32,4 @@ Ask me before: ligar qualquer variante; incluir outro defeito.
 - `relax_script.py [n]`: antes (`saves/local/relax/before.js`) x atual, até k130.
 
 ## Open questions
-- BACKLOG 1 antes do BACKLOG 2 (F4)?
+- BACKLOG 1 (promoção) antes do BACKLOG 2 (F4)?
