@@ -425,6 +425,9 @@ class Sim {
     this.polCat = 0; this.polSun = 0; this.polHap = 0; this.slow = 0;   // pollution
     this.nasc = 1;   // kitten arrival speed (perks: village.js kittenGrowthRatio)
     this.stand = 0;   // standing with every race from perks (diplomacy.js standingRatio)
+    // races (relGame): data from the save (never mutated), names already met, what sets the first discovery year
+    this.racas = {}; this.abertas = []; this.lagNeutros = false; this.navDip = false; this.dipPerk = false; this.karmaKit = 0;
+    this.carav = 0; this.embNeutra = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
     // paragon in stock and burned, and what was spent on perks in this game
@@ -462,7 +465,9 @@ class Sim {
   }
   // calendar.js onNewDay and the millennium: debt day by day, fracture at 50, the pacts' karma kittens
   dias(dt, o) {
-    const d = Math.floor((this.t + dt) / 10) - Math.floor(this.t / 10), antes = this.deficit;
+    // diplomacy.js update: the first race arrives by itself
+    if (!this.abertas.length && Math.floor((this.t + dt) / 4000) >= this.anoDescoberta()) this.descobrir();
+    const d =Math.floor((this.t + dt) / 10) - Math.floor(this.t / 10), antes = this.deficit;
     for (let n = 0; n < d && ((this.E && this.E.necrocornPerDay) || this.deficit > 0); n++) {
       this.consumir();
       if (this.deficit >= 50) { this.fraturar(); this.derive(o); break; }
@@ -598,7 +603,36 @@ class Sim {
     this.paragon -= PV[i][0]; this.gasto += PV[i][0]; this.comprados.push(n);
     this.extraRatio += e.priceRatio || 0; this.powC.fill(-1); this.stand += e.standingRatio || 0;
     this.ceu *= n === 'chronomancy' ? 1.1 : n === 'astromancy' ? 2 : 1;
+    if (n === 'navigationDiplomacy') this.navDip = true;
+    if (n === 'diplomacy') this.dipPerk = true;
     this.bonusParagon();
+  }
+  // diplomacy.js getFinalStanding. The zebras' is in trOk, which follows the caravanserai bought here
+  standing(n) {
+    if (n === 'zebras') return this.trOk - 1;
+    const x = this.racas[n];
+    if (!x) return 0;
+    const bonus = this.stand + this.carav + x.politica;
+    if (x.standing < 0) return Math.min(x.standing + bonus, 0);
+    if (x.standing > 0) return x.standing + bonus / 2;   // friendly: the bonus counts half
+    return this.lagNeutros ? Math.max((bonus + x.embaixada * this.embNeutra - .25) / 3, 0) : 0;
+  }
+  // diplomacy.js calculateFailedNormalBonusTrades: chance of each trade failing, or of paying the bonus
+  falhaTroca(n) { return Math.max(0, -this.standing(n)); }
+  bonusTroca(n) { return Math.min(1, Math.max(0, this.standing(n))); }
+  // diplomacy.js update: first year in which a race shows up by itself while none is known
+  anoDescoberta() { return this.navDip && this.r[ship] > 0 ? 0 : this.dipPerk ? 1 : this.karmaKit > 0 ? 5 : 20; }
+  // diplomacy.js unlockRandomRace (explorers or update). The draw among the first three is unknown: takes the first
+  descobrir() {
+    const falta = n => this.racas[n] && !this.abertas.includes(n);
+    const base = ['lizards', 'sharks', 'griffins'].filter(falta);
+    if (!base.length && !['nagas', 'zebras', 'spiders', 'dragons'].some(falta)) return null;
+    const n = falta('nagas') && this.r[culture] >= 1500 ? 'nagas'
+      : falta('zebras') && this.r[ship] >= 1 ? 'zebras'
+      : falta('spiders') && this.r[ship] >= 100 && this.cap[science] > 125000 ? 'spiders'
+      : falta('dragons') && this.h(Tc.nuclearFission) ? 'dragons' : base[0];
+    if (n) this.abertas = this.abertas.concat(n);
+    return n || null;
   }
   // production and storage bonus of paragon (prestige.js getParagonProductionRatio / getParagonStorageRatio)
   bonusParagon() {
@@ -772,7 +806,8 @@ class Sim {
     this.biron = biron; this.bgold = bgold; this.bcoal = bcoal; this.bcul = bcul; this.bfaith = bfaith;
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph + (rg ? E.globalRelationsBonus || 0 : 0);
     const merc = rg && this.lider === 'merchant' ? .03 * (1 + this.bp) * (h(P.monarchy) ? 1.95 : 1) : 0;
-    this.trOk = 1 - Math.max(0, .3 - this.stand - (h(U.caravanserai) ? .0035 * tp : 0));this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
+    this.carav = h(U.caravanserai) ? .0035 * c[B.tradepost] : 0;
+    this.trOk = 1 - Math.max(0, .3 - this.stand -(h(U.caravanserai) ? .0035 * tp : 0));this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
     this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = rg ? 50 - (E.tradeCatpowerDiscount || 0) : h(P.diplomacy) ? 45 : 50;
     if (rg) {
       tetos(this);
@@ -1091,6 +1126,11 @@ function criar(snap, o) {
     if (s.relGame) { s.nasc += e.kittenGrowthRatio || 0; s.stand += e.standingRatio || 0; }
     s.ceu *= p === 'chronomancy' ? 1.1 : p === 'astromancy' ? 2 : 1;
     for (const craft of CR) { const n = RES[craft[0]]; s.pc[craft[0]] += e[n + 'CraftRatio'] || 0; s.pg[craft[0]] += e[n + 'GlobalCraftRatio'] || 0; }
+  }
+  if (s.relGame) {
+    s.racas = snap.racas || {}; s.abertas = Object.keys(s.racas).filter(n => s.racas[n].aberta);
+    s.lagNeutros = !!snap.lagartosNeutros; s.embNeutra = snap.embaixadaNeutra || 0;s.karmaKit = snap.karmaKittens || 0;
+    s.navDip = perks.includes('navigationDiplomacy'); s.dipPerk = perks.includes('diplomacy');
   }
   s.codex = s.relGame && perks.includes('codexLeviathanianus');
   s.lider = (v.lider && v.lider.traco) || ''; s.rank = (v.lider && v.lider.rank) || 0; s.bp = udr(burned, 500); s.nagas = v.embaixadaNagas || 0;

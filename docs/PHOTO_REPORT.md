@@ -76,6 +76,22 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | price:t | 21286 | 0 | 0 | 0 |  |
 | price:u | 69606 | 0 | 0 | 0 |  |
 | price:z | 9483 | 0 | 0 | 0 |  |
+| race:met:dragons | 327 | 0 | 0 | 0 |  |
+| race:met:griffins | 327 | 0 | 0 | 0 |  |
+| race:met:leviathans | 327 | 0 | 0 | 0 |  |
+| race:met:lizards | 327 | 0 | 0 | 0 |  |
+| race:met:nagas | 327 | 0 | 0 | 0 |  |
+| race:met:sharks | 327 | 0 | 0 | 0 |  |
+| race:met:spiders | 327 | 0 | 0 | 0 |  |
+| race:met:zebras | 327 | 0 | 0 | 0 |  |
+| race:standing:dragons | 327 | 0 | 0 | 0 |  |
+| race:standing:griffins | 327 | 0 | 0 | 0 |  |
+| race:standing:leviathans | 327 | 0 | 0 | 0 |  |
+| race:standing:lizards | 327 | 0 | 0 | 0 |  |
+| race:standing:nagas | 327 | 0 | 0 | 0 |  |
+| race:standing:sharks | 327 | 0 | 0 | 0 |  |
+| race:standing:spiders | 327 | 0 | 0 | 0 |  |
+| race:standing:zebras | 327 | 0 | 0 | 0 |  |
 | rate:catnip | 327 | 0 | 2.83e-07 | 0.00058 |  |
 | rate:coal | 188 | 0 | 4.73e-06 | 7.98e-05 |  |
 | rate:culture | 254 | 0 | 1.13e-07 | 1.11e-05 |  |
@@ -112,7 +128,7 @@ tudo dentro da meta
 Sem efeito = o modelo nem cita o item (ter efeito citado não garante a fórmula certa).
 
 - **buildings**: 0/40 sem efeito: -; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
-- **techs**: 2/62 sem efeito: construction, ecology; fora da tabela (11): quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 39
+- **techs**: 2/62 sem efeito: construction, ecology; fora da tabela (11): quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 38
 - **policies**: 12/64 sem efeito: socialism, scientificCommunism, technocracy, expansionism, transkittenism, necrocracy, bigStickPolicy, militarizeSpace, lizardRelationsDiplomats, sharkRelationsMerchants, spiderRelationsChemists, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
 - **upgrades**: 4/143 sem efeito: factoryOptimization, factoryRobotics, spaceEngineers, neuralNetworks; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 8
 - **religion**: 0/11 sem efeito: -
