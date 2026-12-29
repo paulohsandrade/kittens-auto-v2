@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Bloco 1 PR 1: regua da foto (tools/harness/phototest.py, relatorio docs/PHOTO_REPORT.md). 327 saves, 0 falhas; 49 de 61 valores fora de 0,1% (lider nos precos 5%/11%, producao por emprego, tetos); contagens do que falta conferem com o PLAN.
 - 2026-12-29 Documentos reorganizados (`4308d89`, `e926650`): plano único em `docs/PLAN.md`, 14 planos e desenhos antigos em `docs/archive/`, regras da versão anterior encerradas; sem mudança de código.
 - 2026-12-29 Nova meta da campanha e backlog em blocos 1-11: modelar tudo antes de otimizar, paridade por foto do save (`f60af72`).
 - 2026-12-29 V4 F4.2b1 (3.10.0): com o botão Moon, depois da produção o script compra Electronics (líder cientista só na compra; observatórios se o preço passa do teto). 20/20 saves k130 em mediana de 98,5 anos (pior 110), 0 déficit, 0 mortes, desligado = igual, same_game 5/5 sem diferença até k130, gate PASS (jobs moon-b1, sg-b1, gate-b1). Não visto no jogo real.
