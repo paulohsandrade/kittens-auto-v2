@@ -15,6 +15,7 @@ function lerSnapshot(game) {
     for (const x of list) itens[kind + ':' + x.name] = { val: x.researched ? 1 : 0, liberado: !!x.unlocked };
   for (const x of game.religion.religionUpgrades) put('r', x, {});
   for (const x of game.religion.transcendenceUpgrades) put('c', x, {});   // Cryptotheology
+  for (const x of game.religion.zigguratUpgrades) if (['marker', 'unicornNecropolis', 'blackPyramid'].includes(x.name)) put('z', x, {});
   for (const r of game.resPool.resources) {
     if (!(r.value > 0 || r.maxValue > 0)) continue;
     const porTick = game.getResourcePerTick(r.name, true);

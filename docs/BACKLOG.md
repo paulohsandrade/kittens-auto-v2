@@ -4,7 +4,8 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 4 (2 PRs): prestígio e religião.
-   - [ ] 4.2b PR 2: ziggurats que faltam ou a conferir, pactos e necrocorns.
+   - [ ] 4.2b1 PR 2: ziggurats que faltam (marker, unicornNecropolis, blackPyramid) e conferir ivoryMeteorRatio, tcRefineRatio, alicornPerTick e limites de desafio. Pronto: phototest sem falha e sem "fora", modelparity 0%, resettest sem erro, gate PASS, 0 mortes.
+   - [ ] 4.2b2 PR 2: 7 pactos e necrocorns (religion.js:2578-2880 e 323-395 do jogo), atrás de `relGame`. Pronto: igual ao 4.2b1.
    - [ ] 4.2c PR 2: perks de diplomacia e zebras.
    - [ ] 4.2d PR 2: unicórnios, ciclos, voidOrder e os que só liberam; testes e fechar o PR 2.
 2. Bloco 5 (2 PRs): espaço até a Lua e Metaphysics.

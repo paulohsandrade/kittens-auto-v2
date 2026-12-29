@@ -14,8 +14,8 @@ const BLK = IT.map((x, i) => BL.filter(b => b[0] === i).map(b => b[1]));
 const WOR = Float64Array.from(IT, x => x.worship || 0), START = Uint8Array.from(IT, x => x.start ? 1 : 0), ONCE = Uint8Array.from(IT, x => x.ratio <= 1 ? 1 : 0), REL = Uint8Array.from(IT, x => x.key[0] === 'r' ? 1 : 0);
 const CRY = Uint8Array.from(IT, x => x.key[0] === 'c' ? 1 : 0), TIER = Int32Array.from(IT, x => x.tier || 0), PRAT = IT.map(x => x.ratios || null);
 const id = k => { if (I[k] === undefined) throw new Error('unknown item ' + k); return I[k]; };
-const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {};
-IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr })[x.key[0]][x.key.slice(2)] = i; });
+const B = {}, Tc = {}, P = {}, U = {}, Rl = {}, X = {}, Cr = {}, Zg = {};
+IT.forEach((x, i) => { ({ b: B, t: Tc, p: P, u: U, r: Rl, x: X, c: Cr, z: Zg })[x.key[0]][x.key.slice(2)] = i; });
 const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
 const LABOR = '';   // labor rules of the follower (same text as LABOR in kittens-auto.js)
 const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
@@ -603,6 +603,7 @@ class Sim {
     const c = this.c;
     if (this.closed[i] === 1 || (ONCE[i] === 1 && c[i] !== 0)) return false;
     if (REL[i] === 1) return c[i] === 0 && this.worship >= WOR[i];
+    if (KIND[i] === 'z') return this.relGame && this.open0[i] === 1;
     if (CRY[i] === 1) return this.open0[i] === 1 || (this.relGame && TIER[i] > 0 && this.tt >= TIER[i]);
     const bl = BLK[i]; for (let b = 0; b < bl.length; b++) if (c[bl[b]] !== 0) return false;
     if (this.open0[i] === 1) return true;
@@ -841,8 +842,8 @@ function criar(snap, o) {
     // non-repeatable items: the live price (discounts) replaces the table's
     if (KIND[i] !== 'b' && KIND[i] !== 'r' && it.precos && it.precos.length === PV[i].length) s.live[i] = IT[i].p.map((q, j) => { const x = it.precos.find(y => y.name === q[0]); return x ? x.val : PV[i][j]; });
   }
-  // Cryptotheology is in the item table ('c:'): not counted again here
-  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, FX[key], n);
+  // Cryptotheology ('c:') and the ziggurat items read as items are in the item table: not counted again here
+  for (const [key, n] of Object.entries(snap.outros || {})) if (n > 0 && FX[key] && !(key.startsWith('z:') && (snap.itens || {})[key]) && !(key.startsWith('tu:') && I['c:' + key.slice(3)] !== undefined)) somar(s.fora, FX[key], n);
   s.tanker = snap.tanker || 0; s.sats = (snap.outros || {})['sp:sattelite'] || 0; s.cmbr = snap.cmbr || 0; s.ironWill = !!snap.ironWill;
   const des = snap.desafios || {}, en = des.energia || {}, inv = des.inverno || {};
   s.des = { en: en.on || 0, enAtivo: !!en.ativo, enPesq: !!en.pesquisado, inv: inv.on || 0, invAtivo: !!inv.ativo };
