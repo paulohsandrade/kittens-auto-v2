@@ -28,8 +28,10 @@ Pronto: 20/20 saves k130 com Rocketry, teto de óleo ≥55k e 500 urânio dentro
 
 Pronto: Metaphysics em 20/20 saves k130 dentro do teto; 0 déficit; recarregar no meio da viagem funciona; `same_game` até k130; gate PASS; 0 mortes.
 
+## Decisão do dono (2026-12-29)
+Fazer só a F4.1 agora; F4.2 e F4.3 se decidem depois, com o orçamento em mãos.
+
 ## Perguntas ao dono (sem resposta)
-1. F4 não reduz o tempo até 130: fazer agora mesmo? (convém antes da F4.1)
 2. Teto de anos das 20/20 (fixar após o orçamento; estimativa não medida: décadas a séculos sem paragon).
 3. A técnica se perde no reset: Lua já na 1ª partida ou só nas seguintes? (sugestão: só nas seguintes)
 4. Botão próprio para a Lua, desligado por padrão? (sugestão: sim)

@@ -2,7 +2,7 @@
 (Compendiums saíram da 3b: só são necessários a partir de Architecture; ver na 3c/3d.)
 Caminho rápido (`docs/CAMINHO_RAPIDO.md`): modelo pequeno planeja, jogo real confirma.
 1. V4 F4.1 (M): energia segura + orçamento da Lua. Pronto: 0 dias de déficit (10 seeds × 20 anos), jogo idêntico até 130, gate PASS, 0 mortes, orçamento entregue. Passos em `docs/PLAN_F4.md`.
-2. V4 F4.2 (G): técnicas, óleo e urânio após 130. Pronto: 20/20 saves com Rocketry, teto de óleo ≥55k e 500 urânio. Depende do teto de anos (dono).
+2. V4 F4.2 (G): técnicas, óleo e urânio após 130. Pronto: 20/20 saves com Rocketry, teto de óleo ≥55k e 500 urânio. Só após o dono decidir com o orçamento da F4.1 (teto de anos).
 3. V4 F4.3 (M): Lua e técnica Metaphysics. Pronto: Metaphysics em 20/20 saves, 0 déficit, 0 mortes.
 4. V4 F4b a F7 (F4b = campanha de Metaphysics, antiga Fase 4) - ver `docs/ARCHITECTURE_V4.md` e `docs/ARCHITECTURE_V4_ENDGAME.md`.
 
