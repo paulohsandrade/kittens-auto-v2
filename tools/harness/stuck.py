@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """stuck.py - read-only picture of one game, base x variant, to see why one stops.
-Usage: python tools/harness/stuck.py [seed] [variant] [year]   (default: 111 promote 420)"""
+Usage: python tools/harness/stuck.py [seed] [variant] [year]   (default: 111 nopromote 420)"""
 import json, subprocess, sys
 
 import defectvalue
@@ -16,7 +16,7 @@ DUMP = ('(()=>{const r=n=>game.resPool.get(n),f=x=>Math.round(x*1000)/1000;'
 
 if __name__ == '__main__':
     seed = sys.argv[1] if len(sys.argv) > 1 else '111'
-    variant = sys.argv[2] if len(sys.argv) > 2 else 'promote'
+    variant = sys.argv[2] if len(sys.argv) > 2 else 'nopromote'
     year = int(sys.argv[3]) if len(sys.argv) > 3 else 420
     for name in ('base', variant):
         p = subprocess.run(['node', 'tools/core/corerun.js', '--seed', seed, '--ticks', str(year * 4000), '--fast-core',
