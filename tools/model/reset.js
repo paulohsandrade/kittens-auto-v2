@@ -24,12 +24,12 @@ const karmaKittensOf = karma => 5 * karma * (karma + 1) / 2;   // and back: the 
 // Cryptotheology is kept by a reset: {name: levels}
 function cripto(sim, rel) {
   const out = Object.assign({}, rel.cripto);
-  for (const [n, i] of Object.entries(Cr)) if (sim.c[i] > 0) out[n] = sim.c[i];
+  if (sim.c) for (const [n, i] of Object.entries(Cr)) if (sim.c[i] > 0) out[n] = sim.c[i];
   return out;
 }
 // Holy Genocide after the reset (reader.js hgBonus, hgHousing): every level bought is active then
 function hg(sim, rel) {
-  const n = sim.c[Cr.holyGenocide];
+  const n = sim.c ? sim.c[Cr.holyGenocide] : 0;   // resettest.js passes a bare sim, without counts
   if (!(n > 0)) return { hg: rel.hgReset || rel.hg || 1, mkR: rel.mkRReset || rel.mkR || 1 };
   const mkR = 1 + ldr(-.01 * n, 1);
   return { hg: (1 + .02 * n) / mkR, mkR };
