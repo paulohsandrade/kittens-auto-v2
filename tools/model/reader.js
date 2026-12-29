@@ -21,14 +21,17 @@ function lerSnapshot(game) {
   for (const [kind, list] of [['z', game.religion.zigguratUpgrades], ['tu', game.religion.transcendenceUpgrades],
     ['sp', game.space.planets.flatMap(p => p.buildings)], ['tm', game.time.chronoforgeUpgrades], ['vs', game.time.voidspaceUpgrades]])
     for (const x of list) if (x.val > 0) outros[kind + ':' + x.name] = x.val;
-  const chefe = game.village.leader, nagas = game.diplomacy.get('nagas');
+  const chefe = game.village.leader, nagas = game.diplomacy.get('nagas'), anarquia = game.challenges.getChallenge('anarchy');
+  // per kitten with a job: [skill xp in that job, rank, is the leader]
+  const oficios = {};
+  for (const k of game.village.sim.kittens) if (k.job) (oficios[k.job] = oficios[k.job] || []).push([k.skills[k.job] || 0, k.rank, k.isLeader ? 1 : 0]);
   return {
     schema: 1, outros, tanker: val('tanker'), ironWill: !!game.ironWill, cmbr: game.opts.disableCMBR ? 0 : game.getCMBRBonus(),
     versao: { saveVersion: game.saveVersion || 0 },
     tempo: { tick: c.year * 4000 + c.season * 1000 + Math.floor(c.day) * 10, ano: c.year, estacao: c.season, dia: c.day, festival: c.festivalDays },
     recursos, itens,
-    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null, embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
-    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0 },
+    vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
+    religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism') },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },
     desconhecidos: [],
   };

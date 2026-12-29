@@ -43,7 +43,10 @@ const resources = {};
 for (const r of RES) resources[r] = nome(game.resPool.get(r));
 // static effects that feed storage and housing (docs/MODEL_ENGINE.md). Items whose numbers the game computes are
 // left out here and written in model.js (efeitos).
-const FX = /(Max|MaxRatio)$|^(barnRatio|warehouseRatio|maxKittens|harborRatio|harborCoalRatio|globalResourceRatio|cultureFromManuscripts|technocracyScienceCap|onAHillCultureCap|cultureMaxRatioBonus|observatoryRatio|libraryRatio|biolabBiofuelScienceMaxRatio|shipLimit|harborLimitRatioPolicy|zigguratTempleEffectPolicy)$/;
+const STORE = 'barnRatio|warehouseRatio|maxKittens|harborRatio|harborCoalRatio|globalResourceRatio|cultureFromManuscripts|technocracyScienceCap|onAHillCultureCap|cultureMaxRatioBonus|observatoryRatio|libraryRatio|biolabBiofuelScienceMaxRatio|shipLimit|harborLimitRatioPolicy|zigguratTempleEffectPolicy';
+// production: per resource multipliers, plus what changes the output of the kittens
+const WORK = 'skillMultiplier|boostFromLeader|happinessKittenProductionRatio|lumberMillRatio|magnetoRatio|magnetoBoostRatio|productionRatio|pyramidGlobalProductionRatio|pyramidFaithRatio';
+const FX = new RegExp('(Max|MaxRatio)$|^(' + STORE + '|' + WORK + ')$|^(' + RES.join('|') + ')(Ratio|JobRatio|PolicyRatio|RatioReligion|SuperRatio|GlobalRatio|PerTickBase)$');
 const CALC = ['b:barn', 'b:warehouse', 'b:harbor', 'b:library', 'b:observatory', 'b:biolab', 'b:mint', 'b:temple', 'b:chapel', 'b:ziggurat', 'p:liberty', 'u:compositeBow', 'u:bolas', 'u:huntingArmor'];
 const fx = {};
 const put = (key, effects) => { const l = Object.entries(effects || {}).filter(([n, v]) => v && FX.test(n)); if (l.length) fx[key] = l; };
