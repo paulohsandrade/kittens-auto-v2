@@ -3,7 +3,12 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 6 (1 PR): comércio e embaixadas. Inclui o emprego de embaixador (perks ambassadors e treaties).
+1. Bloco 6 (1 PR): comércio e embaixadas, atrás de `relGame`. Pronto, em cada passo: foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
+   - 6.1 Raças: descoberta, `navigationDiplomacy`, standing e falha de troca. Pronto quando: raças abertas e standing do modelo iguais aos do save.
+   - 6.2 Trocas com lagartos, tubarões, grifos, nagas, aranhas e dragões (zebras já há). Pronto quando: custo e ganho de cada troca iguais aos do jogo.
+   - 6.3 Embaixadas: preço, compra e efeito na troca. Pronto quando: níveis lidos do save e preço igual ao do jogo.
+   - 6.4 Perks `ambassadors` e `treaties`, emprego de embaixador (limite, efeitos, consumo). Pronto quando: os dois perks compráveis no reset e o emprego com os números do jogo.
+   - 6.5 Leviatãs e anciões (troca, alimentação). Pronto quando: troca e energia iguais às do jogo.
 2. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
 3. Placar da campanha (vários resets).
 4. Experimento do otimizador (lista x puro x híbrido).
@@ -19,7 +24,7 @@ Em espera:
 - [x] 5.3, Bloco 5 completo (2026-12-29, `476b2b3`): metaphysics e 11 perks no modelo; foto 0 fora, modelparity 0, gate PASS 0 mortes; reset conferido só no modelo.
 - [x] 5.2 (2026-12-29, `faab905`): produção do moonOutpost e bônus da moonBase; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.1 Bloco 5 (2026-12-29, `6b56a84`): missões orbitalLaunch/moonMission e prédios sp: da Terra e da Lua no modelo, atrás de relGame; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes.
-- [x] Quebra do bloco 5 em 5.1–5.3 (2026-12-29): lista do que falta no PLAN.
+- [x] Quebra dos blocos 5 e 6 (5.1–5.3, 6.1–6.5), 2026-12-29: o que falta no PLAN.
 - [x] 4.2d, Bloco 4 completo (2026-12-29, `aedb0ca`): unicórnios, ciclos, voidOrder no modelo; 327 saves 0 falhas, modelparity 0%, gate PASS 0 mortes; efeitos deixados fora aprovados pelo dono (DECISIONS).
 - [x] 4.2c (2026-12-29, `bfa521b`): perk diplomacy no modelo; embaixadores e tratados foram para o bloco 6; 327 saves 0 falhas, gate PASS 0 mortes.
 - [x] 4.2b2c (2026-12-29, `197bd44`): consumo e dívida de necrocorns, fratura, payDebt, siphoning, upfrontPayment, karma por milênio; 327 saves 0 falhas, gate PASS 0 mortes.

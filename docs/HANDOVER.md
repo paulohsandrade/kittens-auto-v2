@@ -2,17 +2,17 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: quebrar o Bloco 6 (BACKLOG item 1: comércio e embaixadas) em passos de um chat.
+Goal: passo 6.1 (BACKLOG item 1): raças, standing e falha de troca no modelo.
 Route: sonnet+quick (leitura e busca pelo `quick`)
-Read first (pedir ao `quick`): `docs/PLAN.md` (grep "bloco 6"); `js/diplomacy.js` do jogo; em `tools/model/`: grep "embass", "ambassador", "treat", "trade", "stand".
-Do: 1. Listar o que falta no modelo (comércio, embaixadas, tratados, emprego de embaixador). 2. Quebrar em passos 6.x no BACKLOG, cada um com "pronto quando". 3. Fazer só o primeiro se couber.
-Done when: passos 6.x no BACKLOG e lista do que falta no PLAN.
-Do NOT: mexer em `kittens-auto.js`; estourar o limite de palavras do PLAN.md (1477/1500).
-Ask me before: deixar algo do bloco 6 de fora.
+Read first (pedir ao `quick`): `js/diplomacy.js` do jogo (475, 582-604, 813-836, 1111-1116); em `tools/model/model.js`: 427, 599, 773-776, 1091.
+Do: modelar atrás de `relGame` e ler o estado das raças do save.
+Done when: critério do 6.1 no BACKLOG; foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
+Do NOT: mexer em `kittens-auto.js`.
+Ask me before: deixar algo do 6.1 de fora.
 
 ## After that
 - Bloco 7; campanha, otimizador, segunda leva.
-- Bloco 6: emprego de embaixador, embaixadas e tratados (perks `ambassadors` e `treaties`).
+- Bloco 6: passos 6.2 a 6.5 (trocas, embaixadas, embaixador e perks, leviatãs).
 - Bloco 7: comprar data center (microchip) e converter prédios para o segundo estágio.
 
 ## Now
