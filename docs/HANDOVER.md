@@ -1,5 +1,5 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-29; F4.2a pronta (3.9.0); próximo: F4.2b
+Updated: 2026-12-29; F4.2b1 pronta (3.10.0); próximo: F4.2b2
 
 ## Next step (read ONLY this section when /next runs)
 Goal: F4.2b2 (BACKLOG 1): botão "Moon" compra Nuclear Fission e Rocketry (teto de ciência ≥166k com o desconto do cientista).
@@ -12,6 +12,7 @@ Do NOT: mudar o comportamento antes dos 130 ou com o botão desligado; editar o 
 Ask me before: passar do teto de 350 anos ou ligar o botão por padrão.
 
 ## After that
+- F4.2b3 (Particle Physics, teto ≥176k).
 - F4.2c (óleo e urânio; 20/20 em até 350 anos).
 - F4.3 (Lua e Metaphysics), atrás do mesmo botão.
 - V4 F4b a F7 (`ARCHITECTURE_V4.md`, `ARCHITECTURE_V4_ENDGAME.md`).
