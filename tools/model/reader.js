@@ -42,7 +42,9 @@ function lerSnapshot(game) {
     vila: { gatinhos: game.village.getKittens(), maximo: game.village.maxKittens, felicidade: game.village.happiness, empregos: jobs, oficios, anarquia: { ativa: !!game.challenges.isActive('anarchy'), vezes: (anarquia && anarquia.on) || 0 }, embaixadaAranhas: game.diplomacy.get('spiders').embassyLevel || 0, ciclo: game.calendar.cycleYear || 0, mapa: (game.village.map && game.village.map.villageLevel) || 0, lider: chefe ? { traco: chefe.trait.name, rank: chefe.rank } : null,embaixadaNagas: nagas ? nagas.embassyLevel : 0 },
     religiao: { fe: val('faith'), worship: game.religion.faith, epifania: game.religion.faithRatio, TT: game.religion.transcendenceTier, obeliscos: game.religion.getTU('blackObelisk').on || 0, ateismo: game.challenges.getChallenge('atheism').on || 0, ateismoAtivo: !!game.challenges.isActive('atheism'),
       // Holy Genocide: bonus now, and after a reset (all the levels bought count then)
-      hg: game.religion.getHGScalingBonus(), hgReset: hgBonus(game, game.religion.getTU('holyGenocide')),
+      // necrocorns: progress towards the next one; Black Sky reward on the markers (0 while that challenge runs)
+      corrupcao: game.religion.corruption || 0, ceuNegro: game.getEffect('corruptionBoostRatioChallenge') || 0,
+      hg: game.religion.getHGScalingBonus(),hgReset: hgBonus(game, game.religion.getTU('holyGenocide')),
       mkR: 1 + game.getLimitedDR(game.getEffect('maxKittensRatio'), 1), mkRReset: hgHousing(game, game.religion.getTU('holyGenocide')) },
     prestigio: { paragon: val('paragon'), burnedParagon: val('burnedParagon'), karma: val('karma'), perks: game.prestige.perks.filter(p => p.researched).map(p => p.name) },
     desconhecidos: [],

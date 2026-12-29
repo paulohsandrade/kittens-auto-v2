@@ -45,7 +45,7 @@ function carry(sim, prev) {
   return {
     guardado: (p.perks || []).includes('anachronomancy') ? held : { cristais: 0, cronofisica: false },
     prestigio:{ paragon: (p.paragon || 0) + paragonGain(k), burnedParagon: p.burnedParagon || 0, karma: karmaOf(kk), perks: p.perks || [] },
-    religiao: Object.assign({ epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: Math.max(rel.obeliscos || 0, sim.obelisks), ateismo: rel.ateismo || 0 }, hg(sim, rel), { cripto: cripto(sim, rel) }), anarquia: anarchy,
+    religiao: Object.assign({ epifania: sim.resetEpiphany(), TT: sim.tt, obeliscos: Math.max(rel.obeliscos || 0, sim.obelisks), ateismo: rel.ateismo || 0, ceuNegro: rel.ceuNegro || 0 }, hg(sim, rel), { cripto: cripto(sim, rel) }), anarquia: anarchy,
   };
 }
 
@@ -59,7 +59,7 @@ function afterReset(c, o) {
   s.S = paragon / 1000 * pr + burned / 2000 * pr;
   s.karma = s.karmaRes = p.karma || 0; s.extraRatio = extra;
   s.guardado = c.guardado || { cristais: 0, cronofisica: false };   // carried only: the model has neither item
-  s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1;
+  s.relGame = true; s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1; s.ceuNegro = rel.ceuNegro || 0;
   for (const [n, v] of Object.entries(rel.cripto || {})) s.c[Cr[n]] = v;
   s.codex = (p.perks || []).includes('codexLeviathanianus');
   return { sim: s, opts };

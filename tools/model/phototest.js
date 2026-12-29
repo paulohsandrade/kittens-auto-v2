@@ -88,6 +88,7 @@ async function photo(save, cena) {
     const real = game.getEffect(n) || 0, model = (s.E || {})[n] || 0;
     if (Math.abs(model - real) > Math.abs(real) * .001 + 1e-9) cmp('effect:' + n, model, real);
   }
+  cmp('corruption/tick', s.corrupcaoPorTick(), game.religion.getCorruptionPerTick());
   // village.js sendHunters: what a squad brings on average
   const hr = game.getEffect('hunterRatio') + game.village.getEffectLeader('manager', 0);
   cmp('hunt:furs', s.furU, 40 + 32.5 * hr);

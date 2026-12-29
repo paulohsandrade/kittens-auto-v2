@@ -20,6 +20,7 @@ const FASC = P.fascism, CAPPED = [1, 2, 10, 3, 4, 6, 5];
 const LABOR = '';   // labor rules of the follower (same text as LABOR in kittens-auto.js)
 const LOG = B.logHouse, TYPE = Uint8Array.from(IT, x => x.key[0] === 'x' ? 1 : x.key === 'b:hut' ? 2 : x.key[0] === 'b' ? 3 : 0);
 const [catnip, wood, minerals, coal, iron, titanium, gold, oil, uranium, manpower, science, culture, faith, furs, ivory, spice, starchart, unicorns, beam, slab, plate, steel, concrate, gear, alloy, scaffold, ship, parchment, manuscript, compedium, blueprint, megalith, plastic] = RES.map((_, i) => i);
+const { alicorn, necrocorn, sorrow } = R;
 const WORKED = new Set([catnip, wood, minerals, science, coal, manpower, furs, ivory, titanium, spice]);   // what jobs, hunts and trades bring
 function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
 const CR = [[beam, [wood], [175]], [slab, [minerals], [250]], [plate, [iron], [125]], [steel, [coal, iron], [100, 100]], [concrate, [slab, steel], [2500, 25]], [gear, [steel], [15]], [alloy, [titanium, steel], [10, 75]], [scaffold, [beam], [50]],
@@ -324,7 +325,7 @@ function oficios(s) {
 function tetos(s) {
   const E = s.E, S1 = 1 + s.S;
   for (const n of CAPS) {
-    let v = (E[n + 'Max'] || 0) * S1 * (1 + s.cmbr) * (1 + (E[n + 'MaxRatio'] || 0)) * (1 + (E.globalResourceRatio || 0));
+    let v = (E[n + 'Max'] || 0) * S1 * (1 + s.cmbr) * (1 + (E[n + 'MaxRatio'] || 0)) * (n !== 'catnip' && NO_PLANT.has(n) ? 1 : 1 + (E.globalResourceRatio || 0));   // resources.js: not the transient ones
     if (BASE_METAL.has(n)) v *= 1 + (E.baseMetalMaxRatio || 0);
     if (n === 'science') v *= 1 + (E.technocracyScienceCap || 0);
     if (n === 'culture') v *= 1 + (E.onAHillCultureCap || 0);
@@ -344,7 +345,7 @@ class Sim {
     this.f = {}; for (const n of FACT) this.f[n] = 1;
     this.capF = new Float64Array(NR).fill(1); this.open0 = new Uint8Array(NI); this.live = null; this.powC = new Int32Array(NI).fill(-1); this.powV = new Float64Array(NI);
     // religion as in the game; only for a forecast from a snapshot (false = the year-0 model, equal to sim.h)
-    this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0;
+    this.relGame = false; this.epiphany = 0; this.tt = 0; this.obelisks = 0; this.atheism = 0; this.karmaRes = 0; this.apo = 0; this.hg = 1; this.mkR = 1; this.mk0 = 0; this.corrupcao = 0; this.ceuNegro = 0;
     this.tiT = 0; this.tmp = 50; this.trOk = .7; this.trRatio = 1; this.spiceT = 12; this.goldMul = 1; this.faithMul = 1;
     // leader and crafts (relGame): trait, burned paragon bonus, naga embassies, perk craft ratios, buildings off
     this.lider = ''; this.rank = 0; this.bp = 0; this.nagas = 0; this.pc = new Float64Array(NR); this.pg = new Float64Array(NR); this.off = new Int32Array(NI);
@@ -367,6 +368,24 @@ class Sim {
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
   h(i) { return this.c[i] > 0; }
+  // religion.js getCorruptionEffects: necrocorn progress per tick (markers corrupt alicorns)
+  corrupcaoPorTick() {
+    const E = this.E || {}, v = k => E[k] || 0, r = this.r;
+    if (!(r[alicorn] > 0)) return 0;
+    const limite = this.c[I['p:feedingFrenzy']] > 0 ? 1 : 0;
+    return v('corruptionRatio') * (1 + this.ceuNegro) * (r[necrocorn] > limite ? .25 * (1 + v('corruptionBoostRatio')) : 1)
+      * (1 + Math.sqrt(r[sorrow] * v('blsCorruptionRatio'))) * (1 + v('necrocornCorruptionInterference'));
+  }
+  // religion.js update + corruptNecrocorns: whole alicorns turn into necrocorns, one alicorn is always left
+  corromper(dt) {
+    const r = this.r;
+    if (!(r[alicorn] > 0)) { this.corrupcao = 0; return; }
+    this.corrupcao += this.corrupcaoPorTick() * dt;
+    if (this.corrupcao < 1) return;
+    const n = Math.floor(Math.min(this.corrupcao, Math.ceil(r[alicorn]) - 1));
+    if (n > 0) { this.corrupcao -= n; r[alicorn] -= n; r[necrocorn] += n; }
+    this.corrupcao = Math.min(this.corrupcao, 1);
+  }
   // upgrades with prices outside RES are not items: the snapshot only says they are owned
   tem(n) { const i = U[n]; return i === undefined ? this.donos.has('u:' + n) : this.c[i] > 0; }
   // converters take their inputs from stock + this tick's production and give in proportion (getAmtDependsOnStock)
@@ -807,7 +826,7 @@ function avancar(s, plano, o, meta) {
     if (s.cathPol !== null) s.cathPol = Math.max(0, s.cathPol + (s.polIn - s.cathPol * s.dissip) * dt);
     if (s.t < 2000) r[catnip] = Math.min(cap[catnip], r[catnip] + dt * .5);
     if (kk < 12 && need[wood] > 0 && r[catnip] > (kk > 0 ? .55 * cap[catnip] : 600)) { const u = Math.min(r[catnip] - (kk > 0 ? .55 * cap[catnip] : 600), need[wood] * 100); r[catnip] -= u; r[wood] = Math.min(cap[wood], r[wood] + u / 100); }
-    if (s.relGame) s.combustivel(o, dt, Rt);
+    if (s.relGame) { s.combustivel(o, dt, Rt); s.corromper(dt); }
     if (o.hook) o.hook(s, dt, tr);
     s.t += dt;
     if (s.steps % 64 === 0) s.derive(o);
@@ -858,7 +877,7 @@ function criar(snap, o) {
   s.zebras = (snap.recursos.zebras && snap.recursos.zebras.valor) || 0;
   const pol = snap.poluicao || {}; s.polCat = pol.catnipPollutionRatio || 0; s.polSun = pol.solarRevolutionPollution || 0;
   if (pol.cathPollution !== undefined) { s.cathPol = pol.cathPollution; s.dissip = pol.dissipacao || 0; }
-  s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1;
+  s.relGame = !(o && o.relGame === false); s.epiphany = rel.epifania || 0; s.tt = rel.TT || 0; s.obelisks = rel.obeliscos || 0; s.atheism = rel.ateismo || 0; s.apo = religion.apocrypha(s.epiphany); s.hg = rel.hg || 1; s.mkR = rel.mkR || 1; s.corrupcao = rel.corrupcao || 0; s.ceuNegro = rel.ceuNegro || 0;
   s.karmaRes = pres.karma || 0;
   const paragon = pres.paragon || 0, burned = pres.burnedParagon || 0, perks = pres.perks || [];
   let pr = 1, extra = 0;

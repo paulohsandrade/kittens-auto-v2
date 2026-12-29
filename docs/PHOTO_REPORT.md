@@ -21,6 +21,7 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | cap:titanium | 327 | 0 | 0 | 0 |  |
 | cap:uranium | 327 | 0 | 0 | 0 |  |
 | cap:wood | 327 | 0 | 0 | 0 |  |
+| corruption/tick | 327 | 0 | 0 | 0 |  |
 | craft:alloy:steel | 74 | 0 | 0 | 0 |  |
 | craft:alloy:titanium | 74 | 0 | 0 | 0 |  |
 | craft:beam:wood | 327 | 0 | 0 | 0 |  |
