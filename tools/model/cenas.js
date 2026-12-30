@@ -55,6 +55,9 @@ const CENAS = {
   // ten years of unobtainium; the quarries (orbital geodesy) feed the outposts
   lua10: { predios: Object.assign({}, CHEIO, { reactor: 0, quarry: 4000, accelerator: 0 }), up: UPS.concat('orbitalGeodesy'), pol: POL, semGatos: true, espaco: { moonOutpost: 4, moonBase: 30 }, estoque: { uranium: 200 }, ticks: 40000, so: ['uranium', 'unobtainium'] },
   semCombustivelSimples: { predios: CHEIO, up: ['pumpjack'], pol: [], semGatos: true, estoque: { oil: 20, uranium: 1, titanium: 2, minerals: 6e4 } },
+  // step 7.1: convert to the second stage, then own 3 of each new building
+  estagio2: { predios: Object.assign({}, CHEIO, { pasture: [10, 0], aqueduct: [8, 0], amphitheatre: [6, 0] }), up: UPS, pol: POL, semGatos: true,
+    converter: { pasture: 'ecology', aqueduct: 'robotics', amphitheatre: 'electronics' }, so: ['catnip', 'wood', 'minerals', 'parchment'] },
 };
 
 function montar(game, nome, cap) {
@@ -93,6 +96,7 @@ function montar(game, nome, cap) {
   for (const [n, v] of Object.entries(C.zig || {})) { const z = game.religion.getZU(n); z.val = v; z.on = v; z.unlocked = true; }
   if (C.ciclo !== undefined) game.calendar.cycle = C.ciclo;
   if (C.festival) game.calendar.festivalDays = C.festival;
+  for (const [n, t] of Object.entries(C.converter || {})) { game.science.get(t).researched = true; game.bld.getBuildingExt(n).meta.stages[1].stageUnlocked = true; }
   cap.settleLoad(game);
   for (const n of C.desligar || []) { const b = game.bld.getBuildingExt(n).meta; b.isAutomationEnabled = false; }
   for (const n of INPUTS) { const r = game.resPool.get(n); r.value = r.maxValue * .5; r.unlocked = true; }
@@ -114,10 +118,28 @@ async function filme(save, nome, ticks = (CENAS[nome] || {}).ticks || 1900) {   
   cap.settleLoad(game); montar(game, nome, cap);
   assentar(game);
   const snap = lerSnapshot(game), { sim: s, opts } = M.criar(snap, { calibrar: false }), t0 = s.t;
-  M.avancar(s, [], Object.assign({}, opts, { tmax: t0 + ticks, filme: true }), { nunca: true });
-  for (let i = t0; i < s.t; i++) game.tick();
   const errors = {};
   const cmp = (check, model, real, folga) => { const d = Math.abs(model - real); errors[check] = [d < 1e-6 ? 0 : d / Math.max(Math.abs(real), folga) * 100, +model.toPrecision(6), +real.toPrecision(6)]; };
+  // the same conversion on both sides, through the game's own button controller
+  const conv = Object.keys((CENAS[nome] || {}).converter || {});
+  if (conv.length) {
+    const classes = global.classes || global.window.classes, ctl = new classes.ui.btn.StagingBldBtnController(game);
+    for (const n of conv) {
+      const i = M.I['b:' + n], meta = game.bld.getBuildingExt(n).meta;
+      ctl.deltagrade(ctl.fetchModel({ building: n }), 1);
+      cmp('conv:' + n, s.converter(i, opts) ? 1 : 0, 1, 1);
+      cmp('stage:' + n, s.stage[i], meta.stage, 1); cmp('val:' + n, s.c[i], meta.val, 1);
+      ctl.getPrices(ctl.fetchModel({ building: n })).forEach((p, j) => cmp('price:' + n + ':' + p.name, s.price(i, j), p.val, 1e-3));
+    }
+    for (const n of (CENAS[nome] || {}).so) cmp('refund:' + n, s.r[M.R[n]], game.resPool.get(n).value, 10);
+    for (const n of conv) { const meta = game.bld.getBuildingExt(n).meta; meta.val = 3; meta.on = 3; s.c[M.I['b:' + n]] = 3; }
+    cap.settleLoad(game); s.derive(opts);
+    for (const n of conv) { const i = M.I['b:' + n]; ctl.getPrices(ctl.fetchModel({ building: n })).forEach((p, j) => cmp('price3:' + n + ':' + p.name, s.price(i, j), p.val, 1e-3)); }
+  }
+  M.avancar(s, [], Object.assign({}, opts, { tmax: t0 + ticks, filme: true }), { nunca: true });
+  for (let i = t0; i < s.t; i++) game.tick();
+  // after the ticks: the broadcast tower's storage only changes when the game runs its action
+  if (conv.length) cmp('cap:culture', s.cap[M.R.culture], game.resPool.get('culture').maxValue, 1);
   for (const n of (CENAS[nome] || {}).so || FILME) cmp('res:' + n, n === 'thorium' ? s.thorium : s.r[M.R[n]], game.resPool.get(n).value, 10);
   for (const n of ['magneto', 'reactor']) cmp('on:' + n, s.c[M.I['b:' + n]] - s.off[M.I['b:' + n]], game.bld.getBuildingExt(n).meta.on, 1);
   cmp('energy:prod', s.eProd, game.resPool.energyProd, 1); cmp('energy:cons', s.eCons, game.resPool.energyCons, 1);

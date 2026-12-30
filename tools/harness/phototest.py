@@ -12,7 +12,7 @@ REPORT = ROOT / "docs" / "PHOTO_REPORT.md"
 GOAL = 0.1
 SCENE_SAVE = "tools/harness/saves/pc-s2-y300.txt"
 SCENES = ["sobra", "falta", "apagao", "simples", "desafio", "desafioAtivo", "desligadas", "vazio", "terra", "terraSem", "terraFalta", "terraCiclo", "lua", "luaFalta", "embaixadores", "anciaos"]
-FILMS = ["semCombustivel", "semCombustivelSimples", "lua10"]
+FILMS = ["semCombustivel", "semCombustivelSimples", "lua10", "estagio2"]
 FILM_GOAL = 2   # the game switches magnetos off one per tick, the model all at once
 
 
