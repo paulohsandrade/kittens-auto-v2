@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 Item 10 medido, sem mudança: régua da campanha equivale à atual com TT 0; reset de 100/115/130/140/148 = 15.487/12.611/9.689/9.720/10.315 anos até 1.375 de paragon (ttsize).
 - 2026-12-30 Item 9b: travamento em 63 gatinhos corrigido no modelo e no follower (entrada com titânio sem Navigation não reserva estoque); 130 sem regra chega a 1.380 de paragon em 9.689 anos; paridade 0,0000%, placar igual em 2 execuções (2.895 anos, TT 5), gate PASS 0 mortes (stall2b, parity9b, camp9a/b, gate9b).
 - 2026-12-30, item 8b: modelo com a emergência de energia do follower; +50 anos 1.6%/10.7% (90 saves) e +200 anos 2.3%/17.6% (30), iguais ao 8a; paridade 0.0000%, gate PASS, 0 mortes (I8bpar, I8bpred, I8blong, I8bgate).
 - 2026-12-30 Item 8a: modelo copia o follower nas fundidoras (inteiras, por todos os gatinhos) e nos exploradores das zebras (só com jogo lido de save). Desvio +50 anos (90 saves) mediana 1,7% -> 1,6%, p90 10,7% igual; +200 anos (30 saves) igual; paridade 0,0000%, 327 saves 0 falhas, gate PASS 0 mortes. Limite de madeira > 100 / minerais > 200 das fundidoras não modelado (piorava o previsto).

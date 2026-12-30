@@ -19,6 +19,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 **C. Otimizar as decisões**
 - [x] **Item 9b** (2026-12-30): travamento em 63 gatinhos corrigido. Causa: entrada que pede titânio antes da Navigation reservava ciência e madeira para sempre. Plano: `docs/plans/travamento-63.md`.
 - [ ] **Item 10** (mapa passo 6): trocar a régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 e da escolha do dono sobre o TT.
+  - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130" (o paragon no reset é o mesmo). Outro tamanho não ajuda: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Só muda algo se o dono der valor ao TT ou mantiver a regra. A decidir: liberar o item 11 usando a régua atual.
 - [ ] **Item 11** (mapa passo 7): preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves. Depende de: 10.
 - [ ] **Item 12** (mapa passo 8): empregos por preço, com priests. Aceite: aceite padrão, no placar. Depende de: 11.
 
