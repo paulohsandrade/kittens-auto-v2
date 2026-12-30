@@ -33,6 +33,7 @@ function rates(s, snap, game) {
   for (const n in base) Rt[R[n]] = base[n];
   Rt[R.furs] += s.mintF; Rt[R.ivory] += s.mintI; Rt[R.gold] -= s.mintG;
   s.industriaTick(Rt, true);
+  const amb = s.consumoEmbaixadores(); Rt[R.culture] -= amb.cultura; Rt[R.spice] -= amb.especiaria;
   for (const n in base) base[n] = Rt[R[n]];
   return base;
 }
@@ -142,6 +143,10 @@ async function photo(save, cena) {
       }
       for (const k in Object.assign({}, g, m.ganho)) ganhos.push([m.ganho[k] || 0, g[k] || 0]);
     }
+    // ambassadors: job limit and what the ones at work bring (the game's cache, filled every tick)
+    cmp('ambassador:limit', s.limiteEmbaixadores(), game.village.getJobLimit('ambassador'));
+    const amb = s.efeitosEmbaixadores() || {}, chaves = { tradeVolume: 'volume', embassyEffectCap: 'teto', tradeBlueprintChance: 'planta', tradeSpiceChance: 'especiaria', tradeNormalResChance: 'normal' };
+    cmp('ambassador:effects', ...pior(Object.keys(chaves).map(k => [amb[chaves[k]] || 0, dip.getAmbassadorEffect(k)])));
     // level read from the save and price of the next one (formula of EmbassyButtonController.getPrices)
     const niveis = [], precos = [];
     for (const r of dip.races) {

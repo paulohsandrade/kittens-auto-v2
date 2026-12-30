@@ -45,6 +45,8 @@ const CENAS = {
   // Moon (step 5.2): outposts and bases, with spaceports, uranium to spare or running short
   lua: { predios: Object.assign({}, CHEIO, { reactor: 0, warehouse: [5, 1] }), up: UPS.concat('orbitalGeodesy', 'spaceManufacturing', 'mWReactor'), pol: POL, espaco: { moonOutpost: 5, moonBase: 3 }, estoque: { uranium: 200, unobtainium: 10 }, perks: ['numerology'], ciclo: 0 },
   luaFalta: { predios: Object.assign({}, CHEIO, { reactor: 0 }), up: UPS, pol: POL, espaco: { moonOutpost: 8, moonBase: 2 }, estoque: { uranium: .2, unobtainium: 10 } },
+  // step 6.4: Ambassadors and Treaties bought, races with embassies and kittens working as ambassadors
+  embaixadores: { predios: {}, up: [], pol: [], perks: ['diplomacy', 'ambassadors', 'treaties'], embaixadas: 12, amb: 5, estoque: { culture: 1e6, spice: 1e5 } },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
   // ten years of unobtainium; the quarries (orbital geodesy) feed the outposts
@@ -75,6 +77,13 @@ function montar(game, nome, cap) {
     game.village.getJob('engineer').value++; game.village.getJob('engineer').unlocked = true;
     k.job = 'engineer'; k.engineerSpeciality = craft; c.unlocked = true; c.value = 1;
   });
+  if (C.embaixadas) for (const r of game.diplomacy.races) if (r.embassyPrices) { r.unlocked = true; r.embassyLevel = C.embaixadas; }
+  for (let i = 0; i < (C.amb || 0); i++) {
+    const k = game.village.sim.kittens[i], antes = k.job && game.village.getJob(k.job), job = game.village.getJob('ambassador');
+    if (antes) antes.value--;
+    job.value++; job.unlocked = true;
+    k.job = 'ambassador'; k.skills.ambassador = 3000 * i; k.rank = i % 3;
+  }
   if (C.poluicao) game.bld.cathPollution = C.poluicao;
   for (const [n, v] of Object.entries(C.zig || {})) { const z = game.religion.getZU(n); z.val = v; z.on = v; z.unlocked = true; }
   if (C.ciclo !== undefined) game.calendar.cycle = C.ciclo;

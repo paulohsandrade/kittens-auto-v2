@@ -362,7 +362,8 @@ function crew(s, w, grow, age, sm, lb, lm) {
   if (!w || !(w.n + w.chief)) return (1 + age * sm) * lm;
   return ((w.n + (w.sk + w.n * grow) * sm) * lm + (w.chief ? (1 + (w.chiefSk + grow) * sm) * lb : 0)) / (w.n + w.chief);
 }
-const skillByAge = (t, o) => { const y = t / 4000; return Math.min(o.skillCap, y * .0012 + (y > 3 ? .0125 : 0)); };
+const SEM_EMBAIXADOR = { volume: 0, teto: 0, planta: 0, especiaria: 0, normal: 0 };
+const skillByAge = (t, o) =>{ const y = t / 4000; return Math.min(o.skillCap, y * .0012 + (y > 3 ? .0125 : 0)); };
 // Leader and craft ratios as the game computes them (village.js getEffectLeader, game.js getResCraftRatio)
 function oficios(s) {
   const c = s.c, lr = c[P.monarchy] > 0 ? 1.95 : 1, bp = 1 + s.bp, on = i => c[i] - s.off[i];
@@ -629,16 +630,40 @@ class Sim {
     custo[x.compra.nome] = (custo[x.compra.nome] || 0) + x.compra.val * t.vol;
     const b = this.bonusTroca(n), certas = 1 - this.falhaTroca(n), peso = certas + .25 * b;   // bonus trades give 25% more
     const razao = t.razao + x.bonus, raca = 1 + x.energia * .02;
+    const a = this.efeitosEmbaixadores() || SEM_EMBAIXADOR, vol = t.vol * (1 + a.volume);
+    custo[x.compra.nome] += x.compra.val * (vol - t.vol);
     for (const v of x.vendas) {
       if (!v.liberado || v.chance <= 0 || x.embaixada < v.nivel) continue;
-      const p = Math.min(1, v.chance * (1 + ldr(x.embaixada * x.efeitoEmbaixada, .75)));
-      ganho[v.nome] = peso * p * v.valor * razao * raca * (1 + v.estacoes[s]) * t.vol;
+      const p = Math.min(1, (v.chance + a.normal) * (1 + ldr(x.embaixada * x.efeitoEmbaixada, .75 + a.teto)));
+      ganho[v.nome] = peso * p * v.valor * razao * raca * (1 + v.estacoes[s]) * vol;
     }
-    const sp = .35 * (1 + x.embaixada * x.efeitoEmbaixada);
+    const sp = (.35 + a.especiaria) * (1 + x.embaixada * x.efeitoEmbaixada);
     ganho.spice = certas * Math.min(1, sp) * (25 + 25 * razao) * Math.max(1, sp);
-    ganho.blueprint = certas * (.1 + (n === 'nagas' ? t.plantaNaga : 0));
-    if (n === 'zebras') { const navio = this.r[ship]; ganho.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + .015 * t.ph) * t.vol; }
+    ganho.blueprint = certas * Math.min(1, .1 + a.planta + (n === 'nagas' ? t.plantaNaga : 0));
+    if (n === 'zebras') { const navio = this.r[ship]; ganho.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + .015 * t.ph) * vol; }
     return { custo, ganho };
+  }
+  // village.js getJobLimit('ambassador'): one per known race, plus one per 30 embassy levels with Treaties
+  limiteEmbaixadores() {
+    if (!this.relGame || !this.racas || !this.c[I['k:ambassadors']]) return 0;
+    const racas = this.abertas.filter(n => n !== 'leviathans' || this.racas[n].energia > 0).length;
+    const d = this.c[I['k:treaties']] ? TB.perks.treaties.efeitos.embassiesPerAmbassadorSlot : 0;
+    return racas + (d > 0 ? Math.floor(Object.values(this.racas).reduce((a, x) => a + x.embaixada, 0) / d) : 0);
+  }
+  // culture and spice the ambassadors at work ask for, per tick (0 with none)
+  consumoEmbaixadores() {
+    const u = this.relGame && this.embU || 0;
+    return { cultura: u * TB.embaixador.cultureConsumptionAmbassadors, especiaria: u * TB.embaixador.spiceConsumptionAmbassadors };
+  }
+  // village.js actionAmbassadors: what they add to trading, scaled down when the stock cannot pay. null with none
+  efeitosEmbaixadores() {
+    const u = this.relGame && this.embU || 0;
+    if (!(u > 0)) return null;
+    const m = TB.embaixador, q = this.consumoEmbaixadores();
+    const f = u * Math.min(1, this.r[culture] / q.cultura, this.r[spice] / q.especiaria);
+    const teto = m.embassyEffectCap * f, chance = k => ldr(m[k] * f, .25);
+    return { volume: m.tradeVolume * f, teto: teto > 1 ? Math.sqrt(teto) : teto,
+      planta: chance('tradeBlueprintChance'), especiaria: chance('tradeSpiceChance'), normal: chance('tradeNormalResChance') };
   }
   // diplomacy.js update: first year in which a race shows up by itself while none is known
   anoDescoberta() { return this.navDip && this.r[ship] > 0 ? 0 : this.dipPerk ? 1 : this.karmaKit > 0 ? 5 : 20; }
@@ -756,6 +781,12 @@ class Sim {
       const happy = (hap + (hap - 1) * v('happinessKittenProductionRatio')) * o.cal * this.hg;
       job =(name, res) => happy * crew(this, this.crews[name], grow, age, sm, lead(this.rank), lm) * (1 + v(res + 'JobRatio'));
       const all = n => mult(this, E, n, solar);
+      // ambassadors at work, in units of one plain kitten (village.js: skill, leader, happiness; Treaties adds rank)
+      const am = this.crews.ambassador, amN = am ? am.n + am.chief : 0;
+      let peso = 0, posto = 0;   // mean rank, weighted by what each one brings (skill, leader or led)
+      for (const x of this.emb) { const w = (1 + x.sk * sm) * (x.chief ? lead(this.rank) : lm); peso += w; posto += w * x.rank; }
+      const porPosto = c[I['k:treaties']] ? TB.perks.treaties.efeitos.ambassadorBoostPerRank : 0;
+      this.embU = amN ? amN * job('ambassador', 'ambassador') / this.hg * (1 + porPosto * (peso ? posto / peso : 0)) : 0;
       this.sciR = v('scienceRatio');
       this.mulW = .018 * job('woodcutter', 'wood') * all('wood') * f.wood;
       this.mulM = .05 * job('miner', 'minerals') * all('minerals') * f.minerals;
@@ -1045,6 +1076,7 @@ function avancar(s, plano, o, meta) {
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / s.tgold); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.crR[slab]) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
     let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / s.huntC : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / s.huntC);
     Rt[manpower] = mpr - tr * s.tmp - hu * s.huntC; Rt[gold] -= tr * s.tgold; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.crR[slab]); }
+    if (s.embU > 0 && r[culture] > 0 && r[spice] > 0) { const q = s.consumoEmbaixadores(); Rt[culture] -= q.cultura; Rt[spice] -= q.especiaria; }
     Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD - s.spiceCon; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
     Rt[furs] += hu * s.furU - (s.keep ? .01 * kk * s.luxD : 0); Rt[ivory] += hu * s.ivU - (s.keep ? .007 * kk * s.luxD : 0); Rt[unicorns] += hu * .05;
     Rt[furs] += s.mintF; Rt[ivory] += s.mintI; Rt[gold] -= s.mintG;
@@ -1180,6 +1212,7 @@ function criar(snap, o) {
   s.raros = s.relGame ? ['alicorn', 'necrocorn', 'tears', 'karma', 'relic', 'void', 'elderBox', 'wrappingPaper', 'blackcoin', 'bloodstone', 'tMythril'].filter(n => tem(n) && !(n === 'elderBox' && tem('wrappingPaper'))).length : 0;
   s.nEng = s.relGame ? ((v.oficios || {}).engineer || []).length : 0;
   s.eng = s.relGame ? ((v.oficios || {}).engineer || []).filter(x => TB.crafts[x[3]] && R[x[3]] !== undefined).map(([xp, rank, chief, craft]) => ({ craft, rank, chief: !!chief, sk: an.ativa ? 0 : skillBonus(xp, master) })) : [];
+  s.emb = ((v.oficios || {}).ambassador || []).map(([xp, rank, chief]) => ({ rank, chief: !!chief, sk: an.ativa ? 0 : skillBonus(xp, master) }));
   for (const [job, list] of Object.entries(v.oficios || {})) {
     const w = s.crews[job] = { n: 0, sk: 0, chief: 0, chiefSk: 0 };
     for (const [xp, , chief] of list) { const sk = an.ativa ? 0 : skillBonus(xp, master); if (chief) { w.chief = 1; w.chiefSk = sk; } else { w.n++; w.sk += sk; } }

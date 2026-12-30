@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-29 Passo 6.4: perks Ambassadors e Treaties compráveis no reset e emprego de embaixador (limite, consumo, efeito na troca) no modelo, atrás de `relGame`; cena `embaixadores`; foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes; k130 não remedido (`d0cbcf0`).
 - 2026-12-29 Passo 6.3: preço e compra de embaixada (precoEmbaixada/comprarEmbaixada) no modelo, atrás de `relGame`; desconto do Big Stick fixo em 15%; embaixadas falsas; foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes (`3f6980b`).
 - 2026-12-29 Passo 6.2: custo e ganho médio de uma troca com cada raça (menos leviatãs) no modelo, atrás de `relGame`, com os dados da raça lidos do save; foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes (`deb1a09`).
 - 2026-12-29 Passo 6.1: descoberta de raças, standing e falha de troca no modelo, atrás de `relGame` (amigas: bônus pela metade; bônus inclui caravanserai); foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes (`4c093c2`).
