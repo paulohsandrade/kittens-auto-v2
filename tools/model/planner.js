@@ -37,15 +37,17 @@ const merge = plan => {
   return out;
 };
 
-// put in front of an entry the unlocking item it lacks (neither owned, nor earlier in the plan)
+// put in front of an entry the unlocking item it lacks (neither owned, nor anywhere in the plan). One the plan
+// buys later is left where it is: pulling it forward broke the order and stalled a new game at 36 kittens
 function withRequirements(sim, plan) {
-  const have = new Set();
+  const have = new Set();   // owned or already in out
   IT.forEach((x, i) => { if (sim.c[i] > 0) have.add(i); });
+  const later = new Set(plan.map(p => p[0]));   // bought somewhere in the plan, or inserted
   const out = [];
   const add = (i, n, depth) => {
     if (typeof i === 'string') { out.push([i, n]); return; }
     const x = IT[i];
-    if (!have.has(i) && !x.start && !sim.open0[i] && x.pre.length && x.key[0] !== 'r' && depth < 8 && !x.pre.some(k => have.has(I[k]))) add(I[x.pre[0]], 1, depth + 1);
+    if (!have.has(i) && !x.start && !sim.open0[i] && x.pre.length && x.key[0] !== 'r' && depth < 8 && !x.pre.some(k => have.has(I[k]) || later.has(I[k]))) { later.add(I[x.pre[0]]); add(I[x.pre[0]], 1, depth + 1); }
     out.push([i, n]); have.add(i);
   };
   for (const [i, n] of plan) add(i, n, 0);
