@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 passo 7.8 concluído (bloco 7 completo): embassysnap com save real (3 raças) testou `em:`/`tr:` no plano completo e vários foram aceitos; custo com/sem não é comparável (modelos diferentes); dono revisou o plano em "Observe only" e aprovou; `fullPlan` segue desligado.
 - 2026-12-30 passo 7.8 (parcial): gate PASS; 4 saves replanejaram sem erros nem itens desconhecidos; plannerbrowser.py imprime o plano e ganhou --full-plan; com plano completo, espaço aparece no teste em Node, embaixadas vazias só porque o corpus é antigo (sem raças); comércio/embaixadas ainda sem prova.
 - 2026-12-30 passo 7.7 (5f3688d): modelo novo embutido, retrato via reader.js; gate PASS, navegador ok (32 ms), 0 mortes; k130 378,5 (sem planner).
 - 2026-12-30 — passo 7.6 (d09af4f): o script executa missões e construções no espaço, embaixadas, trocas, embaixadores e exploradores; itens do planeta Lua bloqueados; tipo desconhecido pulado com aviso. probe newkinds76: 1 clique por tipo ok; gate PASS (fresh y50 42,0; late 62,0; 0 mortes).
