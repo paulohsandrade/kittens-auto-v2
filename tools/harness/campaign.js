@@ -104,7 +104,15 @@ for (let n = 1; n <= a.resets; n++) {
   const years = (s.t - start) / 4000, next = X.carry(s, carried);
   total += years;
   // at the horizon a game that already has the kittens still resets, without the TT
-  if (!reached && at === null) { failed = true; console.log(`${f(n, 7)} ${f(years.toFixed(1), 6)}  FALHOU: ${Math.floor(s.k)} gatinhos, meta ${target}`); break; }
+  if (!reached && at === null) {   // why it stalled: housing, food, and what the plan still wants
+    const want = new Map();
+    for (const e of q) if (typeof e.item === 'number') want.set(e.item, (want.get(e.item) || 0) + e.n);
+    const info = i => `${M.IT[i].key} ${s.c[i]}/${want.get(i) || 0}${s.open(i) ? '' : ' fechado'}${s.feasible(i) ? '' : ' nao-cabe'}`;
+    console.log(`DIAG k=${s.k.toFixed(1)} mk=${s.mk} catnip=${s.r[M.R.catnip].toFixed(0)}/${s.cap[M.R.catnip].toFixed(0)} comida-para-mais-2=${s.foodOK(Math.floor(s.mk) + 2)}`);
+    console.log('DIAG casas: ' + ['b:hut', 'b:logHouse', 'b:mansion'].map(k => info(M.I[k])).join(' | '));
+    console.log('DIAG pendentes: ' + [...want.keys()].filter(i => s.c[i] < want.get(i)).map(info).join(' | '));
+  }
+  if (!reached && at === null) { failed = true;console.log(`${f(n, 7)} ${f(years.toFixed(1), 6)}  FALHOU: ${Math.floor(s.k)} gatinhos, meta ${target}`); break; }
   const gain = next.prestigio.paragon - (((carried.prestigio || {}).paragon) || 0) + (s.gasto || 0), ok = s.tt >= n;
   if (!ok) short++;
   let burn = 0;
