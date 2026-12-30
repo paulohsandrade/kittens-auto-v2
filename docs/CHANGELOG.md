@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-30 Passo 7.2: data center (com Machine Learning) e microchip no modelo, cena `datacenter`; corrigidas a energia contada em dobro (núcleos de IA, cronosfera) e o teto de cultura atrasado; foto 327 saves 0 falhas, 101 valores 0 fora, 5 filmes 0 fora, modelparity 0,0000%, teste rápido 0 mortes; gate e k130 não rodados (`58dfa23`).
 - 2026-12-30 Passo 7.1: conversão para o segundo estágio (pasto, aqueduto, anfiteatro) no modelo (`converter`), cena/filme `estagio2`; foto 101 valores 0 fora, 327 saves 0 falhas, modelparity 0,0000%, teste rápido 0 mortes; gate e k130 não rodados (`83797bc`).
 - 2026-12-30 Passo 6.5, bloco 6 completo: troca com leviatãs, alimentação e visita dos anciões no modelo, atrás de `relGame` (cena `anciaos`); foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes (`b48a5f1`). Corrigidos o limite de necrocorns do Feeding Frenzy e o teste de religião que quebrava desde o 6.4; religiontest 0,0000% (`f69dac0`).
 - 2026-12-29 Passo 6.4: perks Ambassadors e Treaties compráveis no reset e emprego de embaixador (limite, consumo, efeito na troca) no modelo, atrás de `relGame`; cena `embaixadores`; foto 327 saves 0 falhas e 0 fora, modelparity 0,0000%, gate PASS, 0 mortes; k130 não remedido (`d0cbcf0`).
