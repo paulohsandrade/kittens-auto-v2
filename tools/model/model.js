@@ -1032,6 +1032,13 @@ function avancar(s, plano, o, meta) {
       again = false; need.fill(0); later.fill(0); led = false; leadFaith = 0; stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
       for (let p = head; p < q.length && seen < o.window; p++) {
         if (q[p].n <= 0) continue; const i = q[p].item;
+        if (typeof i === 'string') {   // 'em:<race>': embassy, paid in culture; skipped when it can never be bought (or without relGame)
+          const n = i.slice(3), price = s.precoEmbaixada(n);
+          if (price === null || !s.abertas.includes(n) || !s.h(Tc.writing) || price > cap[culture]) continue;
+          if (s.comprarEmbaixada(n, o)) { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
+          n2.fill(0); st2.set(stk); s.expand(culture, price, st2, n2); stk.set(st2); need[culture] += n2[culture];
+          continue;
+        }
         if (!s.open(i)) { if (c[i] && RATIO[i] <= 1) q[p].n = 0; continue; }
         if (!s.feasible(i)) continue;
         if (KIND[i] === 'k') { c[i]++; q[p].n--; s.comprouPerk(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }

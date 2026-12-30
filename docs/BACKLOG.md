@@ -6,7 +6,10 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 1. Bloco 7 (2 PRs): planner escolhe e script executa tudo. Um passo por chat; passo que falhar 2 rodadas vira "não modelado".
 
    PR1, modelo e planner (escolhas novas atrás de `fullPlan`, desligado; o script embutido não muda):
-   - 7.3 Planner escolhe embaixadas, trocas com todas as raças e embaixadores (ver exploradores). Pronto: `comprarEmbaixada` com teste próprio; a ação entra no plano quando reduz o custo; com `fullPlan` desligado o plano é idêntico ao de hoje.
+   - Feito: 7.3a (embaixada como ação do plano `em:raça`, `embassytest.py`).
+   - 7.3b Planner com `fullPlan`: raças no retrato do save e embaixadas como candidatas. Pronto: entra no plano quando reduz o custo; desligado, plano idêntico ao de hoje.
+   - 7.3c Trocas com as raças novas e embaixadores (com bônus do emprego) como ações. Pronto: mesma regra do 7.3b.
+   - 7.3d Exploradores (destravar raças). Pronto: ação no plano ou "não modelado" no GAME_KNOWLEDGE.
    - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
 
    PR2, script executa:
