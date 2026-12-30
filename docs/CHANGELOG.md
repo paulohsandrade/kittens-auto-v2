@@ -6,6 +6,7 @@
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
 
 ## Log
+- 2026-12-30 Passo 7.3c (`745aa5c`): planner do modelo roda trocas com as raças como ação `tr:<raça>`, inserida só com `fullPlan`; embassytest, phototest e modelparity passaram; um caso em que trocar é mais rápido (b:harbor, griffins, 5 trocas, 0,285 ano). Job fullPlan na cena de teste deu plano vazio: planner ainda não escolheu troca sozinho. Script embutido não mudou.
 - 2026-12-30 Passo 7.3a: embaixada como ação do plano (`em:raça`) no modelo, teste `embassytest.py` PASS; foto 327 saves 0 falhas, 101 valores 0 fora, modelparity 0,0000%, teste rápido 0 mortes; gate e k130 não rodados (`21f7635`).
 - 2026-12-30 Passo 7.2: data center (com Machine Learning) e microchip no modelo, cena `datacenter`; corrigidas a energia contada em dobro (núcleos de IA, cronosfera) e o teto de cultura atrasado; foto 327 saves 0 falhas, 101 valores 0 fora, 5 filmes 0 fora, modelparity 0,0000%, teste rápido 0 mortes; gate e k130 não rodados (`58dfa23`).
 - 2026-12-30 Passo 7.1: conversão para o segundo estágio (pasto, aqueduto, anfiteatro) no modelo (`converter`), cena/filme `estagio2`; foto 101 valores 0 fora, 327 saves 0 falhas, modelparity 0,0000%, teste rápido 0 mortes; gate e k130 não rodados (`83797bc`).
