@@ -25,10 +25,11 @@ function adaptSnapshot(s) {
     religiao: { fe: rel.faith, worship: rel.worship, epifania: rel.epiphany, TT: rel.tt, obeliscos: (itens['c:blackObelisk'] || {}).on || 0, ateismo: ((s.challenges || {}).atheism || {}).done || 0, hg: rel.hg || 1, mkR: rel.mkR || 1 },
     prestigio: { paragon: p.paragon, burnedParagon: p.burnedParagon, karma: p.karma, perks: Array.isArray(p.perks) ? p.perks : Object.keys(p.perks || {}) },
     desconhecidos: s.unknown || s.desconhecidos || [],
+    ...(s.racas && { racas: s.racas }),
   };
 }
 
-const keyOf = i => IT[i].key;
+const keyOf = i => (typeof i === 'string' ? i : IT[i].key);   // a string is 'em:<race>'
 const text = plan => plan.filter(x => x[1] > 0).map(x => keyOf(x[0]) + (x[1] > 1 ? '*' + x[1] : '')).join(';');
 const merge = plan => {
   const out = [];
@@ -42,6 +43,7 @@ function withRequirements(sim, plan) {
   IT.forEach((x, i) => { if (sim.c[i] > 0) have.add(i); });
   const out = [];
   const add = (i, n, depth) => {
+    if (typeof i === 'string') { out.push([i, n]); return; }
     const x = IT[i];
     if (!have.has(i) && !x.start && !sim.open0[i] && x.pre.length && x.key[0] !== 'r' && depth < 8 && !x.pre.some(k => have.has(I[k]))) add(I[x.pre[0]], 1, depth + 1);
     out.push([i, n]); have.add(i);
@@ -52,18 +54,25 @@ function withRequirements(sim, plan) {
 
 // replans keep the year-0 religion (owner's decision, F3.2): the game's religion is only for Adore and Transcend
 const AS_BEFORE = { relGame: false };
+// fullPlan (off by default): simulate with the game's rules (relGame), so the plan may hold embassies
+const mode = fullPlan => (fullPlan ? {} : AS_BEFORE);
+// plan entries the search may insert: one embassy for each known race
+function embassies(snap) {
+  const { sim } = M.criar(snap, mode(true));
+  return sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n);
+}
 
 // remaining part of a full plan for this snapshot
-function adapt(snap, plan) {
-  const { sim } = M.criar(snap, AS_BEFORE);
+function adapt(snap, plan, fullPlan) {
+  const { sim } = M.criar(snap, mode(fullPlan));
   return merge(withRequirements(sim, snap ? M.adaptar(sim, plan) : plan));
 }
 
 // 4-8 starting plans: the ones given plus cheap variants of the first. One per next(), so the page can slice it.
-function* variants(snap, plans) {
+function* variants(snap, plans, fullPlan) {
   const base = plans.map(p => (typeof p === 'string' ? M.parsePlan(p) : p)).filter(p => p.length);
   if (!base.length) return;
-  const { sim } = M.criar(snap, AS_BEFORE);
+  const { sim } = M.criar(snap, mode(fullPlan));
   const rest = p => merge(withRequirements(sim, snap ? M.adaptar(sim, p) : p));
   const main = base[0];
   let first = null, n = 0;
@@ -91,11 +100,14 @@ function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .
 let seed = 12345;
 const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 // one small change within the first `span` entries
-function mutate(plan, span, pool) {
+function mutate(plan, span, pool, ems) {
   const p = plan.map(x => x.slice());
   const n = Math.min(p.length, span);
   if (!n) return p;
-  const a = Math.floor(rnd() * n), how = rnd();
+  const a = Math.floor(rnd() * n);
+  // no extra random draw without embassies: the search stays as it was
+  if (ems && ems.length && rnd() < .1) { p.splice(a, 0, [ems[Math.floor(rnd() * ems.length)], 1]); return merge(p); }
+  const how = rnd();
   if (how < .35) { const [t] = p.splice(a, 1); p.splice(Math.max(0, Math.min(p.length, a + Math.round((rnd() - .5) * 60))), 0, t); }
   else if (how < .55) { const b = Math.floor(rnd() * n); [p[a], p[b]] = [p[b], p[a]]; }
   else if (how < .7) p.splice(a, 1);
@@ -106,8 +118,8 @@ function mutate(plan, span, pool) {
 }
 
 // one evaluation that can be spread over many calls: run(deadline) -> result, or null when time ran out
-function evaluation(snap, plan, window) {
-  const { sim, opts } = M.criar(snap, Object.assign({ window }, AS_BEFORE));
+function evaluation(snap, plan, window, fullPlan) {
+  const { sim, opts } = M.criar(snap, Object.assign({ window }, mode(fullPlan)));
   const t0 = sim.t;
   opts.tmax = t0 + HORIZON * YEAR;
   let rest = plan;
@@ -123,8 +135,9 @@ function evaluation(snap, plan, window) {
 // A planning job. step(budgetMs) works for about that long and returns {msg} when there is something to report,
 // {done} at the end. Stage 1 (<= 500 ms): library; stage 2 (<= 10 s): local repair near the present;
 // stage 3 (<= 2 min): annealing. The page fallback runs only stage 1 (limitMs <= 500) with a 4 ms budget.
-function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false }) {
+function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false }) {
   const snap = adaptSnapshot(snapshot);
+  const ems = fullPlan ? embassies(snap) : null;
   const t0 = now();
   let cands = null, building = null, parsed = null, current = null, running = null, candidate = null;
   let at = 0, best = null, cur = null, curCost = null, currentCost = null, stage = 1, sent = 0;
@@ -139,7 +152,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
         if (currentPlan && !parsed) { parsed = M.parsePlan(currentPlan); return {}; }
         if (!building) {
           current = parsed ? merge(parsed) : [];   // already only what is left
-          building = { list: current.length ? [current] : [], more: variants(snap, lib) };
+          building = { list: current.length ? [current] : [], more: variants(snap, lib, fullPlan) };
           return {};
         }
         const v = building.more.next();
@@ -149,7 +162,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (stage === 1) {
         // past 500 ms, or when the next one would not fit: answer with the best so far (never with none)
         if (best && (at >= cands.length || el + el / at * 1.15 >= t1)) return toStage2();
-        if (!running) running = evaluation(snap, cands[at], window);
+        if (!running) running = evaluation(snap, cands[at], window, fullPlan);
         const s = running(end);
         if (!s) return {};
         running = null;
@@ -166,9 +179,9 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       }
       if (!running) {
         const span = stage === 2 ? 60 : cur.length;
-        candidate = mutate(cur, span, cands[cands.length - 1]);
-        if (rnd() < .5) candidate = mutate(candidate, span, best.plan);
-        running = evaluation(snap, candidate, window);
+        candidate = mutate(cur, span, cands[cands.length - 1], ems);
+        if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems);
+        running = evaluation(snap, candidate, window, fullPlan);
       }
       const s = running(end);
       if (!s) return {};
@@ -180,7 +193,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
     },
   };
 }
-const score = (snap, plan, window) => evaluation(snap, plan, window)(0);
+const score = (snap, plan, window, fullPlan) => evaluation(snap, plan, window, fullPlan)(0);
 
 // ---------------------------------------------------------------- player intervention (section 6)
 // changes: what happened outside the script, {bought:[{key, delayYears, planned}], sold:[key], off:[key]}
@@ -228,7 +241,7 @@ function resetJob(m) {
   return g.KAReset.adviceJob(snap, m.plan, Object.assign({ target: m.target }, m.windows && { windows: m.windows }));
 }
 
-const P = { resetJob, adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, YEAR };
+const P = { resetJob, adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, embassies, YEAR };
 if (typeof module !== 'undefined') module.exports = P; else g.KAPlanner = P;
 
 // inside a Web Worker: answer the page, in blocks of at most ~50 ms so that 'cancel' is heard
@@ -251,8 +264,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const m = ev.data;
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
-      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window).cost }); }
+      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan }) }; setTimeout(pump, 0); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan).cost }); }
       else if (m.type === 'cancel') active = null;
       else if (m.type === 'reset') {   // its own worker: one simulation per slice
         const j = resetJob(m);
