@@ -430,6 +430,7 @@ class Sim {
     this.racas = {}; this.abertas = []; this.lagNeutros = false; this.navDip = false; this.dipPerk = false; this.karmaKit = 0;
     this.carav = 0; this.embNeutra = 0; this.falsas = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
     this.marcadores = 0; this.frenesi = false;   // markers (religion): the elders' energy cap; Feeding Frenzy
+    this.emb = [];   // filled from a save only: a sim built without one (religiontest) has none
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
     // paragon in stock and burned, and what was spent on perks in this game
@@ -497,7 +498,7 @@ class Sim {
   corrupcaoPorTick() {
     const E = this.E || {}, v = k => E[k] || 0, r = this.r;
     if (!(r[alicorn] > 0)) return 0;
-    const limite = this.c[I['p:feedingFrenzy']] > 0 ? 1 : 0;
+    const limite = this.frenesi ? 1 : 0;   // religion.js getExistNecrocornThreshold
     return v('corruptionRatio') * (1 + this.ceuNegro) * (r[necrocorn] > limite ? .25 * (1 + v('corruptionBoostRatio')) : 1)
       * (1 + Math.sqrt(r[sorrow] * v('blsCorruptionRatio'))) * (1 + v('necrocornCorruptionInterference'));
   }
