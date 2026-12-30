@@ -1935,6 +1935,46 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     }
     return false;
   }
+
+  // second stage of pasture (solar farm), aqueduct (hydro plant) and amphitheatre (broadcast tower). Converting
+  // sells every unit, so it waits until the first new one can be paid for and the town stays fed without the old ones
+  const STAGED = ['pasture', 'aqueduct', 'amphitheatre'];
+  const buyTower = stk => bld.get('amphitheatre').stage === 1 && buyLeft(['amphitheatre'], stk, 'tower');
+  // farmers could still feed everyone with the bonus of the units about to be sold gone (rounded against us)
+  function fedWithout(n, m) {
+    const F = food(), kk = Math.max(vil.maxKittens, F.k);
+    if (!kk) return true;
+    const fx = m.effects || {};
+    const less = 1 + m.val * (fx.catnipRatio || 0);
+    const G = Object.assign({}, F, { base: F.base / less, perF: F.perF / less * (n === 'amphitheatre' ? .75 : 1) });
+    let per = F.k ? Math.max(F.cons / F.k, .85 * (1 + E('catnipDemandRatio')) * Math.max(1, vil.happiness)) : .85;
+    if (fx.catnipDemandRatio) per /= Math.max(.2, 1 + E('catnipDemandRatio'));
+    return farmers(G, kk, per * kk) <= (vil.getJob('farmer').unlocked ? Math.max(1, kk * .4) : 0);
+  }
+  function convert(stk) {
+    for (const n of STAGED) {
+      const m = bld.get(n);
+      if (!m.unlocked || m.stage || !m.stages[1].stageUnlocked || pl.hold[n] > game.calendar.year) continue;
+      // a solar farm or a hydro plant gives energy only: not worth the food bonus before energy is missing
+      if (n !== 'amphitheatre' && !(mem.short || game.resPool.energyCons > game.resPool.energyWinterProd)) continue;
+      const next = m.stages[1], pr = next.prices, s2 = Object.assign({}, stk), n2 = {};
+      let ok = !pr.some(q => q.val > lim(q.name));
+      for (const q of pr) ok = ok && expand(q.name, q.val, s2, n2);
+      if (!ok || Object.keys(n2).length || !fedWithout(n, m)) continue;
+      const use = ((next.effects && next.effects.energyConsumption) || 0) * eRatio();
+      if (use > 0 && game.resPool.energyCons + use > .95 * game.resPool.energyWinterProd) continue;
+      if (settings.observeOnly || gameChanged() || !backup('convert ' + n)) continue;
+      const C = new classes.ui.btn.StagingBldBtnController(game);
+      C.deltagrade(C.fetchModel({ key: n, name: m.label || n, building: n }), 1);
+      tally('convert');
+      log('convert ' + n);
+      for (const q of prices({ k: 'b', n })) craftFor(q.name, q.val);
+      const x = { k: 'b', n, c: 1, ord: 1 };
+      if (guard.canBuy(x) && buy(x)) log('build ' + n);
+      return true;
+    }
+    return false;
+  }
   // leader: the trait asked for; promote: buy the Register and rank the leader up when no entry is short of gold
   function lead(need) {
     const trait = settings.params.leader;
@@ -2029,6 +2069,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       }
       if (!again && settings.params.side && settings.params.side !== 'off') again = buySide(F, k, mk, stk, win);
       if (!again && settings.params.store) again = buyStore(stk);
+      if (!again) again = convert(stk);
+      if (!again) again = buyTower(stk);
       if (!again && mem.short && late()) again = buyPower(stk);
       if (!again) break;
     }
@@ -2317,7 +2359,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   const logText = line => line.replace(/^y(\d+) plan updated$/, 'Year $1: plan updated').replace(/^y(\d+) replanning$/, 'Year $1: replanning').replace(/^y(\d+) (build|tech|upgrade|policy|religion) (\w+)$/, (m, y, what, id) => {
     const k = { build: 'b', tech: 't', upgrade: 'u', policy: 'p', religion: 'r' }[what];
     return 'Year ' + y + ': ' + VERB[k] + ' ' + nameOf(k, id);
-  }).replace(/^y(\d+) energy (on|off) (\w+)$/, (m, y, what, id) => 'Year ' + y + ': Switched ' + what + ' ' + nameOf('b', id) + ' (energy)').replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
+  }).replace(/^y(\d+) convert (\w+)$/, (m, y, id) => 'Year ' + y + ': Converted ' + nameOf('b', id)).replace(/^y(\d+) energy (on|off) (\w+)$/, (m, y, what, id) => 'Year ' + y + ': Switched ' + what + ' ' + nameOf('b', id) + ' (energy)').replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
   function panel() {
     const el = (tag, parent, text, css) => {
       const e = document.createElement(tag);
