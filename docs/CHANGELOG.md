@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30, item 8b: modelo com a emergência de energia do follower; +50 anos 1.6%/10.7% (90 saves) e +200 anos 2.3%/17.6% (30), iguais ao 8a; paridade 0.0000%, gate PASS, 0 mortes (I8bpar, I8bpred, I8blong, I8bgate).
 - 2026-12-30 Item 8a: modelo copia o follower nas fundidoras (inteiras, por todos os gatinhos) e nos exploradores das zebras (só com jogo lido de save). Desvio +50 anos (90 saves) mediana 1,7% -> 1,6%, p90 10,7% igual; +200 anos (30 saves) igual; paridade 0,0000%, 327 saves 0 falhas, gate PASS 0 mortes. Limite de madeira > 100 / minerais > 200 das fundidoras não modelado (piorava o previsto).
 - 2026-12-30 Item 6: partida nova do modelo (travava em 36) chega a 130 no ano 390,0 (jogo simulado: 378,5 média 24 seeds, +3%). Causa: withRequirements antecipava pré-requisitos que o plano já comprava depois. Script embutido regenerado (leva junto a chegada dos anciões, e4c6d85). gate PASS 0 mortes, paridade 0,0000%, 327 saves 0 fora, embaixadas ok.
 - 2026-12-30 Mapa de decisões criado (`docs/DECISIONS_MAP.md`, 10 passos); dono respondeu 4 perguntas (regra do TT depois de medir no passo 5; follower gasta sozinho com chave desligada; otimizador adiado para depois dos passos 1 a 8; aceita até 3% mais tarde aos 130 se a campanha cair). Registrado em `DECISIONS.md`. Sem benchmark.

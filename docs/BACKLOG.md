@@ -9,7 +9,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 **A. Base confiável**
 - Achado aberto (item 6, não investigado): no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9).
 - [x] **Item 8a** (mapa passo 4, 2026-12-30): modelo igual ao follower nas fundidoras e nos exploradores das zebras.
-- [ ] **Item 8b** (mapa passo 4): regra de emergência de energia no modelo (o follower desliga prédios a partir de 130 gatinhos e não compra acima de 95% da energia de inverno). Aceite: paridade mantida; desvio previsto x jogo não piora. Depende de: nada; vem antes do placar.
+- [x] **Item 8b** (mapa passo 4, 2026-12-30): modelo copia a emergência de energia do follower (desliga prédios, barra compras acima de 95% da energia de inverno, compra fonte extra). Paridade 0.0000%, desvio igual ao 8a (nenhum save do corpus chega a acionar a regra), gate PASS.
 - [ ] **Item 1** (mapa passo 2): placar da campanha (vários resets). Aceite: mesmo número em 2 execuções; mostra anos, paragon e TT por partida. Depende de: 6 (e 8, para números definitivos).
 
 **B. Medir antes de mudar**

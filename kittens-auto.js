@@ -1037,9 +1037,69 @@ function torre(s, E) {
   s.torre = Math.floor(k * 1000) / 1000 * sat;
   E.cultureMax = (E.cultureMax || 0) + s.c[B.amphitheatre] * (Math.floor(300 * k * 1000) / 1000 * sat - 300);
 }
+const usoLua = s => { for (const [k, x] of FX['sp:moonOutpost'] || []) if (k === 'energyConsumption') return x; return 0; };
+function usoEnergia(s, i, late) {
+  const c = s.c, on = j => c[j] - s.off[j], st = s.stage[i] === 1;
+  if (KIND[i] === 'b') {
+    if (i === B.library) return st ? (s.tem('cryocomputing') ? 1 : 2) : 0;
+    if (i === B.warehouse) return st ? 5 : 0;
+    if (i === B.calciner) return 1;
+    if (i === B.accelerator) return 2;
+    if (i === B.biolab) return c[U.biofuel] > 0 ? 1 + ((s.E || {}).biolabEnergyRatio || 0) : 0;
+    if (i === B.factory) return c[U.carbonSequestration] > 0 ? 4 : 2;
+    if (i === B.oilWell) return c[U.pumpjack] > 0 ? 1 : 0;
+    return 0;
+  }
+  if (!late) return 0;
+  if (KIND[i] === 's') { for (const [k, x] of s.spFx[i] || []) if (k === 'energyConsumption') return x; return 0; }
+  if (i === U.pumpjack) return on(B.oilWell);
+  if (i === U.biofuel) return on(B.biolab) * (1 + ((s.E || {}).biolabEnergyRatio || 0));
+  if (i === U.carbonSequestration) return 2 * on(B.factory);
+  return 0;
+}
+function energiaSegura(s, i) {
+  const late = s.k >= 130, use = usoEnergia(s, i, late) * (late ? s.eMult : 1);
+  if (!(use > 0) || s.eCons + use <= .95 * s.eWin) return true;
+  if (late) s.short = true;
+  return false;
+}
+function desligaEnergia(s) {
+  const c = s.c, limit = s.eWin, season = Math.floor(s.t / 1000) + 1;
+  const SHED = [B.oilWell, B.calciner, B.accelerator, B.factory, B.biolab, Sp.moonOutpost];
+  let cons = s.eCons, off = false, mudou = false;
+  const unit = i => { const n = c[i] - s.off[i]; return s.eMult * (i === Sp.moonOutpost ? usoLua(s) : i === B.oilWell ? (s.autoOff[i] === 1 ? c[i] - s.off[i] : n) * usoEnergia(s, i, true) : usoEnergia(s, i, true)); };
+  for (const i of SHED) {
+    if (cons <= limit + 1e-9) break;
+    const u = unit(i), on = c[i] - s.off[i];
+    if (s.moved[i] === season || !(u > 0) || !(on > 0)) continue;
+    if (i === B.oilWell) { if (s.autoOff[i] === 1) continue; s.autoOff[i] = 1; s.shed[i] = 1; cons -= u; }
+    else { const n = Math.min(on, Math.ceil((cons - limit) / u - 1e-9)); s.off[i] += n; s.shed[i] += n; cons -= n * u; }
+    off = mudou = true; s.moved[i] = season;
+  }
+  if (!off) for (let z = SHED.length - 1; z >= 0; z--) {
+    const i = SHED[z], room = .9 * limit - cons;
+    if (!(s.shed[i] > 0) || s.moved[i] === season) continue;
+    const u = unit(i);
+    if (i === B.oilWell) { if (u > room) continue; s.autoOff[i] = 0; s.shed[i] = 0; cons += u; }
+    else {
+      const left = Math.min(s.shed[i], s.off[i]), n = u > 0 ? Math.min(left, Math.floor(room / u + 1e-9)) : left;
+      if (!(left > 0)) { s.shed[i] = 0; continue; }
+      if (!(n > 0)) continue;
+      s.off[i] -= n; s.shed[i] -= n; cons += n * u;
+    }
+    mudou = true; s.moved[i] = season;
+  }
+  s.short = cons > limit + 1e-9 || SHED.some(i => s.shed[i] > 0);
+  return mudou;
+}
 function energia(s, E) {
   const c = s.c, on = i => c[i] - s.off[i], v = k => E[k] || 0, d = s.des, sem = i => s.autoOff[i] === 1;
-  let prod = (s.fora.energyProduction || 0) + (s.relGame ? s.colhedores * ((s.E || {}).umbraBoostRatio || 0) : 0),   /* space.js hrHarvester */ cons = s.fora.energyConsumption || 0;
+  let prod = (s.fora.energyProduction || 0) + (s.relGame ? s.colhedores * ((s.E || {}).umbraBoostRatio || 0) : 0),   /* space.js hrHarvester */ cons = s.fora.energyConsumption || 0, solar = 0;
+  // space buildings bought by the model (the save's are in s.fora); shed Moon outposts stop drawing
+  if (s.relGame && s.spBase !== null) {
+    for (const i of SPI) { const n = c[i] - s.spBase[i]; if (n > 0 && s.spFx[i] !== null) for (const [k, x] of s.spFx[i]) if (k === 'energyConsumption') cons += x * n; else if (k === 'energyProduction') prod += x * n; }
+    cons -= usoLua(s) * s.shed[Sp.moonOutpost];
+  }
   if (s.stage[B.pasture] === 1 && on(B.pasture) > 0) {   // solar farms follow the season
     const est = d.invAtivo ? 3 : Math.floor(s.t / 1000) % 4, sr = v('solarFarmSeasonRatio');
     let q = 2 * (1 + v('solarFarmRatio'));
@@ -1047,6 +1107,7 @@ function energia(s, E) {
     if ((est === 3 && sr === 1) || (est !== 1 && sr === 2)) q *= 1 + .15 * sr;
     prod += q * on(B.pasture);
     s.clean = q * on(B.pasture);
+    if (est !== 3) solar = (q - 2 * (1 + v('solarFarmRatio')) * .75 * (sr === 1 ? 1.15 : 1)) * on(B.pasture);
   } else s.clean = 0;
   if (s.stage[B.aqueduct] === 1) prod += 5 * (1 + v('hydroPlantRatio')) * on(B.aqueduct);
   // thorium reactors lose their bonus without thorium or switched to run without it
@@ -1063,8 +1124,9 @@ function energia(s, E) {
   if (c[U.pumpjack] > 0 && !sem(B.oilWell)) cons += on(B.oilWell);
   prod *= 1 + v('energyProductionRatio');
   // energy challenge (challenges.js): each completion lowers consumption; playing it doubles consumption
-  cons *= (1 + v('energyConsumptionRatio') + v('energyConsumptionIncrease') + (d.enAtivo ? .1 * d.en : ldr(-.02 * d.en, 1))) * (d.enAtivo ? 2 : 1);
-  s.eProd = prod; s.eCons = cons;
+  s.eMult = (1 + v('energyConsumptionRatio') + v('energyConsumptionIncrease') + (d.enAtivo ? .1 * d.en : ldr(-.02 * d.en, 1))) * (d.enAtivo ? 2 : 1);
+  cons *= s.eMult;
+  s.eProd = prod; s.eCons = cons; s.eWin = prod - solar * (1 + v('energyProductionRatio'));
   // magnetos next to hydro plants work twice (phantoms)
   const mag = on(B.magneto);
   let ph = 0;
@@ -1262,7 +1324,7 @@ class Sim {
     this.eng = []; this.nEng = 0; this.raros = 0; this.spiders = 0; this.cycle = 0; this.mapa = 0; this.huntC = 100; this.tgold = 15; this.mintF = 0; this.mintI = 0; this.mintG = 0;
     // energy and industry (relGame): automations switched off, challenges, thorium, what industry makes
     this.autoOff = new Uint8Array(NI); this.des = { en: 0, enAtivo: false, enPesq: false, inv: 0, invAtivo: false }; this.thorium = 0;
-    this.eProd = 0; this.eCons = 0; this.flat = new Float64Array(NR); this.nom = new Float64Array(NR); this.conv = []; this.craftBase = 0;
+    this.eProd = 0; this.eCons = 0; this.eWin = 0; this.eMult = 1; this.short = false; this.shed = new Int32Array(NI); this.moved = new Int32Array(NI); this.flat = new Float64Array(NR); this.nom = new Float64Array(NR); this.conv = []; this.craftBase = 0;
     this.oilIn = 0; this.magOil = 0; this.urUse = 0; this.thUse = 0; this.smTi = 0; this.jam = -1; this.donos = new Set();
     this.stk = [0, 1, 2].map(() => new Float64Array(NR)); this.need = new Float64Array(NR); this.n2 = new Float64Array(NR); this.dn = new Float64Array(NR);
   }
@@ -1901,6 +1963,7 @@ function avancar(s, plano, o, meta) {
     if (done(s)) { T = s.t / 4000; reached = true; break; }
     // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
+    if (s.relGame && !o.filme && s.k >= 130 && desligaEnergia(s)) s.derive(o);
     let nau = false, again = true, target = -1, nw = 0,bought = 0, led = false, leadFaith = 0;
     while (again) {
       again = false; need.fill(0); later.fill(0); led = false; leadFaith = 0; stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
@@ -1939,6 +2002,7 @@ function avancar(s, plano, o, meta) {
         if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); if (s.relGame) nau = true; }
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
+          if (s.relGame && !o.filme && !energiaSegura(s, i)) continue;
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
           c[i]++; if (i === Cr.blackObelisk) s.obelisks++; if (i === x_ship) r[ship]++; else if (i === x_comp) r[compedium]++; else if (i === x_man) r[manuscript]++; q[p].n--; if (KIND[i] === 'a') s.comprouPacto(i); if (KIND[i] === 's') s.comprouEspaco(i); s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
         }
@@ -1952,6 +2016,16 @@ function avancar(s, plano, o, meta) {
         const first = o.lead ? !led : target < 0;
         if (first) { for (let z = 0; z < NR; z++) { need[z] += n2[z]; if (n2[z] > 1e-6 && WORKED.has(z) && r[z] < cap[z] * .9999) led = true; } leadFaith += n2[faith]; } else { const to = o.room ? later : need; for (let z = 0; z < NR; z++) to[z] += n2[z] * o.rest; }
         if (target < 0) target = i;
+      }
+      // as the follower: short of energy, one source outside the plan a cycle, from what the window left
+      if (!again && s.short && s.relGame && !o.filme && s.k >= 130) for (const i of [B.reactor, B.aqueduct, B.pasture]) {
+        if (!s.open(i) || !s.feasible(i) || (i === B.reactor ? !(s.rate[uranium] >= .001) : s.stage[i] !== 1)) continue;
+        n2.fill(0); st2.set(stk); let ok = true; const pr = s.PR[i];
+        for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
+        for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) ok = false;
+        if (!ok) continue;
+        dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
+        c[i]++; s.short = false; s.derive(o); if (o.log) o.log.push([s.t, i]); again = true; bought++; break;
       }
       while (head < q.length && q[head].n <= 0) head++;
       if (bought > 400) break;
