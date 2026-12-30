@@ -6,7 +6,7 @@ const M = require('./model'), { lerSnapshot } = require('./reader');
 const UPS = ['electrolyticSmelting', 'oxidation', 'rotaryKiln', 'fluidizedReactors', 'steelPlants', 'automatedPlants', 'nuclearPlants', 'pumpjack', 'biofuel', 'gmo',
   'factoryAutomation', 'pneumaticPress', 'printingPress', 'offsetPress', 'photolithography', 'nuclearSmelters', 'orbitalGeodesy', 'energyRifts', 'stasisChambers', 'lhc', 'uplink',
   'thoriumReactors', 'enrichedThorium', 'enrichedUranium', 'coldFusion', 'factoryLogistics', 'carbonSequestration', 'coalFurnace', 'combustionEngine', 'oilRefinery', 'photovoltaic', 'thinFilm', 'hydroPlantTurbines'];
-const POL = ['lizardRelationsEcologists', 'griffinRelationsMetallurgists', 'griffinRelationsMachinists', 'spiderRelationsPaleontologists', 'dragonRelationsPhysicists', 'sharkRelationsBotanists', 'fullIndustrialization', 'communism', 'rationality'];
+const POL = ['lizardRelationsEcologists', 'griffinRelationsMetallurgists', 'griffinRelationsMachinists', 'spiderRelationsPaleontologists', 'dragonRelationsPhysicists', 'sharkRelationsBotanists', 'fullIndustrialization', 'communism', 'rationality', 'bigStickPolicy'];
 // Bloco 3: upgrades of the Earth and the broadcast tower (amphitheatre stage 1)
 const TERRA = ['nanosuits', 'cadSystems', 'satelliteRadio', 'reactorVessel', 'cargoShips', 'railgun', 'starlink', 'fuelInjectors', 'unicornSelection', 'logistics', 'augumentation', 'oilDistillation',
   'factoryOptimization', 'factoryRobotics', 'spaceEngineers', 'aiEngineers', 'chronoEngineers', 'neuralNetworks'];

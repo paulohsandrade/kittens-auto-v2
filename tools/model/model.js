@@ -427,7 +427,7 @@ class Sim {
     this.stand = 0;   // standing with every race from perks (diplomacy.js standingRatio)
     // races (relGame): data from the save (never mutated), names already met, what sets the first discovery year
     this.racas = {}; this.abertas = []; this.lagNeutros = false; this.navDip = false; this.dipPerk = false; this.karmaKit = 0;
-    this.carav = 0; this.embNeutra = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
+    this.carav = 0; this.embNeutra = 0; this.falsas = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
     // paragon in stock and burned, and what was spent on perks in this game
@@ -642,6 +642,23 @@ class Sim {
   }
   // diplomacy.js update: first year in which a race shows up by itself while none is known
   anoDescoberta() { return this.navDip && this.r[ship] > 0 ? 0 : this.dipPerk ? 1 : this.karmaKit > 0 ? 5 : 20; }
+  // diplomacy.js EmbassyButtonController.getPrices: culture for the next level of race n. relGame only (null otherwise)
+  precoEmbaixada(n) {
+    const x = this.racas[n], t = this.trX;
+    if (!x || !x.preco || !t) return null;
+    return x.preco * (1 - t.desconto) * Math.pow(1.15, x.embaixada + this.falsas);
+  }
+  // diplomacy.js buyItem: race known and writing researched. o as in derive
+  comprarEmbaixada(n, o) {
+    const q = this.precoEmbaixada(n);
+    if (q === null || !this.abertas.includes(n) || !this.h(Tc.writing) || this.r[culture] < q) return false;
+    this.r[culture] -= q;
+    const x = this.racas[n];   // the race data is shared with the snapshot: copy before changing
+    this.racas = Object.assign({}, this.racas, { [n]: Object.assign({}, x, { embaixada: x.embaixada + 1 }) });
+    if (n === 'nagas') this.nagas++; else if (n === 'spiders') this.spiders++;
+    this.derive(o);
+    return true;
+  }
   // diplomacy.js unlockRandomRace (explorers or update). The draw among the first three is unknown: takes the first
   descobrir() {
     const falta = n => this.racas[n] && !this.abertas.includes(n);
@@ -827,7 +844,7 @@ class Sim {
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph + (rg ? E.globalRelationsBonus || 0 : 0);
     const merc = rg && this.lider === 'merchant' ? .03 * (1 + this.bp) * (h(P.monarchy) ? 1.95 : 1) : 0;
     this.carav = h(U.caravanserai) ? .0035 * c[B.tradepost] : 0;
-    this.trX = rg ? { razao: 1 + .015 * c[B.tradepost] + merc, vol: 1 + (E.tradeVolume || 0), plantaNaga: E.nagaBlueprintTradeChance || 0, ph } : null;
+    this.trX = rg ? { razao: 1 + .015 * c[B.tradepost] + merc, vol: 1 + (E.tradeVolume || 0), plantaNaga: E.nagaBlueprintTradeChance || 0, ph, desconto: h(P.bigStickPolicy) ? .15 : 0 } : null;
     this.trOk = 1 - Math.max(0, .3 - this.stand -(h(U.caravanserai) ? .0035 * tp : 0));this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
     this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = rg ? 50 - (E.tradeCatpowerDiscount || 0) : h(P.diplomacy) ? 45 : 50;
     if (rg) {
@@ -1150,7 +1167,7 @@ function criar(snap, o) {
   }
   if (s.relGame) {
     s.racas = snap.racas || {}; s.abertas = Object.keys(s.racas).filter(n => s.racas[n].aberta);
-    s.lagNeutros = !!snap.lagartosNeutros; s.embNeutra = snap.embaixadaNeutra || 0;s.karmaKit = snap.karmaKittens || 0;
+    s.lagNeutros = !!snap.lagartosNeutros; s.embNeutra = snap.embaixadaNeutra || 0;s.karmaKit = snap.karmaKittens || 0; s.falsas = snap.embaixadasFalsas || 0;
     s.navDip = perks.includes('navigationDiplomacy'); s.dipPerk = perks.includes('diplomacy');
   }
   s.codex = s.relGame && perks.includes('codexLeviathanianus');

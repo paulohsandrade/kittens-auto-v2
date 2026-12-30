@@ -56,6 +56,8 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | effect:pyramidGlobalResourceRatio | 327 | 0 | 0 | 0 |  |
 | effect:pyramidSpaceCompendiumRatio | 327 | 0 | 0 | 0 |  |
 | effect:umbraBoostRatio | 327 | 0 | 0 | 0 |  |
+| embassy:level | 327 | 0 | 0 | 0 |  |
+| embassy:price | 327 | 0 | 0 | 0 |  |
 | energy:cons | 327 | 0 | 0 | 0 |  |
 | energy:prod | 327 | 0 | 0 | 0 |  |
 | engineer count | 327 | 0 | 0 | 0 |  |
@@ -116,8 +118,8 @@ tudo dentro da meta
 Sem efeito = o modelo nem cita o item (ter efeito citado não garante a fórmula certa).
 
 - **buildings**: 0/40 sem efeito: -; fora da tabela (7): chronosphere, aiCore, zebraOutpost, zebraWorkshop, zebraForge, stasisPod, ivoryTemple
-- **techs**: 2/62 sem efeito: construction, ecology; fora da tabela (11): quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 38
-- **policies**: 12/64 sem efeito: socialism, scientificCommunism, technocracy, expansionism, transkittenism, necrocracy, bigStickPolicy, militarizeSpace, lizardRelationsDiplomats, sharkRelationsMerchants, spiderRelationsChemists, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
+- **techs**: 2/62 sem efeito: construction, ecology; fora da tabela (11): quantumCryptography, blackchain, antimatter, terraformation, hydroponics, exogeophysics, chronophysics, tachyonTheory, cryptotheology, voidSpace, paradoxalKnowledge; só liberam outros: 37
+- **policies**: 11/64 sem efeito: socialism, scientificCommunism, technocracy, expansionism, transkittenism, necrocracy, militarizeSpace, lizardRelationsDiplomats, sharkRelationsMerchants, spiderRelationsChemists, terraformingInsight; fora da tabela (3): siphoning, feedingFrenzy, upfrontPayment; só liberam outros: 2
 - **upgrades**: 4/143 sem efeito: factoryOptimization, factoryRobotics, spaceEngineers, neuralNetworks; fora da tabela (45): unobtainiumAxe, unobtainiumSaw, storageBunkers, stasisChambers, voidEnergy, darkEnergy, chronoforge, tachyonAccelerators, fluxCondensator, lhc, thinFilm, qdot, unobtainiumHuts, eludiumHuts, freightfulExchange, transportSuperposition, unobtainiumDrill, cryocomputing, machineLearning, aiEngineers, chronoEngineers, unobtainiumReflectors, eludiumReflectors, hydroPlantTurbines, amBases, aiBases, amFission, amReactors, amReactorsMK2, voidReactors, relicStation, amDrive, alicornStable, coldFusion, thoriumReactors, enrichedThorium, astrophysicists, mWReactor, eludiumCracker, thoriumEngine, longRangeSpaceships, voidAspiration, distorsion, turnSmoothly, invisibleBlackHand; só liberam outros: 8
 - **religion**: 0/11 sem efeito: -
 - **perks**: 25/40 sem efeito: codexVox, codexLogos, codexAgrum, megalomania, blackCodex, codexLeviathanianus, diplomacy, zebraDiplomacy, zebraCovenant, navigationDiplomacy, ambassadors, treaties, chronomancy, astromancy, unicornmancy, alicornmancy, anachronomancy, carnivals, willenfluff, pawgan, numerology, numeromancy, voidOrder, adjustmentBureau, ascoh
