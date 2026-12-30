@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 passo 7.7 (5f3688d): modelo novo embutido, retrato via reader.js; gate PASS, navegador ok (32 ms), 0 mortes; k130 378,5 (sem planner).
 - 2026-12-30 — passo 7.6 (d09af4f): o script executa missões e construções no espaço, embaixadas, trocas, embaixadores e exploradores; itens do planeta Lua bloqueados; tipo desconhecido pulado com aviso. probe newkinds76: 1 clique por tipo ok; gate PASS (fresh y50 42,0; late 62,0; 0 mortes).
 - 2026-12-30 passo 7.5 (02a168b): script converte pasto, aqueduto e anfiteatro e compra o estágio 2. Pasto/aqueduto só convertem quando falta energia. Teste em jogo descartável (tools/harness/probes/convert75.js): 1 conversão cada, nenhuma sem comida ou armazenamento; gate PASS (fresh y50 42,0 vs 32,5; late 62,0 vs 62,5), 0 mortes. Não testado no save real.
 - 2026-12-30 Passo 7.4a: planner (só `fullPlan`) insere qualquer tipo de item com o pré-requisito junto; embassytest ok, phototest 327 saves 0 falhas, paridade 0%, speed 130 gatinhos no ano 406,3 em 121,5 ms. Script embutido não mudou.
