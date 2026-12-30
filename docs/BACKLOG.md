@@ -6,8 +6,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 1. Bloco 7 (2 PRs): planner escolhe e script executa tudo. Um passo por chat; passo que falhar 2 rodadas vira "não modelado".
 
    PR1, modelo e planner (escolhas novas atrás de `fullPlan`, desligado; o script embutido não muda):
-   - Feito: 7.3a (embaixada como ação do plano `em:raça`, `embassytest.py`); 7.3b (planner com `fullPlan` insere embaixadas; o retrato do script ainda não leva as raças); 7.3c (trocas com as raças como ações `tr:<raça>`, só com `fullPlan`); 7.3d (embaixadores como ação `am:um`, só com `fullPlan`; o bônus é pequeno, o planner só mantém quando reduz o custo).
-   - 7.3e Exploradores (destravar raças). Pronto: ação no plano ou "não modelado" no GAME_KNOWLEDGE.
+   - Feito: 7.3a (embaixada como ação do plano `em:raça`, `embassytest.py`); 7.3b (planner com `fullPlan` insere embaixadas; o retrato do script ainda não leva as raças); 7.3c (trocas com as raças como ações `tr:<raça>`, só com `fullPlan`); 7.3d (embaixadores como ação `am:um`, só com `fullPlan`; o bônus é pequeno, o planner só mantém quando reduz o custo); 7.3e (exploradores `ex:um`, só com `fullPlan`, enviados só quando a raça é certa; o que as zebras liberam não é modelado).
    - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
 
    PR2, script executa:
@@ -27,6 +26,7 @@ Em espera:
 7. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 7.3e (2026-12-30, `642c0a2`): planner envia exploradores (`ex:um`) só quando a raça é certa, só com `fullPlan`; embassytest ok, phototest 327 saves 0 falhas, 101 valores 0 fora, modelparity 0,0000%, 0 mortes; o que as zebras liberam não é modelado (GAME_KNOWLEDGE).
 - [x] 7.3d (2026-12-30, `cf4924c`): embaixadores como ação `am:um` no modelo, só com `fullPlan`; testes passaram; sem ganho de tempo no cenário de teste.
 - [x] 7.3c (2026-12-30, `745aa5c`): planner do modelo roda trocas com as raças como ação `tr:<raça>`, inserida só com `fullPlan`; embassytest, phototest e modelparity passaram; um caso em que trocar é mais rápido (b:harbor, griffins, 5 trocas, 0,285 ano).
 - [x] 7.2 (2026-12-30, `58dfa23`): data center e microchip no modelo; energia em dobro e teto de cultura corrigidos; 327 saves 0 falhas, 0 fora, modelparity 0%.
