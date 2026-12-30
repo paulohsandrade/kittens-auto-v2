@@ -2,21 +2,22 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 7.3 (BACKLOG item 1): o planner escolhe embaixadas, trocas com todas as raças e embaixadores (ver exploradores).
+Goal: passo 7.3b (BACKLOG item 1): o planner, com `fullPlan`, escolhe embaixadas (`em:raça`).
 Route: sonnet+quick (quebrar antes se não couber num chat)
-Read first: `tools/model/model.js` (`precoEmbaixada`, `comprarEmbaixada`, troca das raças, emprego de embaixador), `tools/model/planner.js` (candidatos e ações); `docs/PLAN.md` bloco 7.
-Do: 1. `quick` levanta onde o planner monta candidatos e trocas. 2. Incluir as ações atrás de `fullPlan` (desligado). 3. Teste próprio de `comprarEmbaixada`; pelo runner: `phototest.py` e `modelparity.py`.
-Done when: `comprarEmbaixada` testada; a ação entra no plano quando reduz o custo; com `fullPlan` desligado o plano é idêntico ao de hoje.
-Do NOT: mudar o script embutido; editar `tables.js` à mão (é gerado).
+Read first: `tools/model/planner.js` (`adaptSnapshot`, `AS_BEFORE`, `variants`, `mutate`, `evaluation`); grep `racas` em `tools/model/reader.js` e no script (retrato do save não leva as raças); `tools/model/model.js` entrada `em:` em `avancar`.
+Do: 1. Opção `fullPlan` (desligada); ligada, simular com `relGame` e levar raças no retrato. 2. `mutate` insere `['em:'+raça,1]` das raças abertas. 3. Teste próprio; pelo runner: `embassytest.py`, `phototest.py`, `modelparity.py`.
+Done when: a embaixada entra no plano quando reduz o custo; com `fullPlan` desligado o plano é idêntico ao de hoje.
+Do NOT: mudar o script embutido; editar `tables.js` à mão (é gerado); esquecer que código que lê itens do plano por índice não aceita `em:`.
 Ask me before: mudar o que o script faz no jogo real.
 
 ## After that
+- 7.3c trocas e embaixadores; 7.3d exploradores.
 - 7.4 planner entre todos os itens (fecha o PR1).
 - PR2: script executa (7.5 a 7.8).
 
 ## Now
 - Prontos atrás de `relGame`: blocos 1 a 6 e passos 7.1 e 7.2 (conversões de pasto, aqueduto, anfiteatro e biblioteca/data center; microchip). 327 saves sem falha, nenhum valor fora, modelparity 0%, 0 mortes.
-- O planejador ainda não converte, não compra embaixadas, não troca com as raças novas, não envia exploradores nem coloca embaixadores; o cálculo de trocas ignora o bônus do emprego. `comprarEmbaixada` sem teste próprio.
+- 7.3a: o modelo executa `em:raça` no plano (espera a cultura e compra; ignora sem `relGame`), teste `embassytest.py`. O planner ainda não a propõe, não converte, não troca com as raças novas, não envia exploradores nem coloca embaixadores; o cálculo de trocas ignora o bônus do emprego.
 - 6.4/6.5 conferidos em cópia descartável (cenas `embaixadores`, `anciaos`); a chegada aleatória dos anciões não é modelada.
 - 6.1: o que as zebras liberam vem só do save. 6.2: fora as trocas garantidas e ouro mais caro por poluição.
 - 5.3: perks no reset conferidos só no modelo. 5.2: filme `lua10` compara só urânio e unobtainium; fora botão desligar de prédio espacial e urânio do planetCracker. `sp:` de outros planetas não compráveis.
