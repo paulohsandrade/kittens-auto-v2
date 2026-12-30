@@ -987,7 +987,9 @@ function parsePlan(text) {
   const out = [];
   for (const tok of text.split(/[;\n]+/)) {
     const m = /^\s*([a-z]+:\w+)(?:[ *](\d+))?/.exec(tok);
-    if (m && I[m[1]] !== undefined) out.push([I[m[1]], +(m[2] || 1)]);
+    if (!m) continue;
+      const i = m[1].startsWith('em:') ? m[1] : I[m[1]];   // 'em:<race>' stays a string (see avancar)
+      if (i !== undefined) out.push([i, +(m[2] || 1)]);
   }
   return out;
 }
@@ -996,7 +998,7 @@ function adaptar(sim, plano) {
   const have = new Float64Array(NI);
   for (let i = 0; i < NI; i++) have[i] = KIND[i] === 'x' ? Math.floor(sim.r[R[IT[i].key.slice(2)]]) : sim.c[i];
   const out = [];
-  for (const [i, n] of plano) { const d = Math.min(n, have[i]); have[i] -= d; if (n - d > 0) out.push([i, n - d]); }
+  for (const [i, n] of plano) { if (typeof i === 'string') { out.push([i, n]); continue; } const d = Math.min(n, have[i]); have[i] -= d; if (n - d > 0) out.push([i, n - d]); }
   return out;
 }
 
