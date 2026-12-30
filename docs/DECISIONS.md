@@ -71,3 +71,4 @@
 - 2026-12-29 - Dono: o ganho de XP (skill) um pouco mais rápido com Holy Genocide fica fora do modelo (o ganho de skill já é uma aproximação fixa).
 - 2026-12-29 - Dono: modelar também a anachronomancy, mesmo o modelo não usando cristais de tempo nem cronofísica.
 - 2026-12-29 - Dono: embaixadores e tratados (perks `ambassadors`, `treaties`) ficam para o bloco 6, junto com o emprego de embaixador.
+- 2026-12-30 - Dono: chegada aleatória dos anciões (leviatãs) fica fora do bloco 6 e será modelada depois.

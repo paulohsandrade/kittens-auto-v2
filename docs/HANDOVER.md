@@ -38,4 +38,4 @@ Ask me before: mudar o que o script faz no jogo real.
 - Raça amiga recebe metade do bônus de standing; `standingRatio` inclui caravanserai; `tradeRatio` dos entrepostos fora do `E`: somar `.015 * c[B.tradepost]`.
 
 ## Open questions
-- Posso deixar a chegada aleatória dos anciões fora do modelo (bloco 6 dado por pronto)?
+- Nenhuma.
