@@ -12,7 +12,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 
    PR2, script executa:
    - [x] 7.6 feito 2026-12-30 (`d09af4f`): script executa espaço, embaixadas, trocas, embaixadores e exploradores; planeta Lua bloqueado; tipo desconhecido pulado com aviso; 1 clique por tipo ok, gate PASS.
-   - 7.7 Embutir o modelo e ligar no jogo de teste. Pronto: gate PASS; k130 em 24 seeds sem piora na mediana contra 7.4; 0 mortes; página sem travar.
+   - [x] 7.7 feito 2026-12-30 (`5f3688d`): modelo novo embutido; o retrato vem do `reader.js`; gate PASS, teste no navegador ok (maior pausa 32 ms), 0 mortes; k130 378,5 anos (igual, mas esse teste não usa o planner); não conferido se o plano traz os tipos novos.
    - 7.8 Save do dono em `observeOnly`, depois liberar. Pronto: dono revisa o plano; 0 itens desconhecidos; replanejamento testado em 3+ saves de teste; gate PASS; só então merge. **Perguntar ao dono antes** (muda o jogo real).
 2. Chegada aleatória dos anciões (leviatãs) no modelo (dono, 2026-12-30: depois). Pronto quando: chance e duração da visita iguais às do jogo.
 3. Placar da campanha (vários resets).
