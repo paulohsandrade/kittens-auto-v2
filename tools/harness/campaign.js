@@ -7,9 +7,10 @@
 // after reaching the kittens without that TT (marked "TT<"). --horizon = ceiling in years for one game.
 'use strict';
 const fs = require('fs'), path = require('path');
-const M = require('../model/model.js'), X = require('../model/reset.js');
+const M = require('../model/model.js'), X = require('../model/reset.js'), TB = require('../model/tables.js');
 
 const a = { resets: 5, 'reset-kittens': 130, extra: 500, horizon: 3000, window: 24, rule: 'tt', perks: '', 'no-tt-plan': false, 'no-buy': false,
+  'no-moon': false, 'moon-years': 800,
   plan: path.join(__dirname, '../../docs/prototipo-plano-rapido/fase2/champion.plan') };
 for (let i = 2; i < process.argv.length; i++) {
   const k = process.argv[i].replace(/^--/, '');
@@ -36,6 +37,10 @@ const SCHEDULE = [
   { run: 5, perk: 'vitruvianFeline', end: true },
   { run: 6, perk: 'renaissance', end: true },
 ];
+// Route to the Metaphysics research (BACKLOG 10b.2): the game only sells perks after it is researched in that game.
+// Pushed once, at --reset-kittens (at the start it stalls the game at 77 kittens); gives up after --moon-years.
+const MOON = M.parsePlan('b:oilWell 10;b:magneto 15;b:calciner 8;u:miningDrill;b:temple 10;b:mint 6;t:biology;b:temple 15;b:observatory 25;b:biolab 15;t:electronics;t:rocketry;t:nuclearFission;t:sattelites;b:oilWell 24;sm:orbitalLaunch;sm:moonMission;u:orbitalGeodesy;b:reactor 2;sp:moonOutpost;t:metaphysics');
+const MP = M.I['t:metaphysics'];
 const BURN_AT = 4;   // end of this game: the paragon left over is burned (game.js doDiscardParagon, 1:1)
 const item = p => { const i = M.I['k:' + p]; if (i === undefined) throw new Error('unknown perk ' + p); return i; };
 
@@ -46,18 +51,26 @@ for (let n = 1; n <= a.resets; n++) {
   const game = X.afterReset(carried, { window: a.window, dedup: true, release: .5 }), s = game.sim;
   const start = s.t, end = start + a.horizon * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
   const o = Object.assign({}, game.opts, { tmax: end, hook: X.tapHook(a.rule) });
+  // a fresh game has no space fields (only a loaded save sets them); without them the first mission crashes
+  s.spBase = new Int32Array(M.IT.length);
+  s.spFx = M.IT.map(x => /^s[mp]:/.test(x.key) && TB.fx[x.key] || null);
+  s.cicloLua = 1;
   let at = null;   // year of this game when it reached the kittens
   const owned = (carried.prestigio || {}).perks || [];
   const pending = a['no-buy'] ? [] : SCHEDULE.filter(e => e.run <= n && !owned.includes(e.perk));
   const queued = new Set();
   const can = (sim, i) => !sim.c[i] && sim.open(i) && sim.feasible(i);
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
-  let pause = false;
+  const moon = n > 1 && !a['no-buy'] && !a['no-moon'];
+  let pause = false, pushed = false, mpAt = null;
   const goal = sim => {
     if (due(sim).length) return (pause = true);
+    if (moon && !pushed && sim.k >= a['reset-kittens']) return (pause = true);
+    if (mpAt === null && sim.c[MP]) mpAt = (sim.t - start) / 4000;
     if (sim.k < a['reset-kittens']) return false;
     const y = (sim.t - start) / 4000;
     if (at === null) at = y;
+    if (moon && !sim.c[MP] && y - at < a['moon-years']) return false;
     return sim.tt >= n || y - at >= a.extra;
   };
   let reached = false;
@@ -66,6 +79,10 @@ for (let n = 1; n <= a.resets; n++) {
     pause = false;
     reached = M.avancar(s, { q, head: 0 }, o, goal).reached;
     if (pause) {   // a perk became due: it goes to the front of the plan and the model buys it
+      if (moon && !pushed && s.k >= a['reset-kittens']) {
+        pushed = true;
+        q.unshift(...MOON.map(([item, n]) => ({ item, n })));
+      }
       const list = due(s);
       for (const e of list) queued.add(e.perk);
       q.unshift(...list.map(e => ({ item: item(e.perk), n: 1 })));
@@ -92,6 +109,7 @@ for (let n = 1; n <= a.resets; n++) {
   }
   const bought = (s.comprados || []).join(',') || '-';
   const paragon = next.prestigio.paragon;
+  if (moon) console.log(`        Metaphysics no ano ${mpAt === null ? '-' : mpAt.toFixed(1)} da partida ${n}; energia ${(+s.eCons || 0).toFixed(0)}/${(+s.eProd || 0).toFixed(0)} unobtainium ${(+s.r[M.R.unobtainium] || 0).toFixed(1)}`);
   console.log([f(n, 7), f(years.toFixed(1), 6), f(total.toFixed(1), 11), f(at.toFixed(1), 10), f(Math.floor(s.k), 9), f(gain, 9), f(paragon, 8), f(s.tt, 3), f(ok ? 'ok' : 'TT<', 8), f(s.epiphany.toPrecision(3), 10), ' ' + bought + (burn ? ` / queima=${burn}` : '')].join(' '));
   done_ = n; carried = next;
 }
