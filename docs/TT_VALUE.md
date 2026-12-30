@@ -37,3 +37,25 @@ A regra atual (TT ≥ resets) continua **inviável** nos tamanhos testados. Part
 - **D. Manter TT ≥ resets:** não fecha a campanha.
 
 **Decisão do dono (2026-12-30):** TT vale muito mais que as Metaphysics no late game; a regra do TT continua, e antes de aceitar um teto (TT até 6 custa ~12% de tempo) medir como conseguir mais TT (item 10).
+
+## Item 10: TT x anos por tamanho de reset (job ttx1, 2026-12-30, --goal 1375 --max 40)
+
+Anos até 1.375 de paragon; "anos extras" é sobre o melhor sem TT (9.660, reset 140 comprando fé).
+
+| TT | reset | regra | anos | anos extras | partidas |
+|---|---|---|---|---|---|
+| 0 | 140 | sem regra+fé | 9.660 | 0 | 20 |
+| 5 | 148 | sem regra+fé | 10.095 | +435 | 18 |
+| 7 | 140 | TT até 7 | 10.625 | +965 | 18 |
+| 6 | 130 | TT até 6 | 10.846 | +1.186 | 23 |
+| 7 | 148 | TT até 7 | 10.905 | +1.245 | 17 |
+| 7 | 130 | TT até 7 | 11.984 | +2.324 | 23 |
+
+Notas:
+- Reset 100 e 115 são piores: 100 não fecha sem TT em 40 partidas; 115 com TT até 7 = 12.671.
+- TT ≥ resets não fecha em nenhum tamanho (para em 7-8 TT).
+
+Ressalvas:
+- Modelo sem aleatoriedade: 1 corrida por opção; repetir daria o mesmo número.
+- Resultados não são suaves entre tamanhos: diferenças de poucas centenas de anos são incertas.
+- Perks de Metaphysics não são comprados no placar.
