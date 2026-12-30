@@ -227,3 +227,7 @@ Agir como um jogador, pelos mesmos caminhos da interface:
 - Custo por ciclo da automação antiga: ~1-2.5 ms no Chromium; o motor do jogo ~0.25 ms/tick. A automação é o gargalo (65% do tempo), não o motor.
 - Motor com script vazio (2026-12-23): 159 mil ticks/s com 46 gatinhos, 117 mil com 73, 104 mil com 117.
 - Leituras: todos os recursos direto ~1 µs; `getResourcePerTick` de todos ~8 µs; preços de todos os prédios 1-2 µs com fórmula própria contra 18-29 µs com `bld.getPrices`.
+
+## Não modelado (planner, fullPlan)
+- Todo item de `tables.js` (b,t,p,u,r,x,c,z,a,sm,sp,k) é candidato; perks, zigurate e obelisco só quando já abertos no save; itens de vez única já comprados nunca.
+- Fora: líder/promoção e empregos como ação do plano; o que os exploradores zebra liberam (caravançarai, políticas); criação (craft) não é item do plano (o modelo faz sozinho).

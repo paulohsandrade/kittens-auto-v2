@@ -7,7 +7,8 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 
    PR1, modelo e planner (escolhas novas atrás de `fullPlan`, desligado; o script embutido não muda):
    - Feito: 7.3a (embaixada como ação do plano `em:raça`, `embassytest.py`); 7.3b (planner com `fullPlan` insere embaixadas; o retrato do script ainda não leva as raças); 7.3c (trocas com as raças como ações `tr:<raça>`, só com `fullPlan`); 7.3d (embaixadores como ação `am:um`, só com `fullPlan`; o bônus é pequeno, o planner só mantém quando reduz o custo); 7.3e (exploradores `ex:um`, só com `fullPlan`, enviados só quando a raça é certa; o que as zebras liberam não é modelado).
-   - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
+   - [x] 7.4a feito 2026-12-30: planner (só `fullPlan`) insere qualquer tipo de item com o pré-requisito junto; embassytest ok, phototest 327 saves 0 falhas, paridade 0%, speed 130 gatinhos no ano 406,3 em 121,5 ms.
+   - 7.4b (aberto, próximo): com as regras do jogo (`fullPlan`/relGame) o plano campeão não chega a 130 gatinhos em 600 anos (g48_y25 para em 61, g48_y200 em 84; sem relGame chega em 402/283). Travados: basílica e silos inviáveis; strenghtenBuild, titaniumWarehouses, concreteWarehouses, metalurgy, alloySaw, crossbow, mansion bloqueados. Diagnóstico: `python tools/harness/stall.py` (runner). Rota: planner (opus). Done when: plano adaptado chega a 130 nos saves g48 com fullPlan; k130 em 24 seeds não pior que 378,5 anos; 0 mortes; abrir o PR1.
 
    PR2, script executa:
    - 7.5 Comprar em estágio 2 e converter. Pronto: no jogo de teste cada conversão acontece uma vez; não converte sem comida e armazenamento suficientes; 0 mortes. Dono (2026-12-30): converte sozinho, com as travas (converter apaga os prédios atuais do tipo).
