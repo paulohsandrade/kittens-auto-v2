@@ -2,13 +2,13 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 10, primeira parte: medir como conseguir mais TT por ano extra (dono: TT vale mais que Metaphysics).
+Goal: BACKLOG item 10a: conferir os bônus do modelo (paragon, Solar Revolution incl. o termo .05*tt*obelisks, atheism, demais bônus globais) contra o fonte do jogo.
 Route: sonnet+quick.
-Read first: `docs/BACKLOG.md` item 10; `docs/TT_VALUE.md`; grep `cap|rule` em `tools/harness/ttvalue.js` e `campaign.js`.
-Do: 1. medir TT x anos variando tamanho do reset e plano de fé, via runner (`bash tools/runner/run.sh NOME "python tools/harness/ttvalue.py ..."`), 2+ corridas por opção; 2. comprar TT/perks no placar se isso mudar o resultado; 3. levar a tabela ao dono.
-Done when: tabela "TT ganho x anos extras" com pelo menos 3 opções.
-Do NOT: sondas que mutam o jogo; mais de 1 job pesado por vez; tratar TT como valor 0.
-Ask me before: escolher o teto de TT; usar o save do dono.
+Read first: `docs/BACKLOG.md` 10a; `tools/model/model.js:70-80` e `870-945`; fonte `../nuclear-unicorn/kittensgame` (`js/religion.js:1268-1271` e `1549`).
+Do: 1. grep e leitura curta, via `quick`, de cada bônus no modelo e no fonte; 2. tabela bônus x conferido/divergente; 3. não mudar código sem aprovação; levar divergências ao dono.
+Done when: cada bônus tem teste ou conferência com o fonte (BACKLOG 10a).
+Do NOT: sondas que mutam o jogo; mexer no teto de TT; mais de 1 job pesado por vez; usar o save do dono.
+Ask me before: mudar valores do modelo; escolher o teto de TT.
 
 ## After that (ordem do BACKLOG)
 - Item 11: preços por recurso.
