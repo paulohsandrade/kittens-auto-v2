@@ -12,7 +12,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
    - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
 
    PR2, script executa:
-   - 7.5 Comprar em estágio 2 e converter. Pronto: no jogo de teste cada conversão acontece uma vez; não converte sem comida e armazenamento suficientes; 0 mortes. **Perguntar ao dono antes** (converter apaga os prédios atuais do tipo).
+   - 7.5 Comprar em estágio 2 e converter. Pronto: no jogo de teste cada conversão acontece uma vez; não converte sem comida e armazenamento suficientes; 0 mortes. Dono (2026-12-30): converte sozinho, com as travas (converter apaga os prédios atuais do tipo).
    - 7.6 Executar os demais tipos: espaço, embaixadas, trocas, embaixadores, exploradores (se não couber, separar espaço de comércio). Pronto: um teste de clique por tipo; tipo desconhecido é pulado com aviso, nunca vira "craft". Itens do "Moon" bloqueados. **Perguntar ao dono antes** (gasta recursos em ações novas).
    - 7.7 Embutir o modelo e ligar no jogo de teste. Pronto: gate PASS; k130 em 24 seeds sem piora na mediana contra 7.4; 0 mortes; página sem travar.
    - 7.8 Save do dono em `observeOnly`, depois liberar. Pronto: dono revisa o plano; 0 itens desconhecidos; replanejamento testado em 3+ saves de teste; gate PASS; só então merge. **Perguntar ao dono antes** (muda o jogo real).
