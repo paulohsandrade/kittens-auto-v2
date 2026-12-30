@@ -113,3 +113,4 @@
 - 2026-12-24 v2 Fase 3d + fim do platô de 103 (Monarchy, Factory, Cargo Ships, teto de science, concrete, coal; `seeds.py --detail`): 24 seeds, teto 800 = 130 gatinhos em 19/24 (média 772,2; 754-796; as outras 128-129), 0 mortes, 0 erros, Concrete Huts 24/24, pior ciclo 0,88 ms; gate `fresh` 28,0 FAIL (conhecida), `late` 61,0 (fd3324a).
 <!-- - YYYY-MM-DD - <what changed, in plain words> (PR/commit) -->
 - 2026-12-30 Passo 7.3b: planner escolhe embaixadas com fullPlan (embassytest, phototest 0 fora da meta, modelparity 0,0000% pior diferença).
+- 2026-12-30 10b.3: ordem das compras de Metaphysics conferida (desvios vêm da meta 130). 10c.1 parcial: campaign.js aceita metas por partida e dá moradia extra acima de 130; partida 2 sobe de 137 para 159 (meta 170); padrão segue 130 (6 partidas: 3645,2 anos, TT 6) (`7da1e6b`).
