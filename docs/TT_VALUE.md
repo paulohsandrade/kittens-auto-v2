@@ -36,4 +36,4 @@ A regra atual (TT ≥ resets) continua **inviável** nos tamanhos testados. Part
 - **C. TT até 5 ou 7:** sem vantagem clara.
 - **D. Manter TT ≥ resets:** não fecha a campanha.
 
-**Padrão provisório (planner):** medições e item 10 usam "sem espera por TT"; a meta escrita não muda até o dono confirmar.
+**Decisão do dono (2026-12-30):** TT vale muito mais que as Metaphysics no late game; a regra do TT continua, e antes de aceitar um teto (TT até 6 custa ~12% de tempo) medir como conseguir mais TT (item 10).

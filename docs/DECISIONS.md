@@ -14,6 +14,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-30 - Dono: TT vale muito mais que as Metaphysics no late game. A decisão provisória do planner (não esperar pelo TT, valor 0) não vale; a regra do TT continua. Antes de aceitar um teto (TT até 6 custa ~12% de tempo), medir como conseguir mais TT.
 - 2026-12-30 - Dono (mapa, pergunta 1): se TT ≥ resets for inviável, a escolha (menos resets ou aceitar menos TT) fica para depois de medir no passo 5 do `DECISIONS_MAP.md`.
 - 2026-12-30 - Dono (mapa, pergunta 2): depois de aprovado nos testes, o follower pode gastar cultura, catpower e gold sozinho em trocas e embaixadas; a chave começa desligada.
 - 2026-12-30 - Dono (mapa, pergunta 3): o experimento do otimizador (BACKLOG 2) fica adiado para depois dos passos 1 a 8.

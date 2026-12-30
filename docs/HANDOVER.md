@@ -2,13 +2,13 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 10: trocar a régua do planner (DECISIONS_MAP passo 6).
+Goal: BACKLOG item 10, primeira parte: medir como conseguir mais TT por ano extra (dono: TT vale mais que Metaphysics).
 Route: sonnet+quick.
-Read first: `docs/BACKLOG.md` item 10; `docs/DECISIONS_MAP.md` passo 6; `docs/TT_VALUE.md`.
-Do: 1. Confirmar com o dono a regra do TT antes (provisória: "sem espera por TT"). 2. Trocar a régua e testar pelo runner.
-Done when: placar melhora; T(130) piora no máximo 3%.
-Do NOT: sondas que mutam o jogo; mais de 1 job pesado por vez.
-Ask me before: ligar `fullPlan` por padrão ou usar o save do dono; confirmar a regra do TT.
+Read first: `docs/BACKLOG.md` item 10; `docs/TT_VALUE.md`; grep `cap|rule` em `tools/harness/ttvalue.js` e `campaign.js`.
+Do: 1. medir TT x anos variando tamanho do reset e plano de fé, via runner (`bash tools/runner/run.sh NOME "python tools/harness/ttvalue.py ..."`), 2+ corridas por opção; 2. comprar TT/perks no placar se isso mudar o resultado; 3. levar a tabela ao dono.
+Done when: tabela "TT ganho x anos extras" com pelo menos 3 opções.
+Do NOT: sondas que mutam o jogo; mais de 1 job pesado por vez; tratar TT como valor 0.
+Ask me before: escolher o teto de TT; usar o save do dono.
 
 ## After that (ordem do BACKLOG)
 - Item 11: preços por recurso.
@@ -21,7 +21,7 @@ Ask me before: ligar `fullPlan` por padrão ou usar o save do dono; confirmar a 
 
 ## Now
 - Feito em dev, sem push e sem PR (2026-12-30): itens 8a (`2692c97`), 8b (`3c38e69`), 1 (`3cdca93`), 7 (`4c1abe5`), 9 (`416399e`), 9b (`5f24a38`).
-- Regra do TT: provisória "sem espera por TT" (escolha do planner); o dono precisa confirmar.
+- Regra do TT decidida pelo dono (2026-12-30): TT vale mais que Metaphysics; a regra continua; item 10 mede mais TT antes de dar teto.
 - Fila (BACKLOG): 10 → 11 → 12 → 13/14 → 2 → 3 → 5 → 4.
 - Item 6 feito (`c6e1b6c`): partida nova chega a 130 no ano 390,0 (núcleo 378,5; mediana não registrada).
 - Script embutido regenerado (inclui `e4c6d85` e a correção do planner); chega ao jogo real após merge na `main`.
@@ -41,4 +41,4 @@ Ask me before: ligar `fullPlan` por padrão ou usar o save do dono; confirmar a 
 
 ## Open questions
 - Ligar `fullPlan`? Só depois de medir o ganho.
-- Confirmar a regra do TT ("sem espera por TT", provisória).
+- Quanto tempo extra o dono aceita por TT?

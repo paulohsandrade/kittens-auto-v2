@@ -8,18 +8,10 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 
 **A. Base confiável**
 - Achado aberto (item 6, não investigado): no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9).
-- [x] **Item 8a** (mapa passo 4, 2026-12-30): modelo igual ao follower nas fundidoras e nos exploradores das zebras.
-- [x] **Item 8b** (mapa passo 4, 2026-12-30): modelo copia a emergência de energia do follower (desliga prédios, barra compras acima de 95% da energia de inverno, compra fonte extra). Paridade 0.0000%, desvio igual ao 8a (nenhum save do corpus chega a acionar a regra), gate PASS.
-- [x] **Item 1** (mapa passo 2, 2026-12-30, `3cdca93`): placar da campanha (vários resets).
-
-**B. Medir antes de mudar**
-- [x] **Item 7** (mapa passo 3, 2026-12-30, `4c1abe5`): relatório de desperdício; 3 maiores perdas em 12 saves: miner 13,2%, woodcutter 7,7%, farmer 3,5% (job waste_12).
-- [x] **Item 9** (mapa passo 5, 2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`). O planner escolheu provisoriamente "sem espera por TT"; o dono precisa confirmar.
 
 **C. Otimizar as decisões**
-- [x] **Item 9b** (2026-12-30): travamento em 63 gatinhos corrigido. Causa: entrada que pede titânio antes da Navigation reservava ciência e madeira para sempre. Plano: `docs/plans/travamento-63.md`.
-- [ ] **Item 10** (mapa passo 6): trocar a régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 e da escolha do dono sobre o TT.
-  - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130" (o paragon no reset é o mesmo). Outro tamanho não ajuda: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Só muda algo se o dono der valor ao TT ou mantiver a regra. A decidir: liberar o item 11 usando a régua atual.
+- [ ] **Item 10** (mapa passo 6, primeira parte; dono, 2026-12-30: TT vale muito mais que as Metaphysics no late game). Primeiro passo: medir como conseguir mais TT por ano extra (anos extras x TT ganho, variando tamanho do reset e plano de fé; ex.: 148 gatinhos com plano de fé deu TT 5 por +694 anos, 1 corrida, ruído ±300; TT ≥ resets não fecha no modelo, 8ª partida). Depois: dar valor > 0 ao TT na régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 (feito). Obs.: `campaign.py` não compra perks de Metaphysics, então as estimativas de anos provavelmente estão altas (não medido).
+  - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130" (o paragon no reset é o mesmo). Outro tamanho não ajuda: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Com o TT valendo mais que zero (decisão do dono), essa régua não serve mais como está.
 - [ ] **Item 11** (mapa passo 7): preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves. Depende de: 10.
 - [ ] **Item 12** (mapa passo 8): empregos por preço, com priests. Aceite: aceite padrão, no placar. Depende de: 11.
 
@@ -38,6 +30,12 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 ## Done
+- [x] **Item 9b** (2026-12-30, `5f24a38`): travamento em 63 gatinhos corrigido (entrada com titânio reservava ciência e madeira).
+- [x] **Item 9** (2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`); dono decidiu que o TT vale (escolha provisória do planner removida).
+- [x] **Item 7** (2026-12-30, `4c1abe5`): relatório de desperdício; maiores perdas: miner 13,2%, woodcutter 7,7%, farmer 3,5%.
+- [x] **Item 1** (2026-12-30, `3cdca93`): placar da campanha (vários resets).
+- [x] **Item 8b** (2026-12-30, `3c38e69`): modelo copia a emergência de energia do follower; paridade 0.0000%, gate PASS.
+- [x] **Item 8a** (2026-12-30, `2692c97`): modelo igual ao follower nas fundidoras e nos exploradores das zebras.
 - [x] **Item 6** (2026-12-30, `c6e1b6c`): partida nova chega a 130 no ano 390,0 (núcleo médio 378,5; mediana não registrada).
 - [x] Chegada dos anciões (antigo item 1, 2026-12-30, `e4c6d85`): leviatãs chegam no modelo com 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita; chance acumulada ano a ano; paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
 - [x] 7.8 (2026-12-30): comércio/embaixadas provados com save real; dono revisou em Observe only; fullPlan desligado
@@ -60,4 +58,4 @@ Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4
 - Itens mais antigos (até a F3.1): `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
-- TT: serve para algo depois das Metaphysics? Confirmar o padrão provisório "sem espera por TT" (ver `docs/plans/travamento-63.md`, fim).
+- Quanto tempo extra o dono aceita por TT? (TT vale mais que Metaphysics, decidido em 2026-12-30; ver DECISIONS.)
