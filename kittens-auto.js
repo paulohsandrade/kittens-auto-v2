@@ -61,11 +61,13 @@
     if (pl.req && pl.link) pl.link.send({ type: 'cancel', id: pl.req.id });
     Object.assign(pl, { req: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, policy: null });
   }
+  // 'sm:moonMission' -> ['sm', 'moonMission']
+  const split = id => { const i = id.indexOf(':'); return [id.slice(0, i), id.slice(i + 1)]; };
   function parsePlan(text) {
     const count = {};
     return text.split(';').filter(Boolean).map(tok => {
       const [id, num] = tok.split('*');
-      const k = id[0], n = id.slice(2), c = +(num || 1);
+      const [k, n] = split(id), c = +(num || 1);
       const ord = k === 'b' ? (count[n] = (count[n] || 0) + c) : 0;
       return { k, n, c, ord };
     });
@@ -85,8 +87,32 @@
   }
   const now = () => { const c = game.calendar; return (c.year * 400 + c.season * 100 + c.day) * 10; };
   function log(text) { logLines.unshift('y' + game.calendar.year + ' ' + text); if (logLines.length > 200) logLines.pop(); }
-  const exists = x => (x.k === 'b' ? !!bld.buildingsData.find(b => b.name === x.n) : x.k === 't' ? !!T[x.n] : x.k === 'p' ? !!P[x.n]
-    : x.k === 'u' ? !!U[x.n] : x.k === 'r' ? !!RU[x.n] : x.k === 'x' ? !!ws.getCraft(x.n) : false);
+  // space (sm: mission, sp: planet building), embassy, one trade, one ambassador, one explorer
+  const planetOf = n => game.space.planets.find(p => p.buildings.some(b => b.name === n));
+  // nothing of the Moon is bought
+  const onMoon = x => (x.k === 'sm' ? x.n === 'moonMission' : x.k === 'sp' && !!planetOf(x.n) && planetOf(x.n).name === 'moon');
+  const exists = x => {
+    switch (x.k) {
+      case 'b': return !!bld.buildingsData.find(b => b.name === x.n);
+      case 't': return !!T[x.n];
+      case 'p': return !!P[x.n];
+      case 'u': return !!U[x.n];
+      case 'r': return !!RU[x.n];
+      case 'x': return !!ws.getCraft(x.n);
+      case 'sm': return game.space.programs.some(p => p.name === x.n);
+      case 'sp': return !!planetOf(x.n);
+      case 'em': case 'tr': return game.diplomacy.races.some(r => r.name === x.n);
+      case 'am': case 'ex': return x.n === 'um';
+      default: return false;
+    }
+  };
+  const warned = new Set();
+  function skipUnknown(x) {
+    const key = x.k + ':' + x.n;
+    if (!warned.has(key)) { warned.add(key); log('unknown plan item skipped: ' + key); console.warn('kittens-auto: unknown plan item skipped: ' + key); }
+    return false;
+  }
+  const RACES = ['lizards', 'sharks', 'griffins', 'nagas', 'zebras', 'spiders', 'dragons'];
   const done = x => {
     switch (x.k) {
       case 'b': { const m = bld.get(x.n); return m.val >= x.ord || m.stage > 0; }
@@ -94,6 +120,7 @@
       case 'p': return P[x.n].researched;
       case 'u': return U[x.n].researched;
       case 'r': return RU[x.n].val > 0;
+      case 'sm': return x.c <= 0 || (exists(x) && game.space.getProgram(x.n).val > 0);
       default: return x.c <= 0;
     }
   };
@@ -104,9 +131,21 @@
       case 'u': return U[x.n].unlocked && !U[x.n].researched;
       case 'p': return P[x.n].unlocked && !P[x.n].blocked && !P[x.n].researched;
       case 'r': return game.religion.faith >= RU[x.n].faith && !RU[x.n].val;
-      default: return ws.getCraft(x.n).unlocked;
+      case 'x': return ws.getCraft(x.n).unlocked;
+    }
+    if (!exists(x)) return skipUnknown(x);
+    if (onMoon(x)) return false;
+    switch (x.k) {
+      case 'sm': { const m = game.space.getProgram(x.n); return !!m.unlocked && !m.val; }
+      case 'sp': return !!planetOf(x.n).unlocked && !!game.space.getBuilding(x.n).unlocked;
+      case 'em': return !!game.diplomacy.get(x.n).unlocked && !!T.writing.researched;
+      case 'tr': return !!game.diplomacy.get(x.n).unlocked;
+      case 'am': return !!game.prestige.getPerk('ambassadors').researched && vil.getJobLimit('ambassador') > vil.getJob('ambassador').value;
+      default: return R('manpower').maxValue >= 1000 && RACES.some(n => !game.diplomacy.get(n).unlocked);
     }
   };
+  const embassy = n => { const race = game.diplomacy.get(n); return { race, prices: race.embassyPrices }; };
+  const EXPLORE = { name: 'explore', prices: [{ name: 'manpower', val: 1000 }] };
   // a scientist leader makes techs cheaper in science (the game's getEffectLeader formula)
   const scientist = () => vil.sim.kittens.filter(z => z.trait.name === 'scientist').sort((a, b) => b.rank - a.rank || b.exp - a.exp)[0];
   function sagePrices(pr) {
@@ -122,7 +161,16 @@
       case 'u': return U[x.n].prices;
       case 'p': return P[x.n].prices;
       case 'r': return RU[x.n].prices;
-      default: return ws.getCraftPrice(ws.getCraft(x.n));
+      case 'x': return ws.getCraftPrice(ws.getCraft(x.n));
+      case 'sm': return game.space.getProgram(x.n).prices;
+      case 'sp': return new classes.ui.space.PlanetBuildingBtnController(game).fetchModel({ id: x.n }).prices;
+      case 'em': return new classes.diplomacy.ui.EmbassyButtonController(game).fetchModel(embassy(x.n)).prices;
+      case 'tr': {
+        const d = game.diplomacy, buy = d.get(x.n).buys[0];
+        return [{ name: 'manpower', val: d.getManpowerCost() }, { name: 'gold', val: d.getGoldCost() }, { name: buy.name, val: buy.val * d.getTradeVolume() }];
+      }
+      case 'ex': return EXPLORE.prices;
+      default: return [];
     }
   };
 
@@ -179,13 +227,36 @@
         return !!c.buyItem(c.fetchModel({ id: x.n }), { boughtByQueue: true }).itemBought;
       }
       case 'r': return buyWith(ui.ReligionBtnController, { id: x.n });
-      default: {
+      case 'sm': return buyWith(ui.SpaceProgramBtnController, { id: x.n });
+      case 'sp': return buyWith(classes.ui.space.PlanetBuildingBtnController, { id: x.n });
+      case 'em': return buyWith(classes.diplomacy.ui.EmbassyButtonController, embassy(x.n));
+      case 'tr': {
+        const race = game.diplomacy.get(x.n);
+        if (!game.diplomacy.hasMultipleResources(race, 1)) return false;
+        game.diplomacy.tradeMultiple(race, 1);
+        return true;
+      }
+      // the game may find no race (it then gives the catpower back): the entry is used up anyway
+      case 'ex': return buyWith(classes.trade.ui.SendExplorersButtonController, EXPLORE);
+      case 'am': {
+        const job = vil.getJob('ambassador'), before = job.value;
+        if (!vil.getFreeKittens()) {
+          // from the largest job; farmers and engineers stay
+          const from = vil.jobs.filter(j => !['farmer', 'engineer', 'ambassador'].includes(j.name) && j.value > 0).sort((a, b) => b.value - a.value)[0];
+          if (!from) return false;
+          vil.sim.removeJob(from.name, 1);
+        }
+        vil.assignJob(job, 1);
+        return job.value > before;
+      }
+      case 'x': {
         const b = R(x.n).value;
         ws.craft(x.n, 1);
         const g = R(x.n).value - b;
         if (g > 0) mem.credit[x.n] = (mem.credit[x.n] || 0) + g - 1;
         return g > 0;
       }
+      default: return skipUnknown(x);
     }
   }
 
@@ -594,7 +665,7 @@
       return (meta.effects && meta.effects.energyConsumption) || 0;
     }
     if (!late()) return 0;
-    if (x.k === 's') return game.space.getBuilding(x.n).effects.energyConsumption || 0;
+    if (x.k === 'sp') return game.space.getBuilding(x.n).effects.energyConsumption || 0;
     if (x.k !== 'u') return 0;
     if (x.n === 'pumpjack') return bld.get('oilWell').on;
     if (x.n === 'biofuel') return bld.get('biolab').on * (1 + E('biolabEnergyRatio'));
@@ -719,6 +790,8 @@
       // what the player sold or switched off is not rebuilt for 10 years, unless food depends on it
       if (x.k === 'b' && pl.hold[x.n] > game.calendar.year && !['field', 'pasture', 'aqueduct'].includes(x.n)) return false;
       if (x.k === 'p') return !gameChanged() && backup('policy ' + x.n);
+      // space and the races: not on a game the script does not know
+      if (['sm', 'sp', 'em', 'tr', 'am', 'ex'].includes(x.k)) return !gameChanged();
       return true;
     },
     canPraise: () => !settings.observeOnly && !!settings.toggles.praise,
@@ -1570,12 +1643,13 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     for (const b of bld.buildingsData) o[b.name] = b.val;
     return o;
   };
-  const blocked = x => x.k === 'p' && P[x.n].blocked;
+  const blocked = x => (x.k === 'p' && P[x.n].blocked) || onMoon(x);
   // what is left of the plan in use, in the planner's text form
   function planText() {
     const out = [];
     for (const x of mem.plan) {
-      if (!exists(x) || x.c <= 0 || done(x) || blocked(x)) continue;
+      // the embedded model does not read the new kinds yet (step 7.7)
+      if (!'btuprx'.split('').includes(x.k) || !exists(x) || x.c <= 0 || done(x) || blocked(x)) continue;
       const n = x.k === 'b' ? Math.min(x.c, x.ord - bld.get(x.n).val) : x.c;
       if (n > 0) out.push(x.k + ':' + x.n + (n > 1 ? '*' + n : ''));
     }
@@ -1586,9 +1660,9 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const count = Object.assign({}, base);
     const plan = text.split(';').filter(Boolean).map(tok => {
       const [id, num] = tok.split('*');
-      const k = id[0], n = id.slice(2), c = +(num || 1);
+      const [k, n] = split(id), c = +(num || 1);
       return { k, n, c, ord: k === 'b' ? (count[n] = (count[n] || 0) + c) : 0 };
-    }).filter(x => exists(x) && !blocked(x));   // the model does not know which policies are blocked
+    }).filter(x => (exists(x) || skipUnknown(x)) && !blocked(x));   // the model does not know which policies are blocked
     if (!plan.length) return false;
     Object.assign(mem, { plan, head: 0, idle: 0, resume: false, foreign: false, credit: {} });
     pl.custom = true;
@@ -1878,7 +1952,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const seen = new Set(win.map(x => x.k + ':' + x.n)), s = Object.assign({}, stk);
     for (let p = mem.head; p < mem.plan.length; p++) {
       const x = mem.plan[p], id = x.k + ':' + x.n;
-      if (x.k === 'x' || x.k === 'p' || seen.has(id) || x.c <= 0 || done(x) || !open(x)) continue;
+      if (!['b', 't', 'u', 'r'].includes(x.k) || seen.has(id) || x.c <= 0 || done(x) || !open(x)) continue;
       seen.add(id);
       const pr = prices(x);
       if (pr.some(q => q.val > lim(q.name)) || HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) continue;
@@ -2055,7 +2129,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           for (const q of pr) craftFor(q.name, q.val);
           if (guard.canBuy(x) && buy(x)) {
             x.c--; again = true;
-            if (x.k !== 'x') log((x.k === 'b' ? 'build ' : x.k === 't' ? 'tech ' : x.k === 'u' ? 'upgrade ' : x.k === 'p' ? 'policy ' : 'religion ') + x.n);
+            if (x.k !== 'x') log({ b: 'build ', t: 'tech ', u: 'upgrade ', p: 'policy ', r: 'religion ', sm: 'mission ', sp: 'space ', em: 'embassy ', tr: 'trade ', am: 'ambassador ', ex: 'explorer ' }[x.k] + x.n);
             if (x.k === 't' || x.k === 'u') state.msYears[x.n] = game.calendar.year;
             break;
           }
@@ -2207,7 +2281,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const J = { farmer: 0, woodcutter: 0, scholar: 0, hunter: 0, miner: 0, priest: 0, geologist: 0 };
     const un = n => vil.getJob(n).unlocked;
     const cj = n => vil.getJob(n).value;
-    let av = k - cj('engineer');   // engineers set by the player stay
+    let av = k - cj('engineer') - cj('ambassador');   // engineers set by the player and ambassadors stay
     if (un('farmer')) { J.farmer = Math.min(av, farmers(F, k, F.cons * Math.max(1, Math.min(mk, k + 2) / k) * (hidden() ? 1.25 : 1))); av -= J.farmer; }
     const hap = vil.happiness, red = 1 + E('luxuryDemandRatio');
     const mh = .06 * hap * (1 + E('manpowerJobRatio')) * 1.05;
@@ -2312,7 +2386,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         state.queue = planejar().window;
         tap(false, state.queue.some(id => id[0] === 'r'));
         const n = state.queue[0];
-        state.target = n ? { name: n.slice(2), kind: n[0] } : null;
+        state.target = n ? { name: split(n)[1], kind: split(n)[0] } : null;
         return;
       }
       // a new game or an older save was loaded, or time jumped (game closed, time skip)
@@ -2345,7 +2419,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   // ------------------------------------------------------------------ panel (English only, only in the real page;
   // tests set KGA_MANUAL and drive cycle() themselves)
   const nameOf = (k, n) => NAMES[k + ':' + n] || (k === 'b' && NAMES['b:' + n]) || 'an item';
-  const VERB = { b: 'Build', t: 'Research', u: 'Upgrade', p: 'Adopt', r: 'Religion:', x: 'Craft' };
+  const VERB = { b: 'Build', t: 'Research', u: 'Upgrade', p: 'Adopt', r: 'Religion:', x: 'Craft', sm: 'Launch', sp: 'Build in space:', em: 'Embassy:', tr: 'Trade:', am: 'Send', ex: 'Send' };
   const num = v => (v >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(Math.round(v)));
   // what the next step is and why it has not happened yet; reads only
   function advice() {
@@ -2426,7 +2500,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           const last = rows[rows.length - 1];
           if (last && last[0] === id) last[1]++; else rows.push([id, 1]);
         }
-        for (const [id, c] of rows) el('li', list, VERB[id[0]] + ' ' + nameOf(id[0], id.slice(2)) + (c > 1 ? ' x' + c : ''));
+        for (const [id, c] of rows) el('li', list, VERB[split(id)[0]] + ' ' + nameOf(...split(id)) +(c > 1 ? ' x' + c : ''));
       }
       if (other) warnings.push('Another script is active: ' + other + '. Disable one of them.');
       if (hidden()) warnings.push('Tab in the background: keeping a larger catnip reserve.');
