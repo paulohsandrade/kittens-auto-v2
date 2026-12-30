@@ -2,11 +2,11 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 1: placar da campanha (medida do tempo total somando vários resets).
-Route: planner (opus) para definir o placar, depois sonnet+quick.
-Read first: `docs/BACKLOG.md` item 1; em `docs/PLAN.md` grep `placar|campanha|meta`.
-Do: 1. Se não couber num chat, quebrar em passos no BACKLOG e fazer só o primeiro. 2. Definir o que o placar mede e como é calculado. 3. Implementar e testar pelo runner.
-Done when: um número único e reproduzível de campanha, com 0 mortes.
+Goal: BACKLOG item 6: partida nova do modelo trava em 36 gatinhos (DECISIONS_MAP passo 1).
+Route: sonnet+quick.
+Read first: `docs/BACKLOG.md` item 6; `docs/DECISIONS_MAP.md` passo 1; em `docs/GAME_KNOWLEDGE.md` grep `36|gatinhos`.
+Do: 1. Se não couber num chat, quebrar em passos no BACKLOG e fazer só o primeiro. 2. Achar por que a partida nova (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan`. 3. Corrigir e testar pelo runner.
+Done when: chega a 130; diferença para o jogo ≤ 5% na mediana.
 Do NOT: sondas que mutam o jogo; mais de 1 job pesado por vez.
 Ask me before: ligar `fullPlan` por padrão ou usar o save do dono.
 

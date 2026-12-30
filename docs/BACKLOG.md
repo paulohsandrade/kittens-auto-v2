@@ -3,28 +3,36 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-Proposta aguardando o dono: `docs/DECISIONS_MAP.md` (quem decide o quê; 10 passos que detalham o item 1 e vêm antes do 2).
+## Ordem de execução (2026-12-30)
+**Vale a ordem da lista, de cima para baixo; o número é só o nome fixo do item** (outros docs o citam). "Mapa" = `docs/DECISIONS_MAP.md` (quem decide o quê; perguntas já respondidas pelo dono, ver DECISIONS). "Aceite padrão" = ver a seção d do mapa.
 
-1. Placar da campanha (vários resets). = DECISIONS_MAP passo 2.
-2. Experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa.
-3. Campanha de Metaphysics completa (resto da F4b).
-4. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
+**A. Base confiável**
+- [ ] **Item 6** (mapa passo 1), **próximo na fila**. Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado). Aceite: chega a 130; diferença para o jogo ≤ 5% na mediana. Depende de: nada.
+- [ ] **Item 8** (mapa passo 4): igualar modelo e follower (siderúrgicas, exploradores, emergência). Aceite: paridade mantida; desvio previsto x jogo não piora. Depende de: nada; vem antes do placar para não refazer os números dele.
+- [ ] **Item 1** (mapa passo 2): placar da campanha (vários resets). Aceite: mesmo número em 2 execuções; mostra anos, paragon e TT por partida. Depende de: 6 (e 8, para números definitivos).
+
+**B. Medir antes de mudar**
+- [ ] **Item 7** (mapa passo 3): relatório de desperdício, só leitura (tempo no limite, gatinhos por emprego, o que cada compra esperou). Aceite: 3 maiores perdas listadas, em 12 saves. Depende de: 8. Decide se 13 e 14 entram.
+- [ ] **Item 9** (mapa passo 5): tabela de anos restantes e custo da regra do TT. Aceite: valor de +10 paragon e +1 TT; resposta à pergunta 1 do mapa. Depende de: 1. Ao terminar, o dono escolhe sobre o TT.
+
+**C. Otimizar as decisões**
+- [ ] **Item 10** (mapa passo 6): trocar a régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 e da escolha do dono sobre o TT.
+- [ ] **Item 11** (mapa passo 7): preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves. Depende de: 10.
+- [ ] **Item 12** (mapa passo 8): empregos por preço, com priests. Aceite: aceite padrão, no placar. Depende de: 11.
+
+**D. Condicionais** (só se o item 7 mostrar perda relevante; a maior perda vai primeiro)
+- [ ] **Item 13** (mapa passo 9): conversões por preço. Aceite: aceite padrão; nenhuma compra atrasada por reserva gasta. Depende de: 7, 11.
+- [ ] **Item 14** (mapa passo 10): bloco Comércio, com chave no painel desligada no início (dono). Aceite: aceite padrão; embaixada só com troca que a pague. Depende de: 7, 11.
+
+**E. Campanha**
+- [ ] **Item 2**: experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa. Depende de: 12 (e de 13 e 14, se entrarem).
+- [ ] **Item 3**: campanha de Metaphysics completa (resto da F4b). Depende de: 2.
+
+**F. Fim da fila**
+- [ ] **Item 5**: ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN). Só antecipar se os testes no jogo virarem o gargalo.
+- [ ] **Item 4**: segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7. Depende de: 3.
 
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
-
-Em espera:
-5. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
-6. Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado). = DECISIONS_MAP passo 1, **próximo na fila**.
-
-Roteiro do mapa (`DECISIONS_MAP.md` seção d; um passo por chat, nesta ordem). **Próximo na fila: passo 1 = item 6.** Depois: passo 2 = item 1; passos 3 a 10 = itens 7 a 14. O item 2 segue adiado até o passo 8. "Aceite padrão" = ver DECISIONS_MAP seção d.
-7. [ ] DECISIONS_MAP passo 3: relatório de desperdício, só leitura (tempo no limite, gatinhos por emprego, o que cada compra esperou). Aceite: 3 maiores perdas listadas, em 12 saves.
-8. [ ] DECISIONS_MAP passo 4: igualar modelo e follower (siderúrgicas, exploradores, emergência). Aceite: paridade mantida; desvio previsto x jogo não piora.
-9. [ ] DECISIONS_MAP passo 5: tabela de anos restantes e custo da regra do TT. Aceite: valor de +10 paragon e +1 TT; resposta à pergunta 1 do mapa.
-10. [ ] DECISIONS_MAP passo 6: trocar a régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%.
-11. [ ] DECISIONS_MAP passo 7: preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves.
-12. [ ] DECISIONS_MAP passo 8: empregos por preço, com priests. Aceite: aceite padrão, no placar.
-13. [ ] DECISIONS_MAP passo 9: conversões por preço (entra se o passo 3 mostrar perda relevante). Aceite: aceite padrão; nenhuma compra atrasada por reserva gasta.
-14. [ ] DECISIONS_MAP passo 10: bloco Comércio (entra se o passo 3 mostrar perda relevante). Aceite: aceite padrão; embaixada só com troca que a pague.
 
 ## Done
 - [x] Chegada dos anciões (antigo item 1, 2026-12-30, `e4c6d85`): leviatãs chegam no modelo com 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita; chance acumulada ano a ano; paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
