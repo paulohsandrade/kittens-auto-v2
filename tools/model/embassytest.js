@@ -80,6 +80,23 @@ const C = M.R.culture, near = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max
   M.avancar(y, [['am:um', 1]], Object.assign({}, opts, { tmax: y.t + 400 }), { nunca: true });
   assert.strictEqual(count(y), before_);
 
+  // explorers: 'ex:um' opens a race only when which one is certain, for 1000 catpower; never without relGame
+  assert.strictEqual(P.text(M.parsePlan('ex:um')), 'ex:um');
+  const e = make().sim, cp = M.R.manpower, known = ['lizards', 'sharks', 'griffins'];
+  e.cap[cp] = Math.max(e.cap[cp], 2000); e.r[cp] = 1500;
+  const go = () => { e.stk[0].set(e.r); return e.explorar(new Float64Array(e.r.length)); };
+  e.abertas = [];
+  assert.strictEqual(go(), 'never', 'explorers before the first race');
+  e.abertas = ['lizards']; e.r[M.R.culture] = 0; e.r[M.R.ship] = 0;  e.racas = Object.assign({}, e.racas); delete e.racas.dragons;
+  assert.strictEqual(go(), 'never', 'draw between sharks and griffins');
+  assert(e.r[cp] === 1500 && e.abertas.length === 1);
+  e.r[M.R.ship] = 1;
+  assert(e.racas.zebras, 'no zebras in the scene');
+  assert.strictEqual(go(), 'bought');
+  assert(e.abertas.includes('zebras')); near(e.r[cp], 500);
+  const f = make({ relGame: false }).sim;
+  assert.strictEqual(f.explorar(new Float64Array(f.r.length)), 'never');
+
   // it pays off somewhere: some building is reached sooner with trades in front of it than without
   const time = (plan, goal) => { const x = make().sim; return M.avancar(x, M.parsePlan(plan), Object.assign({}, opts, { tmax: x.t + 40000 }), goal).T; };
   let best = null;

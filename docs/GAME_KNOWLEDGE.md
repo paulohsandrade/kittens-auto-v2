@@ -59,6 +59,7 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 
 ### Comércio, navios e titânio
 - Primeira raça aparece no ano 20; explorar custa 1000 catpower. Cada troca: 50 catpower + 15 gold + o preço da raça.
+- Exploradores (1000 catpower): sorteio entre lizards/sharks/griffins; o modelo (`ex:um`, só com fullPlan) só envia quando a raça é certa (nagas/zebras/spiders/dragons pela condição, ou a última das três); o que as zebras liberam (caravanserai, políticas) não é modelado.
 - Ouro antes das Zebras vem só de smelters com Gold Ore (0.001/tick cada). Rodar smelter só por ouro dá prejuízo.
 - **Zebras são a fonte de titânio da run 1.** Exigem >= 1 trade ship; compram 50 slabs; standing -0.3.
 - Titânio por troca: chance 15% + 0.35% por navio; quantidade (1.5 + 0.03 × navios) × volume de troca.
