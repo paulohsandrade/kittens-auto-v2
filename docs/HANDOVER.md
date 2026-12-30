@@ -1,23 +1,24 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-29
+Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 6.5 (BACKLOG item 1): leviatãs e anciões (troca e alimentação) no modelo.
-Route: sonnet+quick (leitura e busca pelo `quick`)
-Read first (pedir ao `quick`): em `..\nuclear-unicorn\kittensgame\js`: grep `leviathan`, `elders`, `feedElders`, `energy`; em `tools/model`: `troca`, `descobrir`, `raças`.
-Do: modelar atrás de `relGame`; comparar no `phototest.js` (uma linha por item no relatório).
-Done when: troca e energia dos leviatãs iguais às do jogo; foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
-Do NOT: mexer em `kittens-auto.js`.
-Ask me before: deixar algo do 6.5 de fora.
+Goal: quebrar o bloco 7 (BACKLOG item 1: planner escolhe e script executa tudo) em passos que caibam num chat, sem código.
+Route: planner (opus), com os caminhos levantados antes pelo `quick`
+Read first (pedir ao `quick`): `docs/PLAN.md` bloco 7; em `tools/model`: `planner.js`, `comprarEmbaixada`, data center, segundo estágio; em `kittens-auto.js`: onde o planner é usado; `tools/embed_model.js`.
+Do: 1. `quick` levanta arquivos e linhas. 2. `planner` propõe passos 7.1, 7.2... (2 PRs), cada um com "pronto quando". 3. Gravar no BACKLOG.
+Done when: BACKLOG com os passos do bloco 7 e critérios.
+Do NOT: escrever código; ligar o botão "Moon".
+Ask me before: mudar o que o script faz no jogo real.
 
 ## After that
 - Bloco 7: comprar data center (microchip), converter prédios para o segundo estágio, script executa.
 - Depois: campanha, otimizador, segunda leva.
 
 ## Now
-- Prontos atrás de `relGame`: blocos 1 a 5 e passos 6.1 a 6.4. 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- Prontos atrás de `relGame`: blocos 1 a 6. 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
 - O planejador ainda não compra embaixadas, não troca com as raças novas, não envia exploradores nem coloca embaixadores; o cálculo de trocas dele ignora o bônus do emprego. `comprarEmbaixada` sem teste próprio.
 - 6.4: emprego de embaixador conferido em cópia descartável (cena `embaixadores` em `cenas.js`).
+- 6.5: troca e anciões conferidos em cópia descartável (cena `anciaos`); a chegada aleatória dos anciões não é modelada (só a visita que está no save).
 - 6.2: fora as trocas garantidas do jogo e ouro mais caro por poluição. 6.1: o que as zebras liberam vem só do save.
 - 5.3: perks no reset conferidos só dentro do modelo. 5.2: filme `lua10` compara só urânio e unobtainium (outros desviaram até 15%); fora botão desligar de prédio espacial e urânio do planetCracker. 5.1: outros bônus espaciais não conferidos; `sp:` de outros planetas não compráveis.
 - 4.2: limites de zebras e `navigationDiplomacy` sem efeito; ciclo fixo no save; `z:` e pactos só abrem se o save permitir (nenhum save guardado tem: usar cópia editada). Ganho de XP do Holy Genocide fora (dono). Praise não é ação.
@@ -37,4 +38,4 @@ Ask me before: deixar algo do 6.5 de fora.
 - Raça amiga recebe metade do bônus de standing; `standingRatio` inclui caravanserai; `tradeRatio` dos entrepostos fora do `E`: somar `.015 * c[B.tradepost]`.
 
 ## Open questions
-- Nenhuma.
+- Posso deixar a chegada aleatória dos anciões fora do modelo (bloco 6 dado por pronto)?

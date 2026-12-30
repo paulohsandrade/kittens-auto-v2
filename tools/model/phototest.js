@@ -121,7 +121,6 @@ async function photo(save, cena) {
     cmp('race:standing', ...pior(game.diplomacy.races.map(r => [s.standing(r.name), game.diplomacy.getFinalStanding(r)])));
     // cost and average gain of a trade, from the game's own read-only getters (no trade is made)
     const custos = [], ganhos = [], dip = game.diplomacy, est = game.calendar.season, vol = dip.getTradeVolume();    for (const r of dip.races) {
-      if (r.name === 'leviathans') continue;   // step 6.5
       const m = s.troca(r.name, est);
       if (!m) continue;
       const jogo = { manpower: dip.getManpowerCost(), gold: dip.getGoldCost() };
@@ -157,6 +156,20 @@ async function photo(save, cena) {
     }
     if (precos.length) { cmp('embassy:level', ...pior(niveis)); cmp('embassy:price', ...pior(precos)); }
     if (custos.length) { cmp('trade:cost', ...pior(custos)); cmp('trade:gain', ...pior(ganhos)); }
+    cmp('elders:energy', s.racas.leviathans ? s.racas.leviathans.energia : 0, dip.get('leviathans').energy);
+    cmp('elders:cap', s.tetoEnergia(), dip.getMarkerCap());
+    // feeding changes the game: only on an edited disposable copy (scene). A small meal, one past the cap, none left
+    if (cena && CENAS.CENAS[cena].anciaos) {
+      const necro = game.resPool.get('necrocorn'), lv = dip.get('leviathans'), antes = [s.racas, s.abertas, s.r[M.R.necrocorn]];
+      for (const [passo, n, estoque] of [['some', 3], ['cap', 1000], ['none', 1, 0]]) {
+        if (estoque !== undefined) { necro.value = estoque; s.r[M.R.necrocorn] = estoque; }
+        s.alimentar(n); dip.feedElders(n);
+        cmp('elders:feed ' + passo + ' energy', s.racas.leviathans.energia, lv.energy);
+        cmp('elders:feed ' + passo + ' necrocorn', s.r[M.R.necrocorn], necro.value);
+      }
+      cmp('elders:feed none leaves', s.abertas.includes('leviathans') ? 1 : 0, lv.duration > 0 ? 1 : 0);
+      [s.racas, s.abertas, s.r[M.R.necrocorn]] = antes;
+    }
   }
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
   if (s.starRate > 0) {
