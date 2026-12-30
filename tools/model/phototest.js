@@ -142,6 +142,15 @@ async function photo(save, cena) {
       }
       for (const k in Object.assign({}, g, m.ganho)) ganhos.push([m.ganho[k] || 0, g[k] || 0]);
     }
+    // level read from the save and price of the next one (formula of EmbassyButtonController.getPrices)
+    const niveis = [], precos = [];
+    for (const r of dip.races) {
+      if (!r.embassyPrices) continue;   // leviathans have none
+      niveis.push([s.racas[r.name] ? s.racas[r.name].embaixada : 0, r.embassyLevel || 0]);
+      const q = s.precoEmbaixada(r.name);
+      if (q !== null) precos.push([q, r.embassyPrices[0].val * (1 - game.getEffect('embassyCostReduction')) * Math.pow(1.15, r.embassyLevel + game.getEffect('embassyFakeBought'))]);
+    }
+    if (precos.length) { cmp('embassy:level', ...pior(niveis)); cmp('embassy:price', ...pior(precos)); }
     if (custos.length) { cmp('trade:cost', ...pior(custos)); cmp('trade:gain', ...pior(ganhos)); }
   }
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
