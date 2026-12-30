@@ -116,7 +116,7 @@ Tudo nasce desligado. **Aceite padrão** para regra nova: ≥ 12 saves pareados 
 
 **A conferir na fonte:** limite de fé (passo 8; leituras divergentes) e receitas de craft (passo 9).
 
-## (e) Perguntas ao dono
+## (e) Perguntas ao dono (respondidas 2026-12-30: ver `DECISIONS.md`, Log)
 
 1. **Regra do TT:** se o passo 5 confirmar que TT ≥ resets é inviável ou muito cara, prefere menos resets com partidas maiores, ou aceitar menos TT? *Sugestão: decidir com o custo em anos na mão.*
 2. **Comércio automático:** depois de aprovado nos testes, o follower pode gastar cultura, catpower e gold sozinho em trocas e embaixadas? *Sugestão: sim, com chave no painel, desligada no início.*

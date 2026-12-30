@@ -6,7 +6,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Proposta aguardando o dono: `docs/DECISIONS_MAP.md` (quem decide o quê; 10 passos que detalham o item 1 e vêm antes do 2).
 
 1. Placar da campanha (vários resets).
-2. Experimento do otimizador (lista x puro x híbrido).
+2. Experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa.
 3. Campanha de Metaphysics completa (resto da F4b).
 4. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
 
