@@ -1176,12 +1176,23 @@ function avancar(s, plano, o, meta) {
     let manNeed = 0; const hunt = s.h(Tc.archery);
     if (dem[furs] > 0) manNeed += dem[furs] / s.furU * s.huntC;
     if (dem[ivory] > 0) manNeed += dem[ivory] / s.ivU * s.huntC;
-    let trades = 0; if (dem[titanium] > 0 && s.tiT > 0) trades = dem[titanium] / s.tiT;
-    if (dem[spice] > 0 && s.h(Tc.currency) && s.t > 80000) trades = Math.max(trades, dem[spice] / s.spiceT);
+    // follower: zebras unknown -> catpower is held (no hunting) and 1000 of it sends the explorers, then only they trade
+    let holdMan = false;
+    const semZebra = s.relGame && s.racas.zebras && !o.filme && !s.abertas.includes('zebras');
+    if (semZebra && s.t >= 80000 && cap[manpower] >= 1000 && s.h(Tc.currency) && (r[ship] >= 1 || !s.abertas.includes('lizards'))) {
+      holdMan = true; if (r[manpower] >= 1000) { r[manpower] -= 1000; s.descobrir(); }
+    }
+    const zebra = !s.relGame || !s.racas.zebras || o.filme || s.abertas.includes('zebras');
+    let trades = 0; if (dem[titanium] > 0 && s.tiT > 0 && zebra) trades = dem[titanium] / s.tiT;
+    if (dem[spice] > 0 && s.h(Tc.currency) && s.t > 80000 && zebra) trades = Math.max(trades, dem[spice] / s.spiceT);
     const goldNeed = dem[gold] + trades * s.tgold;
     manNeed += trades * s.tmp; dem[minerals] += trades * 50 * 250 / (1 + s.crR[slab]);
     manNeed = Math.max(0, manNeed - r[manpower] * (manNeed > 0 ? 1 : 0));
     let smF = 1; const wavail = s.mulW * avail, mavail = s.mulM * avail; if (s.smWood > .35 * wavail) smF = Math.min(smF, .35 * wavail / s.smWood); if (s.smMin > .35 * mavail) smF = Math.min(smF, .35 * mavail / Math.max(1e-9, s.smMin));
+    if (s.relGame) {   // follower: whole smelters, sized by all kittens, (its wood > 100, minerals > 200 test is momentary: not modeled)
+      const n = c[B.smelter] * s.smNow, wj = .018 * s.hap * (1 + (s.E.woodJobRatio || 0)) * (1 + (s.E.woodRatio || 0)), mj = .05 * s.hap * (1 + (s.E.mineralsRatio || 0));
+      smF = n > 0 ? Math.min(1, Math.floor(Math.min(c[B.smelter], .35 * wj * kk / .05, .35 * mj * kk / .1)) / n) : 0;
+    }
     if (!(dem[iron] > 0 || dem[coal] > 0 || goldNeed > 0 || r[iron] < cap[iron] * .5)) smF = 0;
     if (o.filme) smF = 1;   // film against the game: nobody switches smelters off
     b[wood] = -s.smWood * smF; b[minerals] = -s.smMin * smF; b[iron] = s.biron * smF; b[gold] = s.bgold * smF; b[coal] = s.bcoal; b[culture] = s.bcul; b[faith] = s.bfaith;
@@ -1206,7 +1217,7 @@ function avancar(s, plano, o, meta) {
     Rt[unicorns] = s.uniR;
     const mpr = job[J.hunt] * ph + s.manBase - s.manCon;
     let tr = 0; if (trades > 0) { const mpT = Math.max(0, mpr - luxH * ph) + r[manpower] / 1000; tr = Math.min(mpT / s.tmp, (Rt[gold] + r[gold] / 1000) / s.tgold); const ms = (Rt[minerals] + r[minerals] / 1000) * (1 + s.crR[slab]) / 250 / 50; tr = Math.min(tr, Math.max(0, ms + r[slab] / 50 / 1000)); if (tr < 0) tr = 0; }
-    let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / s.huntC : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / s.huntC);
+    let hu = hunt && s.t > 0 ? Math.max(0, mpr - tr * s.tmp) / s.huntC : 0; if (dem[manpower] - manNeed > 0) hu = Math.min(hu, luxH * ph / s.huntC); if (holdMan) hu = 0;
     Rt[manpower] = mpr - tr * s.tmp - hu * s.huntC; Rt[gold] -= tr * s.tgold; { const sl = tr * 50, fs = Math.min(sl, r[slab] / 1000); Rt[slab] -= fs; Rt[minerals] -= (sl - fs) * 250 / (1 + s.crR[slab]); }
     if (s.embU > 0 && r[culture] > 0 && r[spice] > 0) { const q = s.consumoEmbaixadores(); Rt[culture] -= q.cultura; Rt[spice] -= q.especiaria; }
     Rt[titanium] += tr * s.tiT; Rt[spice] += tr * s.spiceT - .001 * kk * s.luxD - s.spiceCon; Rt[iron] += tr * s.ironT(season); Rt[plate] += tr * s.plateT(season); Rt[blueprint] += tr * .1 * s.trOk;
