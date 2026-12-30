@@ -56,11 +56,16 @@ function withRequirements(sim, plan) {
 const AS_BEFORE = { relGame: false };
 // fullPlan (off by default): simulate with the game's rules (relGame), so the plan may hold embassies
 const mode = fullPlan => (fullPlan ? {} : AS_BEFORE);
-// plan entries the search may insert: one embassy and one trade for each known race, and one ambassador (with the perk)
+// plan entries the search may insert: one embassy and one trade for each known race (or race explorers may still
+// open for sure), explorers, and one ambassador (with the perk)
 function embassies(snap) {
   const { sim } = M.criar(snap, mode(true));
-  return [...(sim.c[M.I['k:ambassadors']] ? ['am:um'] : []),...sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n),
-    ...sim.abertas.filter(n => sim.troca(n, 0) !== null).map(n => 'tr:' + n)];
+  const base = ['lizards', 'sharks', 'griffins'];
+  let novas = sim.trX && sim.abertas.length ? [...base, 'nagas', 'zebras', 'spiders', 'dragons'].filter(n => sim.racas[n] && !sim.abertas.includes(n)) : [];
+  if (novas.length > 1 && novas.every(n => base.includes(n))) novas = [];   // only the draw is left
+  const races = sim.abertas.concat(novas);
+  return [...(novas.length ? ['ex:um'] : []), ...(sim.c[M.I['k:ambassadors']] ? ['am:um'] : []), ...races.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n),
+    ...races.filter(n => sim.troca(n, 0) !== null).map(n => 'tr:' + n)];
 }
 
 // remaining part of a full plan for this snapshot

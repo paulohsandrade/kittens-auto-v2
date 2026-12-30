@@ -761,16 +761,31 @@ class Sim {
     return true;
   }
   // diplomacy.js unlockRandomRace (explorers or update). The draw among the first three is unknown: takes the first
-  descobrir() {
+  descobrir(certa) {
     const falta = n => this.racas[n] && !this.abertas.includes(n);
     const base = ['lizards', 'sharks', 'griffins'].filter(falta);
     if (!base.length && !['nagas', 'zebras', 'spiders', 'dragons'].some(falta)) return null;
     const n = falta('nagas') && this.r[culture] >= 1500 ? 'nagas'
       : falta('zebras') && this.r[ship] >= 1 ? 'zebras'
       : falta('spiders') && this.r[ship] >= 100 && this.cap[science] > 125000 ? 'spiders'
-      : falta('dragons') && this.h(Tc.nuclearFission) ? 'dragons' : base[0];
+      : falta('dragons') && this.h(Tc.nuclearFission) ? 'dragons' : certa && base.length > 1 ? null : base[0];
     if (n) this.abertas = this.abertas.concat(n);
     return n || null;
+  }
+  // 'ex:um' of the plan: explorers (SendExplorersButtonController, 1000 catpower), only when the race is certain (no
+  // draw among the first three) and one race is already known (diplomacy tab). Returns as trocar. relGame only
+  explorar(need) {
+    const z = R.manpower, abertas = this.abertas;
+    if (!this.trX || !abertas.length || 1000 > this.cap[z]) return 'never';
+    const n = this.descobrir(true);
+    if (!n) return 'never';
+    this.abertas = abertas;   // only opened once paid
+    const falta = this.n2, st = this.stk[1]; falta.fill(0); st.set(this.stk[0]);
+    if (!this.expand(z, 1000, st, falta)) return 'never';
+    if (falta.some(v => v > 1e-6)) { this.stk[0].set(st); for (let k = 0; k < falta.length; k++) need[k] += falta[k]; return 'wait'; }
+    falta.fill(0); this.expand(z, 1000, this.r, falta);
+    this.abertas = abertas.concat(n);
+    return 'bought';
   }
   // production and storage bonus of paragon (prestige.js getParagonProductionRatio / getParagonStorageRatio)
   bonusParagon() {
@@ -1016,7 +1031,7 @@ function parsePlan(text) {
   for (const tok of text.split(/[;\n]+/)) {
     const m = /^\s*([a-z]+:\w+)(?:[ *](\d+))?/.exec(tok);
     if (!m) continue;
-      const i = /^(em|tr|am):/.test(m[1]) ? m[1] : I[m[1]];   // 'em:<race>', 'tr:<race>', 'am:um' stay strings (see avancar)
+      const i = /^(em|tr|am|ex):/.test(m[1]) ? m[1] : I[m[1]];   // 'em:<race>', 'tr:<race>', 'am:um', 'ex:um' stay strings (see avancar)
       if (i !== undefined) out.push([i, +(m[2] || 1)]);
   }
   return out;
@@ -1065,6 +1080,10 @@ function avancar(s, plano, o, meta) {
         if (typeof i === 'string' && i.startsWith('tr:')) {   // trade with a race, at this season's average gain
           const res = s.trocar(i.slice(3), Math.floor((s.t / 1000) % 4), need);
           if (res === 'bought') { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
+          continue;
+        }
+        if (i === 'ex:um') {   // explorers: a new race, when which one is certain
+          if (s.explorar(need) === 'bought') { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
           continue;
         }
         if (i === 'am:um') {   // one ambassador more; waits for room (a new race or more embassies)
