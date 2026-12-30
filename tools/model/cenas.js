@@ -47,6 +47,9 @@ const CENAS = {
   luaFalta: { predios: Object.assign({}, CHEIO, { reactor: 0 }), up: UPS, pol: POL, espaco: { moonOutpost: 8, moonBase: 2 }, estoque: { uranium: .2, unobtainium: 10 } },
   // step 6.4: Ambassadors and Treaties bought, races with embassies and kittens working as ambassadors
   embaixadores: { predios: {}, up: [], pol: [], perks: ['diplomacy', 'ambassadors', 'treaties'], embaixadas: 12, amb: 5, estoque: { culture: 1e6, spice: 1e5 } },
+  // step 6.5: elders visiting, with markers, both feeding policies and ambassadors (they open negative chances)
+  anciaos: { predios: {},up: [], pol: [], perks: ['diplomacy', 'ambassadors'], embaixadas: 3, amb: 5, zig: { marker: 3 },
+    anciaos: { energy: 6, duration: 1500 }, politicas: ['necrocracy', 'radicalXenophobia', 'feedingFrenzy'], estoque: { culture: 1e6, spice: 1e5, necrocorn: 40.5 } },
   // films: no kittens, so only the buildings move the stocks
   semCombustivel: { predios: CHEIO, up: UPS, pol: POL, semGatos: true, estoque: { oil: 30, uranium: 3, thorium: 20 } },
   // ten years of unobtainium; the quarries (orbital geodesy) feed the outposts
@@ -84,6 +87,8 @@ function montar(game, nome, cap) {
     job.value++; job.unlocked = true;
     k.job = 'ambassador'; k.skills.ambassador = 3000 * i; k.rank = i % 3;
   }
+  if (C.anciaos) Object.assign(game.diplomacy.get('leviathans'), { unlocked: true }, C.anciaos);
+  for (const n of C.politicas || []) game.science.getPolicy(n).researched = true;
   if (C.poluicao) game.bld.cathPollution = C.poluicao;
   for (const [n, v] of Object.entries(C.zig || {})) { const z = game.religion.getZU(n); z.val = v; z.on = v; z.unlocked = true; }
   if (C.ciclo !== undefined) game.calendar.cycle = C.ciclo;

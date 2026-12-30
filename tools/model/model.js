@@ -429,6 +429,7 @@ class Sim {
     // races (relGame): data from the save (never mutated), names already met, what sets the first discovery year
     this.racas = {}; this.abertas = []; this.lagNeutros = false; this.navDip = false; this.dipPerk = false; this.karmaKit = 0;
     this.carav = 0; this.embNeutra = 0; this.falsas = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
+    this.marcadores = 0; this.frenesi = false;   // markers (religion): the elders' energy cap; Feeding Frenzy
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
     // paragon in stock and burned, and what was spent on perks in this game
@@ -469,6 +470,11 @@ class Sim {
     // diplomacy.js update: the first race arrives by itself
     if (!this.abertas.length && Math.floor((this.t + dt) / 4000) >= this.anoDescoberta()) this.descobrir();
     const d =Math.floor((this.t + dt) / 10) - Math.floor(this.t / 10), antes = this.deficit;
+    // diplomacy.js onNewDay: the elders' visit runs out (their arrival is random: not modelled)
+    if (d > 0 && this.abertas.includes('leviathans')) {
+      const resta = this.racas.leviathans.duracao - d;
+      if (resta < 0) this.partirAnciaos(); else this.mudarRaca('leviathans', { duracao: resta });
+    }
     for (let n = 0; n < d && ((this.E && this.E.necrocornPerDay) || this.deficit > 0); n++) {
       this.consumir();
       if (this.deficit >= 50) { this.fraturar(); this.derive(o); break; }
@@ -633,7 +639,7 @@ class Sim {
     const a = this.efeitosEmbaixadores() || SEM_EMBAIXADOR, vol = t.vol * (1 + a.volume);
     custo[x.compra.nome] += x.compra.val * (vol - t.vol);
     for (const v of x.vendas) {
-      if (!v.liberado || v.chance <= 0 || x.embaixada < v.nivel) continue;
+      if (!v.liberado || v.chance + a.normal <= 0 || x.embaixada < v.nivel) continue;   // ambassadors can open a negative one
       const p = Math.min(1, (v.chance + a.normal) * (1 + ldr(x.embaixada * x.efeitoEmbaixada, .75 + a.teto)));
       ganho[v.nome] = peso * p * v.valor * razao * raca * (1 + v.estacoes[s]) * vol;
     }
@@ -643,6 +649,25 @@ class Sim {
     if (n === 'zebras') { const navio = this.r[ship]; ganho.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + .015 * t.ph) * vol; }
     return { custo, ganho };
   }
+  // diplomacy.js getMarkerCap: most energy the elders hold (markers come from the save, the model buys none)
+  tetoEnergia() { return Math.floor((this.marcadores * 5 + 5) * (this.c[P.necrocracy] > 0 ? 1.05 : 1)); }
+  // diplomacy.js feedElders: n necrocorns for energy; with none to give the elders leave. relGame only
+  alimentar(n) {
+    const x = this.racas.leviathans;
+    if (!x || !this.abertas.includes('leviathans')) return false;
+    const qtd = Math.floor(Math.min(Math.max(n, 1), this.r[necrocorn]));
+    if (qtd > 0) {
+      const ef = 1 + (this.frenesi ? udr(vagas(this), 50) : 0);   // Feeding Frenzy is no table item: from the save
+      this.mudarRaca('leviathans', { energia: Math.min(x.energia + qtd * ef, this.tetoEnergia()) });
+      this.r[necrocorn] -= qtd;
+    } else {
+      this.r[necrocorn] = 0; this.partirAnciaos();
+    }
+    return true;
+  }
+  // the race data is shared with the snapshot: copy before changing
+  mudarRaca(n, m) { this.racas = Object.assign({}, this.racas, { [n]: Object.assign({}, this.racas[n], m) }); }
+  partirAnciaos() { this.mudarRaca('leviathans', { duracao: 0 }); this.abertas = this.abertas.filter(n => n !== 'leviathans'); }
   // village.js getJobLimit('ambassador'): one per known race, plus one per 30 embassy levels with Treaties
   limiteEmbaixadores() {
     if (!this.relGame || !this.racas || !this.c[I['k:ambassadors']]) return 0;
@@ -1199,7 +1224,7 @@ function criar(snap, o) {
   }
   if (s.relGame) {
     s.racas = snap.racas || {}; s.abertas = Object.keys(s.racas).filter(n => s.racas[n].aberta);
-    s.lagNeutros = !!snap.lagartosNeutros; s.embNeutra = snap.embaixadaNeutra || 0;s.karmaKit = snap.karmaKittens || 0; s.falsas = snap.embaixadasFalsas || 0;
+    s.lagNeutros = !!snap.lagartosNeutros; s.embNeutra = snap.embaixadaNeutra || 0;s.karmaKit = snap.karmaKittens || 0; s.falsas = snap.embaixadasFalsas || 0; s.marcadores = snap.marcadores || 0; s.frenesi = !!snap.frenesi;
     s.navDip = perks.includes('navigationDiplomacy'); s.dipPerk = perks.includes('diplomacy');
   }
   s.codex = s.relGame && perks.includes('codexLeviathanianus');
