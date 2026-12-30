@@ -4,8 +4,10 @@
 
 ## Summary (max 12 lines: what the project can do now)
 - No simulador, chega a 130 gatinhos em 24/24 seeds no ano 378,5 em média, com 0 mortes; no jogo real do dono desde 2026-12-25, só em "Observe only".
+- No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 passo 7.5 (02a168b): script converte pasto, aqueduto e anfiteatro e compra o estágio 2. Pasto/aqueduto só convertem quando falta energia. Teste em jogo descartável (tools/harness/probes/convert75.js): 1 conversão cada, nenhuma sem comida ou armazenamento; gate PASS (fresh y50 42,0 vs 32,5; late 62,0 vs 62,5), 0 mortes. Não testado no save real.
 - 2026-12-30 Passo 7.4a: planner (só `fullPlan`) insere qualquer tipo de item com o pré-requisito junto; embassytest ok, phototest 327 saves 0 falhas, paridade 0%, speed 130 gatinhos no ano 406,3 em 121,5 ms. Script embutido não mudou.
 - 2026-12-30 Passo 7.4b: fullPlan chega a 130 gatinhos nos saves g48 (y25 e y200); stall reached=true nas 4 linhas (y25 402 anos sem relógio, y200 283); embassytest ok, phototest 327 saves 0 falhas, 0 fora, modelparity 0,0000%, speed 130 gatinhos no ano 406,3 em 120,9 ms. Script embutido não mudou.
 - 2026-12-30 Passo 7.3e (`642c0a2`): planner do modelo envia exploradores (`ex:um`) só quando a raça é certa, só com `fullPlan`; embassytest ok, phototest 327 saves 0 falhas, 101 valores 0 fora da meta, modelparity 0,0000%, teste rápido 0 mortes. Script embutido não mudou.
