@@ -7,6 +7,8 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 Diagnóstico: `champion.plan` foi otimizado uma vez (0→130, sem bônus) e reusado por todas as partidas; itens acrescentados à mão deram só 152-162 de 170 gatinhos na partida 2.
+- 2026-12-30 Plano 10c.A-F (uma ordem de compra por partida, meta 170, teste na partida 2) registrado no BACKLOG; nada implementado ainda.
 - 2026-12-30 10b.2 done: route to Metaphysics in campaign; 6 games 3645.2 years vs 3304.0 (--no-buy), TT 6, perks engeneering,diplomacy,goldenRatio,divineProportion,chronomancy,astromancy.
 - 2026-12-30 10b.1: campaign.js compra Metaphysics na ordem do dono, queima paragon ao fim da partida 4 e placar lista perks/queima (--no-buy desliga); nenhum perk comprado ainda pois o jogo exige Metaphysics pesquisada (job camp10b2: 6 partidas, 3348,5 anos, TT 6, 198 queimado).
 - 2026-12-30 plano de compra das Metaphysics (dono) registrado em DECISIONS; queima de paragon conferida no fonte (botão queima tudo, pede confirmação; bônus em reserva separada, prestige.js:557-579); sem mudança de código.

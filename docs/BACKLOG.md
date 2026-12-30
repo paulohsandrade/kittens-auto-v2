@@ -30,7 +30,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 - [ ] **Item 14** (mapa passo 10): bloco Comércio, com chave no painel desligada no início (dono). Aceite: aceite padrão; embaixada só com troca que a pague. Depende de: 7, 11.
 
 **E. Campanha**
-- [ ] **Item 2**: experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa. Depende de: 12 (e de 13 e 14, se entrarem).
+- [ ] **Item 2**: experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa. Depende de: 12 (e de 13 e 14, se entrarem). Parte trazida para 10c (2026-12-30).
 - [ ] **Item 3**: campanha de Metaphysics completa (resto da F4b). Depende de: 2.
 
 **F. Fim da fila**
