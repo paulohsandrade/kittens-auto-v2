@@ -46,6 +46,9 @@ const SCHEDULE = [
 // Pushed once, at --reset-kittens (at the start it stalls the game at 77 kittens); gives up after --moon-years.
 const MOON = M.parsePlan('b:oilWell 10;b:magneto 15;b:calciner 8;u:miningDrill;b:temple 10;b:mint 6;t:biology;b:temple 15;b:observatory 25;b:biolab 15;t:electronics;t:rocketry;t:nuclearFission;t:sattelites;b:oilWell 24;sm:orbitalLaunch;sm:moonMission;u:orbitalGeodesy;b:reactor 2;sp:moonOutpost;t:metaphysics');
 const MP = M.I['t:metaphysics'];
+// The plan was optimized for 130 kittens and runs out of houses at about 137 (BACKLOG 10c.1): games with a bigger
+// target get more houses and storage once they reach 130. Amounts are ceilings, only what fits is bought.
+const HOUSING = M.parsePlan('b:logHouse 100;b:mansion 100;b:hut 40;b:warehouse 60;b:barn 30;b:harbor 60'), HOUSING_AT = 130;
 const BURN_AT = 4;   // end of this game: the paragon left over is burned (game.js doDiscardParagon, 1:1)
 const item = p => { const i = M.I['k:' + p]; if (i === undefined) throw new Error('unknown perk ' + p); return i; };
 
@@ -68,9 +71,10 @@ for (let n = 1; n <= a.resets; n++) {
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
   const moon = n > 1 && !a['no-buy'] && !a['no-moon'];
   const target = targets[Math.min(n, targets.length) - 1];
-  let pause = false, pushed = false, mpAt = null;
+  let pause = false, pushed = false, mpAt = null, housed = target <= HOUSING_AT;
   const goal = sim => {
     if (due(sim).length) return (pause = true);
+    if (!housed && sim.k >= HOUSING_AT) return (pause = true);
     if (moon && !pushed && sim.k >= target) return (pause = true);
     if (mpAt === null && sim.c[MP]) mpAt = (sim.t - start) / 4000;
     if (sim.k < target) return false;
@@ -85,6 +89,10 @@ for (let n = 1; n <= a.resets; n++) {
     pause = false;
     reached = M.avancar(s, { q, head: 0 }, o, goal).reached;
     if (pause) {   // a perk became due: it goes to the front of the plan and the model buys it
+      if (!housed && s.k >= HOUSING_AT) {
+        housed = true;
+        q.unshift(...HOUSING.map(([item, n]) => ({ item, n })));
+      }
       if (moon && !pushed && s.k >= target) {
         pushed = true;
         q.unshift(...MOON.map(([item, n]) => ({ item, n })));
@@ -107,7 +115,8 @@ for (let n = 1; n <= a.resets; n++) {
   if (!reached && at === null) {   // why it stalled: housing, food, and what the plan still wants
     const want = new Map();
     for (const e of q) if (typeof e.item === 'number') want.set(e.item, (want.get(e.item) || 0) + e.n);
-    const info = i => `${M.IT[i].key} ${s.c[i]}/${want.get(i) || 0}${s.open(i) ? '' : ' fechado'}${s.feasible(i) ? '' : ' nao-cabe'}`;
+    const info = i => `${M.IT[i].key} ${s.c[i]}/${want.get(i) || 0}${s.open(i) ? '' : ' fechado'}${s.feasible(i) ? '' : ' nao-cabe' + over(i)}`;
+    const over = i => (s.PR[i] || []).map((r, j) => s.price(i, j) > s.cap[r] ? ` ${Object.keys(M.R).find(k => M.R[k] === r)} ${s.price(i, j).toExponential(2)}>${s.cap[r].toExponential(2)}` : '').join('');
     console.log(`DIAG k=${s.k.toFixed(1)} mk=${s.mk} catnip=${s.r[M.R.catnip].toFixed(0)}/${s.cap[M.R.catnip].toFixed(0)} comida-para-mais-2=${s.foodOK(Math.floor(s.mk) + 2)}`);
     console.log('DIAG casas: ' + ['b:hut', 'b:logHouse', 'b:mansion'].map(k => info(M.I[k])).join(' | '));
     console.log('DIAG pendentes: ' + [...want.keys()].filter(i => s.c[i] < want.get(i)).map(info).join(' | '));
