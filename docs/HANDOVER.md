@@ -4,9 +4,9 @@ Updated: 2026-12-30
 ## Next step (read ONLY this section when /next runs)
 Goal: BACKLOG item 10b: a campanha compra as Metaphysics iniciais a cada partida; o placar lista os perks comprados por partida.
 Route: sonnet+quick.
-Read first: `docs/BACKLOG.md` 10b; `docs/PLAN.md` seção "Reset, religião e Metaphysics"; `tools/harness/campaign.js` (`grep -n "perks" tools/harness/campaign.js`; default vazio, linha 11); `tools/model/gen.js` (`grep -n "k:" tools/model/gen.js`, linhas 67-74).
-Do: 1. `quick` lista os perks iniciais e o que `--perks` faz; 2. Sonnet liga a compra por partida no campaign.js; 3. placar imprime os perks por partida; 4. teste rápido `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`; 5. campanha pelo `tools/runner/run.sh`, 1 job por vez.
-Done when: o placar lista os perks comprados por partida (BACKLOG 10b).
+Read first: `docs/BACKLOG.md` 10b; `grep -n -A14 "2026-12-30" docs/DECISIONS.md` (ordem de compra, queima, mínimos por run); `tools/harness/campaign.js` (`grep -n "perks"`; default vazio, linha 11); `tools/model/gen.js:67-74`.
+Do: 1. `quick` lista os perks, o que `--perks` faz, os pré-requisitos no fonte (prestige.js) e se o modelo tem burnedParagon; 2. Sonnet liga compra e queima por partida no campaign.js, na ordem de DECISIONS; 3. placar imprime os perks por partida; 4. teste rápido `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`; 5. campanha pelo `tools/runner/run.sh`, 1 job por vez.
+Done when: o placar lista os perks comprados (e a queima) por partida (BACKLOG 10b).
 Do NOT: sondas que mutam o jogo; mexer no teto de TT; mais de 1 job pesado; usar o save do dono.
 Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do dono.
 
@@ -22,7 +22,7 @@ Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do
 - Item 4: segunda leva (F5, unicórnios, F6, F7).
 
 ## Now
-- PR #95 dev→`main` mergeado em 2026-12-30; o PR deste /finish segue a mesma regra. 10 medido; 10a conferido, sem divergência.
+- Plano de Metaphysics do dono em DECISIONS 2026-12-30 (mergeado pelo PR deste /finish). 10 medido; 10a conferido, sem divergência.
 - ttx1 (TT x reset) INVÁLIDO (sem Metaphysics, reset fixo): refazer em 10d, com o teto de TT.
 - Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
 - Progressão do dono: ~130, ~170, ~220, ~320 gatinhos por partida.

@@ -14,6 +14,18 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-30 - Plano de compra de Metaphysics da campanha (dono):
+  - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
+  - Run 3: Divine Proportion por volta de 200 gatinhos.
+  - Run 4: Chronomancy e Astromancy (star charts em dobro, ships e titanium mais cedo, até a lua); antes do fim, gastar o restante do paragon.
+  - Run 5: Vitruvian Feline no fim da run (validar o momento).
+  - Run 6+: simular; objetivo principal Renaissance (750), provavelmente 2-3 runs; pode comprar outros da lista no meio; menos rígido.
+  - Prioridade: maximizar gatinhos totais e worship da run; worship vira TT no fim de cada run quando possível. Paragon tem mínimos por run; worship/TT é prioridade.
+  - O restante fica a critério do Claude (sugestão).
+  - Mínimo de gatinhos por run: 1ª >=130, 2ª >=170, 3ª >=220, 4ª >=320.
+  - Fim da run 4: queimar (burn paragon) o restante, não guardar. A run 4 (>=320) já garante o Vitruvian na run 5. Queimar cria reserva separada de bônus de produção/armazenamento, sem a mesma retração do paragon normal (a partir daqui sempre se acumula >150 por run).
+  - Renaissance: no fim da run em que juntar 750, mas simular o ponto exato de compra (o desconto nas construções pode permitir mais gatinhos e um reset maior).
+  - Anachronomancy: por último, salvo se a simulação mostrar que antes compensa.
 - 2026-12-30 - Dono: cálculos de campanha DEVEM considerar as Metaphysics compradas a cada partida, o bônus de produção do paragon, Solar Revolution e todos os outros bônus. Progressão normal de reset: 1ª partida ~130 gatinhos, 2ª ~170, 3ª ~220, 4ª ou 5ª ~320.
 - 2026-12-30 - Dono: TT vale muito mais que as Metaphysics no late game. A decisão provisória do planner (não esperar pelo TT, valor 0) não vale; a regra do TT continua. Antes de aceitar um teto (TT até 6 custa ~12% de tempo), medir como conseguir mais TT.
 - 2026-12-30 - Dono (mapa, pergunta 1): se TT ≥ resets for inviável, a escolha (menos resets ou aceitar menos TT) fica para depois de medir no passo 5 do `DECISIONS_MAP.md`.
