@@ -52,5 +52,32 @@ const C = M.R.culture, near = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max
   assert(!run(false).plan.includes('em:'), 'embassy with fullPlan off');
   const planOn = run(true).plan;
 
-  process.stdout.write(JSON.stringify({ ok: true, planOn, race: n, price }) + '\n', () => process.exit(0));
+  // trades: 'tr:<race>' pays cost and receives the average gain; without relGame it is ignored
+  const tn = s.abertas.find(x => s.troca(x, 0) !== null);
+  assert(tn && ems.includes('tr:' + tn), 'no race to trade with in the scene');
+  const u = make().sim, deal = u.troca(tn, 0);
+  for (const k in deal.custo) u.r[M.R[k]] = Math.min(u.cap[M.R[k]], deal.custo[k] * 2);
+  const before = Object.assign({}, ...Object.keys(deal.custo).map(k => ({ [k]: u.r[M.R[k]] })));
+  u.stk[0].set(u.r);   // as avancar does before going through the plan
+  assert.strictEqual(u.trocar(tn, 0, new Float64Array(u.r.length)), 'bought');
+  for (const k in deal.custo) if (!deal.ganho[k]) near(u.r[M.R[k]], before[k] - deal.custo[k]);
+  const trade = 'tr:' + tn + '*3';
+  assert.strictEqual(P.text(M.parsePlan(trade)), trade);
+  const v = make({ relGame: false }).sim;
+  assert.strictEqual(v.trocar(tn, 0, new Float64Array(v.r.length)), 'never');
+
+  // it pays off somewhere: some building is reached sooner with trades in front of it than without
+  const time = (plan, goal) => { const x = make().sim; return M.avancar(x, M.parsePlan(plan), Object.assign({}, opts, { tmax: x.t + 40000 }), goal).T; };
+  let best = null;
+  for (const key in M.I) {
+    if (key[0] !== 'b') continue;
+    const goal = { item: key, n: s.c[M.I[key]] + 1 }, alone = time(key, goal);
+    for (const x of s.abertas.filter(y => s.troca(y, 0) !== null)) for (const k of [1, 5, 20]) {
+      const gain = alone - time('tr:' + x + '*' + k + ';' + key, goal);
+      if (gain > 0 && (!best || gain > best.gain)) best = { item: key, race: x, trades: k, gain };
+    }
+  }
+  assert(best, 'no case where trading is faster');
+
+  process.stdout.write(JSON.stringify({ ok: true, planOn, race: n, price, best }) + '\n', () => process.exit(0));
 })().catch(e => { process.stdout.write('FAIL ' + (e.message || e) + '\n', () => process.exit(1)); });
