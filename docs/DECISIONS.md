@@ -14,6 +14,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-30 - Dono aceitou que as partidas com ida à Lua (pesquisa Metaphysics) passem de 350 anos após os 130 gatinhos (medida: 6 partidas 3645 anos vs 3304 sem compras).
 - 2026-12-30 - Plano de compra de Metaphysics da campanha (dono):
   - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
   - Run 3: Divine Proportion por volta de 200 gatinhos.
