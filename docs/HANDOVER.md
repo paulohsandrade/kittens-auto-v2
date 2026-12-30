@@ -2,16 +2,15 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 10a: conferir os bônus do modelo (paragon, Solar Revolution incl. o termo .05*tt*obelisks, atheism, demais bônus globais) contra o fonte do jogo.
+Goal: BACKLOG item 10b: a campanha compra as Metaphysics iniciais a cada partida; o placar lista os perks comprados por partida.
 Route: sonnet+quick.
-Read first: `docs/BACKLOG.md` 10a; `tools/model/model.js:70-80` e `870-945`; fonte `../nuclear-unicorn/kittensgame` (`js/religion.js:1268-1271` e `1549`).
-Do: 1. `quick` lê cada bônus no modelo e no fonte; 2. tabela bônus x conferido/divergente; 3. sem mudar código; divergências ao dono.
-Done when: cada bônus tem teste ou conferência com o fonte (BACKLOG 10a).
-Do NOT: sondas que mutam o jogo; mexer no teto de TT; mais de 1 job pesado por vez; usar o save do dono.
-Ask me before: mudar valores do modelo; escolher o teto de TT.
+Read first: `docs/BACKLOG.md` 10b; `docs/PLAN.md` seção "Reset, religião e Metaphysics"; `tools/harness/campaign.js` (`grep -n "perks" tools/harness/campaign.js`; default vazio, linha 11); `tools/model/gen.js` (`grep -n "k:" tools/model/gen.js`, linhas 67-74).
+Do: 1. `quick` lista os perks iniciais e o que `--perks` faz; 2. Sonnet liga a compra por partida no campaign.js; 3. placar imprime os perks por partida; 4. teste rápido `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`; 5. campanha pelo `tools/runner/run.sh`, 1 job por vez.
+Done when: o placar lista os perks comprados por partida (BACKLOG 10b).
+Do NOT: sondas que mutam o jogo; mexer no teto de TT; mais de 1 job pesado; usar o save do dono.
+Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do dono.
 
 ## After that (ordem do BACKLOG)
-- Item 10b: campanha compra Metaphysics a cada partida.
 - Item 10c: tamanho de reset cresce por partida (130/170/220/320).
 - Item 10d: refazer TT x anos e levar ao dono o teto de TT.
 - Item 11: preços por recurso.
@@ -23,20 +22,19 @@ Ask me before: mudar valores do modelo; escolher o teto de TT.
 - Item 4: segunda leva (F5, unicórnios, F6, F7).
 
 ## Now
-- PR dev→`main` aberto, não mergeado (2026-12-30): itens 8a, 8b, 1, 7, 9, 9b feitos; item 10 medido, sem mudança.
+- PR #95 dev→`main` mergeado em 2026-12-30; o PR deste /finish segue a mesma regra. 10 medido; 10a conferido, sem divergência.
 - ttx1 (TT x reset) INVÁLIDO (sem Metaphysics, reset fixo): refazer em 10d, com o teto de TT.
-- Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics; a regra continua.
-- Progressão do dono por partida: ~130, ~170, ~220, ~320 gatinhos.
+- Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
+- Progressão do dono: ~130, ~170, ~220, ~320 gatinhos por partida.
 - Achado aberto g00_y100: com `fullPlan` desligado, para em 62 gatinhos.
 - Não provado no save real: ações novas, conversão, Moon, energia 3.8.0, promoção, Adore/Transcend, painel.
 
 ## Gotchas
 - Trava `so_quick.py`: chat principal não lê nem roda runner; use `quick`.
-- O jogo local é 1.6.1.11 e o script conhece 1.6.1.12: ações sem volta e novas ficam travadas; teste precisa setar `game.telemetry.version`.
+- Jogo local 1.6.1.11, script 1.6.1.12: teste precisa setar `game.telemetry.version`.
 - Teste que rebaixa prédios limpa `kgAuto.planner.hold` e `.seen`.
-- `phototest.py` "0 falhas" não olha valores: ver `docs/PHOTO_REPORT.md` (gerado; não editar).
 - Fora de `relGame`, o `E` do modelo é nulo: proteger leituras novas.
-- `gen.js`: item em `CALC` perde os efeitos da tabela (repor em `efeitos`, `model.js`).
+- `gen.js`: item em `CALC` perde os efeitos (repor em `efeitos`, `model.js`).
 - `trocar` usa `stk[0]`: teste direto precisa setá-lo antes.
 
 ## Open questions

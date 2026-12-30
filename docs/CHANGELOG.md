@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 10a: bônus do modelo conferidos com o fonte do jogo, sem divergência de fórmula (paragon produção/armazenamento, Solar Revolution incl. .05*tt*obelisks e termo atheism, faithSolarRevolutionBoost 0.1 por vitória com LDR 4, apocrypha, ldr/udr). Fora do modelo: winterIsComing, rankLeaderBonusConversion (só produção automática), getWeatherMod (só a estação é modelada). Conferência por leitura, sem teste novo, sem mudança de código.
 - 2026-12-30 ttx1 INVALIDADO (TT x reset): não compra Metaphysics e usa reset fixo; decisão do dono sobre cálculos de campanha em DECISIONS; item 10 dividido em 10a-10d; sem mudança de código.
 - 2026-12-30 Item 10 parte 1 medida (job ttx1, --goal 1375 --max 40): TT x reset; melhor com TT é reset 130 TT até 7 (11.984 anos, +2.324 vs 9.660 sem TT); TT ≥ resets não fecha em nenhum tamanho; sem mudança de código.
 - 2026-12-30 Dono decidiu: TT vale mais que Metaphysics (DECISIONS); regra do TT continua; medir mais TT antes de aceitar teto (item 10 aberto).
