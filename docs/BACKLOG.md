@@ -11,7 +11,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
    - [x] 7.4b feito 2026-12-30 (`9bf6c6c`): 130 gatinhos nos 2 saves g48 com regras do jogo (410/282 anos); PR1 fechado.
 
    PR2, script executa:
-   - 7.6 Executar os demais tipos: espaço, embaixadas, trocas, embaixadores, exploradores (se não couber, separar espaço de comércio). Pronto: um teste de clique por tipo; tipo desconhecido é pulado com aviso, nunca vira "craft". Itens do "Moon" bloqueados. **Perguntar ao dono antes** (gasta recursos em ações novas).
+   - [x] 7.6 feito 2026-12-30 (`d09af4f`): script executa espaço, embaixadas, trocas, embaixadores e exploradores; planeta Lua bloqueado; tipo desconhecido pulado com aviso; 1 clique por tipo ok, gate PASS.
    - 7.7 Embutir o modelo e ligar no jogo de teste. Pronto: gate PASS; k130 em 24 seeds sem piora na mediana contra 7.4; 0 mortes; página sem travar.
    - 7.8 Save do dono em `observeOnly`, depois liberar. Pronto: dono revisa o plano; 0 itens desconhecidos; replanejamento testado em 3+ saves de teste; gate PASS; só então merge. **Perguntar ao dono antes** (muda o jogo real).
 2. Chegada aleatória dos anciões (leviatãs) no modelo (dono, 2026-12-30: depois). Pronto quando: chance e duração da visita iguais às do jogo.
