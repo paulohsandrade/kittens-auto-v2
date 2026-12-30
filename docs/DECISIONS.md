@@ -14,6 +14,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-30 - Dono: no passo 7.5 o script pode converter prédios para o segundo estágio sozinho, com as travas (sem conversão sem comida e armazenamento suficientes).
 - 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 (dono): ler e buscar em arquivos sempre pelo subagente `quick`; quebrar tarefas do backlog em passos menores.
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
@@ -71,3 +72,4 @@
 - 2026-12-29 - Dono: o ganho de XP (skill) um pouco mais rápido com Holy Genocide fica fora do modelo (o ganho de skill já é uma aproximação fixa).
 - 2026-12-29 - Dono: modelar também a anachronomancy, mesmo o modelo não usando cristais de tempo nem cronofísica.
 - 2026-12-29 - Dono: embaixadores e tratados (perks `ambassadors`, `treaties`) ficam para o bloco 6, junto com o emprego de embaixador.
+- 2026-12-30 - Dono: chegada aleatória dos anciões (leviatãs) fica fora do bloco 6 e será modelada depois.

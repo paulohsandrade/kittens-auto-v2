@@ -710,6 +710,24 @@ class Sim {
     this.derive(o);
     return true;
   }
+  // buildings.js deltagrade: second stage once its research is done. Sells every unit (half of each price back,
+  // up to the storage cap), then the count restarts at zero with the stage's prices. o as in derive
+  converter(i, o) {
+    // science.js unlocks.stages. Data center and spaceport have no prices here yet
+    const key = IT[i].key, st = TB.estagios[key], tec = { 'b:pasture': 'ecology', 'b:aqueduct': 'robotics', 'b:amphitheatre': 'electronics' }[key];
+    if (!st || !tec || this.stage[i] !== 0 || !this.h(Tc[tec])) return false;
+    const r = this.r, cap = this.cap;
+    while (this.c[i] > 0) {
+      this.c[i]--;
+      for (let j = 0; j < this.PR[i].length; j++) { const z = this.PR[i][j]; r[z] = Math.max(r[z], Math.min(r[z] + .5 * this.price(i, j), cap[z])); }
+    }
+    this.off[i] = 0; this.stage[i] = 1;
+    if (this.PR === PR) { this.PR = PR.slice(); this.ratio = RATIO.slice(); }
+    if (this.live === null) this.live = new Array(NI).fill(null);
+    this.PR[i] = st.p.map(q => R[q[0]]); this.live[i] = st.p.map(q => q[1]); this.ratio[i] = st.ratio; this.powC[i] = -1;
+    this.derive(o);
+    return true;
+  }
   // diplomacy.js unlockRandomRace (explorers or update). The draw among the first three is unknown: takes the first
   descobrir() {
     const falta = n => this.racas[n] && !this.abertas.includes(n);

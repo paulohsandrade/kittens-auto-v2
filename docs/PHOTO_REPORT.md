@@ -113,7 +113,7 @@ Produção: empregos e construções (sem caça, comércio nem eventos do céu);
 
 nenhum
 
-## Energia e indústria (16 cenas, meta ≤ 0.1%; 3 filmes sem combustível, meta ≤ 2%)
+## Energia e indústria (16 cenas, meta ≤ 0.1%; 4 filmes sem combustível, meta ≤ 2%)
 
 tudo dentro da meta
 
