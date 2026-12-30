@@ -26,9 +26,7 @@ Ask me before: mudar valores ou regras do modelo; escolher o teto de TT; mudar a
 - 10b.2 feito: nas partidas 2+ a campanha vai à Lua e pesquisa Metaphysics (desiste após 800 anos). Só com 130 gatinhos.
 - Medida (6 partidas): 3645,2 anos vs 3304,0 com `--no-buy`; TT 6; 0 falhas; 6 perks comprados.
 - Perks: engeneering, diplomacy, goldenRatio (partida 2); divineProportion, chronomancy (4); astromancy (5). vitruvianFeline e renaissance não compradas. Queima 9.
-- Dono aceitou partidas longas na Lua. Script do dono não mudou; `gate.py` não foi rodado.
-- 10b.1 feito: ordem de compra, queima ao fim da partida 4, perks/queima no placar (`--no-buy` desliga).
-- Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
+- Dono aceitou partidas longas na Lua. Script do dono não mudou; `gate.py` não foi rodado.- Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
 - ttx1 (TT x reset) INVÁLIDO: refazer em 10d.
 - Achado aberto g00_y100: com `fullPlan` desligado, para em 62 gatinhos.
 - Não provado no save real: ações novas, conversão, Moon, energia 3.8.0, promoção, Adore/Transcend, painel.
