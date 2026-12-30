@@ -10,13 +10,14 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 - Achado aberto (item 6, não investigado): no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9).
 - [x] **Item 8a** (mapa passo 4, 2026-12-30): modelo igual ao follower nas fundidoras e nos exploradores das zebras.
 - [x] **Item 8b** (mapa passo 4, 2026-12-30): modelo copia a emergência de energia do follower (desliga prédios, barra compras acima de 95% da energia de inverno, compra fonte extra). Paridade 0.0000%, desvio igual ao 8a (nenhum save do corpus chega a acionar a regra), gate PASS.
-- [ ] **Item 1** (mapa passo 2): placar da campanha (vários resets). Aceite: mesmo número em 2 execuções; mostra anos, paragon e TT por partida. Depende de: 6 (e 8, para números definitivos).
+- [x] **Item 1** (mapa passo 2, 2026-12-30, `3cdca93`): placar da campanha (vários resets).
 
 **B. Medir antes de mudar**
-- [ ] **Item 7** (mapa passo 3): relatório de desperdício, só leitura (tempo no limite, gatinhos por emprego, o que cada compra esperou). Aceite: 3 maiores perdas listadas, em 12 saves. Depende de: 8. Decide se 13 e 14 entram.
-- [ ] **Item 9** (mapa passo 5): tabela de anos restantes e custo da regra do TT. Aceite: valor de +10 paragon e +1 TT; resposta à pergunta 1 do mapa. Depende de: 1. Ao terminar, o dono escolhe sobre o TT.
+- [x] **Item 7** (mapa passo 3, 2026-12-30, `4c1abe5`): relatório de desperdício; 3 maiores perdas em 12 saves: miner 13,2%, woodcutter 7,7%, farmer 3,5% (job waste_12).
+- [x] **Item 9** (mapa passo 5, 2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`). O planner escolheu provisoriamente "sem espera por TT"; o dono precisa confirmar.
 
 **C. Otimizar as decisões**
+- [x] **Item 9b** (2026-12-30): travamento em 63 gatinhos corrigido. Causa: entrada que pede titânio antes da Navigation reservava ciência e madeira para sempre. Plano: `docs/plans/travamento-63.md`.
 - [ ] **Item 10** (mapa passo 6): trocar a régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 e da escolha do dono sobre o TT.
 - [ ] **Item 11** (mapa passo 7): preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves. Depende de: 10.
 - [ ] **Item 12** (mapa passo 8): empregos por preço, com priests. Aceite: aceite padrão, no placar. Depende de: 11.
@@ -58,4 +59,4 @@ Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4
 - Itens mais antigos (até a F3.1): `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
-- <none>
+- TT: serve para algo depois das Metaphysics? Confirmar o padrão provisório "sem espera por TT" (ver `docs/plans/travamento-63.md`, fim).

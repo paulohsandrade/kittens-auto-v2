@@ -1,43 +1,39 @@
-# Quanto custa a regra do TT (item 9, 2026-12-30)
+# Quanto custa a regra do TT (item 9; refeito em 2026-12-30 após o item 9b)
 
-Simulação só no modelo (`tools/harness/ttvalue.py`, job `ttvalue3`). Rodada com o modelo do item 8b ainda sem commit.
+Simulação só no modelo (`tools/harness/ttvalue.py --goal 1375`, job `ttv9b`). Nada foi gasto em perks. O travamento em 63 gatinhos foi consertado, e agora a campanha chega aos 1.375 de paragon.
 
-**Ponto de parada: 1.000 de paragon, não os 1.375.** Perto de 1.100 o modelo trava (gatinhos param em ~63) e nenhuma estratégia chega a 1.375. Precisa de conserto. Nada foi gasto em perks.
-
-## Anos totais de jogo até 1.000 de paragon
+## Anos totais de jogo até 1.375 de paragon
 
 | Regra | Reset com 130 | 140 | 148 |
 |---|---|---|---|
-| Sem regra do TT | **6.269** | 6.724 | 6.956 |
-| TT até 5 | 7.596 (+1.327) | 8.459 | 8.437 |
-| TT até 6 | 7.375 (+1.106, 18%) | 8.381 | 8.809 |
-| TT até 7 | 8.114 (+1.845, 29%) | não fecha | 8.353 |
+| Sem regra do TT | **9.689** | 9.720 | 10.315 |
+| Sem regra, comprando fé | 9.690 | 9.660 | 10.095 |
+| TT até 5 | 10.930 (+1.241) | 11.107 | 11.755 |
+| TT até 6 | 10.846 (+1.157, 12%) | 11.412 | 10.985 |
+| TT até 7 | 11.984 (+2.295, 24%) | 10.625 | 10.905 |
 | TT ≥ resets (regra atual) | não fecha (8ª partida) | não fecha (9ª) | não fecha (9ª) |
 
 ## Anos que faltam (reset com 130)
 
-| Partidas feitas | 0 | 3 | 6 | 9 | 12 | 15 |
-|---|---|---|---|---|---|---|
-| Paragon sem regra | 0 | 180 | 360 | 540 | 720 | 900 |
-| Faltam, sem regra | 6.269 | 5.278 | 4.292 | 3.183 | 2.025 | 983 |
-| Faltam, TT até 6 | 7.375 | 5.364 | 4.071 | 2.981 | 1.913 | 768 |
+| Partidas feitas | 3 | 6 | 9 | 12 | 15 | 18 | 21 |
+|---|---|---|---|---|---|---|---|
+| Faltam, sem regra | 8.698 | 7.713 | 6.604 | 5.446 | 4.404 | 2.935 | 1.279 |
+| Faltam, TT até 6 | 8.836 | 7.542 | 6.453 | 5.385 | 4.240 | 2.989 | 1.229 |
 
 ## Quanto valem
 
-- **+10 paragon:** cerca de **60 a 90 anos** no total da campanha (pode chegar a 170). Na partida seguinte, só ~10 anos.
-- **+1 TT:** **não acelera a produção** de forma que o modelo meça. Só ajuda a cumprir a regra: nas primeiras partidas poupa 130 a 300 anos de espera. Na campanha inteira o resultado ficou entre ganho nenhum e até 160 anos pior.
-
-Esses valores oscilam muito (±40 anos por partida, ±300 por campanha). Diferenças pequenas não significam nada.
+- **+10 paragon e +1 TT:** o efeito na campanha fica dentro do ruído da simulação (de -220 a +750 anos conforme a estratégia). Não dá para dar um número confiável.
+- **+1 TT** não acelera a produção de forma que o modelo meça; só ajuda a cumprir a regra.
 
 ## Resposta à pergunta 1
 
-A regra atual (TT ≥ resets) é **inviável** nos tamanhos testados. "Menos resets com partidas maiores" não resolve: partidas de 140 ou 148 gatinhos saíram mais lentas sem a regra, e o plano atual para em ~160.
+A regra atual (TT ≥ resets) continua **inviável** nos tamanhos testados. Partidas maiores (140 ou 148) não saem mais rápidas sem a regra.
 
 ## Opções (decisão do dono)
 
-- **A. Tirar a regra:** mais rápido (6.269 anos). Termina com TT 0.
-- **B. TT até 6:** +1.106 anos. Guarda o TT para depois das Metaphysics, o que o modelo não mede.
-- **C. TT até 5 ou 7:** custa mais que o teto 6, sem vantagem clara.
+- **A. Tirar a regra:** mais rápido (cerca de 9.690 anos). Termina com TT 0.
+- **B. TT até 6:** +1.157 anos. Guarda o TT para depois das Metaphysics, o que o modelo não mede.
+- **C. TT até 5 ou 7:** sem vantagem clara.
 - **D. Manter TT ≥ resets:** não fecha a campanha.
 
-**Recomendação:** A, se TT não tiver outro uso para você; senão, B.
+**Padrão provisório (planner):** medições e item 10 usam "sem espera por TT"; a meta escrita não muda até o dono confirmar.

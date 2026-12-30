@@ -36,10 +36,44 @@ function play(carried, kittens, need, plan) {
   }
   const next = X.carry(s, carried);
   const head = q[pos.head] ? Object.keys(M.I).find(n => M.I[n] === q[pos.head].item) || q[pos.head].item : 'fim do plano';
-  return { years: (s.t - start) / 4000, head, at, k: Math.floor(s.k), tt: s.tt, ok: s.tt >= need, next };
+  return { years: (s.t - start) / 4000, head, at, k: Math.floor(s.k), tt: s.tt, ok: s.tt >= need, next, s, q, pos, o };
 }
 const par = c => ((c.prestigio || {}).paragon) || 0;
 const ttOf = c => ((c.religiao || {}).TT) || 0;
+
+// why nothing in the plan window is bought, from the final state (read-only)
+function diag({ s, q, pos, o, k }) {
+  const name = i => typeof i === 'string' ? i : Object.keys(M.I).find(n => M.I[n] === i) || i;
+  const res = z => (M.RES[z] && M.RES[z].name) || (typeof M.RES[z] === 'string' ? M.RES[z] : Object.keys(M.R).find(n => M.R[n] === z));
+  const cat = Object.keys(M.R).includes('catnip') ? M.R.catnip : 0;
+  console.log(`  DIAG k=${k} mk=${s.mk.toFixed(0)} eCons=${s.eCons.toFixed(1)} eWin=${s.eWin.toFixed(1)} catnip=${s.r[cat].toFixed(0)}/${s.cap[cat].toFixed(0)}`);
+  const st = Float64Array.from(s.r), need = new Float64Array(st.length), held = {};
+  for (let p = pos.head, seen = 0; p < q.length && seen < o.window; p++) {
+    const i = q[p].item;
+    if (q[p].n <= 0) continue;
+    let why;
+    if (typeof i === 'string') why = 'troca/embaixada/explorador';
+    else if (!s.open(i)) why = 'fechado';
+    else if (!s.feasible(i)) why = 'limite de estoque ' + s.PR[i].filter((z, j) => s.price(i, j) > s.cap[z]).map(res).join(',');
+    else {
+      const b = i === M.I['b:hut'], house = b || i === M.I['b:logHouse'] || i === M.I['b:mansion'];
+      seen++;
+      if (house && !s.foodOK(Math.floor(s.mk) + (b ? 2 : 1))) why = 'comida';
+      else {
+        need.fill(0);
+        let ok = true;
+        for (let j = 0; j < s.PR[i].length; j++) if (!s.expand(s.PR[i][j], s.price(i, j), st, need)) ok = false;
+        const miss = [];
+        for (let z = 0; z < need.length; z++) if (need[z] > 1e-6) miss.push(`${res(z)} ${need[z].toFixed(0)} rate=${(s.rate[z] || 0).toPrecision(2)}`);
+        const short = s.short, safe = M.energiaSegura(s, i);
+        s.short = short;
+        why = !ok ? 'sem receita/fonte' : miss.length ? 'esperando ' + miss.join('; ') : !safe ? 'energia' : 'compravel';
+      }
+    }
+    console.log(`  DIAG ${name(i)} n=${q[p].n}: ${why}`);
+    if (p - pos.head > 200) break;
+  }
+}
 
 // chain until the paragon goal. cap: TT required in game n = min(n, cap)
 function chain(st, from, n0) {
@@ -47,7 +81,7 @@ function chain(st, from, n0) {
   let c = from, total = 0, n = n0, fail = null;
   while (par(c) < a.goal && n <= a.max) {
     const g = play(c, st.kittens, Math.min(n, st.cap), st.plan);
-    if (g.at === null) { fail = `partida ${n}: so ${g.k} gatinhos em ${g.years.toFixed(0)} anos, parado em ${g.head}`; break; }
+    if (g.at === null) { diag(g); fail = `partida ${n}: so ${g.k} gatinhos em ${g.years.toFixed(0)} anos, parado em ${g.head}`; break; }
     total += g.years; c = g.next;
     rows.push({ n, years: g.years, total, paragon: par(c), tt: ttOf(c), ok: g.ok, k: g.k, carried: c });
     if (!g.ok) { fail = `partida ${n}: TT ${g.tt} < ${Math.min(n, st.cap)} apos ${a.extra} anos extras`; break; }

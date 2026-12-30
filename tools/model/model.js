@@ -1192,6 +1192,8 @@ function avancar(s, plano, o, meta) {
         if (!ok) continue;
         if (o.dedup) held[i]++;
         if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); if (s.relGame) nau = true; }
+        // no ship and no navigation: titanium has no source, so the entry holds nothing back
+        if (n2[titanium] > 0 && r[ship] < 1 && !s.h(Tc.navigation) && !(s.rate[titanium] > 0)) continue;
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           if (s.relGame && !o.filme && !energiaSegura(s, i)) continue;
@@ -1494,6 +1496,6 @@ function avaliar(snap, plano, meta, o) {
   return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
 }
 
-const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr };
+const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr, energiaSegura };
 if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
 })(this);
