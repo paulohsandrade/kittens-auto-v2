@@ -7,6 +7,7 @@
 
 ## Log
 - 2026-12-30 Passo 7.4a: planner (só `fullPlan`) insere qualquer tipo de item com o pré-requisito junto; embassytest ok, phototest 327 saves 0 falhas, paridade 0%, speed 130 gatinhos no ano 406,3 em 121,5 ms. Script embutido não mudou.
+- 2026-12-30 Passo 7.4b: fullPlan chega a 130 gatinhos nos saves g48 (y25 e y200); stall reached=true nas 4 linhas (y25 402 anos sem relógio, y200 283); embassytest ok, phototest 327 saves 0 falhas, 0 fora, modelparity 0,0000%, speed 130 gatinhos no ano 406,3 em 120,9 ms. Script embutido não mudou.
 - 2026-12-30 Passo 7.3e (`642c0a2`): planner do modelo envia exploradores (`ex:um`) só quando a raça é certa, só com `fullPlan`; embassytest ok, phototest 327 saves 0 falhas, 101 valores 0 fora da meta, modelparity 0,0000%, teste rápido 0 mortes. Script embutido não mudou.
 - 2026-12-30 Passo 7.3d (`cf4924c`): planner do modelo nomeia embaixadores como ação `am:um`, só com `fullPlan`; embassytest, phototest e modelparity passaram, teste rápido 0 mortes. Nenhum caso no cenário em que embaixador economize tempo (bônus pequeno). Script embutido não mudou.
 - 2026-12-30 Passo 7.3c (`745aa5c`): planner do modelo roda trocas com as raças como ação `tr:<raça>`, inserida só com `fullPlan`; embassytest, phototest e modelparity passaram; um caso em que trocar é mais rápido (b:harbor, griffins, 5 trocas, 0,285 ano). Job fullPlan na cena de teste deu plano vazio: planner ainda não escolheu troca sozinho. Script embutido não mudou.

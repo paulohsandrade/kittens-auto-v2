@@ -171,7 +171,7 @@ function efeitos(s) {
   const codex = s.codex ? 1 + .05 * (1 + c[Cr.blackLibrary] * (.02 + (E.blackLibraryBonus || 0))) * s.tt : 1;
   const sciCap = (((E.scienceMax || 0) + (E.pyramidSpaceCompendiumRatio || 0) * s.ciEspaco) * (s.ironWill ? 10 : 1) +(dc ? lib * 1000 * upDC * ml : 0)) * codex;
   add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
-  s.msTeto = Math.floor(r[manuscript]);
+  s.msTeto = Math.max(0, Math.floor(r[manuscript]));
   add('cultureMax', udrS(s.msTeto, .01) * (1 + (E.cultureFromManuscripts || 0)));
   // production effects the game computes (buildings.js calculateEffects, science.js)
   const on = i => c[i] - s.off[i];
@@ -1072,7 +1072,7 @@ function avancar(s, plano, o, meta) {
     if (done(s)) { T = s.t / 4000; reached = true; break; }
     // saved games only (o.socorro): every house is over a storage cap -> buy a barn first, like the follower's rescue
     if (o.socorro && !rescued && s.k >= s.mk - 1e-9 && s.open(B.barn) && s.feasible(B.barn) && ![B.hut, B.logHouse, B.mansion].some(i => s.open(i) && s.feasible(i))) { q.splice(head, 0, { item: B.barn, n: 1 }); rescued = true; }
-    let again = true, target = -1, nw = 0, bought = 0, led = false, leadFaith = 0;
+    let nau = false, again = true, target = -1, nw = 0,bought = 0, led = false, leadFaith = 0;
     while (again) {
       again = false; need.fill(0); later.fill(0); led = false; leadFaith = 0; stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
       for (let p = head; p < q.length && seen < o.window; p++) {
@@ -1107,7 +1107,7 @@ function avancar(s, plano, o, meta) {
         for (let j = 0; j < pr.length; j++) if (!s.expand(pr[j], s.price(i, j), st2, n2)) ok = false;
         if (!ok) continue;
         if (o.dedup) held[i]++;
-        if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); }
+        if (n2[titanium] > 0 && r[ship] < 1 && s.h(Tc.navigation) && i !== x_ship) { if (r[starchart] >= 25 && s.buyShip()) { again = true; s.derive(o); break; } s.expand(ship, 1, st2, n2); if (s.relGame) nau = true; }
         if (nw < 64) wl[nw++] = i; let can = true; for (let z = 0; z < NR; z++) if (n2[z] > 1e-6) { can = false; break; }
         if (can) {
           real.set(r); dn.fill(0); for (let j = 0; j < pr.length; j++) s.expand(pr[j], s.price(i, j), r, dn);
@@ -1130,6 +1130,8 @@ function avancar(s, plano, o, meta) {
     if (o.room) for (let z = 0; z < NR; z++) if (later[z] > 0) need[z] += CAPPED.includes(z) ? Math.min(later[z], Math.max(cap[z] - r[z], .05 * cap[z])) : later[z];
     if (target < 0 && head >= q.length && s.k >= s.mk - 1e-9 && !o.filme) { if (done(s)) { T = s.t / 4000; reached = true; } break; }
     if (target >= 0) for (let j = 0; j < s.PR[target].length; j++) if (CIDX[s.PR[target][j]] >= 0) s.craftFor(s.PR[target][j], s.price(target, j));
+    // first ship for titanium: craft its parts ahead, the raw wood may not fit in storage at once
+    if (nau && r[ship] < 1) for (let j = 0; j < s.PR[x_ship].length; j++) s.craftFor(s.PR[x_ship][j], s.price(x_ship, j));
     for (let w = 0; w < nw; w++) {
       const i = wl[w]; if (i === target) continue;
       for (let j = 0; j < s.PR[i].length; j++) {
