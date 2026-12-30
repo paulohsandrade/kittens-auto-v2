@@ -4,7 +4,6 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
 1. Bloco 6 (1 PR): comércio e embaixadas, atrás de `relGame`. Pronto, em cada passo: foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
-   - 6.2 Trocas com lagartos, tubarões, grifos, nagas, aranhas e dragões (zebras já há). Pronto quando: custo e ganho de cada troca iguais aos do jogo.
    - 6.3 Embaixadas: preço, compra e efeito na troca. Pronto quando: níveis lidos do save e preço igual ao do jogo.
    - 6.4 Perks `ambassadors` e `treaties`, emprego de embaixador (limite, efeitos, consumo). Pronto quando: os dois perks compráveis no reset e o emprego com os números do jogo.
    - 6.5 Leviatãs e anciões (troca, alimentação). Pronto quando: troca e energia iguais às do jogo.
@@ -20,6 +19,7 @@ Em espera:
 7. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 6.2 (2026-12-29, `deb1a09`): custo e ganho médio da troca de cada raça (menos leviatãs); foto 327 saves 0 falhas e 0 fora, modelparity 0%, gate PASS 0 mortes; o planejador ainda não troca com elas.
 - [x] 6.1 (2026-12-29, `4c093c2`): raças, standing e falha de troca no modelo; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
 - [x] 5.3, Bloco 5 completo (2026-12-29, `476b2b3`): metaphysics e 11 perks no modelo; foto 0 fora, modelparity 0, gate PASS 0 mortes; reset conferido só no modelo.
 - [x] 5.2 (2026-12-29, `faab905`): produção do moonOutpost e bônus da moonBase; foto 0 fora, modelparity 0%, gate PASS 0 mortes.
