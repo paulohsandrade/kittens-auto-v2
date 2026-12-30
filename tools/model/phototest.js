@@ -118,6 +118,31 @@ async function photo(save, cena) {
     const pior = pares => pares.reduce((a, b) => Math.abs(b[0] - b[1]) > Math.abs(a[0] - a[1]) ? b : a);
     cmp('race:met', ...pior(game.diplomacy.races.map(r => [s.abertas.includes(r.name) ? 1 : 0, r.unlocked ? 1 : 0])));
     cmp('race:standing', ...pior(game.diplomacy.races.map(r => [s.standing(r.name), game.diplomacy.getFinalStanding(r)])));
+    // cost and average gain of a trade, from the game's own read-only getters (no trade is made)
+    const custos = [], ganhos = [], dip = game.diplomacy, est = game.calendar.season, vol = dip.getTradeVolume();    for (const r of dip.races) {
+      if (r.name === 'leviathans') continue;   // step 6.5
+      const m = s.troca(r.name, est);
+      if (!m) continue;
+      const jogo = { manpower: dip.getManpowerCost(), gold: dip.getGoldCost() };
+      jogo[r.buys[0].name] = (jogo[r.buys[0].name] || 0) + r.buys[0].val * vol;
+      for (const k in jogo) custos.push([m.custo[k] || 0, jogo[k]]);
+      const st = dip.getFinalStanding(r), falha = Math.max(0, -st), bonus = Math.min(1, Math.max(0, st)), certas = 1 - falha;
+      const razao = 1 + dip.getTradeRatio() + dip.calculateTradeBonusFromPolicies(r.name, game) + game.challenges.getChallenge('pacifism').getTradeBonusEffect(game);
+      const g = {}, season = game.calendar.getCurSeason().name;
+      for (const v of r.sells) {
+        const p = Math.min(1, dip.getResourceTradeChance(v, r));
+        if (p > 0) g[v.name] = (certas + .25 * bonus) * p * v.value * razao * (1 + r.energy * .02) * (1 + (v.seasons ? v.seasons[season] : 0)) * vol;
+      }
+      const sp = dip.getSpiceTradeChance(r);
+      g.spice = certas * Math.min(1, sp) * (25 + 25 * razao) * Math.max(1, sp);
+      g.blueprint = certas * Math.min(1, dip.getBlueprintTradeChance(r));
+      if (r.name === 'zebras') {
+        const navio = game.resPool.get('ship').value;
+        g.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + game.getEffect('zebraRelationModifier') * game.bld.getBuildingExt('tradepost').meta.effects.tradeRatio) * vol;
+      }
+      for (const k in Object.assign({}, g, m.ganho)) ganhos.push([m.ganho[k] || 0, g[k] || 0]);
+    }
+    if (custos.length) { cmp('trade:cost', ...pior(custos)); cmp('trade:gain', ...pior(ganhos)); }
   }
   // calendar.js fastForward: starcharts the sky gives over many days, every event observed (nothing is added to the game)
   if (s.starRate > 0) {

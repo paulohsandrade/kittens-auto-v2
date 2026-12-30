@@ -620,6 +620,26 @@ class Sim {
   // diplomacy.js calculateFailedNormalBonusTrades: chance of each trade failing, or of paying the bonus
   falhaTroca(n) { return Math.max(0, -this.standing(n)); }
   bonusTroca(n) { return Math.min(1, Math.max(0, this.standing(n))); }
+  // diplomacy.js tradeImpl: cost and average gain of one trade with race n in season s (0..3). Race data comes
+  // from the save; what is on sale follows what the save has unlocked. relGame only (null otherwise)
+  troca(n, s) {
+    const x = this.racas[n], t = this.trX;
+    if (!x || !x.compra || !t) return null;
+    const custo = { manpower: this.tmp, gold: this.tgold }, ganho = {};
+    custo[x.compra.nome] = (custo[x.compra.nome] || 0) + x.compra.val * t.vol;
+    const b = this.bonusTroca(n), certas = 1 - this.falhaTroca(n), peso = certas + .25 * b;   // bonus trades give 25% more
+    const razao = t.razao + x.bonus, raca = 1 + x.energia * .02;
+    for (const v of x.vendas) {
+      if (!v.liberado || v.chance <= 0 || x.embaixada < v.nivel) continue;
+      const p = Math.min(1, v.chance * (1 + ldr(x.embaixada * x.efeitoEmbaixada, .75)));
+      ganho[v.nome] = peso * p * v.valor * razao * raca * (1 + v.estacoes[s]) * t.vol;
+    }
+    const sp = .35 * (1 + x.embaixada * x.efeitoEmbaixada);
+    ganho.spice = certas * Math.min(1, sp) * (25 + 25 * razao) * Math.max(1, sp);
+    ganho.blueprint = certas * (.1 + (n === 'nagas' ? t.plantaNaga : 0));
+    if (n === 'zebras') { const navio = this.r[ship]; ganho.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + .015 * t.ph) * t.vol; }
+    return { custo, ganho };
+  }
   // diplomacy.js update: first year in which a race shows up by itself while none is known
   anoDescoberta() { return this.navDip && this.r[ship] > 0 ? 0 : this.dipPerk ? 1 : this.karmaKit > 0 ? 5 : 20; }
   // diplomacy.js unlockRandomRace (explorers or update). The draw among the first three is unknown: takes the first
@@ -807,6 +827,7 @@ class Sim {
     const shp = r[ship], ch = Math.min(1, .15 + .0035 * shp), ph = (h(P.zebraRelationsAppeasement) ? 15 : 0) - (h(P.zebraRelationsBellicosity) ? 10 : 0), tp = c[B.tradepost] + ph + (rg ? E.globalRelationsBonus || 0 : 0);
     const merc = rg && this.lider === 'merchant' ? .03 * (1 + this.bp) * (h(P.monarchy) ? 1.95 : 1) : 0;
     this.carav = h(U.caravanserai) ? .0035 * c[B.tradepost] : 0;
+    this.trX = rg ? { razao: 1 + .015 * c[B.tradepost] + merc, vol: 1 + (E.tradeVolume || 0), plantaNaga: E.nagaBlueprintTradeChance || 0, ph } : null;
     this.trOk = 1 - Math.max(0, .3 - this.stand -(h(U.caravanserai) ? .0035 * tp : 0));this.trRatio = 1 + .015 * tp + merc; this.tgold = 15 - (rg ? E.tradeGoldDiscount || 0 : 0); this.spiceT = this.trOk * .35 * (25 + 25 * this.trRatio);
     this.tiT = shp >= 1 && yrs > 20 && h(Tc.currency) ? this.trOk * ch * (1.5 + .03 * shp) * (1 + .015 * ph) : 0; this.tmp = rg ? 50 - (E.tradeCatpowerDiscount || 0) : h(P.diplomacy) ? 45 : 50;
     if (rg) {
