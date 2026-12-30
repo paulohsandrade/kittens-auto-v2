@@ -97,6 +97,14 @@ const C = M.R.culture, near = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max
   const f = make({ relGame: false }).sim;
   assert.strictEqual(f.explorar(new Float64Array(f.r.length)), 'never');
 
+  // follower's own rule, without any plan entry: zebras unknown, currency, 1000 catpower and a ship -> explorers
+  const z = make().sim;
+  z.abertas = ['lizards']; z.t = Math.max(z.t, 80000); z.cap[cp] = Math.max(z.cap[cp], 2000); z.r[cp] = 1500;
+  z.r[M.R.ship] = 1; z.r[M.R.culture] = 0;
+  assert(z.h(M.I['t:currency']), 'no currency in the scene');
+  M.avancar(z, M.parsePlan('b:library*5'), Object.assign({}, opts, { tmax: z.t + 40 }), { nunca: true });
+  assert(z.abertas.includes('zebras'), 'follower did not send the explorers');
+
   // it pays off somewhere: some building is reached sooner with trades in front of it than without
   const time = (plan, goal) => { const x = make().sim; return M.avancar(x, M.parsePlan(plan), Object.assign({}, opts, { tmax: x.t + 40000 }), goal).T; };
   let best = null;
