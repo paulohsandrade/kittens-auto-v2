@@ -9,7 +9,8 @@ const nome = x => { const s = x.label || x.title || (x.stages && x.stages[0].lab
 const BASE = 'catnip wood minerals coal iron titanium gold oil uranium manpower science culture faith furs ivory spice starchart unicorns beam slab plate steel concrate gear alloy scaffold ship parchment manuscript compedium blueprint megalith plastic'.split(' ');
 // paid only by Cryptotheology and the ziggurat items below: at the end, because model.js names the resources above by position
 const CRYPTO_RES = ['relic', 'void', 'necrocorn', 'paragon', 'alicorn', 'unobtainium', 'tears', 'sorrow'];
-const RES = BASE.concat(CRYPTO_RES);
+// crafted only for the data center; last, so the positions above stay
+const RES = BASE.concat(CRYPTO_RES, 'microchip');
 const items = [], ix = {};
 function add(kind, x, ratio, prices, res) {
   const p = prices.map(q => [q.name, q.val]);
@@ -112,7 +113,7 @@ for (const x of game.religion.transcendenceUpgrades) if (fx['tu:' + x.name] && i
 const estagios = {};
 for (const b of game.bld.buildingsData) {
   const st = b.stages && b.stages[1];
-  if (st && st.prices.every(q => BASE.includes(q.name)))estagios['b:' + b.name] = { ratio: st.priceRatio || b.priceRatio, p: st.prices.map(q => [q.name, q.val]) };
+  if (st && st.prices.every(q => BASE.includes(q.name) || (b.name === 'library' && q.name === 'microchip')))estagios['b:' + b.name] = { ratio: st.priceRatio || b.priceRatio, p: st.prices.map(q => [q.name, q.val]) };
 }
 const fxBase = Object.fromEntries(Object.entries(game.bld.effectsBase).filter(([n, v]) => v && FX.test(n)));
 // what engineers need of each craft (village.js updateResourceProduction, workshop.js getEffectEngineer)
