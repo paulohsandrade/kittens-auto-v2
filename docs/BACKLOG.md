@@ -7,7 +7,8 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 **Vale a ordem da lista, de cima para baixo; o número é só o nome fixo do item** (outros docs o citam). "Mapa" = `docs/DECISIONS_MAP.md` (quem decide o quê; perguntas já respondidas pelo dono, ver DECISIONS). "Aceite padrão" = ver a seção d do mapa.
 
 **A. Base confiável**
-- [ ] **Item 6** (mapa passo 1), **próximo na fila**. Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado). Aceite: chega a 130; diferença para o jogo ≤ 5% na mediana. Depende de: nada.
+- [x] **Item 6** (mapa passo 1) (feito, ver CHANGELOG 2026-12-30). Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado). Aceite: chega a 130; diferença para o jogo ≤ 5% na mediana. Depende de: nada.
+  - Achado no item 6: no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9). Não investigado.
 - [ ] **Item 8** (mapa passo 4): igualar modelo e follower (siderúrgicas, exploradores, emergência). Aceite: paridade mantida; desvio previsto x jogo não piora. Depende de: nada; vem antes do placar para não refazer os números dele.
 - [ ] **Item 1** (mapa passo 2): placar da campanha (vários resets). Aceite: mesmo número em 2 execuções; mostra anos, paragon e TT por partida. Depende de: 6 (e 8, para números definitivos).
 

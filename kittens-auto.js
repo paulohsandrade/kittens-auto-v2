@@ -1249,7 +1249,7 @@ class Sim {
     // races (relGame): data from the save (never mutated), names already met, what sets the first discovery year
     this.racas = {}; this.abertas = []; this.lagNeutros = false; this.navDip = false; this.dipPerk = false; this.karmaKit = 0;
     this.carav = 0; this.embNeutra = 0; this.falsas = 0;   // standingRatio of the tradeposts (caravanserai); neutral races' embassy bonus
-    this.marcadores = 0; this.frenesi = false;   // markers (religion): the elders' energy cap; Feeding Frenzy
+    this.marcadores = 0; this.visita = 0; this.frenesi = false;   // markers (religion): the elders' energy cap; Feeding Frenzy
     this.emb = [];   // filled from a save only: a sim built without one (religiontest) has none
     this.ceu = 1;    // star event chance (perks: calendar.js chronomancy, astromancy)
     this.codex = false;   // Codex Leviathanianus perk
@@ -1291,11 +1291,12 @@ class Sim {
     // diplomacy.js update: the first race arrives by itself
     if (!this.abertas.length && Math.floor((this.t + dt) / 4000) >= this.anoDescoberta()) this.descobrir();
     const d =Math.floor((this.t + dt) / 10) - Math.floor(this.t / 10), antes = this.deficit;
-    // diplomacy.js onNewDay: the elders' visit runs out (their arrival is random: not modelled)
+    // diplomacy.js onNewDay: the elders' visit runs out (arrival: chegadaAnciaos)
     if (d > 0 && this.abertas.includes('leviathans')) {
       const resta = this.racas.leviathans.duracao - d;
       if (resta < 0) this.partirAnciaos(); else this.mudarRaca('leviathans', { duracao: resta });
     }
+    this.chegadaAnciaos(Math.floor((this.t + dt) / 4000) - Math.floor(this.t / 4000));
     for (let n = 0; n < d && ((this.E && this.E.necrocornPerDay) || this.deficit > 0); n++) {
       this.consumir();
       if (this.deficit >= 50) { this.fraturar(); this.derive(o); break; }
@@ -1486,6 +1487,8 @@ class Sim {
       const z = R[k]; if (z === undefined || !(q > 0)) continue;
       this.r[z] = Math.max(this.r[z], Math.min(this.r[z] + q, this.cap[z]));
     }
+    // diplomacy.js trade: a trade cuts the elders' visit to one year plus one season per energy
+    if (n === 'leviathans') { const x = this.racas[n]; this.mudarRaca(n, { duracao: Math.min(x.duracao, 100 * (4 + Math.floor(x.energia))) }); }
     return 'bought';
   }
   // diplomacy.js getMarkerCap: most energy the elders hold (markers come from the save, the model buys none)
@@ -1503,6 +1506,19 @@ class Sim {
       this.r[necrocorn] = 0; this.partirAnciaos();
     }
     return true;
+  }
+  // calendar.js new year: each Black Pyramid gives 3.5% (+10% per marker) of an elders' visit (diplomacy.js unlockElders:
+  // not while they are here, nor before another race). Instead of the game's roll the chances add up and the visit comes
+  // at 1: the same mean wait, and reproducible
+  chegadaAnciaos(anos) {
+    const x = this.racas.leviathans, p = .035 * this.c[Zg.blackPyramid] * (1 + .1 * this.marcadores);
+    for (let n = 0; n < anos && x && p > 0 && this.abertas.length && !this.abertas.includes('leviathans'); n++) {
+      this.visita += Math.min(1, p);
+      if (this.visita < 1 - 1e-9) continue;
+      this.visita = 0;
+      this.mudarRaca('leviathans', { aberta: true, duracao: 400 * (5 + Math.floor(x.energia)) });
+      this.abertas = this.abertas.concat('leviathans');
+    }
   }
   // the race data is shared with the snapshot: copy before changing
   mudarRaca(n, m) { this.racas = Object.assign({}, this.racas, { [n]: Object.assign({}, this.racas[n], m) }); }
@@ -2240,13 +2256,14 @@ const merge = plan => {
 };
 
 function withRequirements(sim, plan) {
-  const have = new Set();
+  const have = new Set();   // owned or already in out
   IT.forEach((x, i) => { if (sim.c[i] > 0) have.add(i); });
+  const later = new Set(plan.map(p => p[0]));   // bought somewhere in the plan, or inserted
   const out = [];
   const add = (i, n, depth) => {
     if (typeof i === 'string') { out.push([i, n]); return; }
     const x = IT[i];
-    if (!have.has(i) && !x.start && !sim.open0[i] && x.pre.length && x.key[0] !== 'r' && depth < 8 && !x.pre.some(k => have.has(I[k]))) add(I[x.pre[0]], 1, depth + 1);
+    if (!have.has(i) && !x.start && !sim.open0[i] && x.pre.length && x.key[0] !== 'r' && depth < 8 && !x.pre.some(k => have.has(I[k]) || later.has(I[k]))) { later.add(I[x.pre[0]]); add(I[x.pre[0]], 1, depth + 1); }
     out.push([i, n]); have.add(i);
   };
   for (const [i, n] of plan) add(i, n, 0);
