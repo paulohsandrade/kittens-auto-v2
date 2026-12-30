@@ -2,21 +2,22 @@
 Updated: 2026-12-29
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 6.2 (BACKLOG item 1): trocas com lagartos, tubarões, grifos, nagas, aranhas e dragões no modelo.
+Goal: passo 6.3 (BACKLOG item 1): embaixadas no modelo (preço, compra e efeito na troca).
 Route: sonnet+quick (leitura e busca pelo `quick`)
-Read first (pedir ao `quick`): `js/diplomacy.js` do jogo (isValidTrade, cálculo do ganho da troca, lista `sells`/`buys`); em `tools/model/model.js`: `trOk`, `standing`, `falhaTroca`, `bonusTroca`, `descobrir` e onde as trocas com zebras entram em `avancar`.
-Do: modelar custo e ganho atrás de `relGame`; comparar no `phototest.js` (uma linha por item no relatório, que já passa do limite).
-Done when: custo e ganho de cada troca iguais aos do jogo; foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
+Read first (pedir ao `quick`): `js/diplomacy.js` do jogo (`embassyPrices`, compra de embaixada, o que libera); em `tools/model/model.js`: `troca`, `price`, `open`; `racas` em `tools/model/reader.js`.
+Do: modelar preço e compra atrás de `relGame`; comparar no `phototest.js` (uma linha por item no relatório, que já passa do limite).
+Done when: níveis lidos do save e preço igual ao do jogo; foto 0 fora, modelparity 0%, gate PASS, 0 mortes.
 Do NOT: mexer em `kittens-auto.js`.
-Ask me before: deixar algo do 6.2 de fora.
+Ask me before: deixar algo do 6.3 de fora.
 
 ## After that
-- Bloco 6: passos 6.3 a 6.5 (embaixadas, embaixador e perks, leviatãs).
+- Bloco 6: passos 6.4 e 6.5 (embaixador e perks, leviatãs).
 - Bloco 7: comprar data center (microchip), converter prédios para o segundo estágio, script executa.
 - Depois: campanha, otimizador, segunda leva.
 
 ## Now
-- Prontos atrás de `relGame`: blocos 1 a 5 e passo 6.1. 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- Prontos atrás de `relGame`: blocos 1 a 5 e passos 6.1 e 6.2. 327 saves sem falha, nenhum valor fora, modelparity 0%, gate PASS, 0 mortes.
+- 6.2: `troca(raça, estação)` dá custo e ganho médio, mas o planejador não a usa. Recursos à venda seguem o que o save liberou; fora: trocas garantidas do jogo e ouro mais caro por poluição.
 - 6.1: `descobrir` existe, mas o planejador não envia exploradores; no sorteio da primeira raça o modelo pega a primeira da lista; o que as zebras liberam vem só do save.
 - 5.3: perks no reset conferidos só dentro do modelo, não contra o jogo.
 - 5.2: filme de 10 anos (`lua10`) compara só urânio e unobtainium; madeira, ferro, aço e placa desviaram até 15%. Fora: botão desligar de prédio espacial e urânio do planetCracker.
@@ -44,6 +45,7 @@ Ask me before: deixar algo do 6.2 de fora.
 - Perks e reset também estão em `game.js`.
 - Limite de gatos que vale: `village.sim.maxKittens`.
 - Standing: raça amiga recebe metade do bônus; o efeito `standingRatio` inclui o caravanserai.
+- O efeito `tradeRatio` dos entrepostos não está no `E`: somar `.015 * c[B.tradepost]`.
 
 ## Open questions
 - Nenhuma.

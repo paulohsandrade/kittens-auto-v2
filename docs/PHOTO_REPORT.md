@@ -96,6 +96,8 @@ Saves: 327 (27 fixos, 300 do corpus). Falhas: 0. Jogo alterado pelo teste: 0.
 | sky:ivory/tick | 327 | 0 | 0 | 0 |  |
 | sky:rift unicorns/tick | 327 | 0 | 0 | 0 |  |
 | sky:starcharts/tick | 327 | 0 | 0 | 0 |  |
+| trade:cost | 327 | 0 | 0 | 0 |  |
+| trade:gain | 327 | 0 | 0 | 0 |  |
 | trade:ok | 327 | 0 | 0 | 0 |  |
 | void:worship/tick | 327 | 0 | 0 | 0 |  |
 
