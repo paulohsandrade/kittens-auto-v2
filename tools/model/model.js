@@ -57,7 +57,8 @@ const { alicorn, necrocorn, sorrow } = R;
 const WORKED = new Set([catnip, wood, minerals, science, coal, manpower, furs, ivory, titanium, spice]);   // what jobs, hunts and trades bring
 function ldr(e, lim) { const a = Math.abs(e), m = .75 * lim; if (a <= m) return e; const d = a - m, q = .25 * lim; const r = m + (1 - q / (d + q)) * q; return e < 0 ? -r : r; }
 const CR = [[beam, [wood], [175]], [slab, [minerals], [250]], [plate, [iron], [125]], [steel, [coal, iron], [100, 100]], [concrate, [slab, steel], [2500, 25]], [gear, [steel], [15]], [alloy, [titanium, steel], [10, 75]], [scaffold, [beam], [50]],
-  [ship, [starchart, plate, scaffold], [25, 150, 100]], [parchment, [furs], [175]], [manuscript, [culture, parchment], [400, 25]], [compedium, [science, manuscript], [9000, 55]], [blueprint, [science, compedium], [25000, 25]], [megalith, [beam, slab, plate], [25, 50, 5]], [plastic, [oil], [1000]]];
+  [ship, [starchart, plate, scaffold], [25, 150, 100]], [parchment, [furs], [175]], [manuscript, [culture, parchment], [400, 25]], [compedium, [science, manuscript], [9000, 55]], [blueprint, [science, compedium], [25000, 25]], [megalith, [beam, slab, plate], [25, 50, 5]], [plastic, [oil], [1000]],
+  [R.microchip, [plastic, gold, spice], [50, 1000, 750]]];
 const CIDX = new Int32Array(NR).fill(-1); CR.forEach((c, i) => { CIDX[c[0]] = i; });
 // leader price discounts (village.js getEffectLeader): 1 = scientist (techs, upgrades), 2 = wise (religion)
 const DK = Uint8Array.from(IT, x => x.key[0] === 't' || x.key[0] === 'u' ? 1 : x.key[0] === 'r' ? 2 : 0);
@@ -142,8 +143,10 @@ function efeitos(s) {
   const lib = c[B.library], dc = s.stage[B.library] === 1;
   // uplink ties data centers and biolabs together (buildings.js library, biolab)
   const up = dc && c[U.uplink] > 0, upDC = up ? 1 + c[B.biolab] * (E.uplinkDCRatio || 0) : 1, upLab = up ? 1 + lib * (E.uplinkLabRatio || 0) : 1;
-  add('scienceMax', lib * 250 * (1 + c[B.observatory] * (E.libraryRatio || 0)) * (dc ? 3 : 1) * upDC);
-  add('cultureMax', lib * (dc ? 250 : 10) * upDC + 200 * c[B.chapel]);
+  // Machine Learning: each AI core (space, outside the item table) raises what the data centers store
+  const ml = dc && s.fora.aiCoreOn && s.tem('machineLearning') ? 1 + s.fora.aiCoreOn * .1 * (s.tem('transkittenism') ? 1.1 : 1) : 1;
+  add('scienceMax', lib * 250 * (1 + c[B.observatory] * (E.libraryRatio || 0)) * (dc ? 3 : 1) * upDC * ml);
+  add('cultureMax', lib * (dc ? 250 : 10) * upDC * ml + 200 * c[B.chapel]);
   add('scienceMax', c[B.observatory] * (1 + (E.observatoryRatio || 0)) * (c[U.astrolabe] > 0 ? 1500 : 1000)
     + c[B.biolab] * 1500 * upLab * (c[U.biofuel] > 0 ? 1 + (E.biolabBiofuelScienceMaxRatio || 0) * c[B.biolab] : 1));
   // accelerators store only with energy rifts
@@ -166,9 +169,10 @@ function efeitos(s) {
   add('oilMax', Math.floor(s.tanker * 500));
   // workshop.js: with Codex Leviathanianus the compendium limit grows with the TT, more with Black Library
   const codex = s.codex ? 1 + .05 * (1 + c[Cr.blackLibrary] * (.02 + (E.blackLibraryBonus || 0))) * s.tt : 1;
-  const sciCap = (((E.scienceMax || 0) + (E.pyramidSpaceCompendiumRatio || 0) * s.ciEspaco) * (s.ironWill ? 10 : 1) +(dc ? lib * 1000 * upDC : 0)) * codex;
+  const sciCap = (((E.scienceMax || 0) + (E.pyramidSpaceCompendiumRatio || 0) * s.ciEspaco) * (s.ironWill ? 10 : 1) +(dc ? lib * 1000 * upDC * ml : 0)) * codex;
   add('scienceMax', Math.min(Math.floor(r[compedium] * 10), sciCap));
-  add('cultureMax', udrS(Math.floor(r[manuscript]), .01) * (1 + (E.cultureFromManuscripts || 0)));
+  s.msTeto = Math.floor(r[manuscript]);
+  add('cultureMax', udrS(s.msTeto, .01) * (1 + (E.cultureFromManuscripts || 0)));
   // production effects the game computes (buildings.js calculateEffects, science.js)
   const on = i => c[i] - s.off[i];
   add('scienceRatio', .1 * on(B.library) + .25 * (1 + (E.observatoryRatio || 0)) * on(B.observatory) + .35 * (c[U.biofuel] > 0 && c[B.biolab] > 0 ? 1 + on(B.biolab) / c[B.biolab] : 1) * c[B.biolab]);
@@ -713,8 +717,8 @@ class Sim {
   // buildings.js deltagrade: second stage once its research is done. Sells every unit (half of each price back,
   // up to the storage cap), then the count restarts at zero with the stage's prices. o as in derive
   converter(i, o) {
-    // science.js unlocks.stages. Data center and spaceport have no prices here yet
-    const key = IT[i].key, st = TB.estagios[key], tec = { 'b:pasture': 'ecology', 'b:aqueduct': 'robotics', 'b:amphitheatre': 'electronics' }[key];
+    // science.js unlocks.stages. Spaceport has no prices here yet
+    const key = IT[i].key, st = TB.estagios[key], tec = { 'b:library': 'electronics', 'b:pasture': 'ecology', 'b:aqueduct': 'robotics', 'b:amphitheatre': 'electronics' }[key];
     if (!st || !tec || this.stage[i] !== 0 || !this.h(Tc[tec])) return false;
     const r = this.r, cap = this.cap;
     while (this.c[i] > 0) {
@@ -1150,6 +1154,11 @@ function avancar(s, plano, o, meta) {
     if (s.chegada > s.t) dt = Math.min(dt, s.chegada - s.t);   // stop the step where the Moon is reached
     if (Rt[faith] > 0) s.worship += Rt[faith] * dt * s.voidF;
     if (Rt[faith] > 0) { const sp = r[faith] + Rt[faith] * dt - cap[faith]; if (sp > 0) s.worship += sp * (s.relGame ? 1 + s.apo : s.h(Rl.solarchant) ? 1.1 : 1); }
+    // manuscripts printed during the step raise the culture storage (the game refreshes it every tick)
+    if (s.relGame && Rt[manuscript] > 0 && s.E.cultureMax > 0) {
+      const m = Math.floor(r[manuscript] + Rt[manuscript] * dt), d = (udrS(m, .01) - udrS(s.msTeto, .01)) * (1 + (s.E.cultureFromManuscripts || 0));
+      cap[culture] *= 1 + d / s.E.cultureMax; s.E.cultureMax += d; s.msTeto = m;
+    }
     for (let z = 0; z < NR; z++) if (Rt[z]) { r[z] = Math.min(Math.max(r[z], Math.min(r[z], cap[z])), cap[z]); r[z] = Math.max(0, Math.min(cap[z], r[z] + Rt[z] * dt)); }
     if (s.k < s.mk && r[catnip] > 0) s.k = Math.min(s.mk, s.k + .01 * s.nasc * dt / (s.slow > 1 ? s.slow : 1));
     if (s.cathPol !== null) s.cathPol = Math.max(0, s.cathPol + (s.polIn - s.cathPol * s.dissip) * dt);
@@ -1175,10 +1184,10 @@ function criar(snap, o) {
   s.live = new Array(NI).fill(null);
   for (const [key, it] of Object.entries(snap.itens || {})) {
     const i = I[key], val = it.val || 0;
-    if (i === undefined) { if (val > 0) { unknown.push(key); s.donos.add(key); if (FX[key]) somar(s.fora, FX[key], val); } continue; }
+    if (i === undefined) { if (val > 0) { unknown.push(key); s.donos.add(key); if (FX[key] && key !== 'b:aiCore' && key !== 'b:chronosphere') somar(s.fora, FX[key], val); } continue; }
     if (KIND[i] === 'x') continue;
     s.c[i] = val; if (it.liberado) s.open0[i] = 1;
-    if (it.estagio > 0) {   // second stage: its own prices, or not buyable here (data center, spaceport)
+    if (it.estagio > 0) {   // second stage: its own prices, or not buyable here (spaceport)
       s.stage[i] = it.estagio;
       const st = TB.estagios[key];
       if (st) {
@@ -1221,9 +1230,10 @@ function criar(snap, o) {
   s.thorium = (snap.recursos.thorium && snap.recursos.thorium.valor) || 0;
   if (snap.oficinaTravada) s.jam = Math.floor(s.t / (s.c[U.advancedAutomation] > 0 ? 2000 : 4000));
   for (const [key, it] of Object.entries(snap.itens || {})) if (I[key] !== undefined && it.auto === false) s.autoOff[I[key]] = 1;
-  // energy users outside the item table (buildings.js chronosphere, aiCore)
+  // energy users outside the item table (buildings.js chronosphere, aiCore): counted only here, not from their static table
   const fora = k => { const it = (snap.itens || {})[k]; return it ? (it.on >= 0 ? it.on : it.val || 0) : 0; };
   const cr = fora('b:chronosphere'), ai = fora('b:aiCore'), extraE = 20 * cr + (ai > 0 ? (3 * ai + 5) / 4 * ai : 0);
+  if (ai > 0) s.fora.aiCoreOn = ai;
   if (extraE > 0) s.fora.energyConsumption = (s.fora.energyConsumption || 0) + extraE;
   s.k = v.gatinhos; s.worship = rel.worship || 0;
   s.zebras = (snap.recursos.zebras && snap.recursos.zebras.valor) || 0;

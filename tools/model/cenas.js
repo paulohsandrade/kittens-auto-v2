@@ -58,6 +58,9 @@ const CENAS = {
   // step 7.1: convert to the second stage, then own 3 of each new building
   estagio2: { predios: Object.assign({}, CHEIO, { pasture: [10, 0], aqueduct: [8, 0], amphitheatre: [6, 0] }), up: UPS, pol: POL, semGatos: true,
     converter: { pasture: 'ecology', aqueduct: 'robotics', amphitheatre: 'electronics' }, so: ['catnip', 'wood', 'minerals', 'parchment'] },
+  // step 7.2: data center, with the upgrades that tie it to biolabs and AI cores
+  datacenter: { predios: Object.assign({}, CHEIO, { library: [10, 0], aiCore: 3 }), up: UPS.concat('uplink', 'cryocomputing', 'machineLearning'), pol: POL, semGatos: true,
+    estoque: { compedium: 1e6, microchip: 7 }, converter: { library: 'electronics' }, so: ['catnip', 'wood', 'minerals'] },
 };
 
 function montar(game, nome, cap) {

@@ -6,7 +6,6 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 1. Bloco 7 (2 PRs): planner escolhe e script executa tudo. Um passo por chat; passo que falhar 2 rodadas vira "não modelado".
 
    PR1, modelo e planner (escolhas novas atrás de `fullPlan`, desligado; o script embutido não muda):
-   - 7.2 Data center e microchip no modelo. Pronto: compra e produção com erro ≤ 0,1%; 327 saves sem falha.
    - 7.3 Planner escolhe embaixadas, trocas com todas as raças e embaixadores (ver exploradores). Pronto: `comprarEmbaixada` com teste próprio; a ação entra no plano quando reduz o custo; com `fullPlan` desligado o plano é idêntico ao de hoje.
    - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
 
@@ -27,6 +26,7 @@ Em espera:
 7. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
 
 ## Done
+- [x] 7.2 (2026-12-30, `58dfa23`): data center e microchip no modelo; energia em dobro e teto de cultura corrigidos; 327 saves 0 falhas, 0 fora, modelparity 0%.
 - [x] 7.1 (2026-12-30, `83797bc`): segundo estágio e conversão de pasto, aqueduto e anfiteatro no modelo; foto 0 fora, modelparity 0%, 0 mortes (teste rápido); data center fica no 7.2, espaçoporto sem preços.
 - [x] 6.5, Bloco 6 completo (2026-12-30, `b48a5f1`, `f69dac0`): leviatãs e anciões no modelo, limite do Feeding Frenzy corrigido; foto 0 fora, modelparity 0%, gate PASS 0 mortes; chegada aleatória dos anciões fora (fica para depois, ver item 2).
 - [x] 6.4 (2026-12-29, `d0cbcf0`): perks ambassadors e treaties e emprego de embaixador no modelo; foto 327 saves 0 falhas e 0 fora, modelparity 0%, gate PASS 0 mortes; o planejador ainda não coloca embaixadores.
