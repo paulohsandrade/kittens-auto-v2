@@ -56,10 +56,10 @@ function withRequirements(sim, plan) {
 const AS_BEFORE = { relGame: false };
 // fullPlan (off by default): simulate with the game's rules (relGame), so the plan may hold embassies
 const mode = fullPlan => (fullPlan ? {} : AS_BEFORE);
-// plan entries the search may insert: one embassy and one trade for each known race
+// plan entries the search may insert: one embassy and one trade for each known race, and one ambassador (with the perk)
 function embassies(snap) {
   const { sim } = M.criar(snap, mode(true));
-  return [...sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n),
+  return [...(sim.c[M.I['k:ambassadors']] ? ['am:um'] : []),...sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n),
     ...sim.abertas.filter(n => sim.troca(n, 0) !== null).map(n => 'tr:' + n)];
 }
 

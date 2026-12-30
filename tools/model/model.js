@@ -703,6 +703,16 @@ class Sim {
     const u = this.relGame && this.embU || 0;
     return { cultura: u * TB.embaixador.cultureConsumptionAmbassadors, especiaria: u * TB.embaixador.spiceConsumptionAmbassadors };
   }
+  // village.js assignJob: one kitten more as ambassador ('am:um' in a plan), up to the limit. A new one has no skill
+  // and no rank. false while there is no room (always so without relGame)
+  nomearEmbaixador(o) {
+    const w = this.crews.ambassador || { n: 0, sk: 0, chief: 0, chiefSk: 0 };
+    if (w.n + w.chief >= Math.min(this.limiteEmbaixadores(), Math.floor(this.k))) return false;
+    this.crews = Object.assign({}, this.crews, { ambassador: Object.assign({}, w, { n: w.n + 1 }) });
+    this.emb = this.emb.concat({ rank: 0, chief: false, sk: 0 });
+    this.derive(o);
+    return true;
+  }
   // village.js actionAmbassadors: what they add to trading, scaled down when the stock cannot pay. null with none
   efeitosEmbaixadores() {
     const u = this.relGame && this.embU || 0;
@@ -1006,7 +1016,7 @@ function parsePlan(text) {
   for (const tok of text.split(/[;\n]+/)) {
     const m = /^\s*([a-z]+:\w+)(?:[ *](\d+))?/.exec(tok);
     if (!m) continue;
-      const i = /^(em|tr):/.test(m[1]) ? m[1] : I[m[1]];   // 'em:<race>', 'tr:<race>' stay strings (see avancar)
+      const i = /^(em|tr|am):/.test(m[1]) ? m[1] : I[m[1]];   // 'em:<race>', 'tr:<race>', 'am:um' stay strings (see avancar)
       if (i !== undefined) out.push([i, +(m[2] || 1)]);
   }
   return out;
@@ -1055,6 +1065,10 @@ function avancar(s, plano, o, meta) {
         if (typeof i === 'string' && i.startsWith('tr:')) {   // trade with a race, at this season's average gain
           const res = s.trocar(i.slice(3), Math.floor((s.t / 1000) % 4), need);
           if (res === 'bought') { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
+          continue;
+        }
+        if (i === 'am:um') {   // one ambassador more; waits for room (a new race or more embassies)
+          if (s.nomearEmbaixador(o)) { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
           continue;
         }
         if (typeof i === 'string') {   // 'em:<race>': embassy, paid in culture; skipped when it can never be bought (or without relGame)
@@ -1119,6 +1133,7 @@ function avancar(s, plano, o, meta) {
     if (s.h(Tc.archery) && kk > 14 && o.lux > 0) { const d = Math.max(.01 * kk * s.luxD / s.furU, .007 * kk * s.luxD / s.ivU) * s.huntC; luxH = d * 1.05 / s.mulH; if (luxH < avail * o.luxShare) { s.keep = true; job[J.hunt] = luxH; avail -= luxH; } else luxH = 0; }
     if (s.h(Tc.theology) && kk > 40) { job[J.priest] = o.priests && leadFaith > 0 ? Math.min(avail, Math.max(1, Math.floor(kk * .15))) : 1; avail -= job[J.priest]; }
     avail -= Math.min(avail, s.nEng);
+    const am = s.relGame && s.crews.ambassador; if (am) avail -= Math.min(avail, am.n + am.chief);
     b.fill(0); dem.set(need);
     for (const z of CAPPED) if (r[z] >= cap[z] * .99999) dem[z] = 0;
     let manNeed = 0; const hunt = s.h(Tc.archery);

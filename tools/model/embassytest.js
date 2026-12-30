@@ -66,6 +66,20 @@ const C = M.R.culture, near = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max
   const v = make({ relGame: false }).sim;
   assert.strictEqual(v.trocar(tn, 0, new Float64Array(v.r.length)), 'never');
 
+  // ambassadors: 'am:um' moves one kitten to the job, up to the limit; without relGame it is ignored
+  assert(ems.includes('am:um'), 'no ambassador in the scene');
+  assert.strictEqual(P.text(M.parsePlan('am:um*2')), 'am:um*2');
+  const count = x => { const w = x.crews.ambassador; return w ? w.n + w.chief : 0; };
+  const w = make().sim, had = count(w), max = w.limiteEmbaixadores();
+  assert(max > 0, 'no ambassador slot in the scene');
+  w.crews = Object.assign({}, w.crews, { ambassador: { n: 0, sk: 0, chief: 0, chiefSk: 0 } }); w.emb = [];
+  for (let i = 0; i < max; i++) assert.strictEqual(w.nomearEmbaixador(opts), true);
+  assert.strictEqual(w.nomearEmbaixador(opts), false, 'over the limit');
+  assert(w.embU > 0 && count(w) === max && count(make().sim) === had, 'snapshot changed');
+  const y = make({ relGame: false }).sim, before_ = count(y);
+  M.avancar(y, [['am:um', 1]], Object.assign({}, opts, { tmax: y.t + 400 }), { nunca: true });
+  assert.strictEqual(count(y), before_);
+
   // it pays off somewhere: some building is reached sooner with trades in front of it than without
   const time = (plan, goal) => { const x = make().sim; return M.avancar(x, M.parsePlan(plan), Object.assign({}, opts, { tmax: x.t + 40000 }), goal).T; };
   let best = null;
@@ -79,5 +93,31 @@ const C = M.R.culture, near = (a, b) => assert(Math.abs(a - b) < 1e-6 * Math.max
   }
   assert(best, 'no case where trading is faster');
 
-  process.stdout.write(JSON.stringify({ ok: true, planOn, race: n, price, best }) + '\n', () => process.exit(0));
+  // and with ambassadors: from none at work, some goal that trades is reached sooner with them in front
+  const bare = (plan, goal) => {
+    const x = make().sim; x.crews = Object.assign({}, x.crews, { ambassador: { n: 0, sk: 0, chief: 0, chiefSk: 0 } }); x.emb = [];
+    return M.avancar(x, M.parsePlan(plan), Object.assign({}, opts, { tmax: x.t + 40000 }), goal).T;
+  };
+  let amb = null;
+  for (const key in M.I) {
+    if (key[0] !== 'b') continue;
+    const goal = { item: key, n: s.c[M.I[key]] + 1 };
+    for (const x of s.abertas.filter(y => s.troca(y, 0) !== null)) for (const k of [5, 20]) {
+      const tail = 'tr:' + x + '*' + k + ';' + key, gain = bare(tail, goal) - bare('am:um*' + max + ';' + tail, goal);
+      if (gain > 0 && (!amb || gain > amb.gain)) amb = { item: key, race: x, trades: k, gain };
+    }
+  }
+  // the bonus is small and a kitten leaves production, so a win is not guaranteed in this scene: the planner only
+  // keeps the entry when the cost drops. What must hold: with stock to pay them, a trade yields more
+  const rich = k => {
+    const x = make().sim; x.crews = Object.assign({}, x.crews, { ambassador: { n: 0, sk: 0, chief: 0, chiefSk: 0 } }); x.emb = []; x.derive(opts);
+    for (let i = 0; i < k; i++) x.nomearEmbaixador(opts);
+    x.r[C] = 1e12; x.r[M.R.spice] = 1e12; return x.troca(tn, 0).ganho;
+  };
+  const g0 = rich(0), g1 = rich(max);
+  const more = Object.keys(g0).filter(k => g1[k] > g0[k] + 1e-9);
+  assert(more.length && Object.keys(g0).every(k => g1[k] >= g0[k] - 1e-9), 'ambassadors do not raise the trade');
+  const effect = Object.fromEntries(more.map(k => [k, +(100 * (g1[k] / g0[k] - 1)).toFixed(3)]));
+
+  process.stdout.write(JSON.stringify({ ok: true, planOn, race: n, price, best, amb, max, effect }) + '\n', () => process.exit(0));
 })().catch(e => { process.stdout.write('FAIL ' + (e.message || e) + '\n', () => process.exit(1)); });
