@@ -7,6 +7,8 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 Mapa de decisões criado (`docs/DECISIONS_MAP.md`, 10 passos); dono respondeu 4 perguntas (regra do TT depois de medir no passo 5; follower gasta sozinho com chave desligada; otimizador adiado para depois dos passos 1 a 8; aceita até 3% mais tarde aos 130 se a campanha cair). Registrado em `DECISIONS.md`. Sem benchmark.
+- 2026-12-30 BACKLOG reordenado por prioridade (6 → 8 → 1 → 7 → 9 → 10 → 11 → 12 → 13/14 → 2 → 3 → 5 → 4); item 6 é o próximo. Sem benchmark.
 - 2026-12-30 Anciões (leviatãs) chegam no modelo: 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita (commit e4c6d85). Chance acumulada ano a ano em vez de sorteio. Paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
 - 2026-12-30 passo 7.8 concluído (bloco 7 completo): embassysnap com save real (3 raças) testou `em:`/`tr:` no plano completo e vários foram aceitos; custo com/sem não é comparável (modelos diferentes); dono revisou o plano em "Observe only" e aprovou; `fullPlan` segue desligado.
 - 2026-12-30 passo 7.8 (parcial): gate PASS; 4 saves replanejaram sem erros nem itens desconhecidos; plannerbrowser.py imprime o plano e ganhou --full-plan; com plano completo, espaço aparece no teste em Node, embaixadas vazias só porque o corpus é antigo (sem raças); comércio/embaixadas ainda sem prova.

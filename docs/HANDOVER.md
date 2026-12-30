@@ -2,19 +2,30 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 1: placar da campanha (medida do tempo total somando vários resets).
-Route: planner (opus) para definir o placar, depois sonnet+quick.
-Read first: `docs/BACKLOG.md` item 1; em `docs/PLAN.md` grep `placar|campanha|meta`.
-Do: 1. Se não couber num chat, quebrar em passos no BACKLOG e fazer só o primeiro. 2. Definir o que o placar mede e como é calculado. 3. Implementar e testar pelo runner.
-Done when: um número único e reproduzível de campanha, com 0 mortes.
+Goal: BACKLOG item 6: partida nova do modelo trava em 36 gatinhos (DECISIONS_MAP passo 1).
+Route: sonnet+quick.
+Read first: `docs/BACKLOG.md` item 6; `docs/DECISIONS_MAP.md` passo 1; `kittens-auto.js:2280` (`function adapt`, grep `adapt(` antes de ler); `tools/model/planner.js` (grep `adapt(`); em `docs/GAME_KNOWLEDGE.md` grep `36|gatinhos`.
+Do: 1. Se não couber num chat, quebrar em passos no BACKLOG e fazer só o primeiro. 2. Achar por que a partida nova (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan`. 3. Corrigir e testar pelo runner.
+Done when: chega a 130; diferença para o jogo ≤ 5% na mediana.
 Do NOT: sondas que mutam o jogo; mais de 1 job pesado por vez.
 Ask me before: ligar `fullPlan` por padrão ou usar o save do dono.
 
-## After that
-- Experimento do otimizador (BACKLOG item 2).
-- Campanha de Metaphysics completa (BACKLOG item 3).
+## After that (ordem do BACKLOG, depois do item 6)
+- Item 8: igualar modelo e follower (siderúrgicas, exploradores, emergência).
+- Item 1: placar da campanha (vários resets).
+- Item 7: relatório de desperdício (só leitura).
+- Item 9: tabela de anos e custo da regra do TT.
+- Item 10: trocar a régua do planner.
+- Item 11: preços por recurso.
+- Item 12: empregos por preço, com priests.
+- Item 13/14 (condicionais, só se o item 7 mostrar perda): conversões por preço; bloco Comércio.
+- Item 2: experimento do otimizador (adiado, depois dos passos 1 a 8).
+- Item 3: campanha de Metaphysics completa.
+- Item 5: ticks lentos no `fastcore.js` (só se virar gargalo).
+- Item 4: segunda leva (F5, unicórnios, F6, F7).
 
 ## Now
+- Fila (BACKLOG): 6 → 8 → 1 → 7 → 9 → 10 → 11 → 12 → 13/14 → 2 → 3 → 5 → 4.
 - Chegada dos anciões no modelo (`e4c6d85`): 3,5%/ano por Pirâmide Negra (+10% por marcador), acumulada em vez de sorteada; comércio encurta a visita. Paridade 0%, foto 0 fora, 0 mortes.
 - Comércio/embaixadas entram no plano completo (7.8); dono aprovou em "Observe only".
 - O modelo do 7.7 está na `main`; o loader o entrega ao jogo real. `observeOnly` vem desligado.
