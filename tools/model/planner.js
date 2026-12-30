@@ -68,6 +68,20 @@ function embassies(snap) {
     ...races.filter(n => sim.troca(n, 0) !== null).map(n => 'tr:' + n)];
 }
 
+// every item the search may insert (fullPlan only), each with the requirement it lacks in front of it.
+// Owned one-time items and closed ones never; perks, ziggurats and obelisk works only when open now
+function items(snap) {
+  const { sim } = M.criar(snap, mode(true));
+  const out = [];
+  IT.forEach((x, i) => {
+    const kind = x.key.split(':')[0];
+    if (sim.closed[i] === 1 || (x.ratio <= 1 && kind !== 'a' && sim.c[i] > 0)) return;
+    if ((kind === 'k' || kind === 'z' || kind === 'c') && !sim.open(i)) return;
+    out.push(withRequirements(sim, [[i, 1]]));
+  });
+  return out;
+}
+
 // remaining part of a full plan for this snapshot
 function adapt(snap, plan, fullPlan) {
   const { sim } = M.criar(snap, mode(fullPlan));
@@ -106,11 +120,15 @@ function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .
 let seed = 12345;
 const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 // one small change within the first `span` entries
-function mutate(plan, span, pool, ems) {
+function mutate(plan, span, pool, ems, chains) {
   const p = plan.map(x => x.slice());
   const n = Math.min(p.length, span);
   if (!n) return p;
   const a = Math.floor(rnd() * n);
+  if (chains && chains.length && rnd() < .1) {
+    p.splice(a, 0, ...chains[Math.floor(rnd() * chains.length)].map(x => x.slice()));
+    return merge(p);
+  }
   // no extra random draw without embassies: the search stays as it was
   if (ems && ems.length && rnd() < .1) {
     const e = ems[Math.floor(rnd() * ems.length)];
@@ -148,6 +166,7 @@ function evaluation(snap, plan, window, fullPlan) {
 function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false }) {
   const snap = adaptSnapshot(snapshot);
   const ems = fullPlan ? embassies(snap) : null;
+  const chains = fullPlan ? items(snap) : null;
   const t0 = now();
   let cands = null, building = null, parsed = null, current = null, running = null, candidate = null;
   let at = 0, best = null, cur = null, curCost = null, currentCost = null, stage = 1, sent = 0;
@@ -189,8 +208,8 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       }
       if (!running) {
         const span = stage === 2 ? 60 : cur.length;
-        candidate = mutate(cur, span, cands[cands.length - 1], ems);
-        if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems);
+        candidate = mutate(cur, span, cands[cands.length - 1], ems, chains);
+        if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems, chains);
         running = evaluation(snap, candidate, window, fullPlan);
       }
       const s = running(end);
