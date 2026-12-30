@@ -3,7 +3,19 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Bloco 7 (2 PRs): planner escolhe e script executa tudo, incluindo comprar data center (microchip no modelo) e converter prédios para o segundo estágio.
+1. Bloco 7 (2 PRs): planner escolhe e script executa tudo. Um passo por chat; passo que falhar 2 rodadas vira "não modelado".
+
+   PR1, modelo e planner (escolhas novas atrás de `fullPlan`, desligado; o script embutido não muda):
+   - 7.1 Segundo estágio no modelo, com a conversão (conferir na fonte se zera a quantidade). Pronto: preço, efeito e estado após converter iguais ao jogo; foto 0 fora; modelparity 0%.
+   - 7.2 Data center e microchip no modelo. Pronto: compra e produção com erro ≤ 0,1%; 327 saves sem falha.
+   - 7.3 Planner escolhe embaixadas, trocas com todas as raças e embaixadores (ver exploradores). Pronto: `comprarEmbaixada` com teste próprio; a ação entra no plano quando reduz o custo; com `fullPlan` desligado o plano é idêntico ao de hoje.
+   - 7.4 Planner escolhe entre todos os itens no tempo limite; achar o congelamento (g48 y45). Pronto: todo tipo é candidato ou está em "não modelado"; `speed.js` no limite; k130 em 24 seeds (referência 378,5 anos), 0 mortes. Abrir PR1.
+
+   PR2, script executa:
+   - 7.5 Comprar em estágio 2 e converter. Pronto: no jogo de teste cada conversão acontece uma vez; não converte sem comida e armazenamento suficientes; 0 mortes. **Perguntar ao dono antes** (converter apaga os prédios atuais do tipo).
+   - 7.6 Executar os demais tipos: espaço, embaixadas, trocas, embaixadores, exploradores (se não couber, separar espaço de comércio). Pronto: um teste de clique por tipo; tipo desconhecido é pulado com aviso, nunca vira "craft". Itens do "Moon" bloqueados. **Perguntar ao dono antes** (gasta recursos em ações novas).
+   - 7.7 Embutir o modelo e ligar no jogo de teste. Pronto: gate PASS; k130 em 24 seeds sem piora na mediana contra 7.4; 0 mortes; página sem travar.
+   - 7.8 Save do dono em `observeOnly`, depois liberar. Pronto: dono revisa o plano; 0 itens desconhecidos; replanejamento testado em 3+ saves de teste; gate PASS; só então merge. **Perguntar ao dono antes** (muda o jogo real).
 2. Chegada aleatória dos anciões (leviatãs) no modelo (dono, 2026-12-30: depois). Pronto quando: chance e duração da visita iguais às do jogo.
 3. Placar da campanha (vários resets).
 4. Experimento do otimizador (lista x puro x híbrido).
