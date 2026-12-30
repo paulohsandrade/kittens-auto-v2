@@ -7,8 +7,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 **Vale a ordem da lista, de cima para baixo; o número é só o nome fixo do item** (outros docs o citam). "Mapa" = `docs/DECISIONS_MAP.md` (quem decide o quê; perguntas já respondidas pelo dono, ver DECISIONS). "Aceite padrão" = ver a seção d do mapa.
 
 **A. Base confiável**
-- [x] **Item 6** (mapa passo 1) (feito, ver CHANGELOG 2026-12-30). Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado). Aceite: chega a 130; diferença para o jogo ≤ 5% na mediana. Depende de: nada.
-  - Achado no item 6: no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9). Não investigado.
+- Achado aberto (item 6, não investigado): no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9).
 - [ ] **Item 8** (mapa passo 4): igualar modelo e follower (siderúrgicas, exploradores, emergência). Aceite: paridade mantida; desvio previsto x jogo não piora. Depende de: nada; vem antes do placar para não refazer os números dele.
 - [ ] **Item 1** (mapa passo 2): placar da campanha (vários resets). Aceite: mesmo número em 2 execuções; mostra anos, paragon e TT por partida. Depende de: 6 (e 8, para números definitivos).
 
@@ -36,6 +35,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 ## Done
+- [x] **Item 6** (2026-12-30, `c6e1b6c`): partida nova chega a 130 no ano 390,0 (núcleo médio 378,5; mediana não registrada).
 - [x] Chegada dos anciões (antigo item 1, 2026-12-30, `e4c6d85`): leviatãs chegam no modelo com 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita; chance acumulada ano a ano; paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
 - [x] 7.8 (2026-12-30): comércio/embaixadas provados com save real; dono revisou em Observe only; fullPlan desligado
 - [x] 7.5 (2026-12-30, `02a168b`): script compra e converte estágio 2 de pasto, aqueduto e anfiteatro; pasto/aqueduto só convertem sem energia; em jogo descartável 1 conversão cada, nenhuma sem comida ou armazenamento; gate PASS, 0 mortes; não testado no save real.
