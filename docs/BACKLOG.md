@@ -13,7 +13,6 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 - [ ] **Item 10** (mapa passo 6, primeira parte; dono, 2026-12-30: TT vale muito mais que as Metaphysics no late game). Primeiro passo: medir como conseguir mais TT por ano extra (anos extras x TT ganho, variando tamanho do reset e plano de fé; ex.: 148 gatinhos com plano de fé deu TT 5 por +694 anos, 1 corrida, ruído ±300; TT ≥ resets não fecha no modelo, 8ª partida). Depois: dar valor > 0 ao TT na régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 (feito). Obs.: `campaign.py` não compra perks de Metaphysics, então as estimativas de anos provavelmente estão altas (não medido).
   - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130". Outro tamanho: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Com o TT valendo mais que zero, essa régua não serve mais como está.
   - 2026-12-30, ttx1 (tabela TT x reset) INVALIDADA: não compra Metaphysics e usa tamanho de reset fixo. Refazer em 10d.
-  - 10a. Conferir bônus do modelo contra o jogo (paragon, Solar Revolution incl. o termo .05*tt*obelisks em `tools/model/model.js:77` vs `js/religion.js:1268-1271` e `1549`, atheism, demais bônus globais). Tamanho: médio. Feito quando: cada bônus tem teste ou conferência com o fonte.
   - 10b. Campanha compra Metaphysics a cada partida (ordem das Metaphysics iniciais de `docs/PLAN.md`). Tamanho: médio. Feito quando: o placar lista os perks comprados por partida.
   - 10c. Tamanho de reset cresce por partida (130/170/220/320). Tamanho: pequeno. Feito quando: o placar usa essa progressão e o tempo por partida é plausível.
   - 10d. Refazer TT x anos com 10a-10c e levar ao dono o teto de TT. Tamanho: pequeno. Feito quando: tabela nova entregue e decisão do teto registrada em DECISIONS. Depende de: 10a, 10b, 10c.
@@ -35,6 +34,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 ## Done
+- [x] **Item 10a** (2026-12-30, sem mudança de código): bônus do modelo conferidos com o fonte (paragon, Solar Revolution, atheism, apocrypha, ldr/udr) sem divergência de fórmula; fora do modelo: winterIsComing, rankLeaderBonusConversion, getWeatherMod.
 - [x] **Item 9b** (2026-12-30, `5f24a38`): travamento em 63 gatinhos corrigido (entrada com titânio reservava ciência e madeira).
 - [x] **Item 9** (2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`); dono decidiu que o TT vale (escolha provisória do planner removida).
 - [x] **Item 7** (2026-12-30, `4c1abe5`): relatório de desperdício; maiores perdas: miner 13,2%, woodcutter 7,7%, farmer 3,5%.
