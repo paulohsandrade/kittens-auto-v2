@@ -3,19 +3,19 @@ Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar
 
 Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
 
-1. Chegada aleatória dos anciões (leviatãs) no modelo (dono, 2026-12-30: depois). Pronto quando: chance e duração da visita iguais às do jogo.
-2. Placar da campanha (vários resets).
-3. Experimento do otimizador (lista x puro x híbrido).
-4. Campanha de Metaphysics completa (resto da F4b).
-5. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
+1. Placar da campanha (vários resets).
+2. Experimento do otimizador (lista x puro x híbrido).
+3. Campanha de Metaphysics completa (resto da F4b).
+4. Segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7.
 
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 Em espera:
-6. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
-7. Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado).
+5. Ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN).
+6. Modelo: partida nova sem save (`P.adapt(null, champ)`) para em 36 gatinhos, com ou sem `fullPlan` (achado no 7.4b, não investigado).
 
 ## Done
+- [x] Chegada dos anciões (antigo item 1, 2026-12-30, `e4c6d85`): leviatãs chegam no modelo com 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita; chance acumulada ano a ano; paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
 - [x] 7.8 (2026-12-30): comércio/embaixadas provados com save real; dono revisou em Observe only; fullPlan desligado
 - [x] 7.5 (2026-12-30, `02a168b`): script compra e converte estágio 2 de pasto, aqueduto e anfiteatro; pasto/aqueduto só convertem sem energia; em jogo descartável 1 conversão cada, nenhuma sem comida ou armazenamento; gate PASS, 0 mortes; não testado no save real.
 - [x] 7.3e (2026-12-30, `642c0a2`): planner envia exploradores (`ex:um`) só quando a raça é certa, só com `fullPlan`; embassytest ok, phototest 327 saves 0 falhas, 101 valores 0 fora, modelparity 0,0000%, 0 mortes; o que as zebras liberam não é modelado (GAME_KNOWLEDGE).
@@ -23,7 +23,7 @@ Em espera:
 - [x] 7.3c (2026-12-30, `745aa5c`): planner do modelo roda trocas com as raças como ação `tr:<raça>`, inserida só com `fullPlan`; embassytest, phototest e modelparity passaram; um caso em que trocar é mais rápido (b:harbor, griffins, 5 trocas, 0,285 ano).
 - [x] 7.2 (2026-12-30, `58dfa23`): data center e microchip no modelo; energia em dobro e teto de cultura corrigidos; 327 saves 0 falhas, 0 fora, modelparity 0%.
 - [x] 7.1 (2026-12-30, `83797bc`): segundo estágio e conversão de pasto, aqueduto e anfiteatro no modelo; foto 0 fora, modelparity 0%, 0 mortes (teste rápido); data center fica no 7.2, espaçoporto sem preços.
-- [x] 6.5, Bloco 6 completo (2026-12-30, `b48a5f1`, `f69dac0`): leviatãs e anciões no modelo, limite do Feeding Frenzy corrigido; foto 0 fora, modelparity 0%, gate PASS 0 mortes; chegada aleatória dos anciões fora (fica para depois, ver item 1).
+- [x] 6.5, Bloco 6 completo (2026-12-30, `b48a5f1`, `f69dac0`): leviatãs e anciões no modelo, limite do Feeding Frenzy corrigido; foto 0 fora, modelparity 0%, gate PASS 0 mortes; chegada aleatória dos anciões feita depois (ver a linha "Chegada dos anciões" acima).
 - [x] 6.4 (2026-12-29, `d0cbcf0`): perks ambassadors e treaties e emprego de embaixador no modelo; foto 327 saves 0 falhas e 0 fora, modelparity 0%, gate PASS 0 mortes; o planejador ainda não coloca embaixadores.
 - [x] 6.3 (2026-12-29, `3f6980b`): preço e compra de embaixada no modelo (Big Stick 15% fixo, embaixadas falsas); foto 327 saves 0 falhas e 0 fora, modelparity 0%, gate PASS 0 mortes; o planejador ainda não compra embaixadas; `comprarEmbaixada` sem teste próprio (só preço e nível).
 - [x] 6.2 (2026-12-29, `deb1a09`): custo e ganho médio da troca de cada raça (menos leviatãs); foto 327 saves 0 falhas e 0 fora, modelparity 0%, gate PASS 0 mortes; o planejador ainda não troca com elas.
