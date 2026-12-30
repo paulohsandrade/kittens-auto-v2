@@ -92,3 +92,4 @@
 - 2026-12-29 - Dono: modelar também a anachronomancy, mesmo o modelo não usando cristais de tempo nem cronofísica.
 - 2026-12-29 - Dono: embaixadores e tratados (perks `ambassadors`, `treaties`) ficam para o bloco 6, junto com o emprego de embaixador.
 - 2026-12-30 - Dono: chegada aleatória dos anciões (leviatãs) fica fora do bloco 6 e será modelada depois.
+- 2026-12-30 - Dono: não mudar os momentos nem a ordem das compras de Metaphysics (SCHEDULE em tools/harness/campaign.js) antes de descobrir por que a 2ª partida para em 137 gatinhos com meta 170 (BACKLOG 10c.1).
