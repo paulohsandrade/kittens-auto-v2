@@ -34,6 +34,7 @@
 - 2026-12-30 - Dono (mapa, pergunta 3): o experimento do otimizador (BACKLOG 2) fica adiado para depois dos passos 1 a 8.
 - 2026-12-30 - Dono (mapa, pergunta 4): aceita chegar até 3% mais tarde aos 130 na 1ª partida, se o tempo total da campanha cair.
 - 2026-12-30 - Dono: no passo 7.5 o script pode converter prédios para o segundo estágio sozinho, com as travas (sem conversão sem comida e armazenamento suficientes).
+- 2026-12-30 - Dono: uma ordem de compra por partida (não uma ordem única para 0→130). O plano único, otimizado para 0→130 sem bônus, é o que trava as partidas. Ordens por partida saem do otimizador (traz parte do BACKLOG item 2 para o bloco 10c): 10c.A a 10c.F.
 - 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 (dono): ler e buscar em arquivos sempre pelo subagente `quick`; quebrar tarefas do backlog em passos menores.
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
