@@ -2,15 +2,16 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: BACKLOG item 10b: a campanha compra as Metaphysics iniciais a cada partida; o placar lista os perks comprados por partida.
-Route: sonnet+quick.
-Read first: `docs/BACKLOG.md` 10b; `grep -n -A14 "2026-12-30" docs/DECISIONS.md` (ordem de compra, queima, mínimos por run); `tools/harness/campaign.js` (`grep -n "perks"`; default vazio, linha 11); `tools/model/gen.js:67-74`.
-Do: 1. `quick` lista os perks, o que `--perks` faz, os pré-requisitos no fonte (prestige.js) e se o modelo tem burnedParagon; 2. Sonnet liga compra e queima por partida no campaign.js, na ordem de DECISIONS; 3. placar imprime os perks por partida; 4. teste rápido `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`; 5. campanha pelo `tools/runner/run.sh`, 1 job por vez.
-Done when: o placar lista os perks comprados (e a queima) por partida (BACKLOG 10b).
-Do NOT: sondas que mutam o jogo; mexer no teto de TT; mais de 1 job pesado; usar o save do dono.
-Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do dono.
+Goal: BACKLOG item 10b.2: nas partidas 2+ a campanha pesquisa Metaphysics (physics → Lua → 5 unobtainium + 55000 ciência) e passa a comprar perks.
+Route: planner (opus).
+Read first: `docs/BACKLOG.md` 10b.2; `tools/harness/campaign.js`; `tools/model/model.js:1068-1082` (open) e `avancar` (~1141-1215); ciência `metaphysics`/`physics` em `../nuclear-unicorn/kittensgame/js/science.js`.
+Do: 1. `quick` junta caminhos e linhas (cadeia de tecnologias, missões e prédios até unobtainium no modelo); 2. `planner` desenha a rota no plano das partidas 2+; 3. Sonnet implementa; 4. `node tools/core/corerun.js --ticks 8000 --seed 1 --fast-core`; 5. pelo `tools/runner/run.sh`: `python tools/harness/campaign.py --resets 6`, comparando com `--no-buy`.
+Done when: o placar lista perks comprados em alguma partida, sem partida FALHOU (BACKLOG 10b.2).
+Do NOT: sondas que mutam o jogo; só colocar `t:metaphysics` no topo do plano (trava a partida 2 em 77 gatinhos); mais de 1 job pesado; usar o save do dono.
+Ask me before: mudar valores ou regras do modelo; escolher o teto de TT; mudar o script do dono.
 
 ## After that (ordem do BACKLOG)
+- Item 10b.3: conferir ordem e momentos das compras (junto com 10c).
 - Item 10c: tamanho de reset cresce por partida (130/170/220/320).
 - Item 10d: refazer TT x anos e levar ao dono o teto de TT.
 - Item 11: preços por recurso.
@@ -22,10 +23,11 @@ Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do
 - Item 4: segunda leva (F5, unicórnios, F6, F7).
 
 ## Now
-- Plano de Metaphysics do dono em DECISIONS 2026-12-30 (mergeado pelo PR deste /finish). 10 medido; 10a conferido, sem divergência.
-- ttx1 (TT x reset) INVÁLIDO (sem Metaphysics, reset fixo): refazer em 10d, com o teto de TT.
+- 10b.1 feito: `campaign.js` tem a ordem de compra, a queima ao fim da partida 4 e perks/queima no placar (`--no-buy` desliga).
+- Nenhum perk é comprado ainda: o jogo exige Metaphysics pesquisada na partida, e o plano não vai à Lua.
+- Medida (6 partidas, 130 gatinhos): 3348,5 anos, TT 6, 0 falhas, 198 de paragon queimado.
 - Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
-- Progressão do dono: ~130, ~170, ~220, ~320 gatinhos por partida.
+- ttx1 (TT x reset) INVÁLIDO: refazer em 10d.
 - Achado aberto g00_y100: com `fullPlan` desligado, para em 62 gatinhos.
 - Não provado no save real: ações novas, conversão, Moon, energia 3.8.0, promoção, Adore/Transcend, painel.
 
@@ -33,10 +35,7 @@ Ask me before: mudar valores do modelo; escolher o teto de TT; mudar o script do
 - Trava `so_quick.py`: chat principal não lê nem roda runner; use `quick`.
 - Jogo local 1.6.1.11, script 1.6.1.12: teste precisa setar `game.telemetry.version`.
 - Teste que rebaixa prédios limpa `kgAuto.planner.hold` e `.seen`.
-- Fora de `relGame`, o `E` do modelo é nulo: proteger leituras novas.
-- `gen.js`: item em `CALC` perde os efeitos (repor em `efeitos`, `model.js`).
-- `trocar` usa `stk[0]`: teste direto precisa setá-lo antes.
+- `campaign.js` roda no runner por `tools/harness/campaign.py` (não há subcomando no `ka.py`).
 
 ## Open questions
-- Ligar `fullPlan`? Só depois de medir o ganho.
-- Quanto tempo extra o dono aceita por TT?
+- Tolerância do TT: ver BACKLOG.

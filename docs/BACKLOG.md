@@ -13,7 +13,6 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 - [ ] **Item 10** (mapa passo 6, primeira parte; dono, 2026-12-30: TT vale muito mais que as Metaphysics no late game). Primeiro passo: medir como conseguir mais TT por ano extra (anos extras x TT ganho, variando tamanho do reset e plano de fé; ex.: 148 gatinhos com plano de fé deu TT 5 por +694 anos, 1 corrida, ruído ±300; TT ≥ resets não fecha no modelo, 8ª partida). Depois: dar valor > 0 ao TT na régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 (feito). Obs.: `campaign.py` não compra perks de Metaphysics, então as estimativas de anos provavelmente estão altas (não medido).
   - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130". Outro tamanho: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Com o TT valendo mais que zero, essa régua não serve mais como está.
   - 2026-12-30, ttx1 (tabela TT x reset) INVALIDADA: não compra Metaphysics e usa tamanho de reset fixo. Refazer em 10d.
-  - 10b.1 [x] Campanha com a ordem de compra de Metaphysics, queima ao fim da partida 4 e perks/queima no placar (2026-12-30). camp10b2: 6 partidas, 3348,5 anos, TT 6, nenhum perk comprado, 198 queimado.
   - 10b.2. Rota até a pesquisa Metaphysics nas partidas 2+ (physics → Lua → 5 unobtainium + 55000 ciência; o jogo exige a pesquisa em cada partida para comprar perk). Sem ela nada é comprado; só colocar a pesquisa no topo do plano trava a partida 2 em 77 gatinhos. Rota: planner. Tamanho: grande. Feito quando: o placar lista perks comprados em alguma partida, sem partida FALHOU.
   - 10b.3. Conferir ordem e momentos (Golden Ratio ~155, Divine ~200, fim de run) junto com 10c. Tamanho: pequeno. Feito quando: cada perk é comprado na partida de DECISIONS 2026-12-30 ou o desvio está explicado.
   - 10c. Tamanho de reset cresce por partida (130/170/220/320). Tamanho: pequeno. Feito quando: o placar usa essa progressão e o tempo por partida é plausível.
@@ -36,6 +35,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 ## Done
+- [x] **Item 10b.1** (2026-12-30, `1b3756c`): campanha compra Metaphysics na ordem do dono, queima paragon ao fim da partida 4 e placar lista perks/queima; camp10b2: 6 partidas, 3348,5 anos, TT 6, nenhum perk comprado (Metaphysics não pesquisada), 198 queimado.
 - [x] **Item 10a** (2026-12-30, sem mudança de código): bônus do modelo conferidos com o fonte (paragon, Solar Revolution, atheism, apocrypha, ldr/udr) sem divergência de fórmula; fora do modelo: winterIsComing, rankLeaderBonusConversion, getWeatherMod.
 - [x] **Item 9b** (2026-12-30, `5f24a38`): travamento em 63 gatinhos corrigido (entrada com titânio reservava ciência e madeira).
 - [x] **Item 9** (2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`); dono decidiu que o TT vale (escolha provisória do planner removida).

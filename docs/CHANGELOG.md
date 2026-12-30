@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 10b.1: campaign.js compra Metaphysics na ordem do dono, queima paragon ao fim da partida 4 e placar lista perks/queima (--no-buy desliga); nenhum perk comprado ainda pois o jogo exige Metaphysics pesquisada (job camp10b2: 6 partidas, 3348,5 anos, TT 6, 198 queimado).
 - 2026-12-30 plano de compra das Metaphysics (dono) registrado em DECISIONS; queima de paragon conferida no fonte (botão queima tudo, pede confirmação; bônus em reserva separada, prestige.js:557-579); sem mudança de código.
 - 2026-12-30 10a: bônus do modelo conferidos com o fonte do jogo, sem divergência de fórmula (paragon produção/armazenamento, Solar Revolution incl. .05*tt*obelisks e termo atheism, faithSolarRevolutionBoost 0.1 por vitória com LDR 4, apocrypha, ldr/udr). Fora do modelo: winterIsComing, rankLeaderBonusConversion (só produção automática), getWeatherMod (só a estação é modelada). Conferência por leitura, sem teste novo, sem mudança de código.
 - 2026-12-30 ttx1 INVALIDADO (TT x reset): não compra Metaphysics e usa reset fixo; decisão do dono sobre cálculos de campanha em DECISIONS; item 10 dividido em 10a-10d; sem mudança de código.
