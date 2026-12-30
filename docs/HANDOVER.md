@@ -2,22 +2,22 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 7.3c (BACKLOG item 1): trocas com as raças novas e embaixadores como ações do plano, com `fullPlan`.
-Route: sonnet+quick (quebrar antes se não couber num chat: trocas primeiro, embaixadores depois)
-Read first: grep `em:|embaixador|precoEmbaixada|trade|trX` em `tools/model/model.js`; `tools/model/planner.js` (`embassies`, `mutate`, `keyOf`); `tools/model/embassytest.js`.
-Do: 1. Modelo executa a ação nova no plano (ignora sem `relGame`), com o bônus do emprego no cálculo de trocas. 2. `parsePlan`/`adaptar`/`text` e `mutate` aceitam a ação. 3. Teste próprio; pelo runner: `embassytest.py`, `phototest.py`, `modelparity.py`.
-Done when: a ação entra no plano quando reduz o custo (comparar o custo com e sem ela, não só o plano do job); com `fullPlan` desligado o plano é idêntico ao de hoje.
+Goal: passo 7.3d (BACKLOG item 1): embaixadores como ações do plano, com `fullPlan`.
+Route: sonnet+quick
+Read first: grep `embU|limiteEmbaixadores|consumoEmbaixadores|efeitosEmbaixadores|trocar` em `tools/model/model.js`; `tools/model/planner.js` (`embassies`, `mutate`); `tools/model/embassytest.js`.
+Do: 1. Modelo executa a ação de embaixador no plano (ignora sem `relGame`). 2. `parsePlan`/`adaptar`/`text` e `mutate` aceitam. 3. Teste próprio; pelo runner: `embassytest.py`, `phototest.py`, `modelparity.py`.
+Done when: a ação entra no plano quando reduz o custo (comparar com e sem); com `fullPlan` desligado o plano é idêntico ao de hoje.
 Do NOT: mudar o script embutido; editar `tables.js` à mão (é gerado).
 Ask me before: mudar o que o script faz no jogo real.
 
 ## After that
-- 7.3d exploradores.
+- 7.3e exploradores (destravar raças).
 - 7.4 planner entre todos os itens (fecha o PR1).
 - PR2: script executa (7.5 a 7.8).
 
 ## Now
 - Prontos atrás de `relGame`: blocos 1 a 6 e passos 7.1 e 7.2 (conversões de pasto, aqueduto, anfiteatro e biblioteca/data center; microchip). 327 saves sem falha, nenhum valor fora, modelparity 0%, 0 mortes.
-- 7.3a/b: o modelo executa `em:raça` e o planner, com `fullPlan`, a insere (teste `embassytest.py`). O plano pode trazer embaixadas neutras (custo igual é aceito); o retrato do script não leva as raças, então o jogo real não muda. O planner não converte, não troca com as raças novas, não envia exploradores nem coloca embaixadores; o cálculo de trocas ignora o bônus do emprego.
+- 7.3a/b/c: o modelo executa `em:raça` e `tr:<raça>`; o planner, com `fullPlan`, insere as duas (testes `embassytest.py`, `phototest.py`, `modelparity.py` passaram). O plano pode trazer embaixadas neutras (custo igual é aceito); o job fullPlan da cena de teste saiu vazio, então o planner ainda não escolheu troca sozinho. O retrato do script não leva as raças, então o jogo real não muda. O planner não converte, não envia exploradores nem coloca embaixadores; o cálculo de trocas ignora o bônus do emprego.
 - 6.4/6.5 conferidos em cópia descartável (cenas `embaixadores`, `anciaos`); a chegada aleatória dos anciões não é modelada.
 - 6.1: o que as zebras liberam vem só do save. 6.2: fora as trocas garantidas e ouro mais caro por poluição.
 - 5.3: perks no reset conferidos só no modelo. 5.2: filme `lua10` compara só urânio e unobtainium; fora botão desligar de prédio espacial e urânio do planetCracker. `sp:` de outros planetas não compráveis.
@@ -36,6 +36,7 @@ Ask me before: mudar o que o script faz no jogo real.
 - Script Node que abre o jogo: usar `process.stdout.write`. Save carregado mostra fundidoras cheias sem minério: `phototest.js` roda 1 tick na cópia.
 - `gen.js`: item em `CALC` perde os efeitos da tabela (repor em `efeitos`, `model.js`); não copiar efeito só de Iron Will. Perks e reset também em `game.js`.
 - Limite de gatos que vale: `village.sim.maxKittens`.
+- `trocar` usa `stk[0]`: uma chamada de teste direta precisa setá-lo a partir de `r` antes; o ganho das trocas é a média, da estação atual.
 - Raça amiga recebe metade do bônus de standing; `standingRatio` inclui caravanserai; `tradeRatio` dos entrepostos fora do `E`: somar `.015 * c[B.tradepost]`.
 
 ## Open questions

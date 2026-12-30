@@ -29,7 +29,7 @@ function adaptSnapshot(s) {
   };
 }
 
-const keyOf = i => (typeof i === 'string' ? i : IT[i].key);   // a string is 'em:<race>'
+const keyOf = i => (typeof i === 'string' ? i : IT[i].key);   // a string is 'em:<race>' or 'tr:<race>'
 const text = plan => plan.filter(x => x[1] > 0).map(x => keyOf(x[0]) + (x[1] > 1 ? '*' + x[1] : '')).join(';');
 const merge = plan => {
   const out = [];
@@ -56,10 +56,11 @@ function withRequirements(sim, plan) {
 const AS_BEFORE = { relGame: false };
 // fullPlan (off by default): simulate with the game's rules (relGame), so the plan may hold embassies
 const mode = fullPlan => (fullPlan ? {} : AS_BEFORE);
-// plan entries the search may insert: one embassy for each known race
+// plan entries the search may insert: one embassy and one trade for each known race
 function embassies(snap) {
   const { sim } = M.criar(snap, mode(true));
-  return sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n);
+  return [...sim.abertas.filter(n => sim.precoEmbaixada(n) !== null).map(n => 'em:' + n),
+    ...sim.abertas.filter(n => sim.troca(n, 0) !== null).map(n => 'tr:' + n)];
 }
 
 // remaining part of a full plan for this snapshot
@@ -106,7 +107,11 @@ function mutate(plan, span, pool, ems) {
   if (!n) return p;
   const a = Math.floor(rnd() * n);
   // no extra random draw without embassies: the search stays as it was
-  if (ems && ems.length && rnd() < .1) { p.splice(a, 0, [ems[Math.floor(rnd() * ems.length)], 1]); return merge(p); }
+  if (ems && ems.length && rnd() < .1) {
+    const e = ems[Math.floor(rnd() * ems.length)];
+    p.splice(a, 0, [e, e.startsWith('tr:') ? 1 + Math.floor(rnd() * 20) : 1]);   // trades come in batches
+    return merge(p);
+  }
   const how = rnd();
   if (how < .35) { const [t] = p.splice(a, 1); p.splice(Math.max(0, Math.min(p.length, a + Math.round((rnd() - .5) * 60))), 0, t); }
   else if (how < .55) { const b = Math.floor(rnd() * n); [p[a], p[b]] = [p[b], p[a]]; }

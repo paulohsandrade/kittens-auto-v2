@@ -654,6 +654,24 @@ class Sim {
     if (n === 'zebras') { const navio = this.r[ship]; ganho.titanium = certas * Math.min(1, .15 + .0035 * navio) * (1.5 + .03 * navio) * (1 + .015 * t.ph) * vol; }
     return { custo, ganho };
   }
+  // one trade of the plan ('tr:<race>') in season se: 'bought' when paid (crafting what is missing), 'never' when it
+  // cannot be done (or without relGame), else 'wait' with what is missing added to `need`
+  trocar(n, se, need) {
+    const t = this.abertas.includes(n) && this.troca(n, se);
+    if (!t) return 'never';
+    const custo = Object.entries(t.custo);
+    if (custo.some(([k, q]) => R[k] === undefined || q > this.cap[R[k]])) return 'never';
+    const falta = this.n2, st = this.stk[1]; falta.fill(0); st.set(this.stk[0]);
+    for (const [k, q] of custo) if (!this.expand(R[k], q, st, falta)) return 'never';
+    if (falta.some(v => v > 1e-6)) { this.stk[0].set(st); for (let z = 0; z < falta.length; z++) need[z] += falta[z]; return 'wait'; }
+    falta.fill(0);
+    for (const [k, q] of custo) this.expand(R[k], q, this.r, falta);
+    for (const [k, q] of Object.entries(t.ganho)) {
+      const z = R[k]; if (z === undefined || !(q > 0)) continue;
+      this.r[z] = Math.max(this.r[z], Math.min(this.r[z] + q, this.cap[z]));
+    }
+    return 'bought';
+  }
   // diplomacy.js getMarkerCap: most energy the elders hold (markers come from the save, the model buys none)
   tetoEnergia() { return Math.floor((this.marcadores * 5 + 5) * (this.c[P.necrocracy] > 0 ? 1.05 : 1)); }
   // diplomacy.js feedElders: n necrocorns for energy; with none to give the elders leave. relGame only
@@ -988,7 +1006,7 @@ function parsePlan(text) {
   for (const tok of text.split(/[;\n]+/)) {
     const m = /^\s*([a-z]+:\w+)(?:[ *](\d+))?/.exec(tok);
     if (!m) continue;
-      const i = m[1].startsWith('em:') ? m[1] : I[m[1]];   // 'em:<race>' stays a string (see avancar)
+      const i = /^(em|tr):/.test(m[1]) ? m[1] : I[m[1]];   // 'em:<race>', 'tr:<race>' stay strings (see avancar)
       if (i !== undefined) out.push([i, +(m[2] || 1)]);
   }
   return out;
@@ -1034,6 +1052,11 @@ function avancar(s, plano, o, meta) {
       again = false; need.fill(0); later.fill(0); led = false; leadFaith = 0; stk.set(r); target = -1; let seen = 0; nw = 0; if (o.dedup) held.fill(0);
       for (let p = head; p < q.length && seen < o.window; p++) {
         if (q[p].n <= 0) continue; const i = q[p].item;
+        if (typeof i === 'string' && i.startsWith('tr:')) {   // trade with a race, at this season's average gain
+          const res = s.trocar(i.slice(3), Math.floor((s.t / 1000) % 4), need);
+          if (res === 'bought') { q[p].n--; if (o.log) o.log.push([s.t, i]); again = true; bought++; break; }
+          continue;
+        }
         if (typeof i === 'string') {   // 'em:<race>': embassy, paid in culture; skipped when it can never be bought (or without relGame)
           const n = i.slice(3), price = s.precoEmbaixada(n);
           if (price === null || !s.abertas.includes(n) || !s.h(Tc.writing) || price > cap[culture]) continue;
