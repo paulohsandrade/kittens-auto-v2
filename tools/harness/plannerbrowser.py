@@ -46,6 +46,8 @@ with sync_playwright() as p:
     page = browser.new_page()
     page.route("**/*", kg.route_local)
     errors = []
+    unknown = []  # every "unknown plan item skipped" console message (any type)
+    page.on("console", lambda m: unknown.append(m.text) if "unknown plan item skipped" in m.text else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "KG Auto" in m.text else None)
     page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
     data = (ROOT / a.save).read_text().strip()
@@ -60,6 +62,7 @@ with sync_playwright() as p:
     page.evaluate("""() => { window.__resets = 0; for (const f of ['reset', 'resetAutomatic', '_resetInternal']) window.gamePage[f] = () => { window.__resets++; }; }""")
     deaths0 = page.evaluate("gamePage.deadKittens || 0")
     first_death = None
+    plan_start = None
     page.add_script_tag(url=kg.HOST + "__kga/" + a.script)
     try:
         page.wait_for_function("!!(window.kgAuto && window.__kaTick)", timeout=30000)
@@ -90,6 +93,9 @@ with sync_playwright() as p:
               + `k${g.village.getKittens()}, catnip ${Math.round(g.resPool.get('catnip').value)}` : null; }""", deaths0)
             if first_death:
                 print(f"first death by script cycle {done + 25}: {first_death}")
+        if plan_start is None and page.evaluate("kgAuto.planner.stats.adopted > 0"):  # read-only: text after the first replan
+            plan_start = page.evaluate("kgAuto.planText()")
+            print(f"PLAN AFTER FIRST REPLAN (cycle {done + 25}):\n{plan_start}")
         if done == 100 and not a.no_jump:  # a new test game loaded over this one looks like a jump in time to the script
             page.evaluate("() => { const c = gamePage.calendar; c.year += 2; }")
     page.wait_for_timeout(12000)
@@ -97,6 +103,8 @@ with sync_playwright() as p:
     advice, resets = page.evaluate("() => [kgAuto.resetAdvice ? kgAuto.resetAdvice.text() : '', window.__resets]")
     s = page.evaluate("""() => ({ ka: window.__ka, stats: kgAuto.planner.stats, mode: kgAuto.planner.mode, status: kgAuto.planner.status,
       worker: !!window.__kaWorker, deaths: gamePage.deadKittens, year: gamePage.calendar.year, k: gamePage.village.getKittens(), min: window.__min, ran: kgAuto.state.count.cycles || 0 })""")
+    plan_end = page.evaluate("kgAuto.planText()")  # read-only
+    planner_stats = page.evaluate("kgAuto.planner.stats")
     later = page.evaluate("window.__later || []")
     chk = page.evaluate("window.__chk")
     if later: print(f"other setInterval calls during the run: {len(later)}; first: {later[0]}")
@@ -115,6 +123,9 @@ print(f"resets {resets}; {advice}")
 for n, name in enumerate(("spring", "summer", "autumn", "winter")) if a.check else ():
     d = sorted(abs(c - r) / max(abs(r), 1e-9) for s_, c, r in chk if s_ == n)
     print(f"cons check {name}: {len(d)} cycles, median diff {100 * d[len(d) // 2]:.2f}%, max {100 * d[-1]:.2f}%" if d else f"cons check {name}: no cycles")
+print(f"PLAN AT END:\n{plan_end}")
+print(f"planner stats: {json.dumps(planner_stats)}")
+print(f"desconhecidos: {len(unknown)}" + ("".join(f"\n  {u[:200]}" for u in unknown[:10])))
 for e in errors[:3]:
     print(e[:200])
 raise SystemExit(0 if ok else 1)
