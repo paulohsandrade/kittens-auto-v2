@@ -2,22 +2,21 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 7.3d (BACKLOG item 1): embaixadores como ações do plano, com `fullPlan`.
+Goal: passo 7.3e (BACKLOG item 1): exploradores (destravar raças) como ação do plano, com `fullPlan`, ou registrar "não modelado".
 Route: sonnet+quick
-Read first: grep `embU|limiteEmbaixadores|consumoEmbaixadores|efeitosEmbaixadores|trocar` em `tools/model/model.js`; `tools/model/planner.js` (`embassies`, `mutate`); `tools/model/embassytest.js`.
-Do: 1. Modelo executa a ação de embaixador no plano (ignora sem `relGame`). 2. `parsePlan`/`adaptar`/`text` e `mutate` aceitam. 3. Teste próprio; pelo runner: `embassytest.py`, `phototest.py`, `modelparity.py`.
-Done when: a ação entra no plano quando reduz o custo (comparar com e sem); com `fullPlan` desligado o plano é idêntico ao de hoje.
+Read first: grep `explor|abertas|anoDescoberta` em `tools/model/model.js`; `tools/model/planner.js` (`embassies`, `mutate`); `tools/model/embassytest.js`; envio de exploradores em `../nuclear-unicorn/kittensgame/js/diplomacy.js`.
+Do: 1. Conferir no jogo custo e quem é destravado (há sorteio?). 2. Se der para modelar sem sorteio, ação no plano (parse, `avancar`, `embassies`); senão, linha "não modelado" em `docs/GAME_KNOWLEDGE.md`. 3. Pelo runner: `embassytest.py`, `phototest.py`, `modelparity.py`.
+Done when: a ação entra no plano quando reduz o custo, ou está em "não modelado"; com `fullPlan` desligado o plano é idêntico ao de hoje.
 Do NOT: mudar o script embutido; editar `tables.js` à mão (é gerado).
 Ask me before: mudar o que o script faz no jogo real.
 
 ## After that
-- 7.3e exploradores (destravar raças).
 - 7.4 planner entre todos os itens (fecha o PR1).
 - PR2: script executa (7.5 a 7.8).
 
 ## Now
 - Prontos atrás de `relGame`: blocos 1 a 6 e passos 7.1 e 7.2 (conversões de pasto, aqueduto, anfiteatro e biblioteca/data center; microchip). 327 saves sem falha, nenhum valor fora, modelparity 0%, 0 mortes.
-- 7.3a/b/c: o modelo executa `em:raça` e `tr:<raça>`; o planner, com `fullPlan`, insere as duas (testes `embassytest.py`, `phototest.py`, `modelparity.py` passaram). O plano pode trazer embaixadas neutras (custo igual é aceito); o job fullPlan da cena de teste saiu vazio, então o planner ainda não escolheu troca sozinho. O retrato do script não leva as raças, então o jogo real não muda. O planner não converte, não envia exploradores nem coloca embaixadores; o cálculo de trocas ignora o bônus do emprego.
+- 7.3a-d: o modelo executa `em:raça`, `tr:<raça>` e `am:um` (um embaixador a mais); o planner, com `fullPlan`, insere as três (testes `embassytest.py`, `phototest.py`, `modelparity.py` passaram). O plano pode trazer embaixadas neutras (custo igual é aceito); o job fullPlan da cena de teste saiu vazio, então o planner ainda não escolheu troca sozinho. Embaixador não ganhou tempo em nenhum caso da cena. O retrato do script não leva as raças, então o jogo real não muda. O planner não converte nem envia exploradores; o cálculo de trocas ignora o bônus do emprego.
 - 6.4/6.5 conferidos em cópia descartável (cenas `embaixadores`, `anciaos`); a chegada aleatória dos anciões não é modelada.
 - 6.1: o que as zebras liberam vem só do save. 6.2: fora as trocas garantidas e ouro mais caro por poluição.
 - 5.3: perks no reset conferidos só no modelo. 5.2: filme `lua10` compara só urânio e unobtainium; fora botão desligar de prédio espacial e urânio do planetCracker. `sp:` de outros planetas não compráveis.
@@ -29,7 +28,7 @@ Ask me before: mudar o que o script faz no jogo real.
 
 ## Gotchas
 - Trava `.claude/hooks/so_quick.py`: o chat principal não busca, não lê arquivo grande nem roda o runner; delegar ao `quick`.
-- O "0 falhas" do `phototest.py` não olha os valores: conferir a coluna "fora" do `PHOTO_REPORT.md`.
+- O "0 falhas" do `phototest.py` não olha os valores: conferir a coluna "fora" do `PHOTO_REPORT.md` (gerado pelo teste; acima do limite de tamanho, não editar à mão).
 - Fora de `relGame`, o `E` do modelo é nulo: proteger leituras novas.
 - Filme contra o jogo: um por processo; falta de energia só aplica ao atualizar o cache (`cenas.assentar`). Cena nova de filme entra em `FILMS` (`phototest.py`); usar `semGatos`.
 - Armazenamento da torre de transmissão só muda quando o jogo roda o tick.
