@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-31 Revisão de estratégia: plano PROPOSTA_V3 + MATRIZ_FEATURES aprovado; BACKLOG/HANDOVER unificados em 34 passos; 34 tickets em docs/tickets; textos antigos sobre TT/otimizador corrigidos. Nenhum código nem teste.
 - 2026-12-31 Noite: planos por partida (campaign.js --plans, --until-perk, --tt-cap, --moon-from; planrun.py; preços desligados). Só modelo: até Renaissance 12622 -> 6340 anos; TT ≥ resets não atingido; partida 4 parou em 260/320; itens 11/12 sem ganho. Relatório em docs/NIGHT_LOG.md.
 - 2026-12-31 10c.E falha no jogo real (partida 2: 775,6 vs 636 anos; partida 3: 196/200). Causa na partida 3: trocas gastam ouro reservado; conserto testado (g3 432,1; g2 pior, 166/170), rejeitado; kittens-auto.js sem mudança.
 - 2026-12-30 10c.A: busca de ordem própria (tools/harness/runplan.js) — partida 2 chega a 170 gatinhos em 636 anos (30 min, 10 threads, 16299 ordens; antes parava em 157-159). Ainda melhorava no fim. Ordem em docs/plans/runplan-g2-k170.plan. campaign.js inalterada (6 partidas 3645,2 anos, TT 6).

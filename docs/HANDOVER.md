@@ -15,7 +15,7 @@ Ask me before: adding dependencies.
 Passo 2 (Jornada), 3 (fecho da partida), 4 (auto-reset). Marco M1 no passo 9, com revisão do planner. Cada passo tem ticket em `docs/tickets/`; no /finish, o Next step aponta para o próximo.
 
 ## Now
-- Plano aprovado: features em todos os lugares, depois otimizador, depois campanha. Fila única de 34 passos.
+- Plano aprovado: features em todos os lugares, depois otimizador, depois campanha. Fila única de 34 passos, cada um com ticket em `docs/tickets/` (1-20 completos, 21-34 curtos). Nenhum passo feito ainda; a estratégia está em `docs/PROPOSTA_V3.md`.
 - Script 3.10.0: chega a 130 gatinhos, aprovado no save do dono. Ainda **não** compra Metaphysics, não vai à Lua, não reseta, não queima paragon e não faz Adore para ganhar TT.
 - Modelo: partida 2 = 170 em 636 anos; partida 3 = 220 em 399; partida 4 parou em 260 de 320.
 - Motor real, uma partida de cada: partida 2 = 170 em 775,6 anos; partida 3 = 196 de 200. 0 mortes.

@@ -1,5 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
+- 2026-12-31 - Modelo de ticket aprovado (um .md por passo em docs/tickets; 1-20 completos, 21-34 curtos, completados nas revisões). Na partida 2 o script espera ter comida antes de comprar Golden Ratio. Se o planner parar no limite de rodadas, o chat principal o retoma até terminar.
 - 2026-12-29 - No passo 5.3 o modelo compra só os 11 perks iniciais (engeneering a renaissance, soma 1.375); os outros ficam para depois.
 - 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
