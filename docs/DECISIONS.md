@@ -3,7 +3,7 @@
 - 2026-12-29 - No passo 5.3 o modelo compra só os 11 perks iniciais (engeneering a renaissance, soma 1.375); os outros ficam para depois.
 - 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
 - 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
-- 2026-12-29 - Meta: menor tempo total somando partidas até as Metaphysics com Renaissance; TT total ≥ resets (adiantado conta); 0 mortes; 1ª partida pode passar de 130; da 2ª em diante ir até a Lua. Plano: `docs/PLAN.md`.
+- 2026-12-29 - Meta: menor tempo total somando partidas até as Metaphysics com Renaissance; TT total ≥ resets suspenso (2026-12-31); 0 mortes; 1ª partida pode passar de 130; da 2ª em diante ir até a Lua. Plano: `docs/PLAN.md`.
 - 2026-12-29 - Modelar tudo antes de otimizar; paridade por foto do save, sem T(130) por mecânica; saves editados só em cópias descartáveis, nunca o save do dono.
 - 2026-12-29 - Lua atrás do botão "Moon" (desligado), teto de 350 anos após os 130; só a promoção do líder fica ligada entre as variantes medidas.
 - 2026-12-25 - Chaves por ação sem volta (só Auto-Praise ligada); o script não troca de meta sozinho; reset antes de 130 só se sugere; Renaissance obrigatória; UI em inglês.
@@ -29,6 +29,7 @@
   - 'TT >= resets' suspenso. Regra nova: otimizar a chegada a X gatinhos e ao mesmo tempo maximizar worship para converter em TT no fim da partida (ideal ~1 TT por partida, não é regra fixa).
   - Auto-reset: opção ligável no script live, desligada por padrão; nas simulações o script reseta sozinho.
   - Testes em jogo real só depois de confiança de que a primeira quest fecha; até lá só simulação em JS. A versão que chega a 130 já está ligada no save do dono, chegou lá e está aprovada para a 1ª partida.
+- Aprovado (2026-12-31): plano docs/PROPOSTA_V3.md + docs/MATRIZ_FEATURES.md, ordem A (features em todos os lugares, começando por A1) -> B (otimizador) -> C (campanha); ninguém muda a ordem sem o dono; aceita até 10% de tempo a mais por partida para ganhar 1 TT.
   - Ordem de trabalho: features completas em todos os lugares relevantes -> otimizador (lista x puro x híbrido) -> campanha das Metaphysics.
 - 2026-12-30 - Dono aceitou que as partidas com ida à Lua (pesquisa Metaphysics) passem de 350 anos após os 130 gatinhos (medida: 6 partidas 3645 anos vs 3304 sem compras).
 - 2026-12-30 - Plano de compra de Metaphysics da campanha (dono):
