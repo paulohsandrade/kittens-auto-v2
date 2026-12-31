@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | Exemplo do modelo; aguarda aprovação do dono |
+| Situação | Aprovado pelo dono em 2026-12-31 |
 | Fase / tamanho | A / um chat |
 | Depende de | Nada para programar e testar. No jogo corrido, só compra depois dos passos 5 e 6 (Lua e ciência Metaphysics) |
 | Libera | Passo 9 (marco M1) |
@@ -88,7 +88,7 @@ Como dono, quero que o script compre as Metaphysics na partida e na população 
 7. **Chamadas.** `buyPerks(true)` em `follow()`, antes de `buyPastures()` (S:3249). `buyPerks(false)` em `cycle()`, junto de `tap(false, …)` (S:3543).
 8. **Painel.** S:3651 mostra `state.hint` e, se houver, `state.perkHint`. Em `VERB` (S:3578), `k: 'Metaphysics:'`. Em `logText` (S:3591), incluir `metaphysics` na expressão e no mapa (`metaphysics: 'k'`).
 9. **Nomes em inglês.** Em `tools/gen_names.js`, após a linha de `'x'`: `add('k', game.prestige.perks);`. Rodar `node tools/gen_names.js`. Nunca editar o bloco NAMES à mão.
-10. **Teste:** seção 6. **Versão:** S:8, 3.11.0.
+10. **Teste:** seção 6. **Versão:** próxima versão menor (S:8).
 
 ## 6. Testes
 
