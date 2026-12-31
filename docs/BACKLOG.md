@@ -20,7 +20,7 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 - [ ] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada.
 - [ ] **5. Lua I.** Trocar a trava `onMoon` (S:92, 137, 2801) pela chave Moon; Rocketry até Moon Mission. Pronto: missão feita no motor real, 3 sementes.
 - [ ] **6. Lua II.** Moon Outpost, unobtainium, ciência Metaphysics. Pronto: `--stop-when metaphysics` atingido, 3 sementes; anos anotados.
-- [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa.
+- [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa. Ticket: `docs/tickets/07-comprar-metaphysics.md`.
 - [ ] **8. Queimar paragon.** Fim da partida 4, antes do reset, com chave. Pronto: em save de teste, todo o paragon em mãos vai para a reserva e o ganho do reset fica intacto.
 - [ ] **9. MARCO M1: partidas 1 e 2 sem ajuda.** Base: `docs/plans/camp/g2.plan`, com a Lua. Pronto: 3 sementes com ≥170 gatinhos e os 3 perks. **REVISÃO 1.**
 - [ ] **10. Meta livre no planner.** Tirar o 130 fixo (`tools/model/planner.js:146-162`) e rever "late = 130" (S:423, 620). Pronto: de um save com 130, propõe plano para 170.
