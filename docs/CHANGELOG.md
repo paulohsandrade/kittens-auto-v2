@@ -7,6 +7,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-30 10c.A: busca de ordem própria (tools/harness/runplan.js) — partida 2 chega a 170 gatinhos em 636 anos (30 min, 10 threads, 16299 ordens; antes parava em 157-159). Ainda melhorava no fim. Ordem em docs/plans/runplan-g2-k170.plan. campaign.js inalterada (6 partidas 3645,2 anos, TT 6).
 - 2026-12-30 Diagnóstico: `champion.plan` foi otimizado uma vez (0→130, sem bônus) e reusado por todas as partidas; itens acrescentados à mão deram só 152-162 de 170 gatinhos na partida 2.
 - 2026-12-30 Plano 10c.A-F (uma ordem de compra por partida, meta 170, teste na partida 2) registrado no BACKLOG; nada implementado ainda.
 - 2026-12-30 10b.2 done: route to Metaphysics in campaign; 6 games 3645.2 years vs 3304.0 (--no-buy), TT 6, perks engeneering,diplomacy,goldenRatio,divineProportion,chronomancy,astromancy.
