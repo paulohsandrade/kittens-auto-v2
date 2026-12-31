@@ -58,6 +58,26 @@
 - Metas 130/170/220 até Renaissance: A (Lua desde a partida 2) 6340,3 anos, 10 resets; B (desde a 3) 5981,3 anos (-5,7%), 10 resets. **Nenhum atende TT >= resets (TT 8 em 10)**.
 - Com metas padrão (320), a partida 4 falha com o g4.plan antigo (256 em A).
 
+### 10c.C partida 4 (1ª busca, 60 min): não chegou a 320 (260 gatinhos), plano docs/plans/camp/g4.plan
+- Campanha com esse plano (metas 130/170/220) falha na partida 6 (199 < 220): o plano da partida 4 (320) atrapalha as partidas pequenas. Medidas do 10c.D usam os planos das partidas 2 e 3 (docs/plans/camp3).
+- Nova busca de 60 min (rp_g4b, seed 2, partindo do g4.plan) para tentar 320.
+
+### 10c.D / 10d: resultados (planos das partidas 2 e 3, metas 130/170/220, até Renaissance)
+| job | o que é | anos | resets | TT | sem-TT |
+|---|---|---|---|---|---|
+| cd_fixo | ordem fixa, sem planos | 12622,5 | 19 | 9 | 13 |
+| cd_A3 | planos, Lua desde a partida 2 | 6340,3 | 10 | 8 | 3 |
+| cd_B3 | planos, Lua desde a partida 3 | 5981,3 | 10 | 8 | 2 |
+| tt_0 | teto de TT 0 | 4472,6 | 11 | 4 | 0 |
+| tt_4 | teto de TT 4 | 5166,9 | 11 | 6 | 0 |
+| tt_6 | teto de TT 6 | 5221,7 | 11 | 6 | 0 |
+- Planos cortam os anos pela metade contra a ordem fixa. **Nenhum cumpre TT >= resets** (motivo em análise).
+
+### Regra de TT (análise)
+- Nenhum teste cumpre TT >= partidas (máx. TT9 em 10+; TT10 custa 210 mil de epifania, TT11 1,55 mi). Contando só resets antes de comprar Renaissance (10 partidas = 9 resets), o melhor é 6676 anos (--moon-from 3 --tt-cap 9 --extra 865), frágil (extra 820 dá TT8).
+- Planner: resultado principal = "regra não cumprida"; a outra leitura é escolha do dono. Rodar 10c.E após a g4b; 10c.F não nesta noite; sem 3ª busca; nada novo após 05:30.
+- **Perguntas para o dono:** a última partida (que termina comprando Renaissance) conta como reset? Pular a Lua na partida 2? Quanto vale cada TT em anos? Teste do item 11.
+
 ## Perguntas ao planner
 <!-- pergunta, resposta resumida, o que foi feito -->
 5. **Testar variantes sem a espera da Lua no 10c.D?** Sim, só no modelo: A = Lua a partir da partida 2 (atual, decisão do dono, fica o resultado principal), B = a partir da 3, C = sem Lua até as perks exigirem (checar antes como o --no-moon comprou perks: Metaphysics precisa de unobtainium). Comparar só na linha de chegada completa. Se B/C for >= 5% melhor sem "TT<", refazer g3/g4 com o próprio carry se der tempo. 10c.E/F só com A. **Pergunta para o dono:** a partida 2 pode pular a Lua e comprar as perks depois, se economizar X anos?
