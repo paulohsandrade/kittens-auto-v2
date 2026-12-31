@@ -112,6 +112,8 @@ Tudo nasce desligado. **Aceite padrão** para regra nova: ≥ 12 saves pareados 
 | 9 | Conversões por preço | Aceite padrão; nenhuma compra atrasada por reserva gasta |
 | 10 | Bloco Comércio | Aceite padrão; embaixada só com troca que a pague |
 
+**Substituído (2026-12-31): o otimizador não é adiado, ver `docs/BACKLOG.md`.**
+
 **Antes de otimizar a 1ª campanha:** 1 a 8 obrigatórios. 9 e 10 entram se o passo 3 mostrar perda relevante. Depois: experimento do otimizador e campanha completa (BACKLOG 2 e 3). `tune.py` só volta com um `SPACE` novo, feito dessas regras.
 
 **A conferir na fonte:** limite de fé (passo 8; leituras divergentes) e receitas de craft (passo 9).
