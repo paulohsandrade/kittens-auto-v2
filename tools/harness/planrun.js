@@ -8,7 +8,7 @@
 const fs = require('fs');
 const C = require('./campaign.js'), M = require('../model/model.js'), P = require('../model/planner.js'), X = require('../model/reset.js');
 
-const a = { game: 2, plans: '', carry: '', target: 0 };
+const a = { game: 2, plans: '', carry: '', target: 0, trace: '' };   // --trace FILE: the model's purchases, by year
 for (let i = 2; i < process.argv.length; i += 2) {
   const k = process.argv[i].replace(/^--/, '');
   if (!(k in a)) throw new Error('unknown argument ' + process.argv[i]);
@@ -50,7 +50,13 @@ else for (let n = 1; n < a.game; n++) {
   carried = X.carry(r.s, carried);
 }
 C.args['no-buy'] = true;
+const bought = [];
+if (a.trace) {   // the planner writes [time, item] into opts.log
+  const go = M.avancar;
+  M.avancar = (s, q, o, goal) => { o.log = bought; return go(s, q, o, goal); };
+}
 const r = run(a.game, carried, Object.assign({ stopAtTarget: true }, a.target ? { target: a.target } : {}));
+if (a.trace) fs.writeFileSync(a.trace, JSON.stringify(bought.map(([t, i]) => [(t - r.start) / 4000, typeof i === 'string' ? i : M.IT[i].key])));
 const name = i => typeof i === 'string' ? i : M.IT[i].key;
 console.log(JSON.stringify({ game: a.game, carried, target: r.target, years: r.at, kittens: Math.floor(r.s.k), tt: r.s.tt,
   file: (planOf(a.game) || {}).file || null, plan: r.order.map(([i, n]) => n === 1 ? name(i) : name(i) + '*' + n).join(';') }));
