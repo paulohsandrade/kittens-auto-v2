@@ -46,6 +46,14 @@ Dono dormindo 8 h+: orquestrar agentes nos passos do backlog, em ordem, em paral
 - Segurar todo o ouro piora a partida 2 (164/170). O conserto precisa segurar só o ouro dos itens à frente.
 - A partida 3 acima de 200 não dá para comparar: o teste não compra perks no meio da partida.
 
+### Conserto do ouro (aprovado pelo dono, testado e rejeitado)
+| partida | antes | regra combinada | variante "só ouro" | modelo |
+|---|---|---|---|---|
+| 2 | 170/170 em 775,6 | 166/170 em 826,9 | 163/170 em 826,9 | 636,0 |
+| 3 (meta 200) | 196/200 em 475 | 200/200 em 432,1 | não medida | 365,4 |
+
+Gate passou, 0 mortes. Ajuda a partida 3 e piora a 2, então não foi aplicado. Próximo: entender por que a partida 2 depende de gastar o ouro nas trocas.
+
 ## Perguntas ao planner e o que ele recomendou
 1. O que é "recurso mais caro" no item 11? → anos ganhos com +10% de produção; manter 9/12; um conserto só.
 2. Metas 130/170/220/320 são mínimas? → sim; tamanhos maiores só no 10d; teto de TT é do dono.
