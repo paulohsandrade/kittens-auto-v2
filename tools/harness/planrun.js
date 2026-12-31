@@ -1,13 +1,14 @@
 // BACKLOG 10c.E, model side of planrun.py: what game N of the campaign starts with, its buy order in the script's
 // format and how long the model takes to reach its kittens. Model only; no game is touched. Prints one JSON line.
-// Usage: node tools/harness/planrun.js --game 2 --plans docs/plans/camp [--carry FILE.json]
+// Usage: node tools/harness/planrun.js --game 2 --plans docs/plans/camp [--carry FILE.json] [--target K]
+// --target: game N stops at K kittens instead (e.g. 200 in game 3, before its first perk is due in the campaign).
 // Games 1..N-1 are played as campaign.js does (targets 130,170,220,320, one order per game), unless --carry.
 // Game N runs with no Metaphysics purchases and no Moon route: the script does not do them by itself.
 'use strict';
 const fs = require('fs');
 const C = require('./campaign.js'), M = require('../model/model.js'), P = require('../model/planner.js'), X = require('../model/reset.js');
 
-const a = { game: 2, plans: '', carry: '' };
+const a = { game: 2, plans: '', carry: '', target: 0 };
 for (let i = 2; i < process.argv.length; i += 2) {
   const k = process.argv[i].replace(/^--/, '');
   if (!(k in a)) throw new Error('unknown argument ' + process.argv[i]);
@@ -49,7 +50,7 @@ else for (let n = 1; n < a.game; n++) {
   carried = X.carry(r.s, carried);
 }
 C.args['no-buy'] = true;
-const r = run(a.game, carried, { stopAtTarget: true });
+const r = run(a.game, carried, Object.assign({ stopAtTarget: true }, a.target ? { target: a.target } : {}));
 const name = i => typeof i === 'string' ? i : M.IT[i].key;
 console.log(JSON.stringify({ game: a.game, carried, target: r.target, years: r.at, kittens: Math.floor(r.s.k), tt: r.s.tt,
   file: (planOf(a.game) || {}).file || null, plan: r.order.map(([i, n]) => n === 1 ? name(i) : name(i) + '*' + n).join(';') }));

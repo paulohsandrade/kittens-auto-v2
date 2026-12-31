@@ -48,12 +48,15 @@ CARRY_JS = """
 }
 """
 STATE_JS = """() => { const g = window.gamePage; return { k: g.village.getKittens(), max: g.village.maxKittens,
-  dead: g.deadKittens || 0, tt: g.religion.transcendenceTier }; }"""
+  dead: g.deadKittens || 0, tt: g.religion.transcendenceTier,
+  bld: g.bld.buildingsData.filter(x => x.val).map(x => x.name + ' ' + x.val).join(', '),
+  last: (window.kgAuto && window.kgAuto.logLines[0]) || '' }; }"""
 
 
 def spec_of(game, a):
     cmd = ['node', 'tools/harness/planrun.js', '--game', str(game), '--plans', a.plans]
     if a.carry: cmd += ['--carry', a.carry]
+    if a.target: cmd += ['--target', str(a.target)]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=3600)
     if p.returncode or not p.stdout.strip():
         raise RuntimeError('planrun.js: ' + p.stderr.strip()[-600:])
@@ -82,7 +85,7 @@ def one(game, a):
     with sync_playwright() as p:
         browser = kg.launch_browser(p)
         page = browser.new_page()
-        errors, marks = [], []
+        errors, marks, diag = [], [], []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '[KG Auto]' in m.text else None)
         page.route('**/*', kg.route_local)
@@ -111,6 +114,7 @@ def one(game, a):
             state = page.evaluate(STATE_JS)
             if done >= next_mark:
                 marks.append('y%d k%d/%d' % (done // 4000, state['k'], state['max']))
+                diag.append('y%d k%d [%s] %s' % (done // 4000, state['k'], state['last'], state['bld']))
                 next_mark += 50 * 4000
             if r['stopped'] or state['dead']: break
         prog.end(r['year'])
@@ -122,7 +126,7 @@ def one(game, a):
     diff = (years / spec['years'] - 1) * 100 if reached else None
     return {'game': game, 'target': spec['target'], 'model': spec['years'], 'years': years, 'reached': reached,
             'diff': diff, 'kittens': state['k'], 'maxKittens': state['max'], 'dead': state['dead'], 'tt': state['tt'],
-            'marks': marks, 'errors': errors[:3], 'log': log, 'seconds': time.time() - t0,
+            'marks': marks, 'diag': diag + ['end k%d %s' % (state['k'], state['bld'])], 'errors': errors[:3], 'log': log, 'seconds': time.time() - t0,
             'ticksPerS': done / max(1e-3, loop),
             'ok': reached and not state['dead'] and not errors and abs(diff) <= a.tolerance}
 
@@ -132,6 +136,7 @@ def main():
     ap.add_argument('--games', type=int, nargs='+', default=[2])
     ap.add_argument('--plans', default='docs/plans/camp')
     ap.add_argument('--carry', default='', help='carried bonuses JSON (campaign.js --carry-out) instead of replaying')
+    ap.add_argument('--target', type=int, default=0, help='kitten target instead of the campaign one')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--procs', type=int, default=1, help='games played at the same time')
     ap.add_argument('--cap', type=float, default=1.3, help='real-game ceiling = model years x this')
@@ -148,7 +153,7 @@ def main():
             print('partida %d: ERRO %s' % (x['game'], x['error'])); continue
         if x['marks']: print('partida %d: %s' % (x['game'], ' | '.join(x['marks'])))
         if not x['ok']:
-            for line in x['errors'] + x['log'][:4]: print('  ', line)
+            for line in x['errors'] + x['log'][:4] + x['diag']: print('  ', line)
     for x in res:
         if 'error' in x: continue
         print('RESULTADO partida %d: %s | jogo %.1f anos, modelo %.1f, dif %s | gatinhos %d/%d (casas %d) | mortes %d | TT %d | %.0f min, %.0f ticks/s'
