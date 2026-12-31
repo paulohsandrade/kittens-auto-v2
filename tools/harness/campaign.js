@@ -53,7 +53,8 @@ const BURN_AT = 4;   // end of this game: the paragon left over is burned (game.
 const item = p => { const i = M.I['k:' + p]; if (i === undefined) throw new Error('unknown perk ' + p); return i; };
 
 // One game of the campaign, from the bonuses carried into it. cfg (runplan.js): target, horizon (years),
-// stopAtTarget (end when the kittens are there), swap(sim, rest) -> the order from HOUSING_AT kittens on.
+// stopAtTarget (end when the kittens are there), swap(sim, rest) -> the order from HOUSING_AT kittens on,
+// whole(sim, list) -> the order of the whole game (no HOUSING step).
 function play(n, carried, cfg = {}) {
   const game = X.afterReset(carried, { window: a.window, dedup: true, release: .5 }), s = game.sim;
   const start = s.t, end = start + (cfg.horizon || a.horizon) * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
@@ -70,7 +71,8 @@ function play(n, carried, cfg = {}) {
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
   const moon = n > 1 && !a['no-buy'] && !a['no-moon'];
   const target = cfg.target || targets[Math.min(n, targets.length) - 1];
-  let pause = false, pushed = false, mpAt = null, housed = target <= HOUSING_AT;
+  let pause = false, pushed = false, mpAt = null, housed = !!cfg.whole || target <= HOUSING_AT;
+  if (cfg.whole) q.splice(0, q.length, ...cfg.whole(s, q.map(e => [e.item, e.n])).map(([item, n]) => ({ item, n })));
   const goal = sim => {
     if (due(sim).length) return (pause = true);
     if (!housed && sim.k >= HOUSING_AT) return (pause = true);
@@ -159,5 +161,5 @@ console.log(`PLACAR partidas=${done_}/${a.resets} anos=${total.toFixed(1)} parag
 process.exitCode = failed ? 1 : 0;
 }
 
-module.exports = { play, diag, HOUSING, HOUSING_AT };
+module.exports = { play, diag, HOUSING, HOUSING_AT, plan };
 if (require.main === module) main();
