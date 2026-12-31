@@ -13,20 +13,26 @@
 
 ## Passos
 <!-- um bloco por passo: status, o que foi feito, achados, números, commit -->
-### 10c.B (ordem inteira desde o início): em andamento
-- Código: `--from-start` em runplan.js (commit 7734f57). Smoke de 1 min sem erros.
-- Jobs de 30 min no runner: rp_A_s2, rp_fs_s1, rp_fs_s2 (base: seed 1 sem a opção = 636,0 anos). Adotar só se ganho >= 5% nas duas seeds.
+### 10c.B (ordem inteira desde o início): CONCLUÍDO, não adotado (fica o 10c.A)
+- Código: `--from-start` em runplan.js (7734f57).
+- 30 min, partida 2, meta 170: sem a opção seed 1 = 636,0 anos, seed 2 = 849,0 anos; com a opção seeds 1 e 2 **não chegaram** (pararam em 166 gatinhos, faltando casas por madeira/minério/titânio).
+- Achado: a seed muda muito o resultado (636 vs 849). Melhor ordem da partida 2: docs/plans/camp/g2.plan.
 ### 10c.C: código concluído (a4369c4), planos das partidas 3-4 pendentes
 - `--plans DIR` (gN.plan / gN-whole.plan), `--carry-out`, alvos 130/170/220/320, HOUSING saiu da campanha (ainda exportado para o runplan).
 - Sem `--plans`, saída idêntica à anterior (2 resets: 1769,4 anos). g2 com o plano 10c.A: 170 gatinhos em 636,0 anos.
 - Partida 1 usa champion.plan (runplan não busca meta 130). Partidas 3 e 4: ~60 min cada no runner, após decidir o 10c.B.
 ### Item 11 (preços por recurso): implementado, aceite ainda não medido (8cb7f53)
 - tools/model/prices.js, tools/harness/prices.js, prices.py; preço ainda não ligado ao planner (item 12).
-- Smoke (2 de 12 saves, 50 anos): 0/2 com os mesmos 3 recursos (indício de que pode não passar). Job `prices11` na fila (resultado em tools/runner/results/prices11.txt; passa com 9+/12).
+- Smoke (2 de 12 saves, 50 anos): 0/2. Job `prices11`: **0/12** com os mesmos 3 recursos (precisa 9); por unidade 1/12. Agente em worktree fazendo o diagnóstico + 1 conserto (regra do planner).
 
 ### Item 12 (empregos por preço): código experimental em worktree (634d776, não integrado)
 - `campaign.js --job-prices` (desligado por padrão). Smoke 2 resets: desligado = igual (1769,4 anos); ligado = 1845,5 anos (4,3% pior, não é veredito).
 - Depois dos jobs longos: integrar em dev e rodar j12-base, j12-on, j12-m05, j12-m50 (`campaign.py --resets 6 [--job-prices] [--job-move X]`).
+
+### Resultados dos testes curtos
+- Item 12 (6 resets; base 3645,2 anos, TT 6): 5% dos gatinhos = 3644,5 (igual, sem ganho); 20% = 4845,5 e falhou (2/6); 50% = falhou na partida 1. **Item 12 encerrado como sem ganho** (regra do planner), fica desligado.
+- 10c.D base ordem fixa (4 resets, 130/170/220/320): só 1/4; a partida 2 para em 137 gatinhos (3000 anos). Ou seja, sem ordem por partida as metas não são alcançadas.
+- Campanha com planos (2 resets): 2249,5 anos, TT 5, 2/2.
 
 ## Perguntas ao planner
 <!-- pergunta, resposta resumida, o que foi feito -->
