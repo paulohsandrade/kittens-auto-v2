@@ -51,6 +51,17 @@ function carry(sim, prev) {
   };
 }
 
+// the closing of a finished game, before carry(): carry stays the pure reset (resettest.py)
+function closeRun(sim) {
+  const has = n => sim.c[I['r:' + n]] > 0, tr = has('transcendence');
+  const out = religion.closing({ worship: sim.worship, faith: sim.r[R.faith], epiphany: sim.epiphany, tt: sim.tt, praise: true, adore: has('apocripha'), transcend: tr, transcendence: tr });
+  for (const step of out.steps) {
+    if (step === 'praise') { sim.worship += sim.r[R.faith] * (1 + religion.apocrypha(sim.epiphany)); sim.r[R.faith] = 0; }
+    else sim[step]();
+  }
+  return out;
+}
+
 // a new game holding what was carried (no chronosphere or cryochamber: everything else starts from zero)
 function afterReset(c, o) {
   const { sim: s, opts } = M.criar(null, o), p = c.prestigio || {}, rel = c.religiao || {};
@@ -202,6 +213,6 @@ function advise(snap, plan, o) {
   for (;;) { const r = job.step(); if (r.result) return r.result; }
 }
 
-const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, adviceJob, advise };
+const Reset = { WINDOWS, HORIZON, CHOOSE, MARGIN, CHOICES, karmaKittens, paragonGain, karmaOf, karmaKittensOf, carry, closeRun, afterReset, waitPlan, tapHook, faithTotal, yearsToTT, adviceJob, advise };
 if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Reset;
 })(this);

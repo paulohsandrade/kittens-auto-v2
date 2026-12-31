@@ -166,6 +166,11 @@ async function main() {
   const log = ka ? ka.logLines.slice(0, a.log) : [];
   if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); const p = localStorage.getItem('kgAuto.progress'); if (p) fs.writeFileSync(a['save-out'] + '.ls', p); else fs.rmSync(a['save-out'] + '.ls', { force: true }); }
   if (snapFn) snaps.push(snapFn(game));   // and once at the end
+  // the script's closing, only when the reset below really happens
+  if (a['reset-out'] && goal && ka && ka.closeRun) {
+    const c = ka.closeRun(true);
+    out.closing = { steps: c.steps, ttBefore: c.ttBefore, ttAfter: c.ttAfter };
+  }
   out.carry = carry(game);
   // last: the reset changes the game in memory
   if (a['reset-out']) {

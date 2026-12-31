@@ -11,8 +11,8 @@ Feita por leitura do código no commit `191ae98`; nenhum teste foi rodado. `S:` 
 | Construções, ciências, oficina, craft | SIM | SIM | SIM (S:208-261) | SIM, até 130 |
 | Praise | PARCIAL: só o excesso de fé vira worship | regra fixa | SIM, com fé ≥98% (S:3366) | SIM |
 | Adore para ganhar TT | SIM, regra `tt` (reset.js:98-101) | regra fixa | **NÃO**: S:401 só faz Adore se o bônus solar se recuperar em 1 ano; não olha o preço do TT | NÃO |
-| Transcend | SIM (M:679) | regra fixa | SIM (S:421-431) | sem prova encontrada |
-| Fecho da partida (Praise, Adore, Transcend) | PARCIAL (PLAN.md:58 faz Transcend antes do Adore) | NÃO | **NÃO** | NÃO |
+| Transcend | SIM (M:679) | regra fixa | SIM, feito na 3.11.0 (closeRun, S:421-431) | sem prova encontrada |
+| Fecho da partida (Praise, Adore, Transcend) | PARCIAL (PLAN.md:58 faz Transcend antes do Adore) | NÃO | **SIM, feito na 3.11.0** (closeRun) | NÃO |
 | Reset | SIM (reset.js `carry`/`afterReset`) | só conselho | **NÃO** (chave inerte S:29-31, painel S:2967) | SIM: `corerun.js --reset-out`, teste `tools/harness/resetrun.py` |
 | Comprar Metaphysics | SIM (`k:`, M:705-713, 1121) | **NÃO** (PL só se a ciência já estiver pesquisada; `campaign.js` usa agenda fixa; `runplan.js` as exclui) | **NÃO**: não existe caso `k` em S:113-261; o item é pulado (S:110) | NÃO |
 | Queimar paragon | SIM na campanha (C:66, 197) | agenda fixa | **NÃO** | NÃO |
