@@ -272,7 +272,7 @@ function resetJob(m) {
   return g.KAReset.adviceJob(snap, m.plan, Object.assign({ target: m.target }, m.windows && { windows: m.windows }));
 }
 
-const P = { resetJob, adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, embassies, YEAR };
+const P = { withRequirements, resetJob,adaptSnapshot, adapt, library, score, job, classify, policy, better, mutate, text, embassies, YEAR };
 if (typeof module !== 'undefined') module.exports = P; else g.KAPlanner = P;
 
 // inside a Web Worker: answer the page, in blocks of at most ~50 ms so that 'cancel' is heard

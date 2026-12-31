@@ -14,7 +14,7 @@ const M = require('../model/model.js'), X = require('../model/reset.js'), TB = r
 const a = { resets: 5, 'reset-kittens': '130', extra: 500, horizon: 3000, window: 24, rule: 'tt', perks: '', 'no-tt-plan': false, 'no-buy': false,
   'no-moon': false, 'moon-years': 800,
   plan: path.join(__dirname, '../../docs/prototipo-plano-rapido/fase2/champion.plan') };
-for (let i = 2; i < process.argv.length; i++) {
+for (let i = 2; require.main === module && i < process.argv.length; i++) {
   const k = process.argv[i].replace(/^--/, '');
   if (!(k in a)) throw new Error('unknown argument ' + process.argv[i]);
   if (typeof a[k] === 'boolean') a[k] = true;
@@ -52,12 +52,11 @@ const HOUSING = M.parsePlan('b:logHouse 100;b:mansion 100;b:hut 40;b:warehouse 6
 const BURN_AT = 4;   // end of this game: the paragon left over is burned (game.js doDiscardParagon, 1:1)
 const item = p => { const i = M.I['k:' + p]; if (i === undefined) throw new Error('unknown perk ' + p); return i; };
 
-let carried = {}, total = 0, short = 0, done_ = 0, failed = false;
-const f = (v, n) => String(v).padStart(n);
-console.log('partida   anos   anos-acum  meta(ano)  gatinhos  paragon+  paragon  TT  meta-TT   epifania  perks comprados / paragon queimado');
-for (let n = 1; n <= a.resets; n++) {
+// One game of the campaign, from the bonuses carried into it. cfg (runplan.js): target, horizon (years),
+// stopAtTarget (end when the kittens are there), swap(sim, rest) -> the order from HOUSING_AT kittens on.
+function play(n, carried, cfg = {}) {
   const game = X.afterReset(carried, { window: a.window, dedup: true, release: .5 }), s = game.sim;
-  const start = s.t, end = start + a.horizon * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
+  const start = s.t, end = start + (cfg.horizon || a.horizon) * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
   const o = Object.assign({}, game.opts, { tmax: end, hook: X.tapHook(a.rule) });
   // a fresh game has no space fields (only a loaded save sets them); without them the first mission crashes
   s.spBase = new Int32Array(M.IT.length);
@@ -70,7 +69,7 @@ for (let n = 1; n <= a.resets; n++) {
   const can = (sim, i) => !sim.c[i] && sim.open(i) && sim.feasible(i);
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
   const moon = n > 1 && !a['no-buy'] && !a['no-moon'];
-  const target = targets[Math.min(n, targets.length) - 1];
+  const target = cfg.target || targets[Math.min(n, targets.length) - 1];
   let pause = false, pushed = false, mpAt = null, housed = target <= HOUSING_AT;
   const goal = sim => {
     if (due(sim).length) return (pause = true);
@@ -80,6 +79,7 @@ for (let n = 1; n <= a.resets; n++) {
     if (sim.k < target) return false;
     const y = (sim.t - start) / 4000;
     if (at === null) at = y;
+    if (cfg.stopAtTarget) return true;
     if (moon && !sim.c[MP] && y - at < a['moon-years']) return false;
     return sim.tt >= n || y - at >= a.extra;
   };
@@ -91,7 +91,12 @@ for (let n = 1; n <= a.resets; n++) {
     if (pause) {   // a perk became due: it goes to the front of the plan and the model buys it
       if (!housed && s.k >= HOUSING_AT) {
         housed = true;
-        q.unshift(...HOUSING.map(([item, n]) => ({ item, n })));
+        if (cfg.swap) {   // the rest of the order is replaced here; perks already waiting stay in front
+          const rest = q.filter(e => e.n > 0), perk = e => typeof e.item === 'number' && M.IT[e.item].key[0] === 'k';
+          const next = cfg.swap(s, rest.filter(e => !perk(e)).map(e => [e.item, e.n]));
+          q.length = 0;
+          q.push(...rest.filter(perk), ...next.map(([item, n]) => ({ item, n })));
+        } else q.unshift(...HOUSING.map(([item, n]) => ({ item, n })));
       }
       if (moon && !pushed && s.k >= target) {
         pushed = true;
@@ -109,18 +114,31 @@ for (let n = 1; n <= a.resets; n++) {
     const i = item(e.perk);
     if (can(s, i)) { s.c[i]++; s.comprouPerk(i); }
   }
-  const years = (s.t - start) / 4000, next = X.carry(s, carried);
-  total += years;
-  // at the horizon a game that already has the kittens still resets, without the TT
-  if (!reached && at === null) {   // why it stalled: housing, food, and what the plan still wants
-    const want = new Map();
+  return { s, q, start, end, at, mpAt, moon, target, reached };
+}
+
+// why a game stalled: housing, food, and what the order still wants
+function diag(s, q) {
+    const out = [], want = new Map();
     for (const e of q) if (typeof e.item === 'number') want.set(e.item, (want.get(e.item) || 0) + e.n);
     const info = i => `${M.IT[i].key} ${s.c[i]}/${want.get(i) || 0}${s.open(i) ? '' : ' fechado'}${s.feasible(i) ? '' : ' nao-cabe' + over(i)}`;
     const over = i => (s.PR[i] || []).map((r, j) => s.price(i, j) > s.cap[r] ? ` ${Object.keys(M.R).find(k => M.R[k] === r)} ${s.price(i, j).toExponential(2)}>${s.cap[r].toExponential(2)}` : '').join('');
-    console.log(`DIAG k=${s.k.toFixed(1)} mk=${s.mk} catnip=${s.r[M.R.catnip].toFixed(0)}/${s.cap[M.R.catnip].toFixed(0)} comida-para-mais-2=${s.foodOK(Math.floor(s.mk) + 2)}`);
-    console.log('DIAG casas: ' + ['b:hut', 'b:logHouse', 'b:mansion'].map(k => info(M.I[k])).join(' | '));
-    console.log('DIAG pendentes: ' + [...want.keys()].filter(i => s.c[i] < want.get(i)).map(info).join(' | '));
-  }
+    out.push(`DIAG k=${s.k.toFixed(1)} mk=${s.mk} catnip=${s.r[M.R.catnip].toFixed(0)}/${s.cap[M.R.catnip].toFixed(0)} comida-para-mais-2=${s.foodOK(Math.floor(s.mk) + 2)}`);
+    out.push('DIAG casas: ' + ['b:hut', 'b:logHouse', 'b:mansion'].map(k => info(M.I[k])).join(' | '));
+    out.push('DIAG pendentes: ' + [...want.keys()].filter(i => s.c[i] < want.get(i)).map(info).join(' | '));
+    return out;
+}
+
+function main() {
+let carried = {}, total = 0, short = 0, done_ = 0, failed = false;
+const f = (v, n) => String(v).padStart(n);
+console.log('partida   anos   anos-acum  meta(ano)  gatinhos  paragon+  paragon  TT  meta-TT   epifania  perks comprados / paragon queimado');
+for (let n = 1; n <= a.resets; n++) {
+  const { s, q, start, at, mpAt, moon, target, reached } = play(n, carried);
+  const years = (s.t - start) / 4000, next = X.carry(s, carried);
+  total += years;
+  // at the horizon a game that already has the kittens still resets, without the TT
+  if (!reached && at === null) diag(s, q).forEach(l => console.log(l));
   if (!reached && at === null) { failed = true;console.log(`${f(n, 7)} ${f(years.toFixed(1), 6)}  FALHOU: ${Math.floor(s.k)} gatinhos, meta ${target}`); break; }
   const gain = next.prestigio.paragon - (((carried.prestigio || {}).paragon) || 0) + (s.gasto || 0), ok = s.tt >= n;
   if (!ok) short++;
@@ -139,3 +157,7 @@ for (let n = 1; n <= a.resets; n++) {
 const p = carried.prestigio || {}, rel = carried.religiao || {};
 console.log(`PLACAR partidas=${done_}/${a.resets} anos=${total.toFixed(1)} paragon=${p.paragon || 0} TT=${rel.TT || 0} sem-TT=${short} perks=${(p.perks || []).join(',') || '-'} queimado=${p.burnedParagon || 0}${failed ? ' FALHOU' : ''}`);
 process.exitCode = failed ? 1 : 0;
+}
+
+module.exports = { play, diag, HOUSING, HOUSING_AT };
+if (require.main === module) main();
