@@ -16,7 +16,6 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **1. Reset de verdade no motor real.** `tools/core/corerun.js`. Pronto: uma partida de 130 reseta, e a seguinte carrega com paragon = gatinhos − 70. Ticket: `01-reset-motor-real`.
 - [ ] **2. Jornada.** Encadeia partidas, várias sementes, pelo runner; tabela por partida: anos, gatinhos, paragon, TT, worship, perks, mortes. Pronto: partidas 1 e 2 em 3 sementes, com o script recomeçando o plano na 2. Ticket: `02-jornada`.
 - [ ] **3. Fecho da partida no script.** Praise, Transcend se já der, Adore, Transcend de novo. S:401-431; mesma ordem em `tools/model/reset.js`. Pronto: num save com worship suficiente, o TT sobe antes do reset. Ticket: `03-fecho-da-partida`.
 - [ ] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada. Ticket: `04-auto-reset`.
@@ -64,6 +63,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
+- 1. Reset de verdade no motor real (2026-12-31, `246caf6`): `corerun.js --reset-out`; `resetrun.py` PASS (5 saves de 130: paragon 0+60; partida seguinte em 10 anos: 22 gatinhos, 12 prédios, 0 mortes); same_game 2 seeds sem diferença. Ticket `01-reset-motor-real`.
 - Tudo até 2026-12-31: `docs/archive/BACKLOG-HANDOVER-2026-12-31.md` e `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
