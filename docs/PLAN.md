@@ -1,11 +1,11 @@
 # Plano atual (única fonte; 2026-12-29)
 
-Fatos do jogo: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consulta: se discordar daqui, vale este. Versão completa anterior: `archive/PLAN-2026-12.md`.
+Fatos: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consulta; vale este. Versão anterior: `archive/PLAN-2026-12.md`.
 
 ## Meta da campanha
 - Menor **tempo total de jogo, somando as partidas**, até comprar as Metaphysics iniciais com Renaissance (~1.375 paragon), com **0 mortes**.
-- **TT total ≥ número de resets** (adiantado conta). Pode virar priest todo gatinho dispensável para a comida. Se ficar ruim demais, o dono recalibra.
-- A 1ª partida pode passar de 130 gatinhos se render mais paragon ou TT depois. Da 2ª em diante: ir pelo menos até a Lua, pesquisar Metaphysics e gastar o paragon.
+- ~~**TT total ≥ número de resets**~~ (adiantado conta): **suspenso (2026-12-31)**. Nova regra: chegar a X gatinhos no menor tempo e maximizar worship para virar TT no fim (ideal ~1 TT por partida, não fixo; aceita até 10% de tempo a mais por partida). Se ficar ruim demais, o dono recalibra.
+- A 1ª partida pode passar de 130 se render mais paragon ou TT depois. Da 2ª em diante: ir ao menos até a Lua, pesquisar Metaphysics e gastar o paragon.
 - T(130) é só marco e teste de regressão (378,5 anos, 24 seeds).
 
 ## Como o script funciona hoje (3.10.0)
@@ -14,7 +14,6 @@ Fatos do jogo: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consul
 
 ## Ordem de trabalho: modelar tudo antes de otimizar
 Primeira leva (~12 PRs; o script do dono não muda até o bloco 7). Listas de itens: `archive/PLAN-2026-12.md`.
-
 1. **Motor geral e régua da foto** (2 PRs): erro ≤ 0,1%, sem autocorreção; relatório do que falta.
 2. **Energia e indústria** (1): foto ≤ 0,1% com e sem falta de energia; filme sem combustível bate.
 3. **Resto da Terra** (2): cada item em ≥ 1 foto dupla, ≤ 0,1%.
@@ -23,18 +22,19 @@ Primeira leva (~12 PRs; o script do dono não muda até o bloco 7). Listas de it
 6. **Comércio e embaixadas**, raças do início (1): preços exatos; ganho médio ≤ 2%.
 7. **Ligar tudo** (2): planner escolhe entre todos os itens e o script executa. Velocidade no limite; gate PASS; 0 mortes.
 
-Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra do TT; detalhes no archive). (9) **Experimento do otimizador**. (10) **Campanha completa**. (11) **Segunda leva** (~6-8 PRs): F5, F6, F7.
+**Substituído (2026-12-31):** ordem em `docs/BACKLOG.md` (passos 8 a 12 e 21 a 27; aqui é só referência). Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra do TT; detalhes no archive). (9) **Experimento do otimizador**. (10) **Campanha completa**. (11) **Segunda leva** (~6-8 PRs): F5, F6, F7.
 
 ## Como conferir a paridade
 - **Foto:** um save, jogo x modelo. **Filme:** 1-10 anos, jogo de teste.
 - Sem autocorreção (`criar(snap, { calibrar: false })`); molde `tools/model/religiontest.js`. Copiar a fórmula geral, não item por item.
 - Saves editados só em cópias descartáveis; nunca o save do dono.
-- Sem T(130) por mecânica nos blocos 1-6. Sem paridade em 2 rodadas: marcar "não modelado" (o planner não pode rejeitar por isso) e seguir.
+- Sem T(130) por mecânica nos blocos 1-6. Sem paridade em 2 rodadas: marcar "não modelado" (o planner não rejeita por isso) e seguir.
 
 **Lacunas** (confirmar no bloco 1): 256 itens com preço, muitos sem efeito: 6/33 prédios, 55/98 upgrades, 42/61 políticas. Resto no archive.
 **Pede estratégia:** perguntas no archive.
 
 ## Experimento do otimizador (fora do script do dono)
+**Substituído (2026-12-31):** o otimizador não é adiado; ordem e critérios em `docs/BACKLOG.md` (passos 21 a 27, decisão no 25). Números abaixo: antigos.
 - A (planner atual) contra B e C (otimizadores), com mesmo tempo de cálculo. Definições no archive.
 - Prova 1: 12 saves novos, até 130. Prova 2: 12 saves aos 130, até Apocrypha e Transcendence. Jogo de teste: 6 saves por prova, mesmas seeds.
 - Aprova: Prova 1 até 3% mais lenta na mediana e 8% no p90; Prova 2 ≥ 5% mais rápida em 9/12 (modelo) e 4/6 (jogo); 0 mortes; ≤ 2 minutos.
@@ -43,8 +43,8 @@ Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra
 ## Regras de desenho
 - Planejar só lê o jogo. A guarda de segurança tem a palavra final e funciona sem planner.
 - Tempo medido em ticks, não no calendário (Shatter o adianta). Prestígio, políticas e desafios entram como dados.
-- O script nunca troca de meta sozinho: recomenda e o dono escolhe.
-- Compra do jogador prevista no plano: absorver. Atraso ≥ 0,5 ano, venda ou compras estranhas: conferir. Reset, desafio, save carregado, morte, meta nova: recalcular. Trocar de plano só com ganho > 1 ano e 2%; não refazer o que o jogador vendeu.
+- O script não troca de meta sozinho: recomenda; o dono escolhe.
+- Compra do jogador prevista: absorver. Atraso ≥ 0,5 ano, venda ou compra estranha: conferir. Reset, desafio, save carregado, morte, meta nova: recalcular. Trocar de plano só com ganho > 1 ano e 2%; não refazer o que o jogador vendeu.
 - Painel em inglês, com os nomes do jogo. Aba em segundo plano atrasa o script (risco de fome): pulso pelo Worker. Jogo atualizado ou outro script: pausar o que é sem volta.
 
 ## Chaves das ações sem volta
@@ -55,8 +55,8 @@ Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra
 ## Reset, religião e Metaphysics
 - Reset dá `gatinhos - 70` de paragon (130 → 60; 170 → 100; 220 → 150), gastável só na partida seguinte.
 - Metaphysics exige a tecnologia na partida (55 mil de science, 5 unobtainium do Lunar Outpost). Renaissance 750 (obrigatória); demais custos no archive.
-- Adore: Worship/1e6 × (TT+1)² × 1,01. Regra atual: no meio da partida só se a fé recuperar ≥ 90% do bônus solar em 1 ano, máximo 1/ano. Transcend só com epiphany ≥ 1,5x o custo ou no fim. Antes do reset: Praise, Transcend, Adore. Sem Apocrypha o reset leva 0 de worship.
-- Conselho de reset só sugere, usando "Adore quando pagar o próximo TT" (meta padrão TT 5).
+- Adore: Worship/1e6 × (TT+1)² × 1,01. Regra atual: no meio da partida, só se a fé recuperar ≥ 90% do bônus solar em 1 ano; máximo 1/ano. Transcend só com epiphany ≥ 1,5x o custo ou no fim. Antes do reset (2026-12-31; `docs/BACKLOG.md` passo 3): Praise, Transcend se já der, Adore, Transcend de novo. Sem Apocrypha o reset leva 0 de worship.
+- Conselho de reset só sugere; usa "Adore quando pagar o próximo TT" (meta TT 5).
 
 ## Energia e Lua (medidas)
 - Falta de energia não mata, mas corta produção (piso 25%). Consumo ≤ 95% da produção de inverno.
@@ -86,7 +86,7 @@ Depois da Lua: F5.
 Pesos do script guloso antigo; ordem fixa à mão; motor em C++/Rust/WASM ou GPU/RL; pular ticks (wake); filas por material; variantes de líder e comércio além da promoção. Motivos no archive.
 
 ## Bloco 4: o que falta de religião e perks (4.1a, 2026-12-29)
-PR 1 = muda a campanha até as Metaphysics iniciais. PR 2 = resto (nada foi descartado). Caminhos: jogo em `js/`, salvo `game.js`. Efeitos completos da tabela original: `archive/PLAN-2026-12.md`.
+PR 1 = campanha até as Metaphysics iniciais. PR 2 = resto (nada descartado). Caminhos: jogo em `js/`, salvo `game.js`. Efeitos completos: `archive/PLAN-2026-12.md`.
 
 PR 1:
 - Praise (pronto): worship += faith × (1+apocrypha), religion.js:1600
