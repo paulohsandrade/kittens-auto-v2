@@ -45,8 +45,22 @@
 - 220 gatinhos em **398,8 anos** (60 min de busca, 1 seed; alcança a meta desde o min 49). Plano: docs/plans/camp/g3.plan.
 - Próximo: partida 4 (meta 320, 60 min).
 
+### 10c.D/10d: preparado
+- Patch `--until-perk` / `--tt-cap` em campaign.js (no scratchpad: C:\Users\Paulo\AppData\Local\Temp\claude\s\209219277611\scratchpad\campaign-10cd.patch), aplicar depois do rp_g4. Linha de chegada usada: até Renaissance e sua cadeia (decisão do planner; a alternativa de todos os 11 perks, 1.375 paragon, fica para o dono).
+- Jobs: cd_fixo, cd_planos (`campaign.py [--plans docs/plans/camp] --resets 30 --until-perk renaissance`), depois tt_0/4/6/8/10.
+
+### Achado: a espera da Lua pesa muito
+- Com os planos, a partida 2 alcança 170 gatinhos em 636,0 anos, mas só **termina** em 1389,5 (cerca de 750 anos na rota da Lua esperando Metaphysics). Não é bug: o runplan otimiza só os anos até a meta de gatinhos.
+- 3 partidas: 2648,3 anos (com Lua na partida 2) vs 2184,0 (`--no-moon`, mesmas 4 perks no fim da partida 3; comparação ainda não totalmente justa).
+
+### 10c.D: primeira medição (sem a partida 4; commit 16c75a2 em worktree)
+- O modelo da Lua está certo (os planos já compram moonMission/outpost/metaphysics; --no-moon só tira o empurrão). C (sem Lua) não é utilizável (falha na partida 14).
+- Metas 130/170/220 até Renaissance: A (Lua desde a partida 2) 6340,3 anos, 10 resets; B (desde a 3) 5981,3 anos (-5,7%), 10 resets. **Nenhum atende TT >= resets (TT 8 em 10)**.
+- Com metas padrão (320), a partida 4 falha com o g4.plan antigo (256 em A).
+
 ## Perguntas ao planner
 <!-- pergunta, resposta resumida, o que foi feito -->
+5. **Testar variantes sem a espera da Lua no 10c.D?** Sim, só no modelo: A = Lua a partir da partida 2 (atual, decisão do dono, fica o resultado principal), B = a partir da 3, C = sem Lua até as perks exigirem (checar antes como o --no-moon comprou perks: Metaphysics precisa de unobtainium). Comparar só na linha de chegada completa. Se B/C for >= 5% melhor sem "TT<", refazer g3/g4 com o próprio carry se der tempo. 10c.E/F só com A. **Pergunta para o dono:** a partida 2 pode pular a Lua e comprar as perks depois, se economizar X anos?
 4. **Item 11 falhou de novo: redefinir a referência?** Não (mudaria o teste do dono depois de vê-lo falhar). Item 11 aberto "não passou"; item 12 parado "sem ganho" (usou preços offline; opção desligada); 13/14 seguem bloqueados. **Pergunta para o dono:** trocar o teste top-3 por um estável (ex.: média de vários boosts, provando antes que a referência concorda consigo em >= 9/12) ou abandonar empregos por preço? Sugestão do planner: decidir depois do 10c.D, pois a ordem de compras parece a alavanca maior.
 Todas provisórias: decisões do planner que o dono pode reverter.
 1. **"Mais caro" no item 11?** Anos ganhos com +10% de produção (mesma unidade para todo recurso). Manter aceite 9/12; "por unidade" só informativo. Se falhar: um diagnóstico + um conserto (máx. 90 min; olhar primeiro fast() que soma a corrida toda vs offline() só a 2ª metade, e empates no 3º), rodar 12 saves de novo e confirmar em outros 12. Se falhar de novo: item 11 fica "não passou"; item 12 só como experimento desligado com preços offline.
