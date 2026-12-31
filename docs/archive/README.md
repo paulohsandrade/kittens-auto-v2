@@ -18,4 +18,5 @@ Nada aqui manda em nada. Links internos destes arquivos podem apontar para o lug
 - `failed-attempts/V1_REFERENCE_SIM.md`: referência do simulador v1, abandonado.
 - `HOW_V2_WORKS-2026-12.md`: como a v2 (0.18.1) funcionava; a v2 foi trocada.
 - `BACKLOG-2026-12.md`: itens antigos do backlog (feitos ou obsoletos).
+- `BACKLOG-HANDOVER-2026-12-31.md`: backlog e handover antes da numeração única, com o mapa número antigo -> novo.
 - `DECISIONS-summary-2026-12.md`: resumo antigo de decisões, antes da reorganização.

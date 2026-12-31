@@ -1,55 +1,68 @@
-# BACKLOG (priority order; /finish proposes the top items as next steps)
-Plano e "pronto quando" de cada bloco: `docs/PLAN.md` (dono, 2026-12-29: modelar tudo antes de otimizar). O script do dono não muda até o bloco 7; botão "Moon" segue desligado.
+# BACKLOG (ordem única; o passo de cima é o próximo)
 
-Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que caibam num chat.
+Aprovado pelo dono em 2026-12-31. Porquês: `docs/PROPOSTA_V3.md`. Situação por lugar: `docs/MATRIZ_FEATURES.md`. Números antigos: `docs/archive/BACKLOG-HANDOVER-2026-12-31.md`.
 
-## Ordem de execução (2026-12-30)
-**Vale a ordem da lista, de cima para baixo; o número é só o nome fixo do item** (outros docs o citam). "Mapa" = `docs/DECISIONS_MAP.md` (quem decide o quê; perguntas já respondidas pelo dono, ver DECISIONS). "Aceite padrão" = ver a seção d do mapa.
+## Regras
+1. **Um passo por chat, na ordem.** Pular, adiar ou trocar a ordem só com a palavra do dono, mesmo se a sugestão vier do planner.
+2. **"Pronto" exige prova no motor real** (jogo verdadeiro em Node), quando o passo mexe no script. Atualizar a célula da matriz com a prova no mesmo commit.
+3. **Duas tentativas falhas:** parar e levar o motivo ao dono. Não baixar a meta.
+4. **REVISÃO** = chamar o `planner`; ele confere os resultados dos jobs, não o resumo.
+5. **Rodada noturna** só com passo que termina no motor real.
+6. Toda mudança no script: 0 mortes, `gate.py` passa, T(130) no máximo 3% pior. Ação sem volta tem chave no painel, desligada no jogo.
 
-**A. Base confiável**
-- Achado aberto (item 6, não investigado): no save g00_y100, com `fullPlan` desligado (padrão), o campeão para em 62 gatinhos, com ou sem adapt (com `fullPlan` chega a 130 no ano 418,9).
+Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no passo 2).
 
-**C. Otimizar as decisões**
-- [ ] **Item 10** (mapa passo 6, primeira parte; dono, 2026-12-30: TT vale muito mais que as Metaphysics no late game). Primeiro passo: medir como conseguir mais TT por ano extra (anos extras x TT ganho, variando tamanho do reset e plano de fé; ex.: 148 gatinhos com plano de fé deu TT 5 por +694 anos, 1 corrida, ruído ±300; TT ≥ resets não fecha no modelo, 8ª partida). Depois: dar valor > 0 ao TT na régua do planner. Aceite: placar melhora; T(130) piora no máximo 3%. Depende de: 9 (feito). Obs.: `campaign.py` não compra perks de Metaphysics, então as estimativas de anos provavelmente estão altas (não medido).
-  - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130". Outro tamanho: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Com o TT valendo mais que zero, essa régua não serve mais como está.
-  - 2026-12-30, ttx1 (tabela TT x reset) INVALIDADA: não compra Metaphysics e usa tamanho de reset fixo. Refazer em 10d.
-  - 10c. Uma ordem de compra por partida (dono, 2026-12-30: a ordem única, feita para 0→130 sem bônus, é o que trava as partidas; itens acrescentados à mão deram só 152-162 de 170). Traz parte do item 2 (otimizador) para cá. Passos, um por chat:    - 10c.C: `campaign.js` recebe uma ordem por partida (`--plans DIR`); HOUSING sai; regras de perk/Lua compartilhadas. Gerar partidas 1-4 para 130/170/220/320. Fecha o antigo 10c.2 (metas padrão). **Status 2026-12-31: planos das partidas 2 e 3 feitos (170 em 636 anos; 220 em 399 anos); partida 4 chegou a 260, não 320; segue aberto.**    - (próximo) 10c.E: validar em partida de teste com saves descartáveis editados; 0 mortes; tempo a até ~10% do modelo. **Status 2026-12-31: aberto; no jogo real FALHA contra o modelo (g2 161/170, g3 186/200).** Causa achada (partida 3): trocas gastam o ouro reservado (kittens-auto.js:3391/3234); conserto testado e rejeitado (ajuda g3, piora g2); diferença da partida 2 sem causa (775,6 vs 636 anos).
-    - 10c.F: embutir as ordens no userscript, escolher pelos bônus, trocar o 130 fixo de `tools/model/planner.js:158-163`, revisar regras de "late = 130" (`kittens-auto.js:423,620,1061`); `gate.py` passa, T(130) no máximo 3% pior. **Status 2026-12-31: não feito.**
-    - Achados de 10c.1 (2026-12-30, antes do plano novo): o plano feito para 130 acaba as casas em 137; com moradia extra a partida 2 chega a 159 (faltam wood e titanium); harbors 39/68 (cabem) não são compradas, não explicado. Entra no 10c.A.- [ ] **Item 11** (mapa passo 7): preços por recurso. Aceite: rápido e offline concordam nos 3 recursos mais caros em 9 de 12 saves. Depende de: 10. **Status 2026-12-31: aberto, não passou.**
-- [ ] **Item 12** (mapa passo 8): empregos por preço, com priests. Aceite: aceite padrão, no placar. Depende de: 11. **Status 2026-12-31: parado, sem ganho.**
+## Fase A: features em todos os lugares
 
-**D. Condicionais** (só se o item 7 mostrar perda relevante; a maior perda vai primeiro)
-- [ ] **Item 13** (mapa passo 9): conversões por preço. Aceite: aceite padrão; nenhuma compra atrasada por reserva gasta. Depende de: 7, 11.
-- [ ] **Item 14** (mapa passo 10): bloco Comércio, com chave no painel desligada no início (dono). Aceite: aceite padrão; embaixada só com troca que a pague. Depende de: 7, 11.
+- [ ] **1. Reset de verdade no motor real.** `tools/core/corerun.js`. Pronto: uma partida de 130 reseta, e a seguinte carrega com paragon = gatinhos − 70.
+- [ ] **2. Jornada.** Encadeia partidas, várias sementes, pelo runner; tabela por partida: anos, gatinhos, paragon, TT, worship, perks, mortes. Pronto: partidas 1 e 2 em 3 sementes, com o script recomeçando o plano na 2.
+- [ ] **3. Fecho da partida no script.** Praise, Transcend se já der, Adore, Transcend de novo. S:401-431; mesma ordem em `tools/model/reset.js`. Pronto: num save com worship suficiente, o TT sobe antes do reset.
+- [ ] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada.
+- [ ] **5. Lua I.** Trocar a trava `onMoon` (S:92, 137, 2801) pela chave Moon; Rocketry até Moon Mission. Pronto: missão feita no motor real, 3 sementes.
+- [ ] **6. Lua II.** Moon Outpost, unobtainium, ciência Metaphysics. Pronto: `--stop-when metaphysics` atingido, 3 sementes; anos anotados.
+- [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa.
+- [ ] **8. Queimar paragon.** Fim da partida 4, antes do reset, com chave. Pronto: em save de teste, todo o paragon em mãos vai para a reserva e o ganho do reset fica intacto.
+- [ ] **9. MARCO M1: partidas 1 e 2 sem ajuda.** Base: `docs/plans/camp/g2.plan`, com a Lua. Pronto: 3 sementes com ≥170 gatinhos e os 3 perks. **REVISÃO 1.**
+- [ ] **10. Meta livre no planner.** Tirar o 130 fixo (`tools/model/planner.js:146-162`) e rever "late = 130" (S:423, 620). Pronto: de um save com 130, propõe plano para 170.
+- [ ] **11. Worship e TT na nota.** Aceitar até 10% de tempo a mais por 1 TT; contar o progresso até o próximo. Pronto: entre dois planos, a escolha muda no ponto dos 10%, em teste.
+- [ ] **12. Placar com as regras novas.** `campaign.js`: Lua desde cedo (hoje só ao atingir a meta) e fim de partida sem "TT ≥ resets". Pronto: na partida 2, os perks saem antes do fim, e a regra velha sumiu do código.
+- [ ] **13. Buscador com as regras novas.** `runplan.js`: perks e Lua na busca, nota do passo 11. Investigar casas que acabam em 137 e harbors não comprados (39 de 68). Pronto: plano da partida 2 com perks e ≥170.
+- [ ] **14. Travamento em 62 gatinhos** (save g00_y100, `fullPlan` desligado). Pronto: causa nomeada; o save chega a 130.
+- [ ] **15. Ligar o plano completo.** Trocas, embaixadas e exploradores escolhidos pelo planner; comércio com chave desligada no início (dono). Pronto: `fullPlan` padrão, regra 6 cumprida.
+- [ ] **16. Ouro para Solar Revolution.** Trocas gastam o ouro (S:3391, 3234): ano 339 no motor, 45 no modelo. A reserva simples já foi rejeitada: ajudou a partida 3 e piorou a 2. Pronto: partidas 2 e 3 não pioram e ao menos uma melhora, 6 sementes.
+- [ ] **17. Padres.** Hoje 1 fixo (S:3436). Pronto: medidos 1, 3 e 5 no motor real; fica o melhor pela nota do 11.
+- [ ] **18. Festival.** Ninguém faz hoje. Modelo e script. Pronto: medido com e sem no motor real; entra só se ajudar.
+- [ ] **19. Líder e promoção no modelo.** O script já faz. Pronto: paridade por foto sem piora.
+- [ ] **20. Modelo x motor real, partidas 2 a 4.** Explicar a partida 2 (775,6 x 636 anos). Pronto: diferença de até 10%, 6 sementes. **REVISÃO 2: fim da Fase A, matriz inteira conferida.**
 
-**E. Campanha**
-- [ ] **Item 2**: experimento do otimizador (lista x puro x híbrido). ADIADO (dono, 2026-12-30): só depois dos passos 1 a 8 do mapa. Depende de: 12 (e de 13 e 14, se entrarem). Parte trazida para 10c (2026-12-30).
-- [ ] **Item 3**: campanha de Metaphysics completa (resto da F4b). Depende de: 2.
+## Fase B: otimizador (lista x puro x híbrido)
 
-**F. Fim da fila**
-- [ ] **Item 5**: ticks lentos por estoque baixo no `fastcore.js` (acelerar o motor; ver "Riscos" no PLAN). Só antecipar se os testes no jogo virarem o gargalo.
-- [ ] **Item 4**: segunda leva: F5 (resto do espaço), unicórnios, F6 (desafios, inclusive jogar o do inverno), F7. Depende de: 3.
+O modelo procura; o motor real julga.
 
-Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
+- [ ] **21. Arena.** Quatro inícios (partidas 1 a 4), 30 min de busca por candidato, 6 sementes no motor real, nota do 11. Pronto: a Lista atual roda duas vezes e a diferença entre as duas fica anotada (ruído).
+- [ ] **22. Candidato Lista:** `runplan.js`. Pronto: 4 resultados na arena.
+- [ ] **23. Candidato Puro:** a cada momento, a compra que mais adianta a meta, tudo em anos; inclui preços por recurso, empregos e conversões. Pronto: 4 resultados na arena.
+- [ ] **24. Candidato Híbrido:** parte da Lista e recalcula as próximas ~100 compras. Pronto: 4 resultados na arena, planejando em até 2 min.
+- [ ] **25. Decisão.** Vence quem for 5% mais rápido que a Lista na mediana, sem perder TT, em 3 de 4 inícios, 0 mortes, partida 1 no máximo 3% pior. Empate: Lista. Pronto: tabela em EXPERIMENTS. **REVISÃO 3.**
+- [ ] **26. Segunda e última rodada,** só se a revisão 3 pedir. Depois, segue o melhor.
+- [ ] **27. Vencedor no userscript,** plano escolhido pelos bônus da partida. Pronto: a Jornada repete o resultado da arena.
+
+## Fase C: campanha das Metaphysics (a quest)
+
+Compras e mínimos: tabela na seção 3 da proposta.
+
+- [ ] **28. Partida 4 a 320 gatinhos.** O modelo parou em 260. Pronto: 320 no motor real, ou os números do que limita, para o dono decidir.
+- [ ] **29. Partidas 1 a 4.** Pronto: 130/170/220/320, compras certas e queima, 6 sementes.
+- [ ] **30. Partida 5: momento do Vitruvian.** Pronto: 3 momentos comparados no motor real.
+- [ ] **31. Partidas 6+: ponto da Renaissance** e se Anachronomancy compensa antes. Pronto: Renaissance comprada.
+- [ ] **32. FIM DA QUEST.** Pronto: 6 Jornadas completas, 0 mortes. **REVISÃO 4.** Só então o dono testa no jogo real.
+
+## Depois da quest
+- [ ] **33. Acelerar o motor** (ticks lentos por estoque baixo, `fastcore.js`). Antecipar só com o sim do dono.
+- [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7.
 
 ## Done
-- [x] **10c.B / 10c.D / 10d** (2026-12-31): --from-start não adotado; planos 6340 vs 12622 anos (só modelo); tabela de --tt-cap em NIGHT_LOG (teto é escolha do dono).
-- [x] **Item 10c.A** (2026-12-30, `47998d7`, `7e080e8`): busca de ordem de compra para uma partida (`tools/harness/runplan.js`); result: partida 2: 170 gatinhos em 636 anos. Plano em `docs/plans/runplan-g2-k170.plan`.
-- [x] **Item 10b.3** (2026-12-30, `9735bba`, `deaf02c`, `664d5dc`): ordem das compras de Metaphysics conferida; desvios vêm da meta 130 (10c), não da ordem.
-- [x] **Item 10b.2** (2026-12-30, `0398729`): 10b.2 rota até Metaphysics na campanha: 6 partidas 3645,2 anos vs 3304,0 sem compras, TT 6, 6 perks.
-- [x] **Item 10b.1** (2026-12-30, `1b3756c`): campanha compra Metaphysics na ordem do dono, queima paragon ao fim da partida 4 e placar lista perks/queima; camp10b2: 6 partidas, 3348,5 anos, TT 6, nenhum perk comprado (Metaphysics não pesquisada), 198 queimado.
-- [x] **Item 10a** (2026-12-30, sem mudança de código): bônus do modelo conferidos com o fonte (paragon, Solar Revolution, atheism, apocrypha, ldr/udr) sem divergência de fórmula; fora do modelo: winterIsComing, rankLeaderBonusConversion, getWeatherMod.
-- [x] **Item 9b** (2026-12-30, `5f24a38`): travamento em 63 gatinhos corrigido (entrada com titânio reservava ciência e madeira).
-- [x] **Item 9** (2026-12-30, `416399e`): custo da regra do TT (`docs/TT_VALUE.md`); dono decidiu que o TT vale (escolha provisória do planner removida).
-- [x] **Item 7** (2026-12-30, `4c1abe5`): relatório de desperdício; maiores perdas: miner 13,2%, woodcutter 7,7%, farmer 3,5%.
-- [x] **Item 1** (2026-12-30, `3cdca93`): placar da campanha (vários resets).
-- [x] **Item 8b** (2026-12-30, `3c38e69`): modelo copia a emergência de energia do follower; paridade 0.0000%, gate PASS.
-- [x] **Item 8a** (2026-12-30, `2692c97`): modelo igual ao follower nas fundidoras e nos exploradores das zebras.
-- [x] **Item 6** (2026-12-30, `c6e1b6c`): partida nova chega a 130 no ano 390,0 (núcleo médio 378,5; mediana não registrada).
-- [x] Chegada dos anciões (antigo item 1, 2026-12-30, `e4c6d85`): leviatãs chegam no modelo com 3,5%/ano por Pirâmide Negra (+10% por marcador), duração 400*(5+energia) dias, comércio encurta a visita; chance acumulada ano a ano; paridade 0%, foto 327 saves 0 fora, comércio ok, 0 mortes.
-- [x] 7.8 (2026-12-30): comércio/embaixadas provados com save real; dono revisou em Observe only; fullPlan desligado
-- Itens 4.2d a 7.5 (Done antigos): `docs/archive/BACKLOG-2026-12.md`.
-- Itens mais antigos (até a F3.1): `docs/archive/BACKLOG-2026-12.md`.
+- Tudo até 2026-12-31: `docs/archive/BACKLOG-HANDOVER-2026-12-31.md` e `docs/archive/BACKLOG-2026-12.md`.
 
 ## Open questions for the user
-- Quanto tempo extra o dono aceita por TT? (TT vale mais que Metaphysics, decidido em 2026-12-30; ver DECISIONS.)
+- Nenhuma.
