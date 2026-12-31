@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""BACKLOG 10c.E: plays one campaign game's buy order in the REAL game (headless) with the userscript, and compares
+the years to the kitten target with the model. Disposable game in memory; no save is read or written.
+
+  python tools/harness/planrun.py --games 2 3 [--plans docs/plans/camp] [--seed 1] [--procs 2]
+
+For each game: planrun.js gives the bonuses carried in (paragon, karma, perks, religion), the whole order and the
+model's years. A fresh game gets those bonuses, the userscript runs with that order in place of its own (the file is
+not changed), replanning and reset advice off, praise/adore/transcend on. No Metaphysics purchases on either side.
+PASS = target reached, 0 deaths, years within --tolerance (default 10%) of the model.
+"""
+import argparse, json, os, re, subprocess, sys, time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if not os.environ.get('KG_SRC'):  # also works from a git worktree
+    for up in ROOT.parents:
+        if (up / 'nuclear-unicorn' / 'kittensgame' / 'index.html').is_file():
+            os.environ['KG_SRC'] = str(up / 'nuclear-unicorn' / 'kittensgame')
+            break
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kg, progress  # noqa: E402  (after KG_SRC)
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+SETTINGS = {'replan': False, 'resetAdvice': False, 'tap': 1,
+            'toggles': {'praise': True, 'adore': True, 'transcend': True}}
+# the bonuses a reset keeps, written into the disposable game (the inverse of tools/model/reader.js)
+CARRY_JS = """
+(c) => {
+  const g = window.gamePage, p = c.prestigio || {}, r = c.religiao || {}, res = n => g.resPool.get(n);
+  res('paragon').value = p.paragon || 0;
+  res('burnedParagon').value = p.burnedParagon || 0;
+  res('karma').value = p.karma || 0;
+  g.karmaKittens = 5 * (p.karma || 0) * ((p.karma || 0) + 1) / 2;
+  for (const n of p.perks || []) { const x = g.prestige.getPerk(n); x.unlocked = true; x.researched = true; }
+  g.religion.faithRatio = r.epifania || 0;
+  g.religion.transcendenceTier = r.TT || 0;
+  const tu = Object.assign({}, r.cripto);
+  if (r.obeliscos) tu.blackObelisk = r.obeliscos;
+  for (const [n, v] of Object.entries(tu)) { const x = g.religion.getTU(n); x.val = x.on = v; x.unlocked = true; }
+  if (r.ateismo) g.challenges.getChallenge('atheism').on = r.ateismo;
+  g.updateCaches();
+  g.resPool.update();
+  return { paragon: res('paragon').value, karma: res('karma').value, TT: g.religion.transcendenceTier,
+    epiphany: g.religion.faithRatio, perks: g.prestige.perks.filter(x => x.researched).map(x => x.name),
+    priceRatio: g.getEffect('priceRatio'), paragonRatio: g.getEffect('paragonRatio') };
+}
+"""
+STATE_JS = """() => { const g = window.gamePage; return { k: g.village.getKittens(), max: g.village.maxKittens,
+  dead: g.deadKittens || 0, tt: g.religion.transcendenceTier }; }"""
+
+
+def spec_of(game, a):
+    cmd = ['node', 'tools/harness/planrun.js', '--game', str(game), '--plans', a.plans]
+    if a.carry: cmd += ['--carry', a.carry]
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=3600)
+    if p.returncode or not p.stdout.strip():
+        raise RuntimeError('planrun.js: ' + p.stderr.strip()[-600:])
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+def script_with(plan):
+    src = (ROOT / 'kittens-auto.js').read_text(encoding='utf-8')
+    out, n = re.subn(r"const PLAN = '[^']*';", lambda m: "const PLAN = '%s';" % plan, src, count=1)
+    if n != 1: raise RuntimeError('PLAN line not found in kittens-auto.js')
+    return out
+
+
+def one(game, a):
+    t0 = time.time()
+    spec = spec_of(game, a)
+    if spec['years'] is None:
+        return {'game': game, 'error': 'model: %d kittens, target %d' % (spec['kittens'], spec['target'])}
+    if spec['file'] is None:
+        print('partida %d: sem gN.plan, usa a ordem padrao' % game, flush=True)
+    source = script_with(spec['plan'])
+    cap = a.years or spec['years'] * a.cap
+    ticks = int(a.ticks or cap * 4000)
+    print('partida %d: modelo %.1f anos ate %d gatinhos (ordem %s); jogo real ate %.0f anos'
+          % (game, spec['years'], spec['target'], spec['file'], ticks / 4000), flush=True)
+    with sync_playwright() as p:
+        browser = kg.launch_browser(p)
+        page = browser.new_page()
+        errors, marks = [], []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and '[KG Auto]' in m.text else None)
+        page.route('**/*', kg.route_local)
+        page.route('**/__kga/kittens-auto.js', lambda route: route.fulfill(
+            status=200, body=source.encode('utf-8'), headers={'Content-Type': 'text/javascript; charset=utf-8'}))
+        page.add_init_script('(() => { let a = %d >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()' % a.seed)
+        # bonuses go in before the script starts: boot without it, then add it
+        kg.boot(page, None, False, {})
+        applied = page.evaluate(CARRY_JS, spec['carried'])
+        want = spec['carried'].get('prestigio', {})
+        if want.get('perks') and sorted(want['perks']) != sorted(applied['perks']):
+            raise RuntimeError('perks not applied: %s' % applied['perks'])
+        print('partida %d: bonus aplicados %s' % (game, json.dumps(applied)), flush=True)
+        page.evaluate("() => { window.KGA_MANUAL = true; localStorage.removeItem('kgAuto.settings.v2'); }")
+        page.evaluate("(s) => localStorage.setItem('kgAuto.settings.v2', JSON.stringify(s))", dict({'enabled': True}, **SETTINGS))
+        page.add_script_tag(url=kg.HOST + '__kga/kittens-auto.js')
+        page.wait_for_function('window.kgAuto', timeout=30000)
+        t1 = time.time()
+        prog = progress.Writer(game, ticks)
+        done, r, state, next_mark = 0, {'stopped': False, 'year': 0}, page.evaluate(STATE_JS), 50 * 4000
+        for lo in range(0, ticks, kg.CHUNK):
+            r = page.evaluate(kg.RUN_JS, {'from': lo, 'ticks': min(ticks, lo + kg.CHUNK), 'cycleEvery': 20,
+                                         'useScript': True, 'reportEvery': 0, 'stopKittens': spec['target']})
+            done = r['done']
+            prog.report(min(ticks, lo + kg.CHUNK), r['year'])
+            state = page.evaluate(STATE_JS)
+            if done >= next_mark:
+                marks.append('y%d k%d/%d' % (done // 4000, state['k'], state['max']))
+                next_mark += 50 * 4000
+            if r['stopped'] or state['dead']: break
+        prog.end(r['year'])
+        loop = time.time() - t1
+        log = page.evaluate('window.kgAuto.logLines.slice(0, 8)')
+        browser.close()
+    years = done / 4000
+    reached = state['k'] >= spec['target']
+    diff = (years / spec['years'] - 1) * 100 if reached else None
+    return {'game': game, 'target': spec['target'], 'model': spec['years'], 'years': years, 'reached': reached,
+            'diff': diff, 'kittens': state['k'], 'maxKittens': state['max'], 'dead': state['dead'], 'tt': state['tt'],
+            'marks': marks, 'errors': errors[:3], 'log': log, 'seconds': time.time() - t0,
+            'ticksPerS': done / max(1e-3, loop),
+            'ok': reached and not state['dead'] and not errors and abs(diff) <= a.tolerance}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--games', type=int, nargs='+', default=[2])
+    ap.add_argument('--plans', default='docs/plans/camp')
+    ap.add_argument('--carry', default='', help='carried bonuses JSON (campaign.js --carry-out) instead of replaying')
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--procs', type=int, default=1, help='games played at the same time')
+    ap.add_argument('--cap', type=float, default=1.3, help='real-game ceiling = model years x this')
+    ap.add_argument('--years', type=float, default=0, help='real-game ceiling in years (overrides --cap)')
+    ap.add_argument('--ticks', type=int, default=0, help='smoke test: stop after this many ticks')
+    ap.add_argument('--tolerance', type=float, default=10, help='accepted difference to the model, percent')
+    a = ap.parse_args()
+    if a.carry and len(a.games) != 1: ap.error('--carry needs exactly one game')
+    progress.plan(len(a.games))
+    with ProcessPoolExecutor(max(1, a.procs)) as ex:
+        res = list(ex.map(one, a.games, [a] * len(a.games)))
+    for x in res:
+        if 'error' in x:
+            print('partida %d: ERRO %s' % (x['game'], x['error'])); continue
+        if x['marks']: print('partida %d: %s' % (x['game'], ' | '.join(x['marks'])))
+        if not x['ok']:
+            for line in x['errors'] + x['log'][:4]: print('  ', line)
+    for x in res:
+        if 'error' in x: continue
+        print('RESULTADO partida %d: %s | jogo %.1f anos, modelo %.1f, dif %s | gatinhos %d/%d (casas %d) | mortes %d | TT %d | %.0f min, %.0f ticks/s'
+              % (x['game'], 'PASS' if x['ok'] else 'FAIL', x['years'], x['model'],
+                 '-' if x['diff'] is None else '%+.1f%%' % x['diff'], x['kittens'], x['target'], x['maxKittens'],
+                 x['dead'], x['tt'], x['seconds'] / 60, x['ticksPerS']))
+    sys.exit(0 if all(x.get('ok') for x in res) else 1)
+
+
+if __name__ == '__main__':
+    main()

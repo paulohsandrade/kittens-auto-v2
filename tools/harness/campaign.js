@@ -205,5 +205,5 @@ console.log(`PLACAR partidas=${done_}/${a.resets} anos=${total.toFixed(1)} parag
 process.exitCode = failed ? 1 : 0;
 }
 
-module.exports = { play, diag, HOUSING, HOUSING_AT, plan };
+module.exports = { play, diag, HOUSING, HOUSING_AT, plan, args: a, targets, readPlans };
 if (require.main === module) main();
