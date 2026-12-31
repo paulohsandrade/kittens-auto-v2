@@ -98,10 +98,10 @@ bash tools/runner/wait.sh t03_close t03_tap t03_reset t03_same t03_gate --max 17
 ```
 
 ## 7. Critérios de aceite
-- [ ] `closetest` PASS; no caso `reset` o TT passa para a partida seguinte.
-- [ ] `taptest`, `resettest`, `gate` PASS; `same_game` 5/5 iguais.
-- [ ] Nada chama `closeRun(true)` no script em jogo normal (só a API e, no passo 4, o reset).
-- [ ] Jornada curta (`--check`) continua passando.
+- [x] `closetest` PASS; no caso `reset` o TT passa para a partida seguinte.
+- [x] `taptest`, `resettest`, `gate` PASS; `same_game` 5/5 iguais.
+- [x] Nada chama `closeRun(true)` no script em jogo normal (só a API e, no passo 4, o reset).
+- [x] Jornada curta (`--check`) continua passando.
 
 ## 8. Armadilhas
 - Adore sem reset em seguida derruba o bônus solar, inclusive da catnip: pode matar. Por isso a função não entra em `tap()`.

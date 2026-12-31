@@ -79,6 +79,18 @@ const religion = {
   adoreGain: (worship, tt, bonus) => worship / 1e6 * (tt + 1) * (tt + 1) * (bonus || 1.01),   // the button gives 1.01, a reset gives 1; tt = 0 without Transcendence
   transcendPrice: tt => { const total = n => { const v = Math.exp(n) / 10; return .05 * v * (v + 1); }; return total(tt + 1) - total(tt); },
   faithMax: (temples, sunAltar, goldenSpire, chapels, frescoes, karma) => temples * (100 + 50 * sunAltar) * (goldenSpire > 0 ? 1.4 + .1 * goldenSpire : 1) + (frescoes > 0 ? chapels * udr(frescoes, 1.65) * karma : 0),
+  // End of a game, right before the reset (ticket 03): the worship becomes TT. The only copy of the order.
+  // praise / adore / transcend: allowed (switch on and upgrade bought); transcendence: bought (Adore counts the tiers).
+  closing: x => {
+    let { worship, faith, epiphany, tt } = x;
+    const steps = [];
+    const up = () => { while (x.transcend && epiphany > religion.transcendPrice(tt)) { epiphany -= religion.transcendPrice(tt); tt++; steps.push('transcend'); } };
+    if (x.praise && faith > 0) { worship += faith * (1 + religion.apocrypha(epiphany)); steps.push('praise'); }
+    up();
+    if (x.praise && x.adore && worship > 0) { epiphany += religion.adoreGain(worship, x.transcendence ? tt : 0); worship = .01; steps.push('adore'); }
+    up();
+    return { steps, tt, epiphany, worship };
+  },
 };
 
 // Storage and housing as the game adds them up (core.js updateEffectCached, resources.js updateMaxValue):

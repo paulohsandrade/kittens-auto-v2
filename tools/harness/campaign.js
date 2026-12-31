@@ -186,6 +186,7 @@ for (let n = 1; n <= a.resets; n++) {
     console.log(`        precos da partida ${n} (anos por +10%): ${JOB_RES.map(k => k + '=' + (cfg.jobPrices[M.R[k]] / 4000).toFixed(2)).join(' ')}`);
   }
   const { s, q, start, at, mpAt, moon, target, reached } = play(n, carried, cfg);
+  X.closeRun(s);
   const years = (s.t - start) / 4000, next = X.carry(s, carried);
   total += years;
   // at the horizon a game that already has the kittens still resets, without the TT
