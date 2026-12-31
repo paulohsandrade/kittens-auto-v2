@@ -1,7 +1,8 @@
 // Price of each resource (BACKLOG item 11, DECISIONS_MAP step 7). Model copies only, nothing touches the game.
 // The price is "ticks saved by producing 10% more of this resource" over the same purchases.
-// fast():    one run; credits the time each purchase waited to the slowest missing resource.
-// offline(): one extra run per resource with +10% production; how much earlier the same purchases happen.
+// Both report the same quantity: how much earlier a purchase happens, averaged over the second half of the purchases.
+// fast():    one run; credits the time each purchase waited to the slowest missing resource (advances add up).
+// offline(): one extra run per resource with +10% production; measures the advance.
 'use strict';
 const M = require('./model.js');
 
@@ -41,6 +42,7 @@ function applyBoost(s, z) {
 function fast(snap, plan, { window, ticks }) {
   const value = new Float64Array(NR), made = new Float64Array(NR), need = new Float64Array(NR), stk = new Float64Array(NR), before = new Float64Array(NR);
   let steps = [], frozen = false;
+  const upTo = [];   // advance accumulated up to each purchase
   const onBuy = (s, i) => {
     if (typeof i !== 'string') for (const st of steps) {
       const pr = s.PR[i], own = s.c[i];
@@ -56,6 +58,7 @@ function fast(snap, plan, { window, ticks }) {
       if (top >= 0) value[top] += st.dt * (1 - Math.max(w1 / BOOST, w2) / w1);
     }
     steps = [];
+    upTo.push(value.slice());
   };
   // keep the stock as it is at the start of each step (last derive before the update)
   const onStep = (s, dt) => {
@@ -71,7 +74,10 @@ function fast(snap, plan, { window, ticks }) {
     steps.push({ r: before.slice(), rate: s.rate.slice(), dt });
   };
   const out = run(snap, plan, { window, ticks, onBuy, onStep });
-  return { value, made, buys: out.times.length };
+  // same statistic as offline(): the whole-run sum is only the advance of the last purchase
+  const n = upTo.length, mean = new Float64Array(NR);
+  for (let k = n >> 1; k < n; k++) for (let z = 0; z < NR; z++) mean[z] += upTo[k][z] / (n - (n >> 1));
+  return { value: mean, made, buys: out.times.length };
 }
 
 // resources: indexes to test. Saving = mean advance of the k-th purchase over the second half of the purchases.

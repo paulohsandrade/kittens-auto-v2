@@ -1,11 +1,11 @@
 // Item 11 acceptance: do the fast and offline prices agree on the 3 most expensive resources? Model only.
-// Usage: node tools/harness/prices.js [--years 50] [--saves g00_y50,...]
+// Usage: node tools/harness/prices.js [--years 50] [--saves g00_y50,...] [--dir corpus]
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../model/model.js'), PR = require('../model/prices.js');
-const ROOT = path.join(__dirname, '../..'), DIR = path.join(ROOT, 'tools/model/corpus');
+const ROOT = path.join(__dirname, '../..');
 
-const a = { years: 50, saves: 'g00_y50,g01_y100,g02_y200,g03_y300,g04_y50,g05_y100,g06_y200,g07_y300,g08_y50,g09_y100,g10_y200,g11_y300' };
+const a = { years: 50, dir: path.join(ROOT, 'tools/model/corpus'), saves: 'g00_y50,g01_y100,g02_y200,g03_y300,g04_y50,g05_y100,g06_y200,g07_y300,g08_y50,g09_y100,g10_y200,g11_y300' };
 for (let i = 2; i < process.argv.length; i += 2) {
   const k = process.argv[i].replace(/^--/, '');
   if (!(k in a)) throw new Error('unknown argument ' + process.argv[i]);
@@ -21,7 +21,7 @@ let byYears = 0, byUnit = 0, n = 0;
 console.log(`PRECOS POR RECURSO: ${a.years} anos por save; 3 mais caros (anos ganhos com +10% de producao)`);
 console.log('save        compras  rapido                          offline                         iguais  em-comum');
 for (const name of a.saves.split(',')) {
-  const snap = JSON.parse(fs.readFileSync(path.join(DIR, name + '.txt.json'), 'utf8')).snap;
+  const snap = JSON.parse(fs.readFileSync(path.join(a.dir, name + '.txt.json'), 'utf8')).snap;
   const o = { window, ticks: a.years * 4000 };
   const f = PR.fast(snap, plan, o);
   const resources = [...f.made.keys()].filter(z => f.made[z] > 0 || f.value[z] > 0);
