@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-31 Passo 1: `corerun.js --reset-out` faz o reset do próprio jogo; `resetrun.py` PASS (5 saves de 130: paragon 0+60; partida seguinte em 10 anos: 22 gatinhos, 12 prédios, 0 mortes); same_game 2 seeds sem diferença; `246caf6`.
 - 2026-12-31 Revisão de estratégia: plano PROPOSTA_V3 + MATRIZ_FEATURES aprovado; BACKLOG/HANDOVER unificados em 34 passos; 34 tickets em docs/tickets; textos antigos sobre TT/otimizador corrigidos. Nenhum código nem teste.
 - 2026-12-31 Noite: planos por partida (campaign.js --plans, --until-perk, --tt-cap, --moon-from; planrun.py; preços desligados). Só modelo: até Renaissance 12622 -> 6340 anos; TT ≥ resets não atingido; partida 4 parou em 260/320; itens 11/12 sem ganho. Relatório em docs/NIGHT_LOG.md.
 - 2026-12-31 10c.E falha no jogo real (partida 2: 775,6 vs 636 anos; partida 3: 196/200). Causa na partida 3: trocas gastam ouro reservado; conserto testado (g3 432,1; g2 pior, 166/170), rejeitado; kittens-auto.js sem mudança.
