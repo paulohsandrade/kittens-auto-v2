@@ -14,7 +14,6 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
   - 2026-12-30, medido e SEM mudança de código (job ttsize): com TT em 0 e valor 0, a régua da campanha em 130 ordena os planos igual a "tempo até 130". Outro tamanho: 100 = 15.487 anos, 115 = 12.611, 130 = 9.689, 140 = 9.720, 148 = 10.315. Com o TT valendo mais que zero, essa régua não serve mais como está.
   - 2026-12-30, ttx1 (tabela TT x reset) INVALIDADA: não compra Metaphysics e usa tamanho de reset fixo. Refazer em 10d.
   - 10c. Uma ordem de compra por partida (dono, 2026-12-30: a ordem única, feita para 0→130 sem bônus, é o que trava as partidas; itens acrescentados à mão deram só 152-162 de 170). Traz parte do item 2 (otimizador) para cá. Passos, um por chat:
-    - 10c.A (feito 2026-12-30, ver CHANGELOG; ordem em `docs/plans/runplan-g2-k170.plan`): `tools/harness/runplan.js` + wrapper `.py` (o runner só aceita Python). Entradas: bônus carregados, ordem inicial, meta de gatinhos, minutos, threads, seed. Ordem até 130 fixa; busca só depois. Qualquer item com pré-requisitos (reusar `items()`/`withRequirements` em `tools/model/planner.js`); pode mover blocos inteiros. Placar: anos até a meta; senão teto + penalidade por gatinho faltando. Rodar partida 2, meta 170, 30 min. Feito quando: 170 em até 1000 anos. Se ficar abaixo de 165: parar, listar o recurso limitante por casa e conferir essa mecânica no modelo.
     - 10c.B (próximo): busca também antes de 130. Feito quando: anos até 170 pelo menos 5% menores que o A em 2 seeds; senão fica o A.
     - 10c.C: `campaign.js` recebe uma ordem por partida (`--plans DIR`); HOUSING sai; regras de perk/Lua compartilhadas. Gerar partidas 1-4 para 130/170/220/320. Fecha o antigo 10c.2 (metas padrão).
     - 10c.D: comparar com a ordem fixa (mesma linha de chegada: Metaphysics inicial, TT ≥ resets) e então refazer 10d.
@@ -40,6 +39,7 @@ Regra: um passo por chat. Antes de começar um bloco, quebrá-lo em passos que c
 Substituídos (conteúdo vai para os blocos 2, 4 e 7): F4.2b2, F4.2b3, F4.2c, F4.3 como listas feitas à mão.
 
 ## Done
+- [x] **Item 10c.A** (2026-12-30, `47998d7`, `7e080e8`): busca de ordem de compra para uma partida (`tools/harness/runplan.js`); result: partida 2: 170 gatinhos em 636 anos. Plano em `docs/plans/runplan-g2-k170.plan`.
 - [x] **Item 10b.3** (2026-12-30, `9735bba`, `deaf02c`, `664d5dc`): ordem das compras de Metaphysics conferida; desvios vêm da meta 130 (10c), não da ordem.
 - [x] **Item 10b.2** (2026-12-30, `0398729`): 10b.2 rota até Metaphysics na campanha: 6 partidas 3645,2 anos vs 3304,0 sem compras, TT 6, 6 perks.
 - [x] **Item 10b.1** (2026-12-30, `1b3756c`): campanha compra Metaphysics na ordem do dono, queima paragon ao fim da partida 4 e placar lista perks/queima; camp10b2: 6 partidas, 3348,5 anos, TT 6, nenhum perk comprado (Metaphysics não pesquisada), 198 queimado.

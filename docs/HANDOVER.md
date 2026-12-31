@@ -2,16 +2,15 @@
 Updated: 2026-12-30
 
 ## Next step (read ONLY this section when /next runs)
-Goal: 10c.A — provar que uma ordem de compra própria leva a partida 2 a 170 gatinhos.
+Goal: 10c.B — ver se buscar a ordem também antes dos 130 gatinhos reduz o tempo da partida 2.
 Route: sonnet+quick
-Read first: `docs/BACKLOG.md` 10c.A; `tools/harness/campaign.js` (bonuses, HOUSING, goal); grep `tools/model/planner.js` for items/withRequirements; `tools/model/model.js` avancar, reset.js.
-Do: 1) create `tools/harness/runplan.js` + `runplan.py` wrapper (inputs: carried bonuses, starting order, kitten goal, minutes, threads, seed); 2) keep order up to 130, search only after, any item with prerequisites, may move blocks; score = years to goal, else ceiling + penalty per missing kitten; 3) quick smoke run, then through runner: game 2, goal 170, 30 min.
-Done when: game 2 reaches 170 within 1000 years (if below 165: stop, list limiting resource per house, check that mechanic in the model).
-Do NOT: hand-append more items to HOUSING; port to C++; change perk SCHEDULE; run heavy jobs outside the runner.
-Ask me before: adding dependencies; changing the kitten targets.
+Read first: `docs/BACKLOG.md` 10c.B; `tools/harness/runplan.js` (evaluate, main); `tools/harness/campaign.js` play().
+Do: 1) add a `--from-start` option to runplan.js (whole order searched, not only from 130; perks stay on SCHEDULE); 2) smoke 2 min; 3) runner, 1 job each, 30 min: without the option seed 2, with it seeds 1 and 2 (seed 1 without: 636.0 years).
+Done when: with/without compared on 2 seeds; adopt only if gain >= 5% on both, else keep 10c.A.
+Do NOT: change perk SCHEDULE or kitten targets; port to C++; run heavy jobs outside the runner.
+Ask me before: adding dependencies.
 
 ## After that (ordem do BACKLOG)
-- 10c.B: busca também antes de 130 (ganho de 5% em 2 seeds, senão fica o A).
 - 10c.C: `campaign.js` com uma ordem por partida (`--plans DIR`); HOUSING sai. Gerar partidas 1-4 para 130/170/220/320 (2-4 h no PC, pelo runner).
 - 10c.D: comparar com a ordem fixa (mesma linha de chegada); decidir se 170/220/320 são firmes ou se a busca escolhe o tamanho dos resets.
 - 10c.E: validar em partida de teste com saves descartáveis; 0 mortes; tempo até ~10% do modelo.
@@ -25,8 +24,9 @@ Ask me before: adding dependencies; changing the kitten targets.
 - Medida (6 partidas): 3645,2 anos vs 3304,0 com `--no-buy`; TT 6; 0 falhas; 6 perks.
 - Perks: engeneering, diplomacy, goldenRatio (2); divineProportion, chronomancy (4); astromancy (5). vitruvianFeline e renaissance não compradas. Queima 9.
 - 10b.3 feito: compras certas na partida 2 e chronomancy na 4; desvios vêm da meta 130.
-- Diagnóstico (2026-12-30): `champion.plan` foi otimizado uma vez (0→130, sem bônus) e reusado por todas as partidas. Itens acrescentados à mão deram 152-162 de 170. Plano novo: 10c.A-F (uma ordem por partida).
-- Harbors 39/68 (cabem) não são compradas, não explicado; entra no 10c.A.
+- 10c.A feito: `runplan.js` (busca da ordem de uma partida, de 130 em diante). Partida 2: 170 gatinhos em 636 anos (30 min, 10 threads, ainda melhorava). Ordem em `docs/plans/runplan-g2-k170.plan`; só no modelo.
+- `champion.plan` (otimizado sem bônus, 0→130) segue como começo de todas as partidas.
+- Harbors 39/68 não compradas na ordem antiga: segue sem explicação.
 - `gate.py` não foi rodado.
 - Script do dono não mudou.
 - Regra do TT (dono, 2026-12-30): TT vale mais que Metaphysics.
