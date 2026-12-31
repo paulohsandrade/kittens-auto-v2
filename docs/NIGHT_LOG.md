@@ -29,13 +29,25 @@
 - `campaign.js --job-prices` (desligado por padrão). Smoke 2 resets: desligado = igual (1769,4 anos); ligado = 1845,5 anos (4,3% pior, não é veredito).
 - Depois dos jobs longos: integrar em dev e rodar j12-base, j12-on, j12-m05, j12-m50 (`campaign.py --resets 6 [--job-prices] [--job-move X]`).
 
+### Item 11: conserto feito, **não passou** (f56c266, em worktree; integrar depois do rp_g3)
+- Diagnóstico: fast() somava a corrida toda (offline() só a 2ª metade); corrigido. 12 saves originais 0/12 → 0/12; outros 12 saves 1/12 → 2/12.
+- Achado principal: a própria referência é instável: offline() com +10% concorda com +9,5%/+10,5% em só 3 a 6 de 12 saves, logo o critério 9/12 não testa nada de forma justa. Também: fast() dá valor a recurso com produção zero.
+
 ### Resultados dos testes curtos
 - Item 12 (6 resets; base 3645,2 anos, TT 6): 5% dos gatinhos = 3644,5 (igual, sem ganho); 20% = 4845,5 e falhou (2/6); 50% = falhou na partida 1. **Item 12 encerrado como sem ganho** (regra do planner), fica desligado.
 - 10c.D base ordem fixa (4 resets, 130/170/220/320): só 1/4; a partida 2 para em 137 gatinhos (3000 anos). Ou seja, sem ordem por partida as metas não são alcançadas.
 - Campanha com planos (2 resets): 2249,5 anos, TT 5, 2/2.
 
+### 10c.E: ferramenta pronta (56451d6, branch agent-10cE), ainda não rodada
+- `planrun.py --games 2 3 --procs 2` joga a ordem no jogo real (em memória, sem save) e compara com o modelo (passa: meta, 0 mortes, até 10%). Não precisa do 10c.F para validar. Só roda se o 10c.D mostrar ganho (planner).
+
+### 10c.C partida 3: concluída
+- 220 gatinhos em **398,8 anos** (60 min de busca, 1 seed; alcança a meta desde o min 49). Plano: docs/plans/camp/g3.plan.
+- Próximo: partida 4 (meta 320, 60 min).
+
 ## Perguntas ao planner
 <!-- pergunta, resposta resumida, o que foi feito -->
+4. **Item 11 falhou de novo: redefinir a referência?** Não (mudaria o teste do dono depois de vê-lo falhar). Item 11 aberto "não passou"; item 12 parado "sem ganho" (usou preços offline; opção desligada); 13/14 seguem bloqueados. **Pergunta para o dono:** trocar o teste top-3 por um estável (ex.: média de vários boosts, provando antes que a referência concorda consigo em >= 9/12) ou abandonar empregos por preço? Sugestão do planner: decidir depois do 10c.D, pois a ordem de compras parece a alavanca maior.
 Todas provisórias: decisões do planner que o dono pode reverter.
 1. **"Mais caro" no item 11?** Anos ganhos com +10% de produção (mesma unidade para todo recurso). Manter aceite 9/12; "por unidade" só informativo. Se falhar: um diagnóstico + um conserto (máx. 90 min; olhar primeiro fast() que soma a corrida toda vs offline() só a 2ª metade, e empates no 3º), rodar 12 saves de novo e confirmar em outros 12. Se falhar de novo: item 11 fica "não passou"; item 12 só como experimento desligado com preços offline.
 2. **Metas 130/170/220/320 fixas?** São mínimos; a busca não vai abaixo. Tamanhos maiores testar no 10d. Se a partida 4 não chegar a 320, usar o melhor >= 220 e deixar 320 para a 5ª (relatar). Teto de TT fica para o dono (ler TT no campaign.js; partida com "TT<" reprova).
