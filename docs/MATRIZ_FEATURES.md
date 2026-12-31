@@ -30,7 +30,7 @@ Feita por leitura do código no commit `191ae98`; nenhum teste foi rodado. `S:` 
 | Líder e promoção | NÃO (GAME_KNOWLEDGE:231) | NÃO | SIM (S:3212-3226) | SIM |
 | Festival | só lê o que veio no save (M:427) | NÃO | **NÃO**, só lê (S:321) | NÃO |
 | Megalomania, Adjustment Bureau, Anachronomancy | SIM (gen.js:67-74) | fora da agenda C | NÃO | NÃO |
-| Várias partidas seguidas | SIM (`campaign.js`) | agenda fixa | NÃO | **NÃO** |
+| Várias partidas seguidas | SIM (`campaign.js`) | agenda fixa | NÃO | SIM (`tools/harness/jornada.py`, t02_j130 6/6) |
 
 ## 2. Não necessário até a Renaissance
 

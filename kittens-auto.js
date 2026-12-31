@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.10.0';
+  const VERSION = '3.10.1';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -490,7 +490,8 @@
   function restore() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) { return false; }
-    if (s && s.shed) mem.shed = s.shed;   // what was switched off for energy is switched back on, whatever the order
+    // what was switched off for energy is switched back on, whatever the order; not after a reset (progress from the future)
+    if (s && s.shed && now() - s.time >= -4000) mem.shed = s.shed;
     if (!s || s.hash !== HASH || s.custom) return false;   // a replanned order is planned again after a reload
     const age = now() - s.time, c = counts();   // negative age: the game's last autosave is older than the progress
     if (!(age >= -4000 && age <= 40000)) return false;

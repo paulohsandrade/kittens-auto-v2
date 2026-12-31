@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2026-12-31 — Passo 2 (Jornada): tools/harness/jornada.py joga várias partidas seguidas no motor real (--check testa o encadeamento e o shed). Script 3.10.1: progresso de outra partida não traz mais o shed. t02_j130 (3 sementes, 130+130): 6/6 ok, 0 mortes, partida 1 = 373/373/374 anos, partida 2 = 288/282/294; repetição idêntica. t02_j170 (linha de base, planos docs/plans/camp): partida 2 a 170 = 820 anos na semente 1; sementes 2 e 3 não chegaram em 1500 anos (167 e 165 gatinhos); 0 mortes. same_game 5/5 iguais, gate PASS.
 - 2026-12-31 Passo 1: `corerun.js --reset-out` faz o reset do próprio jogo; `resetrun.py` PASS (5 saves de 130: paragon 0+60; partida seguinte em 10 anos: 22 gatinhos, 12 prédios, 0 mortes); same_game 2 seeds sem diferença; `246caf6`.
 - 2026-12-31 Revisão de estratégia: plano PROPOSTA_V3 + MATRIZ_FEATURES aprovado; BACKLOG/HANDOVER unificados em 34 passos; 34 tickets em docs/tickets; textos antigos sobre TT/otimizador corrigidos. Nenhum código nem teste.
 - 2026-12-31 Noite: planos por partida (campaign.js --plans, --until-perk, --tt-cap, --moon-from; planrun.py; preços desligados). Só modelo: até Renaissance 12622 -> 6340 anos; TT ≥ resets não atingido; partida 4 parou em 260/320; itens 11/12 sem ganho. Relatório em docs/NIGHT_LOG.md.

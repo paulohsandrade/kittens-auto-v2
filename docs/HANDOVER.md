@@ -20,6 +20,7 @@ Passo 3 (fecho da partida), 4 (auto-reset). Marco M1 no passo 9, com revisão do
 - Modelo: partida 2 = 170 em 636 anos; partida 3 = 220 em 399; partida 4 parou em 260 de 320.
 - Motor real, uma partida de cada: partida 2 = 170 em 775,6 anos; partida 3 = 196 de 200. 0 mortes.
 - Jogo real só depois do passo 32.
+- Linha de base Jornada (`t02_j170`, motor real, 3 sementes): partida 1 = 373-374 anos; partida 2 a 170 = 820 anos (1 de 3; outras pararam em 167 e 165 aos 1500). A 130+130: partida 2 = 282-294 anos. 0 mortes.
 
 ## Gotchas
 - Trava `so_quick.py`: chat principal não lê nem roda runner; use `quick`.
