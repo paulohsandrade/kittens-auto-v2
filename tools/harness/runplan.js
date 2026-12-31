@@ -3,6 +3,7 @@
 // adds and removes items. Score: years to the kitten goal, else the ceiling plus a penalty per missing kitten.
 // Usage: node tools/harness/runplan.js [--game 2] [--goal 170] [--minutes 30] [--threads 10] [--seed 1]
 //        [--years 1000] [--carry FILE.json] [--order FILE] [--out FILE]
+//        [--from-start]: the whole order of the game is searched (BACKLOG 10c.B), --order then holds a whole order
 //   carried bonuses: --carry, else games 1..game-1 played as campaign.js does; --order: order to start from.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -17,10 +18,12 @@ const merge = order => {
   return out;
 };
 
-// one game with `order` from 130 kittens on (null: the campaign's own HOUSING + what is left)
+// one game with `order` from 130 kittens on (null: the campaign's own HOUSING + what is left);
+// with job.fromStart, `order` is the whole order of the game
 function evaluate(job, order, capture) {
   let at130 = false;
-  const g = C.play(job.game, job.carried, { target: job.goal, horizon: job.years, stopAtTarget: true,
+  const whole = job.fromStart && order ? sim => P.withRequirements(sim, order) : undefined;
+  const g = C.play(job.game, job.carried, { target: job.goal, horizon: job.years, stopAtTarget: true, whole,
     swap: (sim, rest) => {
       at130 = true;
       const use = order || [...C.HOUSING.map(x => x.slice()), ...rest];
@@ -53,6 +56,16 @@ function poolOf(sim) {
     if (sim.troca(race, 0) !== null) out.push('tr:' + race);
   }
   return out;
+}
+
+// whole order equal to the campaign's: what it bought before 130 (`plan` minus `rest`), then HOUSING, then `rest`
+function wholeOrder(plan, rest, housing) {
+  const bought = new Map();
+  for (const [i, n] of plan) bought.set(i, (bought.get(i) || 0) + n);
+  for (const [i, n] of rest) bought.set(i, (bought.get(i) || 0) - n);
+  const before = [];
+  for (const [i, n] of plan) { const m = Math.min(n, bought.get(i)); if (m > 0) { before.push([i, m]); bought.set(i, bought.get(i) - m); } }
+  return [...before, ...housing, ...rest].map(x => x.slice());
 }
 
 function mutator(seed) {
@@ -105,11 +118,13 @@ function worker() {
 }
 
 function main() {
-  const a = { game: 2, goal: 170, minutes: 30, threads: 10, seed: 1, years: 1000, carry: '', order: '', out: '' };
-  for (let i = 2; i < process.argv.length; i += 2) {
+  const a = { game: 2, goal: 170, minutes: 30, threads: 10, seed: 1, years: 1000, carry: '', order: '', out: '', 'from-start': false };
+  for (let i = 2; i < process.argv.length; i++) {
     const k = process.argv[i].replace(/^--/, '');
-    if (!(k in a) || process.argv[i + 1] === undefined) throw new Error('bad argument ' + process.argv[i]);
-    a[k] = typeof a[k] === 'number' ? Number(process.argv[i + 1]) : process.argv[i + 1];
+    if (!(k in a)) throw new Error('bad argument ' + process.argv[i]);
+    if (typeof a[k] === 'boolean') { a[k] = true; continue; }
+    if (process.argv[i + 1] === undefined) throw new Error('bad argument ' + process.argv[i]);
+    a[k] = typeof a[k] === 'number' ? Number(process.argv[++i]) : process.argv[++i];
   }
   let carried = {};
   if (a.carry) carried = JSON.parse(fs.readFileSync(a.carry, 'utf8'));
@@ -118,11 +133,18 @@ function main() {
 
   // starting order: the campaign's (HOUSING first), the same in chunks, or the file given
   let pool = null, rest = null;
+  const plan = C.plan;
   const t0 = Date.now();
   let first = evaluate(job, null, (sim, r) => { rest = r; pool = poolOf(sim); });
   if (!first.at130) throw new Error(`game ${a.game} never reached ${C.HOUSING_AT} kittens (${first.k.toFixed(1)}): nothing to search`);
-  const starts = [merge([...C.HOUSING.map(x => x.slice()), ...rest])];
+  let starts = [merge([...C.HOUSING.map(x => x.slice()), ...rest])];
   starts.push(merge([...chunks(C.HOUSING, 5), ...rest.map(x => x.slice())]));
+  if (a['from-start']) {
+    starts = [merge(wholeOrder(plan, rest, C.HOUSING)), merge(wholeOrder(plan, rest, chunks(C.HOUSING, 5))),
+      merge([...plan, ...C.HOUSING].map(x => x.slice()))];
+    job.fromStart = true;
+    pool = [...new Set([...pool, ...plan.map(x => x[0]).filter(i => typeof i === 'string' || !M.IT[i].key.startsWith('k:'))])];
+  }
   if (a.order) starts.push(M.parsePlan(fs.readFileSync(a.order, 'utf8')));
   let best = null;
   for (const order of starts) {
@@ -133,7 +155,7 @@ function main() {
   const startBest = best;
   console.log(`avaliacao ~${((Date.now() - t0) / (starts.length + 1) / 1000).toFixed(2)} s; busca ${a.minutes} min, ${a.threads} threads, ${pool.length} itens`);
 
-  const out = a.out || path.join(__dirname, 'out', `runplan-g${a.game}-k${a.goal}-s${a.seed}.plan`);
+  const out = a.out || path.join(__dirname, 'out', `runplan-g${a.game}-k${a.goal}-s${a.seed}${a['from-start'] ? '-fs' : ''}.plan`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const save = () => fs.writeFileSync(out, text(best.order));
   save();
@@ -149,7 +171,7 @@ function main() {
     save();
     const r = evaluate(job, best.order);
     if (!r.reached) C.diag(r.g.s, r.g.q).forEach(l => console.log(l));
-    console.log(`RUNPLAN partida=${a.game} meta=${a.goal} ${r.reached ? 'anos=' + r.score.toFixed(1) : 'NAO-CHEGOU'} gatinhos=${Math.floor(r.k)} casas=${r.mk} inicio=${startBest.score <= a.years ? startBest.score.toFixed(1) : Math.floor(startBest.k) + 'gatinhos'} avaliacoes=${evals} ordem=${path.relative(process.cwd(), out)}`);
+    console.log(`RUNPLAN${a['from-start'] ? ' from-start' : ''} partida=${a.game} meta=${a.goal} ${r.reached ? 'anos=' + r.score.toFixed(1) : 'NAO-CHEGOU'} gatinhos=${Math.floor(r.k)} casas=${r.mk} inicio=${startBest.score <= a.years ? startBest.score.toFixed(1) : Math.floor(startBest.k) + 'gatinhos'} avaliacoes=${evals} ordem=${path.relative(process.cwd(), out)}`);
   };
   for (const w of workers) {
     w.on('message', msg => {

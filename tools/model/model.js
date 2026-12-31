@@ -68,7 +68,7 @@ const TAG = []; for (const n of ['plate', 'steel', 'gear', 'alloy']) TAG[R[n]] =
 const J = { wood: 0, farm: 1, sci: 2, hunt: 3, mine: 4, priest: 5, geo: 6 };
 const WINDOW = 13;
 const FACT = ['wood', 'minerals', 'science', 'manpower', 'catnip', 'culture', 'faith', 'iron', 'coal', 'gold', 'oil'];
-const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lead: false, room: false, priests: false, rest: .25, lux: 1, luxShare: .12, skillCap: .14, cal: 1 }, o);
+const opts = o => Object.assign({ hook: null, window: WINDOW, hap0: 10, tmax: 1000 * 4000, dedup: false, release: 0, lead: false, room: false, priests: false, rest: .25, lux: 1, luxShare: .12, skillCap: .14, cal: 1, jobPrices: null, jobMove: .2 }, o);
 
 // Religion formulas of the game (religion.js 1549-1691, buildings.js temple/chapel); compared with it in religiontest.js.
 // x: { worship, epiphany, tt, obelisks (Black Obelisk on), atheism (times the challenge was won) }
@@ -434,6 +434,31 @@ function crew(s, w, grow, age, sm, lb, lm) {
   return ((w.n + (w.sk + w.n * grow) * sm) * lm + (w.chief ? (1 + (w.chiefSk + grow) * sm) * lb : 0)) / (w.n + w.chief);
 }
 const SEM_EMBAIXADOR = { volume: 0, teto: 0, planta: 0, especiaria: 0, normal: 0 };
+// Jobs by price (BACKLOG item 12, experiment, off unless o.jobPrices). price[z] = ticks saved by +10% of resource z
+// (prices.js offline), so one kitten is worth price[z] * its output / (0.1 * supply of z). Moves kittens of the free
+// pool from the job worth least to the one worth most while they differ by more than 10%, at most o.jobMove of the
+// pool. The priest and the luxury hunters keep their minimum; farmers and engineers are not in the pool.
+function repricar(s, o, job, b, luxH, pool) {
+  const P = o.jobPrices, r = s.r, cap = s.cap, hunt = s.h(Tc.archery);
+  const list = [[J.wood, wood, s.mulW, 0], [J.mine, minerals, s.h(B.mine) ? s.mulM : 0, 0], [J.sci, science, s.h(B.library) ? s.mulS : 0, 0],
+    [J.hunt, manpower, hunt ? s.mulH : 0, luxH], [J.geo, coal, s.h(Tc.archeology) ? s.geoCoal : 0, 0],
+    [J.priest, faith, job[J.priest] > 0 ? .0015 * s.prK * s.faithMul : 0, Math.min(1, job[J.priest])]];
+  // full storage is worth nothing (faith over the cap still counts as worship)
+  const value = ([j, z, p]) => z !== faith && r[z] >= cap[z] * .99999 ? 0 : (P[z] || 0) * p / (.1 * Math.max(job[j] * p + Math.max(0, b[z]), p * .5));
+  let left = o.jobMove * pool;
+  for (let guard = 0; left > 1e-9 && guard < 200; guard++) {
+    let best = null, worst = null, hi = 0, lo = Infinity;
+    for (const l of list) {
+      if (!(l[2] > 0)) continue;
+      const v = value(l);
+      if (v > hi) { hi = v; best = l; }
+      if (job[l[0]] - l[3] > 1e-9 && v < lo) { lo = v; worst = l; }
+    }
+    if (!best || !worst || hi <= lo * 1.1) break;
+    const step = Math.min(1, left, job[worst[0]] - worst[3]);
+    job[worst[0]] -= step; job[best[0]] += step; left -= step;
+  }
+}
 const skillByAge = (t, o) =>{ const y = t / 4000; return Math.min(o.skillCap, y * .0012 + (y > 3 ? .0125 : 0)); };
 // Leader and craft ratios as the game computes them (village.js getEffectLeader, game.js getResCraftRatio)
 function oficios(s) {
@@ -1290,6 +1315,7 @@ function avancar(s, plano, o, meta) {
       for (let it = 0; it < 26; it++) { const m = Math.sqrt(lo * hi); let n = 0; for (let a = 0; a < 5; a++) { const l = ls[a]; if (l.p <= 0) continue; const x = (l.d / m - l.b) / l.p; if (x > 0) n += x; } if (n > avail) lo = m; else hi = m; }
       let used = 0; for (let a = 0; a < 5; a++) { const l = ls[a]; if (l.p <= 0) continue; const x = Math.max(0, (l.d / hi - l.b) / l.p); job[l.j] += x; used += x; }
       const left = avail - used; if (left > 0) { const sci = ps > 0 && r[science] < cap[science] ? .3 : 0, mm = pm > 0 ? .4 : 0; job[J.sci] += left * sci; job[J.mine] += left * mm; job[J.wood] += left * (1 - sci - mm); }
+      if (o.jobPrices) repricar(s, o, job, b, luxH, avail + luxH);
     }
     const Rt = s.rate; Rt.fill(0);
     Rt[catnip] = s.basecat * (season === 0 ? 1.5 : season === 3 ? .25 : 1) + job[J.farm] * s.catFarm - s.cons - s.catCon;
