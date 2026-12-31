@@ -7,6 +7,7 @@
 //        [--stop-when NAME[,NAME]]  (end the game once every named goal of STOP is reached; --ticks stays as the ceiling)
 //        [--wake N]  (P8: run the script only on change, at least every N ticks; 0 = off)
 //        [--snap-years 300,500 --snap JS]  (evaluate the read-only JS when each of those years starts)
+//        [--reset-out F]  (goal reached: the game's own reset, the next game's save goes to F; load it in a new process)
 //        [--scenario NAME]  (tools/harness/scenarios/NAME.js, several with commas, run after load and before the script, as in kg.py)
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
@@ -26,7 +27,7 @@ const STOP = {
 };
 
 function parse(argv) {
-  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '' };
+  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '', 'reset-out': '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !(k in a)) throw new Error('unknown argument ' + argv[i]);
@@ -72,8 +73,30 @@ function snapshot(game, ka) {
   };
 }
 
+// what the next game keeps, read before any reset
+function carry(game) {
+  const v = n => game.resPool.get(n).value;
+  return {
+    paragon: v('paragon'), burned: v('burnedParagon'), karma: v('karma'), tt: game.religion.transcendenceTier,
+    epiphany: game.religion.faithRatio, worship: game.religion.faith, resets: game.stats.getStat('totalResets').val,
+    perks: game.prestige.perks.filter(p => p.researched).map(p => p.name),
+  };
+}
+
+// the game's own reset; the next game must be loaded by a new process (this one stays paused)
+function resetGame(game, file) {
+  delete game.save;            // the no-op of main(): _resetInternal saves first and reads that save back
+  const before = { paragonBefore: game.resPool.get('paragon').value, paragonGain: game.getResetPrestige().paragonPoints };
+  game.challenges.onRunReset();
+  for (const c of game.challenges.challenges) c.pending = false;
+  game._resetInternal();
+  fs.writeFileSync(file, global.LCstorage[KEY]);
+  return before;
+}
+
 async function main() {
   const a = parse(process.argv.slice(2));
+  if (a['reset-out'] && !a['stop-kittens'] && !a['stop-when']) throw new Error('--reset-out needs --stop-kittens or --stop-when');
   const t0 = Date.now();
   const errors = [];
   console.log = console.info = console.warn = () => {};
@@ -120,7 +143,7 @@ async function main() {
   const prog = progress(a.seed, a.ticks);
   const stopAt = a['stop-kittens'];
   const stops = a['stop-when'].split(',').filter(Boolean).map(n => { if (!STOP[n]) throw new Error('unknown --stop-when ' + n); return STOP[n]; });
-  let stopped = false;
+  let stopped = false, goal = false;
   let done = 0;
   const snapAt = a['snap-years'].split(',').filter(Boolean).map(Number), snaps = [];
   const snapFn = a.snap ? new Function('game', 'return (' + a.snap + ')') : null;
@@ -132,8 +155,8 @@ async function main() {
     if (ka && i % every === 0 && (!waker || waker.wake(i))) { const c = process.hrtime.bigint(); inCycle = true; ka.cycle(); inCycle = false; cycleMs += Number(process.hrtime.bigint() - c) / 1e6; cycles++; if (waker) waker.done(); }
     if (i % 2000 < every) prog(i, game.calendar.year);
     while (snapFn && snapAt.length && game.calendar.year >= snapAt[0]) { snapAt.shift(); snaps.push(snapFn(game)); }
-    if (stopAt && game.village.getKittens() >= stopAt) break;
-    if (stops.length && i % every === 0 && stops.every(f => f(game))) { stopped = true; break; }
+    if (stopAt && game.village.getKittens() >= stopAt) { goal = true; break; }
+    if (stops.length && i % every === 0 && stops.every(f => f(game))) { stopped = goal = true; break; }
   }
   prog(a.ticks, game.calendar.year, true);
   const ticksMs = Date.now() - start;
@@ -143,6 +166,19 @@ async function main() {
   const log = ka ? ka.logLines.slice(0, a.log) : [];
   if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); const p = localStorage.getItem('kgAuto.progress'); if (p) fs.writeFileSync(a['save-out'] + '.ls', p); else fs.rmSync(a['save-out'] + '.ls', { force: true }); }
   if (snapFn) snaps.push(snapFn(game));   // and once at the end
+  out.carry = carry(game);
+  // last: the reset changes the game in memory
+  if (a['reset-out']) {
+    const f = a['reset-out'];
+    if (goal) {
+      const p = localStorage.getItem('kgAuto.progress');
+      out.reset = Object.assign({ done: true, why: null }, resetGame(game, f));
+      if (p) fs.writeFileSync(f + '.ls', p); else fs.rmSync(f + '.ls', { force: true });
+    } else {
+      fs.rmSync(f, { force: true }); fs.rmSync(f + '.ls', { force: true });
+      out.reset = { done: false, why: 'meta não atingida', paragonBefore: out.carry.paragon, paragonGain: 0 };
+    }
+  }
   Object.assign(out, {
     snaps,
     scriptVersion: ka ? ka.VERSION : null, startDeaths, errors: errors.slice(0, 5), log, eval: evald,

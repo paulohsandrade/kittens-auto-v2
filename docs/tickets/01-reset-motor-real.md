@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | Pronto para começar |
+| Situação | Feito (2026-12-31) |
 | Fase / tamanho | A / um chat |
 | Depende de | Nada |
 | Libera | Passo 2 (Jornada); indiretamente 3, 4, 8 e 9 |
@@ -86,10 +86,10 @@ bash tools/runner/wait.sh t01_reset t01_same --max 170 --lines 12
 `same_game.py` compara scripts, não o corerun; serve para provar que o corerun ainda roda partidas inteiras.
 
 ## 7. Critérios de aceite
-- [ ] `resetrun: PASS` nos 7 grupos de casos.
-- [ ] Partida seguinte começa com paragon = gatinhos − 70 e joga 10 anos sem morte.
-- [ ] Sem `--reset-out`, o JSON só ganhou o campo `carry`; teste rápido com os mesmos números de antes.
-- [ ] `kittens-auto.js` sem mudança (`git diff --stat`).
+- [x] `resetrun: PASS` nos 7 grupos de casos.
+- [x] Partida seguinte começa com paragon = gatinhos − 70 e joga 10 anos sem morte.
+- [x] Sem `--reset-out`, o JSON só ganhou o campo `carry`; teste rápido com os mesmos números de antes.
+- [x] `kittens-auto.js` sem mudança (`git diff --stat`).
 
 ## 8. Armadilhas
 - **`game.save` é uma função vazia no corerun** (:86). Sem o `delete game.save`, o reset lê um save velho ou inexistente e a partida seguinte perde dados.
