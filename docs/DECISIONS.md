@@ -14,6 +14,22 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2026-12-31 - Decisões do dono — Primeira quest = plano de compra de Metaphysics da campanha:
+  - Run 1: 130 gatinhos.
+  - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
+  - Run 3: Divine Proportion por volta de 200 gatinhos.
+  - Run 4: Chronomancy e Astromancy (star charts em dobro, ships e titanium mais cedo, até a lua); antes do fim, gastar o restante do paragon.
+  - Run 5: Vitruvian Feline no fim da run (validar o momento).
+  - Run 6+: simular; objetivo principal Renaissance (750), provavelmente 2-3 runs; pode comprar outros da lista no meio; menos rígido.
+  - Prioridade: maximizar gatinhos totais e worship da run; worship vira TT no fim de cada run quando possível. Paragon tem mínimos por run; worship/TT é prioridade. O restante fica a critério do Claude (sugestão).
+  - Mínimo de gatinhos por run: 1ª >=130, 2ª >=170, 3ª >=220, 4ª >=320.
+  - Fim da run 4: queimar (burn paragon) o restante, não guardar (a run 4 >=320 já garante o Vitruvian na run 5). Queimar cria reserva separada de bônus de produção/armazenamento, sem a mesma retração do paragon normal (daí em diante sempre se acumula >150 por run).
+  - Renaissance: no fim da run em que juntar 750, mas simular o ponto exato de compra (o desconto nas construções pode permitir mais gatinhos e um reset maior).
+  - Anachronomancy: por último, salvo se a simulação mostrar que antes compensa.
+  - 'TT >= resets' suspenso. Regra nova: otimizar a chegada a X gatinhos e ao mesmo tempo maximizar worship para converter em TT no fim da partida (ideal ~1 TT por partida, não é regra fixa).
+  - Auto-reset: opção ligável no script live, desligada por padrão; nas simulações o script reseta sozinho.
+  - Testes em jogo real só depois de confiança de que a primeira quest fecha; até lá só simulação em JS. A versão que chega a 130 já está ligada no save do dono, chegou lá e está aprovada para a 1ª partida.
+  - Ordem de trabalho: features completas em todos os lugares relevantes -> otimizador (lista x puro x híbrido) -> campanha das Metaphysics.
 - 2026-12-30 - Dono aceitou que as partidas com ida à Lua (pesquisa Metaphysics) passem de 350 anos após os 130 gatinhos (medida: 6 partidas 3645 anos vs 3304 sem compras).
 - 2026-12-30 - Plano de compra de Metaphysics da campanha (dono):
   - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
