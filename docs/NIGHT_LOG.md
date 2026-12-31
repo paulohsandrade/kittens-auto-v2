@@ -78,6 +78,11 @@
 - Planner: resultado principal = "regra não cumprida"; a outra leitura é escolha do dono. Rodar 10c.E após a g4b; 10c.F não nesta noite; sem 3ª busca; nada novo após 05:30.
 - **Perguntas para o dono:** a última partida (que termina comprando Renaissance) conta como reset? Pular a Lua na partida 2? Quanto vale cada TT em anos? Teste do item 11.
 
+### Partida 4 (2ª busca) e campanha com 4 partidas
+- g4b (60 min, seed 2): 260 gatinhos, não 320 (desvio do mínimo pedido). Commit 8970550.
+- camp4_A (320 adiado): partidas 1-4 ok (860; 1389,5; 398,8; 2862,5 anos), partida 5 falha 231/260. camp4_B: falha na partida 4 (246/260). Sem chegada à Renaissance. Commit 155117a.
+- 10c.E (1ª rodada): partida 2 no jogo real 826,9 anos e 161/170 vs modelo 636,0; partida 3 não rodou (modelo 211/220 sem o carry certo). 0 mortes. Em diagnóstico.
+
 ## Perguntas ao planner
 <!-- pergunta, resposta resumida, o que foi feito -->
 5. **Testar variantes sem a espera da Lua no 10c.D?** Sim, só no modelo: A = Lua a partir da partida 2 (atual, decisão do dono, fica o resultado principal), B = a partir da 3, C = sem Lua até as perks exigirem (checar antes como o --no-moon comprou perks: Metaphysics precisa de unobtainium). Comparar só na linha de chegada completa. Se B/C for >= 5% melhor sem "TT<", refazer g3/g4 com o próprio carry se der tempo. 10c.E/F só com A. **Pergunta para o dono:** a partida 2 pode pular a Lua e comprar as perks depois, se economizar X anos?
