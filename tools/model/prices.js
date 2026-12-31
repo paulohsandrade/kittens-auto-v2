@@ -7,12 +7,14 @@ const M = require('./model.js');
 
 const NR = M.RES.length, BOOST = 1.1;
 
-// one run of the plan from the snapshot; returns the purchase times (ticks since the start)
+// one run of the plan from the snapshot (or from a factory o => game, e.g. a game after a reset); returns the
+// purchase times (ticks since the start)
 function run(snap, plan, { window, ticks, buys = Infinity, boost = null, onBuy = null, onStep = null }) {
   const times = [];
   let s = null, start = 0;
   const log = { push([t, i]) { times.push(t - start); if (onBuy) onBuy(s, i); } };
-  const game = M.criar(snap, { window, log, hook: onStep });
+  const make = typeof snap === 'function' ? snap : x => M.criar(snap, x);
+  const game = make({ window, log, hook: onStep });
   s = game.sim; start = s.t;
   if (boost !== null) applyBoost(s, boost);
   const q = M.adaptar(s, plan).map(([item, n]) => ({ item, n })), o = game.opts;

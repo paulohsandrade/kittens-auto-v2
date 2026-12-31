@@ -6,17 +6,20 @@
 //        [--plans DIR] one buy order per game (BACKLOG 10c.C): DIR/gN.plan is the order of game N from 130 kittens
 //        on (runplan.js), DIR/gN-whole.plan its whole order (runplan.js --from-start). Games after the last file
 //        reuse it; a game without one follows --plan. With --plans the default targets are 130,170,220,320.
+//        [--job-prices] EXPERIMENT (BACKLOG item 12), off by default: before each game the resource prices are measured
+//        on it (prices.js offline, --price-years) and jobs move towards the dearest, at most --job-move of them.
 //        [--carry-out FILE] saves the bonuses carried out of the last game (runplan.js --carry)
 // A game ends (reset) with --reset-kittens kittens AND TT >= number of this reset (owner rule), or --extra years
 // after reaching the kittens without that TT (marked "TT<"). --horizon = ceiling in years for one game.
 'use strict';
 const fs = require('fs'), path = require('path');
 const M = require('../model/model.js'), P = require('../model/planner.js'), X = require('../model/reset.js'), TB = require('../model/tables.js');
+const PR = require('../model/prices.js');
 
 // reset-kittens: target of each game, the last one repeats. DECISIONS 2026-12-30: 130,170,220,320, which needs one
 // order per game (--plans); with the single order game 2 stalls at 137 kittens (BACKLOG 10c.1), so without it: 130.
 const a = { resets: 5, 'reset-kittens': '', plans: '', 'carry-out': '', extra: 500, horizon: 3000, window: 24, rule: 'tt', perks: '', 'no-tt-plan': false, 'no-buy': false,
-  'no-moon': false, 'moon-years': 800,
+  'no-moon': false, 'moon-years': 800, 'job-prices': false, 'price-years': 400, 'job-move': .2,
   plan: path.join(__dirname, '../../docs/prototipo-plano-rapido/fase2/champion.plan') };
 for (let i = 2; require.main === module && i < process.argv.length; i++) {
   const k = process.argv[i].replace(/^--/, '');
@@ -60,14 +63,27 @@ const item = p => { const i = M.I['k:' + p]; if (i === undefined) throw new Erro
 // One game of the campaign, from the bonuses carried into it. cfg (runplan.js): target, horizon (years),
 // stopAtTarget (end when the kittens are there), swap(sim, rest) -> the order from HOUSING_AT kittens on,
 // whole(sim, list) -> the order of the whole game (no swap). Perk schedule, Moon route and burn apply to any order.
-function play(n, carried, cfg = {}) {
-  const game = X.afterReset(carried, { window: a.window, dedup: true, release: .5 }), s = game.sim;
-  const start = s.t, end = start + (cfg.horizon || a.horizon) * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
-  const o = Object.assign({}, game.opts, { tmax: end, hook: X.tapHook(a.rule) });
-  // a fresh game has no space fields (only a loaded save sets them); without them the first mission crashes
+// a game from the carried bonuses. A fresh game has no space fields (only a loaded save sets them); without them the
+// first mission crashes
+function fresh(carried, extra) {
+  const game = X.afterReset(carried, Object.assign({ window: a.window, dedup: true, release: .5 }, extra)), s = game.sim;
   s.spBase = new Int32Array(M.IT.length);
   s.spFx = M.IT.map(x => /^s[mp]:/.test(x.key) && TB.fx[x.key] || null);
   s.cicloLua = 1;
+  return game;
+}
+
+// resources a job brings (the ones repricar in model.js compares)
+const JOB_RES = ['wood', 'minerals', 'science', 'manpower', 'coal', 'faith'];
+function jobPrices(carried, order) {
+  return PR.offline(o => fresh(carried, o), order, { window: a.window, ticks: a['price-years'] * 4000, resources: JOB_RES.map(n => M.R[n]) }).value;
+}
+
+function play(n, carried, cfg = {}) {
+  const game = fresh(carried), s = game.sim;
+  const start = s.t, end = start + (cfg.horizon || a.horizon) * 4000, q = plan.map(([item, count]) => ({ item, n: count }));
+  const o = Object.assign({}, game.opts, { tmax: end, hook: X.tapHook(a.rule) });
+  if (cfg.jobPrices) Object.assign(o, { jobPrices: cfg.jobPrices, jobMove: a['job-move'] });
   let at = null;   // year of this game when it reached the kittens
   const owned = (carried.prestigio || {}).perks || [];
   const pending = a['no-buy'] ? [] : SCHEDULE.filter(e => e.run <= n && !owned.includes(e.perk));
@@ -158,7 +174,12 @@ console.log('partida   anos   anos-acum  meta(ano)  gatinhos  paragon+  paragon 
 for (let n = 1; n <= a.resets; n++) {
   const own = plans.get(Math.min(n, lastPlan)), use = own && (sim => P.withRequirements(sim, own.order));
   if (a.plans) console.log(`        ordem da partida ${n}: ${own ? own.file : 'padrao (--plan)'}`);
-  const { s, q, start, at, mpAt, moon, target, reached } = play(n, carried, !own ? {} : own.whole ? { whole: use } : { swap: use });
+  const cfg = !own ? {} : own.whole ? { whole: use } : { swap: use };
+  if (a['job-prices']) {   // measured with the default jobs, on the order the game starts with
+    cfg.jobPrices = jobPrices(carried, own && own.whole ? own.order : plan);
+    console.log(`        precos da partida ${n} (anos por +10%): ${JOB_RES.map(k => k + '=' + (cfg.jobPrices[M.R[k]] / 4000).toFixed(2)).join(' ')}`);
+  }
+  const { s, q, start, at, mpAt, moon, target, reached } = play(n, carried, cfg);
   const years = (s.t - start) / 4000, next = X.carry(s, carried);
   total += years;
   // at the horizon a game that already has the kittens still resets, without the TT
