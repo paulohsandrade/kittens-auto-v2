@@ -8,6 +8,10 @@
 //        reuse it; a game without one follows --plan. With --plans the default targets are 130,170,220,320.
 //        [--job-prices] EXPERIMENT (BACKLOG item 12), off by default: before each game the resource prices are measured
 //        on it (prices.js offline, --price-years) and jobs move towards the dearest, at most --job-move of them.
+//        [--until-perk KEY] stops after the game in which this perk was bought (finish line); fails if --resets ends first
+//        [--tt-cap N] TT asked of game n is min(n, N); 0 = never wait for TT (BACKLOG 10d). Default: n
+//        [--moon-from N] the Moon route is pushed only from game N on. Default 2
+//        [--no-moon] never pushes it; Moon items inside a --plans file are still bought
 //        [--carry-out FILE] saves the bonuses carried out of the last game (runplan.js --carry)
 // A game ends (reset) with --reset-kittens kittens AND TT >= number of this reset (owner rule), or --extra years
 // after reaching the kittens without that TT (marked "TT<"). --horizon = ceiling in years for one game.
@@ -19,7 +23,7 @@ const PR = require('../model/prices.js');
 // reset-kittens: target of each game, the last one repeats. DECISIONS 2026-12-30: 130,170,220,320, which needs one
 // order per game (--plans); with the single order game 2 stalls at 137 kittens (BACKLOG 10c.1), so without it: 130.
 const a = { resets: 5, 'reset-kittens': '', plans: '', 'carry-out': '', extra: 500, horizon: 3000, window: 24, rule: 'tt', perks: '', 'no-tt-plan': false, 'no-buy': false,
-  'no-moon': false, 'moon-years': 800, 'job-prices': false, 'price-years': 400, 'job-move': .2,
+  'no-moon': false, 'moon-from': 2, 'moon-years': 800, 'job-prices': false, 'price-years': 400, 'job-move': .2, 'until-perk': '', 'tt-cap': -1,
   plan: path.join(__dirname, '../../docs/prototipo-plano-rapido/fase2/champion.plan') };
 for (let i = 2; require.main === module && i < process.argv.length; i++) {
   const k = process.argv[i].replace(/^--/, '');
@@ -38,6 +42,8 @@ const perks = a.perks.split(',').filter(Boolean).map(p => {
   if (i === undefined) throw new Error('unknown perk ' + p);
   return [i, 1];
 });
+const ttNeed = n => a['tt-cap'] < 0 ? n : Math.min(n, a['tt-cap']);
+if (a['until-perk'] && M.I['k:' + a['until-perk']] === undefined) throw new Error('unknown perk ' + a['until-perk']);
 // waitPlan: Apocrypha and Transcendence first, more faith and gold storage at the end (no TT without them)
 const plan = [...perks, ...(a['no-tt-plan'] ? base : X.waitPlan(base))];
 
@@ -90,7 +96,7 @@ function play(n, carried, cfg = {}) {
   const queued = new Set();
   const can = (sim, i) => !sim.c[i] && sim.open(i) && sim.feasible(i);
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
-  const moon = n > 1 && !a['no-buy'] && !a['no-moon'];
+  const moon = n >= a['moon-from'] && !a['no-buy'] && !a['no-moon'];
   const target = cfg.target || targets[Math.min(n, targets.length) - 1];
   let pause = false, pushed = false, mpAt = null, housed = !!cfg.whole || !cfg.swap || target <= HOUSING_AT;
   if (cfg.whole) q.splice(0, q.length, ...cfg.whole(s, q.map(e => [e.item, e.n])).map(([item, n]) => ({ item, n })));
@@ -104,7 +110,7 @@ function play(n, carried, cfg = {}) {
     if (at === null) at = y;
     if (cfg.stopAtTarget) return true;
     if (moon && !sim.c[MP] && y - at < a['moon-years']) return false;
-    return sim.tt >= n || y - at >= a.extra;
+    return sim.tt >= ttNeed(n) || y - at >= a.extra;
   };
   let reached = false;
   for (;;) {   // avancar stops after 60000 steps, so it is called again
@@ -168,7 +174,7 @@ function readPlans(dir) {
 
 function main() {
 const plans = a.plans ? readPlans(a.plans) : new Map(), lastPlan = Math.max(0, ...plans.keys());
-let carried = {}, total = 0, short = 0, done_ = 0, failed = false;
+let carried = {}, total = 0, short = 0, done_ = 0, failed = false, finished = false;
 const f = (v, n) => String(v).padStart(n);
 console.log('partida   anos   anos-acum  meta(ano)  gatinhos  paragon+  paragon  TT  meta-TT   epifania  perks comprados / paragon queimado');
 for (let n = 1; n <= a.resets; n++) {
@@ -185,7 +191,7 @@ for (let n = 1; n <= a.resets; n++) {
   // at the horizon a game that already has the kittens still resets, without the TT
   if (!reached && at === null) diag(s, q).forEach(l => console.log(l));
   if (!reached && at === null) { failed = true;console.log(`${f(n, 7)} ${f(years.toFixed(1), 6)}  FALHOU: ${Math.floor(s.k)} gatinhos, meta ${target}`); break; }
-  const gain = next.prestigio.paragon - (((carried.prestigio || {}).paragon) || 0) + (s.gasto || 0), ok = s.tt >= n;
+  const gain = next.prestigio.paragon - (((carried.prestigio || {}).paragon) || 0) + (s.gasto || 0), ok = s.tt >= ttNeed(n);
   if (!ok) short++;
   let burn = 0;
   if (!a['no-buy'] && n === BURN_AT) {   // burned before the reset: this game's paragon gain is kept
@@ -198,9 +204,12 @@ for (let n = 1; n <= a.resets; n++) {
   if (moon) console.log(`        Metaphysics no ano ${mpAt === null ? '-' : mpAt.toFixed(1)} da partida ${n}; energia ${(+s.eCons || 0).toFixed(0)}/${(+s.eProd || 0).toFixed(0)} unobtainium ${(+s.r[M.R.unobtainium] || 0).toFixed(1)}`);
   console.log([f(n, 7), f(years.toFixed(1), 6), f(total.toFixed(1), 11), f(at.toFixed(1), 10), f(Math.floor(s.k), 9), f(gain, 9), f(paragon, 8), f(s.tt, 3), f(ok ? 'ok' : 'TT<', 8), f(s.epiphany.toPrecision(3), 10), ' ' + bought + (burn ? ` / queima=${burn}` : '')].join(' '));
   done_ = n; carried = next;
+  if (a['until-perk'] && next.prestigio.perks.includes(a['until-perk'])) { finished = true; break; }
 }
 if (a['carry-out']) fs.writeFileSync(a['carry-out'], JSON.stringify(carried));
 const p = carried.prestigio || {}, rel = carried.religiao || {};
+if (a['until-perk']) console.log(`CHEGADA ${a['until-perk']}: ${finished ? 'sim' : 'NAO'} resets=${done_} TT=${rel.TT || 0} TT>=resets: ${(rel.TT || 0) >= done_ ? 'sim' : 'NAO'}`);
+if (a['until-perk'] && !finished) failed = true;
 console.log(`PLACAR partidas=${done_}/${a.resets} anos=${total.toFixed(1)} paragon=${p.paragon || 0} TT=${rel.TT || 0} sem-TT=${short} perks=${(p.perks || []).join(',') || '-'} queimado=${p.burnedParagon || 0}${failed ? ' FALHOU' : ''}`);
 process.exitCode = failed ? 1 : 0;
 }
