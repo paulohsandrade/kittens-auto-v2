@@ -70,6 +70,14 @@ Levar: a tabela, a lista de consertos de plano e estas perguntas.
 
 O planner completa ou corrige os tickets 10 a 20 com o que apareceu.
 
+### Respostas (2027-01-01, jobs `t09_m1` e `t09c`)
+1. **Sem resposta.** O job só grava o ano final. Indício, de outra situação (saves de 130 da partida 1, 0 paragon, `t06_meta3`): Electronics a Rocketry ~157 a 161 anos; Moon Mission a Metaphysics ~189 a 203. Não prova a partida 2. Medir na Parte 0 do 13.
+2. **Sim, 3 TT nas 3 sementes.**
+3. **+23%** (mediana 782 x 636; faixa +21% a +23%). Abaixo de 25%: o 20 não sobe. Ressalva: os 636 são sem compra de Metaphysics.
+4. **Ordem mantida.** O M1 não traz motivo para trocar. O 17 parte de 3 TT com 1 padre; o 16 precisa medir a base de novo.
+
+**Data do PC: causa confirmada (2027-01-01).** A diferença de 31/12 (373/373/374 anos, `t02_j170`) para 01/01 (400/393/394) vem do presente de 15 a 31 de dezembro (`isEldermass()`, `game.js:6379`: caixa de elder grátis, +10 felicidade). Os testes agora fixam fora desse período; `KA_ELDERMASS=1` liga no corerun. Números medidos em 15 a 31/12 ficam ~7% otimistas; os demais seguem válidos. Detalhe no CHANGELOG e no ticket 13, Parte 0.
+
 ## 7. Se falhar
 - Duas rodadas de conserto do mesmo sintoma sem avanço: parar. Entregar o save, a tabela e a hipótese; é caso de `planner`, não de mais tentativas.
 - Uma semente de três falha por azar de comércio: não trocar a semente. Anotar e tratar como defeito de robustez.

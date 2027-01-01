@@ -51,6 +51,7 @@ def record(path, total):
             if seg != 'fresh':
                 page.add_init_script('localStorage.setItem(%s, %s);' % (json.dumps(kg.SAVE_KEY), json.dumps((SAVES / f'{seg}.txt').read_text())))
             page.add_init_script('(() => { let a = 1; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()')
+            page.add_init_script(kg.NO_XMAS_JS)
             kg.boot(page, None, True, {})
             page.add_script_tag(content=CAP.read_text(encoding='utf-8'))
             page.evaluate(RECORD_JS, [0, WARMUP, seg, True])

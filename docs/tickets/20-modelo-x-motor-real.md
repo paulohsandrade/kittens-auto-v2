@@ -20,6 +20,8 @@ Como dono, quero confiar na previsão do modelo para as partidas 2, 3 e 4. O oti
 | 3 (200) | 365,4 | 475 (1 semente, só 196 de 200) | **−23%** |
 | 4 (320) | parou em 260 | não medido | ? |
 
+M1 (2027-01-01, 3 sementes, com Lua e perks): partida 1 = 394 (modelo 390); partida 2 = 782 (real +23% sobre os 636, que são sem compra de perks). Ver o alerta da data do PC no ticket 09, seção 6.
+
 Números de antes dos passos 10 a 19: refazer primeiro. A partida 1 está certa e as seguintes saem **otimistas**: o defeito está no que só pesa com bônus de reset ou acima de 130 gatinhos. Suspeitos conhecidos: ouro e Solar Revolution (ano 45 no modelo, 339 no real); ouro gasto em promoções (19); trocas com zebras (sorteio no jogo, média no modelo).
 
 ## 3. Regras

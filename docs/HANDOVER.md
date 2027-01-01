@@ -2,23 +2,25 @@
 Updated: 2027-01-01
 
 ## Next step (read ONLY this section when /next runs)
-Goal: fechar o passo 9 (marco M1): diagnóstico, matriz, repetibilidade e REVISÃO 1.
-Route: sonnet + `quick`; `planner` só na REVISÃO 1, com a tabela pronta.
-Read first: `docs/tickets/09-marco-m1.md` (seções 4 e 6, trechos de 80 linhas).
+Goal: passo 10, meta livre no planner: `evaluation`/`job`/`score` aceitam meta 130, 170, 220 ou 320 (hoje fixa em 130).
+Route: sonnet + `quick`.
+Read first: ticket `10-meta-livre-no-planner.md` (seções 3-4); `tools/model/planner.js:146-162`.
 Do:
-1) `quick`: repetir 1 semente pelo runner (`python tools/harness/jornada.py --runs 2 --targets 130,170 --seeds 1 --plans docs/plans/camp --out tools/harness/saves/local/jornada/t09c`) e comparar com a semente 1 do `t09_m1` (400 / 782 anos).
-2) `quick`: tabela do passo 6 (logs/saves em `tools/harness/saves/local/jornada/t09b`) no CHANGELOG.
-3) Matriz: "Provada no motor real" com `t09_m1` (passo 7 do ticket).
-4) REVISÃO 1 com `planner` (perguntas da seção 6).
-Done when: semente repetida dá o mesmo resultado, tabela e matriz atualizadas, revisão aplicada nos tickets.
-Do NOT: mexer no save do dono; afrouxar os 40% de comida; mudar limites de segurança.
+1) Implementar a seção 4 do ticket (`planner.js` e `request()` do script mandando `goal`).
+2) `quick`: `bash tools/runner/run.sh t10_goal "python tools/harness/goaltest.py" --desc "planner com meta 170"`
+3) `quick`: `bash tools/runner/run.sh t10_time "python tools/harness/plannertime.py" --desc "tempo do 1o plano"`
+4) `quick`: `bash tools/runner/run.sh t10_same "python tools/harness/same_game.py --seeds 3 --stop-when k130" 0 --desc "partida 1 igual"`
+5) `quick`: `bash tools/runner/run.sh t10_gate "python tools/harness/gate.py" 0 --desc "portao"`
+6) `quick`: `bash tools/runner/wait.sh t10_goal t10_time t10_same t10_gate --max 170 --lines 12`; e `plannerevents.py` pelo runner.
+Done when: seção 6 do ticket inteira passa.
+Do NOT: mexer no save do dono; mudar `late` (fica em 130); mexer em `reset.js:92,100` (passo 11); mudar momentos ou ordem de Metaphysics.
 Ask me before: adicionar dependências; mudar o padrão de alguma chave no jogo real.
 
 ## After that
-Passo 10: meta livre no planner (`tools/model/planner.js:146-162`). Ticket `docs/tickets/10-meta-livre-no-planner.md`.
+Passo 11: worship e TT na nota. Ticket `docs/tickets/11-worship-e-tt-na-nota.md`.
 
 ## Now
-- Passos 1 a 8 feitos; passo 9 aberto. Script 3.16.2.
+- Passos 1 a 9 feitos (M1 fechado). Script 3.16.2.
 - Quatro chaves do painel, todas desligadas por padrão: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`.
 - `Burn your paragon` queima o paragon em mãos no fim da partida 4, antes do reset; não queima se faltar Metaphysics das partidas 2-4.
 - Ainda não conferido: avisos do painel no navegador, e a queima no jogo real. Save do dono já passou de 130: ligar `Reset` reseta em 60 s.
@@ -32,9 +34,10 @@ Passo 10: meta livre no planner (`tools/model/planner.js:146-162`). Ticket `docs
 - Teste no navegador precisa setar `game.telemetry.version` (planrun já faz).
 - `planrun` não compra perks no meio da partida.
 - Partida 1 acaba sem Apocrypha nem Transcendence; o worship se perde. Decidir quando comprar: passos 11 e 13.
+- Presente de dezembro (15-31/12, +10 felicidade) fica desligado nos testes; `KA_ELDERMASS=1` liga no corerun; `tools/harness/datecheck.py`.
 
 - O planner tem limite de 10 turnos: passe os fatos prontos e peça relatório curto.
 - `--out` relativo do jornada cai na raiz; use tools/harness/saves/local/jornada/NOME.
 
 ## Open questions
-- Nenhuma.
+- Anos por etapa entre 130 e 170 ainda desconhecidos (passo 13).

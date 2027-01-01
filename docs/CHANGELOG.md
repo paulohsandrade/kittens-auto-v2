@@ -5,6 +5,18 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-01 — Causa da diferença de data (ticket 09/13, Parte 0): é o presente de 15 a 31 de dezembro (`isEldermass`, `game.js:6379`: caixa de elder grátis, +10 felicidade). Semente 1 até 130: com presente 373 anos (`dc_on`), sem presente 400 (`dc_off`). Testes agora fixam fora do presente (`corerun.js`, `node_game.js`; browser via `NO_XMAS_JS`); `KA_ELDERMASS=1` liga no corerun. `gate.py` PASS (`dc_gate`: y50 38,25, +50 anos 61,5, 0 mortes). Números medidos com data do PC em 15 a 31/12 ficam ~7% otimistas; os de 1/01 a 14/12 (ex.: M1 400/782) seguem válidos. Ferramenta: `tools/harness/datecheck.py`.
+- 2027-01-01 — Diagnóstico M1 (ticket 09, passo 6): jornada t09b, 3 sementes, 2 partidas (130 → Reset → 170), fonte `tools/harness/saves/local/jornada/t09b/resumo.json` e saves `*-fim.sav`. Medianas: partida 1 = 394 anos; partida 2 = 782 anos (acumulado 1177). 0 mortes.
+  Repetibilidade: t09c (semente 1) igual ao t09_m1 (400/782 anos, 0 mortes).
+
+| Semente | Anos até 130 (p1) | Anos até 170 (p2) | Acumulado | Worship no reset p1 | TT no reset p2 | Epifania p2 | Paragon p2 (queimado) | Perks p2 | Rocketry | Moon Mission | Metaphysics (tech) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 400 | 782 | 1182 | 59,8K | 3 | 0,1757 | 100 (0) | 3 | sim, no fim da p2 | sim, no fim da p2 | sim, no fim da p2 |
+| 2 | 393 | 784 | 1177 | 58,6K | 3 | 0,1971 | 100 (0) | 3 | sim, no fim da p2 | sim, no fim da p2 | sim, no fim da p2 |
+| 3 | 394 | 771 | 1165 | 62,6K | 3 | 0,1789 | 100 (0) | 3 | sim, no fim da p2 | sim, no fim da p2 | sim, no fim da p2 |
+
+Não calculado: anos em que saíram Rocketry, Moon Mission, Outpost e cada Metaphysics, e os anos de 155 gatinhos (o job só grava 130 e 170; os saves não têm ano por tecnologia). Partida 3 não rodou (`--runs 2`), então paragon da partida 3 e TT da partida 3 ficam fora. Ainda sem números: Outpost (não conferido nos saves).
+
 - 2027-01-01 — v3.16.2, passo 9/M1 (parcial): troca com dragões antes das zebras; itens esperando urânio não seguram a fila; Outpost desliga após Metaphysics; settings da campanha = padrão do jornada. t09_m1 PASS 3/3, 0 mortes: partida 1 = 393–400 anos; partida 2 a 170 = 771–784 anos, 3 Metaphysics (antes 820, 1 de 3). Gate PASS.
 - 2027-01-01 — Passo 8 (3.16.0): o script queima o paragon em mãos no fim da partida 4, antes do reset (chave 'Burn your paragon', desligada por padrão; não queima se faltar Metaphysics das partidas 2-4). Testes: t08_burn 16/16, t08_same 3/3 igual, t08_gate PASS.
 - 2027-01-01 — Passo 7 (script 3.15.0): compra as Metaphysics com a chave própria (desligada por padrão; marca antiga não vale). t07_perks 9/9, t07_same 5/5 sementes iguais a 8b0803f, t07_gate PASS 0 mortes (y50 38.25 vs base 32.5; late +50y 61.5 vs 62.5).

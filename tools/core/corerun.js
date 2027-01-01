@@ -112,7 +112,9 @@ async function main() {
   load(a.load || '-');
   cap.settleLoad(game);
   cap.installDom(game);
-  game.checkEldermass();                  // the browser's UI does this: Dec 15-31 a free elderBox = +10 happiness
+  // Dec 15-31 the game gives a free elderBox (+10 happiness). Never let the PC date change a result: off unless KA_ELDERMASS=1.
+  game.isEldermass = () => process.env.KA_ELDERMASS === '1';
+  game.checkEldermass();                  // the browser's UI does this
   game.save = () => {};
   for (const n of a.scenario.split(',').filter(Boolean)) new Function('game', fs.readFileSync(path.join(ROOT, 'tools', 'harness', 'scenarios', n + '.js'), 'utf8'))(game);
   const startDeaths = snapshot(game).deaths;

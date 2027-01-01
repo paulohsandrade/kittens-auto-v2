@@ -27,6 +27,8 @@ CACHE_EVERY = 25
 CHUNK = 20000  # ticks per page.evaluate call (~5 s); progress is written between chunks
 SAVE_KEY = 'com.nuclearunicorn.kittengame.savedata'
 COUNT_MSGS = False
+# Dec 15-31 the game gives a free elderBox (+10 happiness): the page reads those days as Dec 14 (same as corerun.js).
+NO_XMAS_JS = '(() => { const m = Date.prototype.getMonth, d = Date.prototype.getDate; Date.prototype.getDate = function () { const x = d.call(this); return m.call(this) === 11 && x > 14 ? 14 : x; }; })()'
 
 RUN_JS = """
 async ({from, ticks, cycleEvery, useScript, reportEvery, stopKittens}) => {
@@ -219,6 +221,7 @@ def main():
         if a.load:
             data = Path(a.load).read_text()
             page.add_init_script('localStorage.setItem(%s, %s);' % (json.dumps(SAVE_KEY), json.dumps(data)))
+        page.add_init_script(NO_XMAS_JS)
         # Deterministic randomness (mulberry32) so variants can be compared fairly.
         page.add_init_script('(() => { let a = %d >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()' % a.seed)
         boot(page, a.scenario, not a.no_script, json.loads(a.settings))

@@ -7,7 +7,7 @@ async function start({ seed = 1, load = '', script = null, setup = null, setting
   const { boot } = require('../core/l2'), cap = require('../core/l5cap');
   const { game, load: ld } = boot();
   Math.random = cap.rng(seed);
-  ld(load || '-'); cap.settleLoad(game); cap.installDom(game); game.checkEldermass(); game.save = () => {};
+  ld(load || '-'); cap.settleLoad(game); cap.installDom(game); game.isEldermass = () => false; game.checkEldermass(); game.save = () => {};
   if (setup) setup(game);   // initial condition of a TEST game only (never a measurement)
   let ka = null;
   if (script) {
