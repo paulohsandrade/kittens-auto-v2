@@ -73,9 +73,9 @@ bash tools/runner/wait.sh t08_burn t08_same t08_gate --max 170 --lines 12
 ```
 
 ## 6. Critérios de aceite
-- [ ] Todos os casos do passo 4 e os seis novos passam.
-- [ ] `same_game` 3/3 e `gate` PASS.
-- [ ] Nenhum caminho queima fora do auto-reset (procurar `discardParagon` no script: um uso só).
+- [x] Todos os casos do passo 4 e os seis novos passam.
+- [x] `same_game` 3/3 e `gate` PASS.
+- [x] Nenhum caminho queima fora do auto-reset (procurar `discardParagon` no script: um uso só).
 
 ## 7. Armadilhas
 - `paragonNow()` (S:387) soma os dois e não muda com a queima; `lastAdore` depende dele. Correto como está.
