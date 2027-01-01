@@ -117,7 +117,7 @@ function* variants(snap, plans, fullPlan) {
 const library = (snap, plans) => [...variants(snap, plans)];
 
 // switch plans only for a gain above 1 year and 2% of what is left
-function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * remaining; }
+function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * Math.max(YEAR, remaining); }
 
 let seed = 12345;
 const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
@@ -150,16 +150,17 @@ function mutate(plan, span, pool, ems, chains) {
 // one evaluation that can be spread over many calls: run(deadline) -> result, or null when time ran out
 // goal = kittens to reach in this run (130, 170, 220 or 320); the higher goals need a longer horizon
 const horizonOf = goal => goal > 130 ? 1000 : HORIZON;
-function evaluation(snap, plan, window, fullPlan, goal = 130) {
+// elapsed = ticks already spent in this game: the TT discount is on the whole game, the cost is what is left
+function evaluation(snap, plan, window, fullPlan, goal = 130, elapsed = 0) {
   const { sim, opts } = M.criar(snap, Object.assign({ window }, mode(fullPlan)));
-  const t0 = sim.t, horizon = horizonOf(goal);
+  const t0 = sim.t, horizon = horizonOf(goal), start = { tt: sim.tt, epiphany: sim.epiphany };
   opts.tmax = t0 + horizon * YEAR;
   let rest = plan;
   return deadline => {
     opts.deadline = deadline;
     const res = M.avancar(sim, rest, opts, { gatinhos: goal });
     if (res.paused) { rest = res.rest; return null; }
-    if (res.reached) return { cost: sim.t - t0, reached: true, k: sim.k };
+    if (res.reached) return { cost: M.runScore(elapsed + sim.t - t0, M.endOf(sim), start) - elapsed, reached: true, k: sim.k };
     return { cost: horizon * YEAR * (1 + Math.max(0, goal - sim.k) / goal) - sim.mk, reached: false, k: sim.k };
   };
 }
@@ -167,7 +168,7 @@ function evaluation(snap, plan, window, fullPlan, goal = 130) {
 // A planning job. step(budgetMs) works for about that long and returns {msg} when there is something to report,
 // {done} at the end. Stage 1 (<= 500 ms): library; stage 2 (<= 10 s): local repair near the present;
 // stage 3 (<= 2 min): annealing. The page fallback runs only stage 1 (limitMs <= 500) with a 4 ms budget.
-function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130 }) {
+function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130, elapsed = 0 }) {
   const snap = adaptSnapshot(snapshot);
   const ems = fullPlan ? embassies(snap) : null;
   const chains = fullPlan ? items(snap) : null;
@@ -195,7 +196,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (stage === 1) {
         // past 500 ms, or when the next one would not fit: answer with the best so far (never with none)
         if (best && (at >= cands.length || el + el / at * 1.15 >= t1)) return toStage2();
-        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal);
+        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal, elapsed);
         const s = running(end);
         if (!s) return {};
         running = null;
@@ -214,7 +215,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
         const span = stage === 2 ? 60 : cur.length;
         candidate = mutate(cur, span, cands[cands.length - 1], ems, chains);
         if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems, chains);
-        running = evaluation(snap, candidate, window, fullPlan, goal);
+        running = evaluation(snap, candidate, window, fullPlan, goal, elapsed);
       }
       const s = running(end);
       if (!s) return {};
@@ -226,7 +227,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
     },
   };
 }
-const score = (snap, plan, window, fullPlan, goal) => evaluation(snap, plan, window, fullPlan, goal)(0);
+const score = (snap, plan, window, fullPlan, goal, elapsed) => evaluation(snap, plan, window, fullPlan, goal, elapsed)(0);
 
 // ---------------------------------------------------------------- player intervention (section 6)
 // changes: what happened outside the script, {bought:[{key, delayYears, planned}], sold:[key], off:[key]}
@@ -297,8 +298,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const m = ev.data;
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
-      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal).cost }); }
+      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal, elapsed: m.elapsed }) }; setTimeout(pump, 0); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal, m.elapsed).cost }); }
       else if (m.type === 'cancel') active = null;
       else if (m.type === 'reset') {   // its own worker: one simulation per slice
         const j = resetJob(m);

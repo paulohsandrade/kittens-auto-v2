@@ -6,6 +6,7 @@ Fatos: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consulta; vale
 - Menor **tempo total de jogo, somando as partidas**, até comprar as Metaphysics iniciais com Renaissance (~1.375 paragon), com **0 mortes**.
 - ~~**TT total ≥ número de resets**~~ (adiantado conta): **suspenso (2026-12-31)**. Nova regra: chegar a X gatinhos no menor tempo e maximizar worship para virar TT no fim (ideal ~1 TT por partida, não fixo; aceita até 10% de tempo a mais por partida). Se ficar ruim demais, o dono recalibra.
 - A 1ª partida pode passar de 130 se render mais paragon ou TT depois. Da 2ª em diante: ir ao menos até a Lua, pesquisar Metaphysics e gastar o paragon.
+- Nota: anos ÷ 1,10^(progresso de TT ganho no fecho); progresso = TT + epiphany/preço do próximo (máx. 0,99).
 - T(130) é só marco e teste de regressão (378,5 anos, 24 seeds).
 
 ## Como o script funciona hoje (3.10.0)

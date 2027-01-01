@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.17.0';
+  const VERSION = '3.18.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -1178,6 +1178,14 @@ const religion = {
     return { steps, tt, epiphany, worship };
   },
 };
+const TT_WORTH = 1.10;   // owner, 2026-12-31: up to 10% more years for 1 TT
+const ttProgress = (tt, epiphany) => tt + Math.min(.99, Math.max(0, epiphany) / religion.transcendPrice(tt));
+const runScore = (years, end, start) => years / Math.pow(TT_WORTH, ttProgress(end.tt, end.epiphany) - ttProgress(start.tt, start.epiphany));
+function endOf(sim) {
+  const tr = sim.c[Rl.transcendence] > 0;
+  const x = religion.closing({ worship: sim.worship, faith: sim.r[R.faith], epiphany: sim.epiphany, tt: sim.tt, praise: true, adore: sim.c[Rl.apocripha] > 0, transcend: tr, transcendence: tr });
+  return { tt: x.tt, epiphany: x.epiphany };
+}
 
 const FX = TB.fx || {}, FXI = IT.map((x, i) => KIND[i] !== 's' && FX[x.key] || null), FXI1 = IT.map((x, i) => KIND[i] !== 's' && (FX[x.key + '#1'] || FX[x.key]) || null);   // 's': s.fora + spFx
 const CAPS = ['catnip', 'wood', 'minerals', 'coal', 'iron', 'titanium', 'gold', 'oil', 'uranium', 'manpower', 'science', 'culture', 'faith'];
@@ -2586,7 +2594,7 @@ function avaliar(snap, plano, meta, o) {
   return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
 }
 
-const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr, energiaSegura };
+const M = { religion, ttProgress, runScore, endOf, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr, energiaSegura };
 if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
 })(this);
 }).call(g);
@@ -2696,7 +2704,7 @@ function* variants(snap, plans, fullPlan) {
 }
 const library = (snap, plans) => [...variants(snap, plans)];
 
-function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * remaining; }
+function better(gainTicks, remaining) { return gainTicks > YEAR && gainTicks > .02 * Math.max(YEAR, remaining); }
 
 let seed = 12345;
 const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
@@ -2726,21 +2734,21 @@ function mutate(plan, span, pool, ems, chains) {
 }
 
 const horizonOf = goal => goal > 130 ? 1000 : HORIZON;
-function evaluation(snap, plan, window, fullPlan, goal = 130) {
+function evaluation(snap, plan, window, fullPlan, goal = 130, elapsed = 0) {
   const { sim, opts } = M.criar(snap, Object.assign({ window }, mode(fullPlan)));
-  const t0 = sim.t, horizon = horizonOf(goal);
+  const t0 = sim.t, horizon = horizonOf(goal), start = { tt: sim.tt, epiphany: sim.epiphany };
   opts.tmax = t0 + horizon * YEAR;
   let rest = plan;
   return deadline => {
     opts.deadline = deadline;
     const res = M.avancar(sim, rest, opts, { gatinhos: goal });
     if (res.paused) { rest = res.rest; return null; }
-    if (res.reached) return { cost: sim.t - t0, reached: true, k: sim.k };
+    if (res.reached) return { cost: M.runScore(elapsed + sim.t - t0, M.endOf(sim), start) - elapsed, reached: true, k: sim.k };
     return { cost: horizon * YEAR * (1 + Math.max(0, goal - sim.k) / goal) - sim.mk, reached: false, k: sim.k };
   };
 }
 
-function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130 }) {
+function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130, elapsed = 0 }) {
   const snap = adaptSnapshot(snapshot);
   const ems = fullPlan ? embassies(snap) : null;
   const chains = fullPlan ? items(snap) : null;
@@ -2768,7 +2776,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (stage === 1) {
         // past 500 ms, or when the next one would not fit: answer with the best so far (never with none)
         if (best && (at >= cands.length || el + el / at * 1.15 >= t1)) return toStage2();
-        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal);
+        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal, elapsed);
         const s = running(end);
         if (!s) return {};
         running = null;
@@ -2787,7 +2795,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
         const span = stage === 2 ? 60 : cur.length;
         candidate = mutate(cur, span, cands[cands.length - 1], ems, chains);
         if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems, chains);
-        running = evaluation(snap, candidate, window, fullPlan, goal);
+        running = evaluation(snap, candidate, window, fullPlan, goal, elapsed);
       }
       const s = running(end);
       if (!s) return {};
@@ -2799,7 +2807,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
     },
   };
 }
-const score = (snap, plan, window, fullPlan, goal) => evaluation(snap, plan, window, fullPlan, goal)(0);
+const score = (snap, plan, window, fullPlan, goal, elapsed) => evaluation(snap, plan, window, fullPlan, goal, elapsed)(0);
 
 function classify(changes, ctx) {
   const c = ctx || {};
@@ -2864,8 +2872,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const m = ev.data;
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
-      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal).cost }); }
+      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal, elapsed: m.elapsed }) }; setTimeout(pump, 0); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal, m.elapsed).cost }); }
       else if (m.type === 'cancel') active = null;
       else if (m.type === 'reset') {   // its own worker: one simulation per slice
         const j = resetJob(m);
@@ -3133,7 +3141,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           do { r = j.step(1000); if (r.msg) receive(Object.assign({ type: 'plan', id: m.id }, r.msg)); } while (!r.done);
         } else {
           const snap = K.adaptSnapshot(m.snapshot);
-          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, model().KAModel.parsePlan(m.plan), m.window, undefined, m.goal).cost });
+          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, model().KAModel.parsePlan(m.plan), m.window, undefined, m.goal, m.elapsed).cost });
         }
       },
     };
@@ -3187,6 +3195,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     msg.id = ++pl.id;
     msg.window = PLAN_WINDOW;
     msg.goal = goalNow();
+    msg.elapsed = now();   // ticks since this game began (the calendar restarts at a reset)
     if (msg.type === 'evaluate') pl.stats.evaluations++;
     pl.req = { id: msg.id, type: msg.type, at: Date.now(), heard: false, year: year(), base: keyVals(), best: null, gained: false };
     link().send(msg);
