@@ -53,7 +53,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
-- 11. Worship e TT na nota (2027-01-01, script 3.18.0): nota = anos ÷ 1,10^(progresso), usada pelo planner; scoretest PASS, goaltest PASS, plannertime p95 422 ms, gate PASS (0 mortes). Commit do fecho desta branch. Ticket `11-worship-e-tt-na-nota`.
+- 11. Worship e TT na nota (2027-01-01, script 3.18.0): nota = anos ÷ 1,10^(progresso), usada pelo planner; scoretest PASS, goaltest PASS, plannertime p95 422 ms, gate PASS (0 mortes). Commit e8a7569. Ticket `11-worship-e-tt-na-nota`.
 - 10. Meta livre no planner (2027-01-01, `aa4d260`): o planner segue a meta da partida (130/170/220/320), script 3.17.0; t10_goal PASS (de um save com 130 propõe plano para 170), same_game 3/3, gate PASS, 1º plano p95 413 ms. `late` fica em 130. Ticket `10-meta-livre-no-planner`.
 - 9. Marco M1 (2027-01-01, `b7d0bd0`, `cadbb41`): M1 PASS 3/3, partida 1 = 400 anos, partida 2 a 170 = 782 anos (t09_m1; repetição t09c igual); REVISÃO 1 aplicada; presente de dezembro tirado dos testes. Ticket `09-marco-m1`.
 - 8. Queimar paragon (2027-01-01, `b7a2b94`): chave `Burn your paragon`, desligada por padrão, script 3.16.0; t08_burn 16/16, t08_same 3/3 igual, gate PASS; não queima se faltar Metaphysics das partidas 2-4. Aviso no painel não conferido no navegador. Ticket `08-queimar-paragon`.

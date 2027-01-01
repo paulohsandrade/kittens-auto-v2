@@ -17,7 +17,7 @@ Ask me before: adicionar dependências; mudar o padrão de alguma chave no jogo 
 Passo 13: buscador com as regras novas (`runplan.js`). Ticket `docs/tickets/13-buscador-regras-novas.md`.
 
 ## Now
-- Passos 1 a 11 feitos. Script 3.18.0.- O planner segue a meta da partida (130/170/220/320); atingida, mostra `goal reached`.
+- Passos 1 a 11 feitos. Script 3.18.0. O planner segue a meta da partida (130/170/220/320); atingida, mostra `goal reached`.
 - Quatro chaves do painel, todas desligadas por padrão: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`.
 - `Burn your paragon` queima o paragon em mãos no fim da partida 4, antes do reset; não queima se faltar Metaphysics das partidas 2-4.
 - Ainda não conferido no navegador/jogo real: avisos do painel, a queima e o planner com meta nova. Save do dono já passou de 130: ligar `Reset` reseta em 60 s.
