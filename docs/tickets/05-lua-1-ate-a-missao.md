@@ -84,10 +84,10 @@ bash tools/runner/wait.sh t05_moon t05_prep t05_same t05_gate --max 170 --lines 
 `moon.py` conta como feito só com Electronics; continua válido, porque o objetivo vem antes de Rocketry.
 
 ## 7. Critérios de aceite
-- [ ] `t05_moon`: 3 de 3 sementes com Moon Mission, 0 mortes, 0 déficit de energia, sem erros.
-- [ ] Anos de cada objetivo anotados no CHANGELOG (vão alimentar o passo 9).
-- [ ] `t05_prep` PASS; `t05_same` 5/5; `gate` PASS.
-- [ ] Com a chave desligada, nenhuma missão da Lua é comprada.
+- [x] `t05_moon`: 3 de 3 sementes com Moon Mission, 0 mortes, 0 déficit de energia, sem erros.
+- [x] Anos de cada objetivo anotados no CHANGELOG (vão alimentar o passo 9).
+- [x] `t05_prep` PASS; `t05_same` 5/5; `gate` PASS.
+- [x] Com a chave desligada, nenhuma missão da Lua é comprada.
 
 ## 8. Armadilhas
 - `lim()` é o armazém com a folga do script, não `maxValue` puro. Comparar sempre com `lim`.

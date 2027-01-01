@@ -24,6 +24,7 @@ const STOP = {
   rocketry: g => g.science.get('rocketry').researched,
   outpost: g => g.space.getBuilding('moonOutpost').val > 0,
   metaphysics: g => g.science.get('metaphysics').researched,
+  moonMission: g => g.space.getProgram('moonMission').val > 0,
 };
 
 function parse(argv) {
