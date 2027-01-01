@@ -79,3 +79,8 @@ Se a semente 2 vencer, copiar o arquivo dela para `camp5` antes da Jornada. Copi
 
 ## 11. Entrega
 Commit: `feat: order search with moon, perks and TT score`, mais o plano em `docs/plans/camp5/`. Matriz: "Várias partidas seguidas" e "Comprar Metaphysics" no planner = PARCIAL (busca offline).
+
+## Nota 2027-01-01
+- runplan.js: itens `sp:` não passam mais à frente do 1º `r:apocripha`/`r:transcendence` (commit 6c852b6). Busca t13_s2b: modelo TT 4, nota 542.0. Jornada t13rs3: partida 2 com TT 0 nas 3 sementes (anos 850/966/888, 0 mortes).
+- Causa provável (não confirmada): `r:apocripha` só abre com worship >= 100000 (preço 5000 ouro + 5000 fé). No fim da rs3 worship ~110k e ouro 13 (rm1: ouro 12094, comprado). O script não reserva ouro para item `r` fora da janela (kittens-auto.js:3589-3693).
+- Proposta pendente de aprovação do dono: reservar 5000 ouro quando Apocrypha está no plano e ainda não comprado.
