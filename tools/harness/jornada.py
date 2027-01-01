@@ -10,7 +10,7 @@ import progress
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = '{"tap":1,"toggles":{"praise":true,"adore":true,"transcend":true}}'   # without tap: no Adore, no Transcend
 COLS = ('sem', 'partida', 'meta', 'anos', 'acum', 'gatinhos', 'paragon+', 'paragon', 'queimado', 'TT', 'worship',
-        'epifania', 'perks', 'mortes', 'fim')
+        'epifania', 'perks', 'mortes', 'quem', 'fim')
 
 
 def last_json(cmd, timeout=None):
@@ -70,8 +70,14 @@ def play(seed, n, load, meta, carried, a, out):
     base = out / f's{seed}-g{n}'
     nxt = Path(f'{base}.sav')
     script, note = script_for(n, meta, carried, a, base)
-    args = ['--script', script, '--settings', a.settings, '--seed', seed + 1000 * (n - 1), '--ticks', a.years * 4000,
-            '--stop-kittens', meta, '--save-out', f'{base}-fim.sav', '--reset-out', nxt]
+    settings, stop = a.settings, ['--stop-kittens', meta]
+    if a.by_script:   # the script resets by itself: its switch on and this game's goal in all four slots
+        s = json.loads(settings)
+        s['toggles'] = dict(s.get('toggles', {}), reset=True)
+        s.update(autoReset=1, resetAt=[meta] * 4)
+        settings, stop = json.dumps(s), ['--script-reset']
+    args = ['--script', script, '--settings', settings, '--seed', seed + 1000 * (n - 1), '--ticks', a.years * 4000,
+            *stop, '--save-out', f'{base}-fim.sav', '--reset-out', nxt]
     if load:
         args += ['--load', load]
     d = corerun(*args)
@@ -83,7 +89,7 @@ def play(seed, n, load, meta, carried, a, out):
     row = {'sem': seed, 'partida': n, 'meta': meta, 'anos': d['year'], 'gatinhos': d['kittens'],
            'paragon+': round(d['reset']['paragonGain']), 'paragon': round(c['paragon']), 'queimado': round(c['burned']),
            'TT': c['tt'], 'worship': d['carry']['worship'], 'epifania': c['epiphany'], 'perks': len(c['perks']) or '-',
-           'mortes': dead, 'fim': fim, 'nota': note, 'erros': d['errors'], 'resets': c['resets'],
+           'mortes': dead, 'quem': d['reset'].get('by', '-'), 'fim': fim, 'nota': note, 'erros': d['errors'], 'resets': c['resets'],
            'ano_depois': after['year'] if done else None}
     return row, nxt, c
 
@@ -150,10 +156,13 @@ def main():
     ap.add_argument('--out', default='')
     ap.add_argument('--jobs', type=int, default=5)
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--by-script', dest='by_script', action='store_true', default=True)
+    ap.add_argument('--by-corerun', dest='by_script', action='store_false')
     a = ap.parse_args()
     if a.check:
         a.runs, a.targets, a.seeds, a.start, a.plans = 2, '40,45', 1, '', ''
         a.first, a.start_run = 1, 1
+        a.by_script = False   # the script only takes goals of 70 kittens or more
     if a.settings.endswith('.json'):
         a.settings = Path(a.settings).read_text(encoding='utf-8')
     targets = [int(x) for x in a.targets.split(',')]

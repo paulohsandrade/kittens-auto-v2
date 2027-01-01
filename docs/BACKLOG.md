@@ -16,7 +16,7 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada. Ticket: `04-auto-reset`.
+- [x] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada. Ticket: `04-auto-reset`.
 - [ ] **5. Lua I.** Trocar a trava `onMoon` (S:92, 137, 2801) pela chave Moon; Rocketry até Moon Mission. Pronto: missão feita no motor real, 3 sementes. Ticket: `05-lua-1-ate-a-missao`.
 - [ ] **6. Lua II.** Moon Outpost, unobtainium, ciência Metaphysics. Pronto: `--stop-when metaphysics` atingido, 3 sementes; anos anotados. Ticket: `06-lua-2-metaphysics`.
 - [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa. Ticket: `07-comprar-metaphysics`.

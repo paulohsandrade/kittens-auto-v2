@@ -106,11 +106,11 @@ bash tools/runner/wait.sh t04_same t04_jornada t04_gate --max 170 --lines 12
 A meta 130 na segunda partida é só para o teste acabar; 170 é do passo 9.
 
 ## 7. Critérios de aceite
-- [ ] `autoresettest` 10 de 10.
-- [ ] `same_game` 5/5 iguais (chave desligada não muda nada).
-- [ ] `t04_jornada`: `quem` = script nas duas partidas, 0 mortes, paragon da partida 2 igual ao ganho previsto na 1.
-- [ ] `gate` PASS.
-- [ ] No script novo, a chave vem desligada mesmo para quem já tinha marcado.
+- [x] `autoresettest` 10 de 10.
+- [x] `same_game` 5/5 iguais (chave desligada não muda nada).
+- [x] `t04_jornada`: `quem` = script nas duas partidas, 0 mortes, paragon da partida 2 igual ao ganho previsto na 1.
+- [x] `gate` PASS.
+- [x] No script novo, a chave vem desligada mesmo para quem já tinha marcado.
 
 ## 8. Armadilhas
 - O save do dono já passou de 130. Se ele ligar a chave, o reset sai em 60 segundos. É o pedido, mas o aviso precisa estar visível: conferir no painel.
