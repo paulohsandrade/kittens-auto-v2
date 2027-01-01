@@ -16,8 +16,6 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **9. MARCO M1: partidas 1 e 2 sem ajuda.** Base: `docs/plans/camp/g2.plan`, com a Lua. Pronto: 3 sementes com ≥170 gatinhos e os 3 perks. **REVISÃO 1.** Ticket: `09-marco-m1`.
-  - corrida PASS 3/3 (t09_m1), repetição igual (t09c), REVISÃO 1 feita: ordem mantida; anos por etapa e efeito da data do PC ficam na Parte 0 do 13.
 - [ ] **10. Meta livre no planner.** Tirar o 130 fixo (`tools/model/planner.js:146-162`) e rever "late = 130" (S:423, 620). Pronto: de um save com 130, propõe plano para 170. Ticket: `10-meta-livre-no-planner`.
 - [ ] **11. Worship e TT na nota.** Aceitar até 10% de tempo a mais por 1 TT; contar o progresso até o próximo. Pronto: entre dois planos, a escolha muda no ponto dos 10%, em teste. Ticket: `11-worship-e-tt-na-nota`.
 - [ ] **12. Placar com as regras novas.** `campaign.js`: Lua desde cedo (hoje só ao atingir a meta) e fim de partida sem "TT ≥ resets". Pronto: na partida 2, os perks saem antes do fim, e a regra velha sumiu do código. Ticket: `12-placar-regras-novas`.
@@ -57,6 +55,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
+- 9. Marco M1 (2027-01-01, `b7d0bd0`, `cadbb41`): M1 PASS 3/3, partida 1 = 400 anos, partida 2 a 170 = 782 anos (t09_m1; repetição t09c igual); REVISÃO 1 aplicada; presente de dezembro tirado dos testes. Ticket `09-marco-m1`.
 - 8. Queimar paragon (2027-01-01, `b7a2b94`): chave `Burn your paragon`, desligada por padrão, script 3.16.0; t08_burn 16/16, t08_same 3/3 igual, gate PASS; não queima se faltar Metaphysics das partidas 2-4. Aviso no painel não conferido no navegador. Ticket `08-queimar-paragon`.
 - 7. Comprar Metaphysics (2027-01-01, `20bf06a`): script 3.15.0 compra os perks com chave própria; t07_perks 9/9, t07_same 5/5, gate PASS. Ticket `07-comprar-metaphysics`.
 - 6. Lua II (2027-01-01, `9f775c2`): chave `Moon`, script 3.14.0; pesquisa Metaphysics 3/3 (535/541/549 anos desde 130), 0 mortes, gate PASS. Ticket `06-lua-2-metaphysics`.
