@@ -23,6 +23,13 @@ EXPECT = {
     "challenge": lambda r: none(r),
     "noBackup": lambda r: none(r),
     "closing": lambda r: r["asked"] == 1 and r["ttAtRequest"] > 0,
+    # ticket 08: the paragon burn
+    "burn": lambda r: r["asked"] == 1 and r["atRequest"] == {"paragon": 0, "burned": 60} and "burn paragon" in r["backups"],
+    "burnOff": lambda r: r["asked"] == 1 and r["atRequest"] == {"paragon": 60, "burned": 0},
+    "burnRun3": lambda r: r["asked"] == 1 and r["atRequest"]["burned"] == 0,
+    "burnPending": lambda r: r["asked"] == 1 and r["atRequest"]["burned"] == 0 and any("burn skipped" in s for s in r["skipped"]),
+    "burnBig": lambda r: r["asked"] == 1 and r["atRequest"] == {"paragon": 0, "burned": 150},
+    "burnGain": lambda r: r["asked"] == 1 and r["next"] == {"paragon": 60, "burned": 60},
 }
 
 if __name__ == "__main__":

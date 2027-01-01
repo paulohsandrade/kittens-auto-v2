@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.15.0';
+  const VERSION = '3.16.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -27,7 +27,7 @@
   const KNOWN_GAME = { saveVersion: 15, version: '1.6.1.12' };
   // one switch per action that cannot be undone (docs/ARCHITECTURE_V4.md section 8); only praising starts on
   const TOGGLES = [['praise', 'Praise the sun!', true, true], ['adore', 'Adore the galaxy', false, true], ['transcend', 'Transcend', false, true], ['metaphysics', 'Metaphysics', false, true],
-    ['burnParagon', 'Burn your paragon'], ['shatter', 'Combust TC'], ['refineTC', 'Refine TCs'], ['sacrifice', 'Sacrifice Unicorns / Alicorns'],
+    ['burnParagon', 'Burn your paragon', false, true], ['shatter', 'Combust TC'], ['refineTC', 'Refine TCs'], ['sacrifice', 'Sacrifice Unicorns / Alicorns'],
     ['crypto', 'Cryptotheology'], ['pacts', 'Pacts'], ['feedElders', 'Feed elders (Leviathans)'], ['policies', 'Policies outside the approved plan'],
     ['reclaim', 'Reclaim reserves'], ['reset', 'Reset', false, true], ['startChallenge', 'Start Challenge']];
 
@@ -47,6 +47,9 @@
   // and for Metaphysics
   if (!stored.perks) settings.toggles.metaphysics = false;
   settings.perks = 1;
+  // and for the paragon burn
+  if (!stored.burn) settings.toggles.burnParagon = false;
+  settings.burn = 1;
   const RESET_AT = [130, 170, 220, 320];   // kittens to reset at, by game number (the last one repeats)
   const goalOk = v => Number.isInteger(v) && v >= 70 && v <= 1000;
   settings.resetAt = Array.isArray(stored.resetAt) && stored.resetAt.length === 4 && stored.resetAt.every(goalOk) ? stored.resetAt.slice() : RESET_AT.slice();
@@ -444,6 +447,28 @@
     // the paragon changed: without this the last Adore would be forgotten and repeated within a year
     if (last) try { localStorage.setItem(TAP_KEY, JSON.stringify(Object.assign({}, last, { paragon: paragonNow() }))); } catch (e) { console.error('[KG Auto] adore mark', e); }
   }
+  // called only by autoReset, right before closeRun(true): what game 4 has left in hand becomes a permanent bonus
+  const BURN_RUN = 4;
+  const perkLeft = () => PERKS.find(([n, r]) => r <= BURN_RUN && !game.prestige.getPerk(n).researched);
+  function burnRest() {
+    if (runNo() !== BURN_RUN || !(R('paragon').value > 0)) return;
+    const left = perkLeft();
+    if (left) { log('burn skipped: ' + left[0] + ' not bought'); return; }
+    if (!guard.canBurn()) return;
+    const n = R('paragon').value;
+    // the game asks (twice above 100): answered here and put back, as in transcend()
+    const ask = game.ui.confirm;
+    game.ui.confirm = (title, msg, yes) => yes();
+    try { game.discardParagon(); } finally { game.ui.confirm = ask; }
+    if (!R('paragon').value) log('burn paragon ' + Math.round(n));
+  }
+  // what game 4's countdown says about the burn
+  function burnNotice() {
+    if (runNo() !== BURN_RUN || !(R('paragon').value > 0)) return '';
+    if (!settings.toggles.burnParagon) return ' Paragon burn is off.';
+    const left = perkLeft();
+    return left ? ' No paragon burn: ' + nameOf('k', left[0]) + ' not bought.' : ' Will burn ' + Math.round(R('paragon').value) + ' paragon.';
+  }
   // the Adore that section 7 allows now, or null; reads only
   function adoreNow() {
     if (!RU.apocripha.on || !RU.solarRevolution.on) return null;
@@ -564,12 +589,13 @@
     mem.resetFrom = mem.resetFrom || now();
     const left = 300 - (now() - mem.resetFrom);   // 300 ticks = 60 s
     if (left > 0) {
-      state.resetHint = 'Resetting in ' + Math.ceil(left / 5) + ' s. Untick "Auto: Reset" to stop.';
+      state.resetHint = 'Resetting in ' + Math.ceil(left / 5) + ' s. Untick "Auto: Reset" to stop.' + burnNotice();
       return false;
     }
     const why = endHold();
     if (why && now() - (mem.holdFrom = mem.holdFrom || now()) < 20000) { state.resetHint = why; return false; }
     if (!backup('reset')) { state.resetHint = reached + 'No reset: the save backup failed.'; return false; }
+    burnRest();   // after the 'reset' copy, so that one holds the whole game
     closeRun(true);
     log('reset ' + kittens);
     mem.resetting = true;   // nothing else is bought until the page reloads
@@ -732,7 +758,7 @@
       const text = game.compressLZData(JSON.stringify(data, game.JSONreplacer), false);
       let old = [];
       try { old = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]'); } catch (e) { old = []; }
-      localStorage.setItem(BACKUP_KEY, JSON.stringify([{ reason, year: game.calendar.year, save: text }].concat(old).slice(0, 2)));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify([{ reason, year: game.calendar.year, save: text }].concat(old).slice(0, 4)));   // the end of game 4 makes three
       return true;
     } catch (e) { console.error('[KG Auto] backup failed: ' + (e && e.message)); return false; }
   }
@@ -978,6 +1004,7 @@
     canTranscend: () => !settings.observeOnly && !!settings.toggles.transcend && !gameChanged() && backup('transcend'),
     canAdore: () => !!settings.toggles.adore && guard.canPraise() && !gameChanged() && backup('adore'),
     canMetaphysics: () => !settings.observeOnly && !!settings.toggles.metaphysics && !gameChanged() && backup('metaphysics'),
+    canBurn: () => !settings.observeOnly && !!settings.toggles.burnParagon && !gameChanged() && backup('burn paragon'),
   };
 
   // ------------------------------------------------------------------ replanning (model + planner in a Web Worker)
@@ -3869,7 +3896,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   const logText = line => line.replace(/^y(\d+) plan updated$/, 'Year $1: plan updated').replace(/^y(\d+) replanning$/, 'Year $1: replanning').replace(/^y(\d+) (build|tech|upgrade|policy|religion|metaphysics) (\w+)$/, (m, y, what, id) => {
     const k = { build: 'b', tech: 't', upgrade: 'u', policy: 'p', religion: 'r', metaphysics: 'k' }[what];
     return 'Year ' + y + ': ' + VERB[k] + ' ' + nameOf(k, id);
-  }).replace(/^y(\d+) convert (\w+)$/, (m, y, id) => 'Year ' + y + ': Converted ' + nameOf('b', id)).replace(/^y(\d+) energy (on|off) (\w+)$/, (m, y, what, id) => 'Year ' + y + ': Switched ' + what + ' ' + nameOf('b', id) + ' (energy)').replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
+  }).replace(/^y(\d+) convert (\w+)$/, (m, y, id) => 'Year ' + y + ': Converted ' + nameOf('b', id)).replace(/^y(\d+) energy (on|off) (\w+)$/, (m, y, what, id) => 'Year ' + y + ': Switched ' + what + ' ' + nameOf('b', id) + ' (energy)').replace(/^y(\d+) adore /, 'Year $1: Adore, epiphany +').replace(/^y(\d+) burn paragon /, 'Year $1: Burned paragon: ').replace(/^y(\d+) transcend /, 'Year $1: Transcend, tier ');
   function panel() {
     const el = (tag, parent, text, css) => {
       const e = document.createElement(tag);
