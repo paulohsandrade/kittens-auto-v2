@@ -18,6 +18,7 @@ add('u', game.workshop.upgrades);
 add('p', game.science.policies);
 add('r', game.religion.religionUpgrades);
 add('x', game.workshop.crafts);
+add('k', game.prestige.perks);
 add('res', game.resPool.resources.map(r => ({ name: r.name, label: r.title })));
 const s = fs.readFileSync(FILE, 'utf8');
 const out = s.replace(/(\/\/ NAMES-BEGIN[^\n]*\n)[\s\S]*?(\n *\/\/ NAMES-END)/, (m, a, b) => a + '  const NAMES = ' + JSON.stringify(N) + ';' + b);

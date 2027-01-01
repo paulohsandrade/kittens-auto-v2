@@ -121,11 +121,11 @@ bash tools/runner/wait.sh t07_same t07_gate --max 170 --lines 12
 `STILL RUNNING`: repetir o `wait.sh`. `RUNNER CLOSED`: pedir ao dono para abrir `tools\runner\start_runner.bat`.
 
 ## 7. Critérios de aceite
-- [ ] `t07_perks`: 9 de 9 casos.
-- [ ] `t07_same`: 5 sementes idênticas até 130 gatinhos. Isso prova que T(130) não mudou e dispensa medi-lo.
-- [ ] `t07_gate`: PASS, 0 mortes.
-- [ ] Chave desligada por padrão; nomes em inglês no painel.
-- [ ] Linha "Comprar Metaphysics" de `docs/MATRIZ_FEATURES.md`: "Script executa" = SIM, com linha do código; "Provada" = "save de teste (`t07_perks`)". A prova em jogo corrido é do passo 9.
+- [x] `t07_perks`: 9 de 9 casos.
+- [x] `t07_same`: 5 sementes idênticas até 130 gatinhos. Isso prova que T(130) não mudou e dispensa medi-lo.
+- [x] `t07_gate`: PASS, 0 mortes.
+- [x] Chave desligada por padrão; nomes em inglês no painel.
+- [x] Linha "Comprar Metaphysics" de `docs/MATRIZ_FEATURES.md`: "Script executa" = SIM, com linha do código; "Provada" = "save de teste (`t07_perks`)". A prova em jogo corrido é do passo 9.
 
 ## 8. Armadilhas
 - **O jogo não confere se a Metaphysics está liberada** (J:js/prestige.js:616 só confere a ciência). O teste de `unlocked` em `perkNow()` é obrigatório.
