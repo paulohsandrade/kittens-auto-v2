@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-01 — v3.17.0 passo 10: o planner continua depois dos 130, com a meta da partida (130/170/220/320); meta atingida mostra `goal reached`. `goaltest` PASS, `same_game` 3/3, `gate` PASS (0 mortes), 1º plano p95 413 ms. Não conferido no jogo real.
 - 2027-01-01 — Causa da diferença de data (ticket 09/13, Parte 0): é o presente de 15 a 31 de dezembro (`isEldermass`, `game.js:6379`: caixa de elder grátis, +10 felicidade). Semente 1 até 130: com presente 373 anos (`dc_on`), sem presente 400 (`dc_off`). Testes agora fixam fora do presente (`corerun.js`, `node_game.js`; browser via `NO_XMAS_JS`); `KA_ELDERMASS=1` liga no corerun. `gate.py` PASS (`dc_gate`: y50 38,25, +50 anos 61,5, 0 mortes). Números medidos com data do PC em 15 a 31/12 ficam ~7% otimistas; os de 1/01 a 14/12 (ex.: M1 400/782) seguem válidos. Ferramenta: `tools/harness/datecheck.py`.
 - 2027-01-01 — Diagnóstico M1 (ticket 09, passo 6): jornada t09b, 3 sementes, 2 partidas (130 → Reset → 170), fonte `tools/harness/saves/local/jornada/t09b/resumo.json` e saves `*-fim.sav`. Medianas: partida 1 = 394 anos; partida 2 = 782 anos (acumulado 1177). 0 mortes.
   Repetibilidade: t09c (semente 1) igual ao t09_m1 (400/782 anos, 0 mortes).
