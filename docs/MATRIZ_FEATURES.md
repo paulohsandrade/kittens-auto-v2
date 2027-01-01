@@ -12,11 +12,11 @@ Feita por leitura do código no commit `191ae98`; nenhum teste foi rodado. `S:` 
 | Praise | PARCIAL: só o excesso de fé vira worship | regra fixa | SIM, com fé ≥98% (S:3366) | SIM |
 | Adore para ganhar TT | SIM, regra `tt` (reset.js:98-101) | regra fixa | **NÃO**: S:401 só faz Adore se o bônus solar se recuperar em 1 ano; não olha o preço do TT | NÃO |
 | Transcend | SIM (M:679) | regra fixa | SIM, feito na 3.11.0 (closeRun, S:421-431) | sem prova encontrada |
-| Fecho da partida (Praise, Adore, Transcend) | PARCIAL (PLAN.md:58 faz Transcend antes do Adore) | NÃO | **SIM, feito na 3.11.0** (closeRun) | NÃO |
-| Reset | SIM (reset.js `carry`/`afterReset`) | só conselho | **SIM** (script reseta sozinho ao atingir a meta 130/170/220/320; chave `autoReset` desligada por padrão, script 3.12.0; SIM, job t04_jornada) | SIM: `corerun.js --reset-out`, teste `tools/harness/resetrun.py` |
-| Comprar Metaphysics | SIM (`k:`, M:705-713, 1121) | **NÃO** (PL só se a ciência já estiver pesquisada; `campaign.js` usa agenda fixa; `runplan.js` as exclui) | SIM, feito na 3.15.0 (buyPerks, kittens-auto.js:431) | save de teste (`t07_perks`) |
+| Fecho da partida (Praise, Adore, Transcend) | PARCIAL (PLAN.md:58 faz Transcend antes do Adore) | NÃO | **SIM, feito na 3.11.0** (closeRun) | SIM, job t09_m1 |
+| Reset | SIM (reset.js `carry`/`afterReset`) | só conselho | **SIM** (script reseta sozinho ao atingir a meta 130/170/220/320; chave `autoReset` desligada por padrão, script 3.12.0; SIM, job t04_jornada) | SIM: `corerun.js --reset-out`, teste `tools/harness/resetrun.py`; SIM, job t09_m1 (inclui auto-reset) |
+| Comprar Metaphysics | SIM (`k:`, M:705-713, 1121) | **NÃO** (PL só se a ciência já estiver pesquisada; `campaign.js` usa agenda fixa; `runplan.js` as exclui) | SIM, feito na 3.15.0 (buyPerks, kittens-auto.js:431) | SIM, job t09_m1; save de teste (`t07_perks`) |
 | Queimar paragon | SIM na campanha (C:66, 197) | agenda fixa | SIM | NÃO |
-| Foguete, missões, Moon Outpost, ciência Metaphysics | SIM (M:379-388) | PARCIAL, com `fullPlan` | SIM até Moon Mission com a chave Moon (3.13.0; ciência Metaphysics ainda fora) | SIM, job t05b_moon 3/3, 0 mortes |
+| Foguete, missões, Moon Outpost, ciência Metaphysics | SIM (M:379-388) | PARCIAL, com `fullPlan` | SIM até Moon Mission com a chave Moon (3.13.0; ciência Metaphysics ainda fora) | SIM, job t05b_moon 3/3, 0 mortes; SIM, job t09_m1 (Lua) |
 | Botão Moon (preparo de óleo, brocas, calcinadoras) | SIM | lista fixa | PARCIAL (S:709-734): para antes do foguete | 97 anos (mediana) só do preparo |
 | Decidir depois de 130 gatinhos | SIM | **NÃO**: meta fixa `gatinhos: 130` (PL:146-162); acima disso o custo é ~0 | NÃO | NÃO |
 | Dar valor a worship e TT | calcula | **NÃO**: nem PL nem `runplan.js` pontuam | NÃO | NÃO |

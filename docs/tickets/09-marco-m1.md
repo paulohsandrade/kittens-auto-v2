@@ -70,6 +70,14 @@ Levar: a tabela, a lista de consertos de plano e estas perguntas.
 
 O planner completa ou corrige os tickets 10 a 20 com o que apareceu.
 
+### Respostas (2027-01-01, jobs `t09_m1` e `t09c`)
+1. **Sem resposta.** O job só grava o ano final. Indício, de outra situação (saves de 130 da partida 1, 0 paragon, `t06_meta3`): Electronics a Rocketry ~157 a 161 anos; Moon Mission a Metaphysics ~189 a 203. Não prova a partida 2. Medir na Parte 0 do 13.
+2. **Sim, 3 TT nas 3 sementes.**
+3. **+23%** (mediana 782 x 636; faixa +21% a +23%). Abaixo de 25%: o 20 não sobe. Ressalva: os 636 são sem compra de Metaphysics.
+4. **Ordem mantida.** O M1 não traz motivo para trocar. O 17 parte de 3 TT com 1 padre; o 16 precisa medir a base de novo.
+
+**Alerta: a data do PC pode mudar o resultado.** Partida 1, sementes 1 a 3: 373/373/374 anos em 31/12 (`t02_j170`) e 400/393/394 em 01/01. O `same_game` da semente 1 também foi de 1.493.040 (`t05b_same`) a 1.602.040 ticks (`t06_same`), com saves iguais ao script de referência em cada dia. Suspeito: `isEldermass()` (`game.js:6379`, 15 a 31 de dezembro, usado em `game.js:6203`). Causa não confirmada: ver Parte 0 do 13.
+
 ## 7. Se falhar
 - Duas rodadas de conserto do mesmo sintoma sem avanço: parar. Entregar o save, a tabela e a hipótese; é caso de `planner`, não de mais tentativas.
 - Uma semente de três falha por azar de comércio: não trocar a semente. Anotar e tratar como defeito de robustez.
