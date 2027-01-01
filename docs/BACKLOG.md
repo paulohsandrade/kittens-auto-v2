@@ -16,7 +16,7 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **13. Buscador com as regras novas.** `runplan.js`: perks e Lua na busca, nota do passo 11. Investigar casas que acabam em 137 e harbors não comprados (39 de 68). Pronto: plano da partida 2 com perks e ≥170. Ticket: `13-buscador-regras-novas`.
+- [ ] **13. Buscador com as regras novas.** `runplan.js`: perks e Lua na busca, nota do passo 11. Investigar casas que acabam em 137 e harbors não comprados (39 de 68). Pronto: plano da partida 2 com perks e ≥170. Parcial 2027-01-01: busca pronta e troca por especiarias corrigida (3.18.1); o plano da busca chega a 170 mas com TT 0 e mais lento que o antigo. Ticket: `13-buscador-regras-novas`.
 - [ ] **14. Travamento em 62 gatinhos** (save g00_y100, `fullPlan` desligado). Pronto: causa nomeada; o save chega a 130. Ticket: `14-travamento-62-gatinhos`.
 - [ ] **15. Ligar o plano completo.** Trocas, embaixadas e exploradores escolhidos pelo planner; comércio com chave desligada no início (dono). Pronto: `fullPlan` padrão, regra 6 cumprida. Ticket: `15-ligar-plano-completo`.
 - [ ] **16. Ouro para Solar Revolution.** Trocas gastam o ouro (S:3391, 3234): ano 339 no motor, 45 no modelo. A reserva simples já foi rejeitada: ajudou a partida 3 e piorou a 2. Pronto: partidas 2 e 3 não pioram e ao menos uma melhora, 6 sementes. Ticket: `16-ouro-solar-revolution`.

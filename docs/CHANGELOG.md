@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-01 — Script 3.18.1: troca com zebras só por especiarias guarda o ouro das compras da fila. M1 igual (partida 2 = 782 anos medianos, 3 TT, 3/3 PASS); plano da busca passa 3/3 a 170 (716/1090/1280 anos, TT 0; antes 146 e 142 gatinhos nas sementes 2 e 3); gate PASS (fresh 38,25, late 61,5); 0 mortes.
 - 2027-01-01 — Passo 12 (placar final; regra nova, totais não comparáveis com o placar antigo): a partida acaba ao chegar à meta de gatinhos com todo perk de Metaphysics previsto comprado, ou 600 anos depois da meta (PERK<); placar = `M.runScore`. `campaign.py --plans docs/plans/camp --resets 4` (t12_final, exit 1 só pela partida 4); `runplan.py --minutes 0.1` (t12_rpf, 157 gatinhos, não chegou a 170); REPETICAO igual.
 
 | Partida | Antes (t12_old): fim / TT / acumulado | Depois (t12_final): fim / TT / nota / acumulado |
