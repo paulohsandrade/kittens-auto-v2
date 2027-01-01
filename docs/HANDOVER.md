@@ -1,22 +1,22 @@
 # HANDOVER - state right now (keep under 450 words; history goes to CHANGELOG)
-Updated: 2026-12-31
+Updated: 2027-01-01
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 5 do BACKLOG (Lua I): com a chave Moon ligada, o script sai dos 130 gatinhos e lança a Moon Mission.
+Goal: passo 6 do BACKLOG (Lua II): com a chave Moon ligada, o script vai da Moon Mission ao Moon Outpost, junta unobtainium e pesquisa Metaphysics.
 Route: sonnet+quick
-Read first: `docs/tickets/05-lua-1-ate-a-missao.md` (em trechos de até 80 linhas).
-Do: 1) seções 4 e 5 do ticket, na ordem; 2) testes da seção 6 pelo `quick` (`t05_moon`, `t05_prep`, `t05_same`, `t05_gate`).
-Done when: critérios da seção 7 marcados; `t05_moon` com Moon Mission em 3 de 3 sementes, 0 mortes; anos de cada objetivo no CHANGELOG.
-Do NOT: ligar a chave Moon por padrão; Outpost ou Metaphysics (passo 6); começar a Lua antes dos 130; se não couber no chat, entregar até `orbitalLaunch` e abrir "5b".
+Read first: `docs/tickets/06-lua-2-metaphysics.md` (em trechos de até 80 linhas).
+Do: 1) seções de desenho e implementação do ticket, na ordem (urânio vem dos dragões); 2) testes do ticket pelo `quick` (`tools/runner/run.sh`).
+Done when: `moonroute.py --goal metaphysics` em 3 de 3 sementes, 0 mortes; anos anotados no CHANGELOG; critérios do ticket marcados.
+Do NOT: ligar a chave Moon por padrão; comércio geral (passo 15), Moon Base ou mais de um Outpost; mexer em nada disso antes dos 130.
 Ask me before: adding dependencies.
 
 ## After that
-Passo 6 (Outpost e Metaphysics). Marco M1 no passo 9, com revisão do planner. Cada passo tem ticket em `docs/tickets/`.
+Passo 7 (comprar Metaphysics). Marco M1 no passo 9, com revisão do planner. Cada passo tem ticket em `docs/tickets/`.
 
 ## Now
-- Plano aprovado: features em todos os lugares, depois otimizador, depois campanha. Passos 1 a 4 feitos; estratégia em `docs/PROPOSTA_V3.md`.
-- Script 3.12.0: chega a 130 gatinhos (3.10.0 aprovado no save do dono), fecha a partida e reseta sozinho com a chave `Reset` ligada (padrão desligada; metas 130/170/220/320 no painel). Ainda **não** vai à Lua, não compra Metaphysics e não queima paragon.
-- Aviso no painel ainda não conferido no navegador. O save do dono já passou de 130: ligar a chave reseta em 60 s.
+- Plano aprovado: features em todos os lugares, depois otimizador, depois campanha. Passos 1 a 5 feitos; estratégia em `docs/PROPOSTA_V3.md`.
+- Script 3.13.0: chega a 130 gatinhos (3.10.0 aprovado no save do dono), fecha a partida, reseta com a chave `Reset` e, com a chave `Moon`, segue até a Moon Mission (332 a 353 anos depois dos 130). As duas chaves vêm desligadas. Ainda **não** faz Outpost, não compra Metaphysics e não queima paragon.
+- Avisos no painel (reset e Lua) ainda não conferidos no navegador. O save do dono já passou de 130: ligar `Reset` reseta em 60 s.
 - `tools/harness/jornada.py` joga várias partidas seguidas, com o script resetando (`--by-corerun` é o modo antigo).
 - A partida 1 acaba sem Apocrypha nem Transcendence: o fecho só faz Praise e o worship se perde. Decidir quando comprar: passos 11 e 13.
 - Linha de base: partida 1 = 373-374 anos; partida 2 a 130 = 282-294 anos; a 170 = 820 anos (1 de 3 sementes). 0 mortes.
