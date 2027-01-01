@@ -16,7 +16,6 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [x] **4. Auto-reset no script.** Chave `reset` (S:29-35), hoje sem efeito. Pronto: ligada, a Jornada reseta pelo script; desligada, nunca reseta; padrão desligada. Ticket: `04-auto-reset`.
 - [ ] **5. Lua I.** Trocar a trava `onMoon` (S:92, 137, 2801) pela chave Moon; Rocketry até Moon Mission. Pronto: missão feita no motor real, 3 sementes. Ticket: `05-lua-1-ate-a-missao`.
 - [ ] **6. Lua II.** Moon Outpost, unobtainium, ciência Metaphysics. Pronto: `--stop-when metaphysics` atingido, 3 sementes; anos anotados. Ticket: `06-lua-2-metaphysics`.
 - [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa. Ticket: `07-comprar-metaphysics`.
@@ -61,6 +60,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
+- 4. Auto-reset (2026-12-31): chave `Reset` desligada por padrão, script 3.12.0; autoresettest 10/10, jornada 2×130 com o script resetando. Ticket `04-auto-reset`.
 - 3. Fecho da partida (2026-12-31, `a5feadd`): `closeRun` no script 3.11.0; closetest 11/11 (TT 0→2 com 140 mil de worship). Ticket `03-fecho-da-partida`.
 - 2. Jornada (2026-12-31, `fbb8ced`): `tools/harness/jornada.py`; partida 2 a 170 = 820 anos, 1/3. Ticket `02-jornada`.
 - 1. Reset de verdade no motor real (2026-12-31, `246caf6`): `corerun.js --reset-out`; `resetrun.py` PASS (5 saves de 130: paragon 0+60; partida seguinte em 10 anos: 22 gatinhos, 12 prédios, 0 mortes); same_game 2 seeds sem diferença. Ticket `01-reset-motor-real`.
