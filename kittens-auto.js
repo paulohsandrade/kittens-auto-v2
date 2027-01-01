@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.12.0';
+  const VERSION = '3.13.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -48,7 +48,7 @@
   const goalOk = v => Number.isInteger(v) && v >= 70 && v <= 1000;
   settings.resetAt = Array.isArray(stored.resetAt) && stored.resetAt.length === 4 && stored.resetAt.every(goalOk) ? stored.resetAt.slice() : RESET_AT.slice();
 
-  const state = { target: null, spent: {}, msYears: {}, count: {}, hint: '', resetHint: '' };
+  const state = { target: null, spent: {}, msYears: {}, count: {}, hint: '', resetHint: '', moonHint: '' };
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
@@ -95,8 +95,9 @@
   function log(text) { logLines.unshift('y' + game.calendar.year + ' ' + text); if (logLines.length > 200) logLines.pop(); }
   // space (sm: mission, sp: planet building), embassy, one trade, one ambassador, one explorer
   const planetOf = n => game.space.planets.find(p => p.buildings.some(b => b.name === n));
-  // nothing of the Moon is bought
+  // nothing of the Moon is bought while the button "Moon" is off (or before 130 kittens)
   const onMoon = x => (x.k === 'sm' ? x.n === 'moonMission' : x.k === 'sp' && !!planetOf(x.n) && planetOf(x.n).name === 'moon');
+  const moonLocked = x => onMoon(x) && !moonOn();
   const exists = x => {
     switch (x.k) {
       case 'b': return !!bld.buildingsData.find(b => b.name === x.n);
@@ -140,7 +141,7 @@
       case 'x': return ws.getCraft(x.n).unlocked;
     }
     if (!exists(x)) return skipUnknown(x);
-    if (onMoon(x)) return false;
+    if (moonLocked(x)) return false;
     switch (x.k) {
       case 'sm': { const m = game.space.getProgram(x.n); return !!m.unlocked && !m.val; }
       case 'sp': return !!planetOf(x.n).unlocked && !!game.space.getBuilding(x.n).unlocked;
@@ -785,31 +786,72 @@
   // ------------------------------------------------------------------ Moon production (V4 F4.2a): button "Moon",
   // from 130 kittens. A fixed list outside the planner and ahead of it. The oil wells and magnetos are only there
   // to supply the calciners and factories: the city has no oil and no power at 130.
-  // With production done, the techs (V4 F4.2b1); observatories while the science storage is below the price.
-  const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 }, techs: ['electronics'] };
+  // With production done, MOON_GOALS one at a time, buying the storage a goal does not fit in.
+  const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 } };
+  const MOON_GOALS = ['t:biology', 't:electronics', 't:rocketry', 'sm:orbitalLaunch', 'sm:moonMission'];
+  const ROOM = { science: ['observatory', 'biolab', 'academy'], oil: ['oilWell'], titanium: ['warehouse', 'harbor'], manpower: [] };
+  const SLOW_OIL = 10;   // years of oil production a storage's plastic may cost before it counts as slow
   const OIL_USE = { calciner: .024, magneto: .05 };   // per tick (game: buildings.js)
   const moonOn = () => !!settings.toggles.moon && late() && !settings.observeOnly;
   const powered = use => game.resPool.energyCons + mem.added + use * eRatio() <= .95 * game.resPool.energyWinterProd;
+  const moonEntry = n => { const m = bld.get(n); return m.unlocked ? { k: 'b', n, c: 1, ord: m.val + 1 } : null; };
+  const storable = n => bld.getPrices(n).every(p => p.val <= lim(p.name));
+  // plastic is made from oil, which the Moon city barely has: years of production its missing plastic takes
+  function oilYears(n) {
+    const p = bld.getPrices(n).find(q => q.name === 'plastic');
+    const oil = p ? Math.max(0, p.val - R('plastic').value) * 1000 / cr('plastic') - R('oil').value : 0;
+    return oil > 0 ? oil / (Math.max(1e-9, game.getResourcePerTick('oil', true)) * 4000) : 0;
+  }
+  // the storage building of the resource with the most room for its price growth, among those that can be bought;
+  // one slow on oil comes after the others, and an oil well before it
+  function roomFor(res) {
+    let best = null, score = 0, slow = false;
+    for (const n of ROOM[res] || []) {
+      const m = bld.get(n), gain = m.unlocked && m.effects && m.effects[res + 'Max'];
+      if (!(gain > 0) || !storable(n)) continue;
+      const s = oilYears(n) > SLOW_OIL;
+      const v = gain / Math.pow(m.priceRatio || 1.15, m.val) * (s ? .01 : 1);
+      if (v > score) { score = v; best = n; slow = s; }
+    }
+    if (slow && bld.get('oilWell').unlocked && storable('oilWell')) best = 'oilWell';
+    return best && moonEntry(best);
+  }
+  // the entry for the first goal not done yet: the goal itself, a storage for it, or a well for its oil
+  function moonGoal() {
+    for (const id of MOON_GOALS) {
+      const [k, n] = id.split(':');
+      const x = { k, n, c: 1, sage: k === 't' };
+      if (done(x)) continue;
+      if (!open(x)) { state.moonHint = 'Moon: waiting for ' + n; return null; }
+      const pr = prices(x);
+      // oil: 50 to spare, a purchase must not empty it (oilKept)
+      const over = pr.find(p => p.val + (p.name === 'oil' ? 50 : 0) > lim(p.name));
+      if (over) {
+        const room = roomFor(over.name);
+        if (!room) state.moonHint = 'Moon: no storage for the ' + over.name + ' of ' + n;
+        return room;
+      }
+      if (pr.some(p => p.name === 'oil') && !(game.getResourcePerTick('oil', true) > 0)) return moonEntry('oilWell') || x;
+      return x;
+    }
+    return null;
+  }
   function moonList() {
+    state.moonHint = '';
     if (!moonOn()) return [];
     const out = ws.upgrades.filter(u => MOON.upgrades.includes(u.name) && u.unlocked && !u.researched).map(u => ({ k: 'u', n: u.name, c: 1 }));
     const c = bld.get('calciner');
     const oil = game.getResourcePerTick('oil', true) - (c.val - c.on) * OIL_USE.calciner;
-    const entry = n => { const m = bld.get(n); return m.unlocked ? { k: 'b', n, c: 1, ord: m.val + 1 } : null; };
     for (const n in MOON.build) {
       const m = bld.get(n);
       if (!m.unlocked || m.val >= MOON.build[n]) continue;
-      let x = entry(n);
-      if (!powered(addedUse(x))) x = entry('magneto');          // no power for it: a magneto first
-      if (x && oil < (OIL_USE[x.n] || 0)) x = entry('oilWell');  // no oil for it: a well first
+      let x = moonEntry(n);
+      if (!powered(addedUse(x))) x = moonEntry('magneto');          // no power for it: a magneto first
+      if (x && oil < (OIL_USE[x.n] || 0)) x = moonEntry('oilWell');  // no oil for it: a well first
       if (x && !out.some(y => y.n === x.n)) out.push(x);
     }
-    const next = !out.length && MOON.techs.find(n => !T[n].researched);
-    if (next && T[next].unlocked) {
-      const t = { k: 't', n: next, c: 1, sage: true };
-      const x = prices(t).some(p => p.name === 'science' && p.val > lim('science')) ? entry('observatory') : t;
-      if (x) out.push(x);
-    }
+    const goal = !out.length && moonGoal();
+    if (goal) out.push(goal);
     return out;
   }
   // a purchase that empties the oil would switch a magneto off, and the city would be short of energy
@@ -2925,7 +2967,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     for (const b of bld.buildingsData) o[b.name] = b.val;
     return o;
   };
-  const blocked = x => (x.k === 'p' && P[x.n].blocked) || onMoon(x);
+  const blocked = x => (x.k === 'p' && P[x.n].blocked) || moonLocked(x);
   // what is left of the plan in use, in the planner's text form
   function planText() {
     const out = [];
@@ -3419,7 +3461,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           if (guard.canBuy(x) && buy(x)) {
             x.c--; again = true;
             if (x.k !== 'x') log({ b: 'build ', t: 'tech ', u: 'upgrade ', p: 'policy ', r: 'religion ', sm: 'mission ', sp: 'space ', em: 'embassy ', tr: 'trade ', am: 'ambassador ', ex: 'explorer ' }[x.k] + x.n);
-            if (x.k === 't' || x.k === 'u') state.msYears[x.n] = game.calendar.year;
+            if (x.k === 't' || x.k === 'u' || x.k === 'sm') state.msYears[x.n] = game.calendar.year;
             break;
           }
           continue;
@@ -3746,7 +3788,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const run = el('button', box, '', 'width:100%;cursor:pointer;background:transparent;color:inherit;font:inherit;border:1px solid var(--button-border-color,#888)');
     check(box, 'Observe only (no actions)', settings.observeOnly, v => { settings.observeOnly = v; reset(); });
     check(box, 'Replan in the background', settings.replan, v => { settings.replan = v; pl.seen = null; });
-    check(box, 'Moon (production from 130 kittens)', !!settings.toggles.moon, v => { settings.toggles.moon = v; });
+    check(box, 'Moon (from 130 kittens)', !!settings.toggles.moon, v => { settings.toggles.moon = v; });
     const status = el('div', box, '', 'margin:4px 0');
     const warn = el('div', box, '', 'color:#d33');
     const next = el('div', box, '', 'margin:4px 0');
@@ -3794,7 +3836,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         bind();
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
-        hint.textContent = settings.enabled && !other ? [state.resetHint, state.hint].filter(Boolean).join(' ') : '';
+        hint.textContent = settings.enabled && !other ? [state.resetHint, state.hint, state.moonHint].filter(Boolean).join(' ') : '';
         resetBox.textContent = settings.enabled && !other ? resetText() : '';
         list.textContent = '';
         const rows = [];   // repeats in a row become one line with a count
