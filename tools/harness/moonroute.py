@@ -9,9 +9,11 @@ from statistics import median
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES = ROOT / 'tools/harness/saves/local/k130'
-GOALS = ['biology', 'electronics', 'rocketry', 'orbitalLaunch', 'moonMission']
+GOALS = ['biology', 'electronics', 'rocketry', 'orbitalLaunch', 'moonMission', 'nuclearFission', 'moonOutpost', 'metaphysics']
 EVAL = ('({ ms: kgAuto.state.msYears, year: game.calendar.year, w: globalThis.kgWatch, hint: kgAuto.state.moonHint, '
         'short: kgAuto.state.count.deficit || 0, kittens: game.village.getKittens(), '
+        'diag: { energy: [game.resPool.energyCons, game.resPool.energyWinterProd, game.resPool.energyProd], power: ["magneto", "steamworks", "accelerator", "calciner", "factory"].map(n => n + " " + game.bld.get(n).on + "/" + game.bld.get(n).val), hint: kgAuto.state.moonHint, res: ["titanium", "uranium", "gold", "manpower", "oil", "science", "alloy", "concrate", "concrete", "starchart", "ship", "slab", "unobtainium"].map(n => { const r = game.resPool.get(n); return n + " " + Math.round(r.value) + "/" + Math.round(r.maxValue); }), dragons: game.diplomacy.get("dragons").unlocked, zebras: game.diplomacy.get("zebras").unlocked, reactors: game.bld.get("reactor").val, target: kgAuto.state.target, queue: kgAuto.state.queue, count: kgAuto.state.count, uraniumTick: game.getResourcePerTick("uranium", true), titaniumTick: game.getResourcePerTick("titanium", true) }, '
+        'dr: ["dragons", "dragonUranium", "dragonTitanium"].map(n => kgAuto.state.count[n] || 0), '
         'b: ["oilWell", "biolab", "observatory"].map(n => game.bld.get(n).val) })')
 
 
@@ -24,7 +26,19 @@ def play(seed, a):
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     if p.returncode:
         return {'crash': p.stderr[-300:]}
-    return json.loads(p.stdout.strip().splitlines()[-1])
+    r = json.loads(p.stdout.strip().splitlines()[-1])
+    if a.after and r['stopped']:
+        sav = ROOT / f'tools/harness/saves/local/moon/s{seed}.sav'
+        sav.parent.mkdir(parents=True, exist_ok=True)
+        if subprocess.run(cmd + ['--save-out', str(sav)], cwd=ROOT, capture_output=True).returncode:
+            return {'crash': 'save-out failed'}
+        more = ['node', str(ROOT / 'tools/core/corerun.js'), '--fast-core', '--seed', str(seed), '--load', str(sav),
+                '--settings', json.dumps(settings), '--ticks', str(a.after * 4000), '--scenario', 'energy-watch', '--eval', EVAL]
+        q = subprocess.run(more, cwd=ROOT, capture_output=True, text=True)
+        if q.returncode:
+            return {'crash': q.stderr[-300:]}
+        r['after'] = json.loads(q.stdout.strip().splitlines()[-1])
+    return r
 
 
 def main():
@@ -35,6 +49,8 @@ def main():
     ap.add_argument('--years', type=int, default=400)
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--settings', default='{}')
+    ap.add_argument('--diag', action='store_true')
+    ap.add_argument('--after', type=int, default=0, help='continue from the goal for this many years')
     a = ap.parse_args()
     seeds = range(a.first, a.first + a.seeds)
     with ThreadPoolExecutor(a.jobs) as pool:
@@ -56,7 +72,16 @@ def main():
         print(f'seed {s}: {a.goal} {e["year"] - start if r["stopped"] else "NOT"} years; ' +
               ' '.join(f'{g}={years.get(g, "-")}' for g in GOALS) +
               f' wells/biolabs/observatories {"/".join(map(str, e["b"]))} kittens {e["kittens"]} deaths {deaths} '
-              f'deficit {deficit} errors {len(r["errors"])}' + (f' [{e["hint"]}]' if e['hint'] else ''))
+              f'deficit {deficit} errors {len(r["errors"])} dragon trades/uranium/titanium {"/".join(map(str, e["dr"]))}' + (f' [{e["hint"]}]' if e['hint'] else ''))
+        if a.diag:
+            print('    diag', json.dumps(e['diag']))
+        if r.get('after'):
+            m = r['after']
+            f = json.loads(m['eval'])
+            dead = m['deaths'] - m['startDeaths']
+            short = (f['w'] or {}).get('deficit', 0) + f['short']
+            ok -= bool(good and (dead or short or m['errors'] or f['kittens'] < e['kittens']))
+            print(f'    +{a.after} years: kittens {e["kittens"]} -> {f["kittens"]} deaths {dead} deficit {short} errors {len(m["errors"])}')
         for x in r['errors'][:2]:
             print('   ', x)
     if times:

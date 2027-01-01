@@ -71,10 +71,10 @@ bash tools/runner/wait.sh t06_meta t06_same t06_gate --max 170 --lines 14
 Para desenvolver sem esperar 200 anos por tentativa: salvar um jogo com a missão feita (`corerun --stop-when moonMission --save-out tools/harness/saves/local/moon/s301.sav`, via `moonroute.py --save`) e partir dele.
 
 ## 7. Critérios de aceite
-- [ ] 3 de 3 sementes com a ciência Metaphysics; 0 mortes; 0 déficit de energia; sem erros.
-- [ ] Anos de cada etapa e fonte do urânio anotados no CHANGELOG.
-- [ ] Um dos três jogos continua por 50 anos depois, sem mortes, com os gatinhos crescendo ou estáveis.
-- [ ] `same_game` 5/5; `gate` PASS.
+- [x] 3 de 3 sementes com a ciência Metaphysics; 0 mortes; 0 déficit de energia; sem erros.
+- [x] Anos de cada etapa e fonte do urânio anotados no CHANGELOG.
+- [x] Um dos três jogos continua por 50 anos depois, sem mortes, com os gatinhos crescendo ou estáveis.
+- [x] `same_game` 5/5; `gate` PASS.
 
 ## 8. Armadilhas
 - `getAmtDependsOnStock`: com urânio baixo o Outpost trabalha menos, sem avisar.

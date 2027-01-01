@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.13.0';
+  const VERSION = '3.14.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -63,7 +63,7 @@
     'smelter', 'observatory', 'temple', 'hut', 'logHouse', 'mansion', 'amphitheatre', 'tradepost', 'harbor', 'quarry'];
 
   function reset() {
-    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0, shed: {}, moved: {}, short: false, added: 0, resetFrom: 0, holdFrom: 0, resetting: false });
+    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0, shed: {}, moved: {}, short: false, added: 0, resetFrom: 0, holdFrom: 0, resetting: false, outpost: false, dragonDay: 0 });
     if (pl.req && pl.link) pl.link.send({ type: 'cancel', id: pl.req.id });
     Object.assign(pl, { req: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, policy: null });
   }
@@ -745,6 +745,8 @@
       if (cons <= limit + 1e-9) break;
       const { m, C, unit, model } = parts(n);
       if (mem.moved[n] === season || !(unit > 0) || !(m.on > 0)) continue;
+      // the Outpost stays on until its unobtainium bought Metaphysics
+      if (n === 'moonOutpost' && moonOn() && !T.metaphysics.researched) continue;
       if (n === 'oilWell') {
         if (!m.isAutomationEnabled) continue;
         C.handleToggleAutomationLinkClick(model());
@@ -788,8 +790,9 @@
   // to supply the calciners and factories: the city has no oil and no power at 130.
   // With production done, MOON_GOALS one at a time, buying the storage a goal does not fit in.
   const MOON = { upgrades: ['geodesy', 'miningDrill', 'oxidation'], build: { calciner: 11, factory: 5 } };
-  const MOON_GOALS = ['t:biology', 't:electronics', 't:rocketry', 'sm:orbitalLaunch', 'sm:moonMission'];
-  const ROOM = { science: ['observatory', 'biolab', 'academy'], oil: ['oilWell'], titanium: ['warehouse', 'harbor'], manpower: [] };
+  const MOON_GOALS = ['t:biology', 't:electronics', 't:rocketry', 'sm:orbitalLaunch', 'sm:moonMission',
+    't:nuclearFission', 'b:reactor', 't:particlePhysics', 'b:accelerator', 'sp:moonOutpost', 't:metaphysics'];
+  const ROOM = { science: ['observatory', 'biolab', 'academy'], oil: ['oilWell'], titanium: ['warehouse', 'harbor'], uranium: ['reactor'], manpower: [] };
   const SLOW_OIL = 10;   // years of oil production a storage's plastic may cost before it counts as slow
   const OIL_USE = { calciner: .024, magneto: .05 };   // per tick (game: buildings.js)
   const moonOn = () => !!settings.toggles.moon && late() && !settings.observeOnly;
@@ -819,25 +822,30 @@
   // the entry for the first goal not done yet: the goal itself, a storage for it, or a well for its oil
   function moonGoal() {
     for (const id of MOON_GOALS) {
-      const [k, n] = id.split(':');
-      const x = { k, n, c: 1, sage: k === 't' };
-      if (done(x)) continue;
+      const [k, n, count] = id.split(':');
+      const x = { k, n, c: 1, sage: k === 't', ord: +count || 1 };
+      // one Outpost only; done() has no count for space buildings
+      if (k === 'sp' ? game.space.getBuilding(n).val > 0 : done(x)) continue;
       if (!open(x)) { state.moonHint = 'Moon: waiting for ' + n; return null; }
       const pr = prices(x);
-      // oil: 50 to spare, a purchase must not empty it (oilKept)
-      const over = pr.find(p => p.val + (p.name === 'oil' ? 50 : 0) > lim(p.name));
+      // the first accelerator's uranium comes from the dragons (follow); the accelerators make the rest
+      if (n === 'accelerator' && !bld.get(n).val) mem.outpost = true;
+      // oil: 50 to spare, a purchase must not empty it (oilKept); uranium: 50 to keep the Outpost running
+      const over = pr.find(p => p.val + (p.name === 'oil' || p.name === 'uranium' ? 50 : 0) > lim(p.name));
       if (over) {
         const room = roomFor(over.name);
         if (!room) state.moonHint = 'Moon: no storage for the ' + over.name + ' of ' + n;
         return room;
       }
       if (pr.some(p => p.name === 'oil') && !(game.getResourcePerTick('oil', true) > 0)) return moonEntry('oilWell') || x;
+      if (k === 'sp' && !powered(addedUse(x))) return (bld.get('reactor').val < 2 && moonEntry('reactor')) || moonEntry('magneto') || x;   // no power for it
       return x;
     }
     return null;
   }
   function moonList() {
     state.moonHint = '';
+    mem.outpost = false;
     if (!moonOn()) return [];
     const out = ws.upgrades.filter(u => MOON.upgrades.includes(u.name) && u.unlocked && !u.researched).map(u => ({ k: 'u', n: u.name, c: 1 }));
     const c = bld.get('calciner');
@@ -868,6 +876,49 @@
       C.on(C.fetchModel({ building: n }), 1);
       tally('moon on');
     }
+    // two reactors at most: they burn less uranium than one accelerator makes
+    const re = bld.get('reactor');
+    if (re.val > 0 && re.on < Math.min(2, re.val) && R('uranium').value >= 50) {
+      const C = new classes.ui.btn.BuildingBtnModernController(game);
+      C.on(C.fetchModel({ building: 'reactor' }), 1);
+      tally('moon on');
+    }
+    const o = game.space.getBuilding('moonOutpost');
+    if (o.val > o.on + (mem.shed.moonOutpost || 0) && R('uranium').value >= 1 && powered(o.effects.energyConsumption || 0)) {
+      const C = new classes.ui.space.PlanetBuildingBtnController(game);
+      C.on(C.fetchModel({ id: 'moonOutpost' }), 1);
+      tally('moon on');
+    }
+  }
+  // ------------------------------------------------------------------ uranium for the first accelerator: dragons
+  // (the only source without one). Catpower for explorers until they show up, then titanium for uranium
+  const URANIUM = 50;
+  const uraniumWanted = () => mem.outpost && R('uranium').value < Math.min(URANIUM, lim('uranium'));
+  function openDragons() {
+    const day = game.calendar.year * 400 + game.calendar.season * 100 + game.calendar.day;
+    if (!uraniumWanted() || game.diplomacy.get('dragons').unlocked || R('manpower').value < 1000 || day - mem.dragonDay < 10) return;
+    mem.dragonDay = day;
+    purchase({ k: 'ex', n: 'um' });
+  }
+  // titanium a dragon trade takes, and the trades still missing (about 1 uranium each)
+  const dragonPay = () => { const d = game.diplomacy; return d.get('dragons').buys[0].val * d.getTradeVolume(); };
+  const dragonTrades = () => Math.max(0, Math.ceil(Math.min(URANIUM, lim('uranium')) - R('uranium').value));
+  function tradeUranium(catCost, goldCost) {
+    const d = game.diplomacy, race = d.get('dragons');
+    if (!uraniumWanted() || !race.unlocked) return false;
+    // titanium the accelerator itself needs stays
+    const stk = {}, short = {};
+    for (const q of prices({ k: 'b', n: 'accelerator' })) expand(q.name, q.val, stk, short);
+    const held = stk.titanium === undefined ? 0 : R('titanium').value - stk.titanium;
+    const free = R('titanium').value - held - (short.titanium || 0);
+    const pay = dragonPay();
+    const n = Math.floor(Math.min(R('manpower').value / catCost, R('gold').value / goldCost, free / pay, dragonTrades(), 10));
+    if (n > 0 && d.hasMultipleResources(race, n)) {
+      const u = R('uranium').value;
+      d.tradeMultiple(race, n);
+      tally('dragons', n); tally('dragonTitanium', Math.round(n * pay)); tally('dragonUranium', Math.round(R('uranium').value - u));
+    }
+    return true;
   }
   const guard = {
     canBuy(x) {
@@ -3525,6 +3576,12 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       if (settings.params.surplus) craftSurplus(stk);
     }
     for (const z of ['catnip', 'wood', 'minerals', 'science', 'coal', 'iron', 'gold', 'titanium']) if (need[z] && R(z).value >= lim(z) * .9999) need[z] = 0;
+    openDragons();
+    // keep the zebras coming for the titanium the dragons will ask, and the smelters on for their gold
+    if (uraniumWanted() && game.diplomacy.get('dragons').unlocked) {
+      need.gold = Math.max(need.gold || 0, Math.min(dragonTrades(), 50) * (15 - E('tradeGoldDiscount')) - R('gold').value);
+      need.titanium = Math.min((need.titanium || 0) + dragonTrades() * dragonPay(), Math.max(0, lim('titanium') - R('titanium').value));
+    }
     // refine
     if (need.wood > 0 && (k < 12 || cat.value > .97 * cat.maxValue)) {
       const keep = Math.max(foodRes, k ? .55 * cat.maxValue : 0);
@@ -3572,6 +3629,9 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       if (man.value < man.maxValue * .9) holdMan = true;
     }
     if (settings.params.races) otherTrades(need, catCost, goldCost, tradesWanted > 0);
+    // catpower is held while the dragons are wanted
+    if (uraniumWanted() && man.value < man.maxValue * .9 && man.maxValue >= 1000) holdMan = true;
+    tradeUranium(catCost, goldCost);
     let manNeed = (need.manpower || 0) + tradesWanted * catCost;
     let huntNeed = 0;
     if (need.furs > 0) huntNeed = need.furs / furU * 100;

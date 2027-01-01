@@ -177,6 +177,7 @@ Medidos com uma automação anterior. São pistas, não leis.
 - Simulador rápido exagerou ganhos (~2x) em ajuste de pesos: simulação é triagem, o jogo real decide.
 - Censurar em y800 (partida que não chega a 130) só confirma a ordem, não o tamanho do efeito.
 - Intervalo de reação: de 20 para 100 ticks "melhorou" no simulador (607 -> 595 anos, 0 mortes), mas no jogo real piorou +18 anos (n=6). Agir só quando um evento "acorda" a automação deu 2-3x de velocidade mas mudou o T(130) em -22 a -36 anos: não é equivalente.
+- Urânio para a Moon Outpost (t06_meta3): dragões dão ~1,8 urânio por 250 titânio + 15 ouro, lento demais (ouro falta). 1 accelerator faz ~15/ano e enche o armazém. O jogo deixa o reator desligado quando é construído sem urânio: precisa ligar.
 
 ## C. Contrato externo (simulador, testes e Tampermonkey)
 
