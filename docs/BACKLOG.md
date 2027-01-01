@@ -16,7 +16,6 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **12. Placar com as regras novas.** `campaign.js`: Lua desde cedo (hoje só ao atingir a meta) e fim de partida sem "TT ≥ resets". Pronto: na partida 2, os perks saem antes do fim, e a regra velha sumiu do código. Ticket: `12-placar-regras-novas`.
 - [ ] **13. Buscador com as regras novas.** `runplan.js`: perks e Lua na busca, nota do passo 11. Investigar casas que acabam em 137 e harbors não comprados (39 de 68). Pronto: plano da partida 2 com perks e ≥170. Ticket: `13-buscador-regras-novas`.
 - [ ] **14. Travamento em 62 gatinhos** (save g00_y100, `fullPlan` desligado). Pronto: causa nomeada; o save chega a 130. Ticket: `14-travamento-62-gatinhos`.
 - [ ] **15. Ligar o plano completo.** Trocas, embaixadas e exploradores escolhidos pelo planner; comércio com chave desligada no início (dono). Pronto: `fullPlan` padrão, regra 6 cumprida. Ticket: `15-ligar-plano-completo`.
@@ -53,6 +52,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
+- 12. Placar com as regras novas (2027-01-01, `b56171d`): placar com regras novas; p2 compra as 3 perks (MP 1103,8 / fim 1104); p4 falha 246/320. Ticket `12-placar-regras-novas`.
 - 11. Worship e TT na nota (2027-01-01, script 3.18.0): nota = anos ÷ 1,10^(progresso), usada pelo planner; scoretest PASS, goaltest PASS, plannertime p95 422 ms, gate PASS (0 mortes). Commit e8a7569. Ticket `11-worship-e-tt-na-nota`.
 - 10. Meta livre no planner (2027-01-01, `aa4d260`): o planner segue a meta da partida (130/170/220/320), script 3.17.0; t10_goal PASS (de um save com 130 propõe plano para 170), same_game 3/3, gate PASS, 1º plano p95 413 ms. `late` fica em 130. Ticket `10-meta-livre-no-planner`.
 - 9. Marco M1 (2027-01-01, `b7d0bd0`, `cadbb41`): M1 PASS 3/3, partida 1 = 400 anos, partida 2 a 170 = 782 anos (t09_m1; repetição t09c igual); REVISÃO 1 aplicada; presente de dezembro tirado dos testes. Ticket `09-marco-m1`.
