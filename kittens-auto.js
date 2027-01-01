@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.18.2';
+  const VERSION = '3.18.3';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -305,6 +305,7 @@
 
   // A waiting entry does not hold what will be produced again long before it can be bought: it gives back
   // RELEASE of the production expected during its wait (measured with tools/harness/relax.py).
+  const TIERS = new Set(['apocripha', 'transcendence']);   // the religion entries whose gold is held
   const RELEASE = .5;
   function release(stk, s2, n2) {
     let wait = 0;
@@ -3577,11 +3578,11 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const moon = moonList();
       const stk = {}; stk.catnip = Math.max(0, cat.value - foodRes); target = null; win = [];
       const plan = mem.plan;
-      // Apocrypha only opens at 100000 worship and turns it into Transcendence tiers: from 80% of the way
-      // its gold is set aside, or the entries before it have spent everything by then
-      const gate = RU.apocripha;
-      held = !gate.val &&game.religion.faith >= .8 * gate.faith && plan.some(x => x.k === 'r' && x.n === 'apocripha' && x.c > 0)
-        ? Math.min(R('gold').value, gate.prices.find(q => q.name === 'gold').val) : 0;
+      // Apocrypha and Transcendence only open late in worship and turn it into tiers: from 80% of the way
+      // their gold is set aside, or the entries before them have spent everything by then
+      const near = n => !RU[n].val && game.religion.faith >= .8 * RU[n].faith && plan.some(x => x.k === 'r' && x.n === n && x.c > 0)
+        ? RU[n].prices.find(q => q.name === 'gold').val : 0;
+      held = Math.min(R('gold').value, Math.max(near('apocripha'), near('transcendence')));
       if (held > 0) stk.gold = R('gold').value - held;
       while (mem.head < plan.length && (plan[mem.head].c <= 0 || done(plan[mem.head]))) mem.head++;
       const seq = mem.resume ? resumeOrder(F, k, mk, extra, []) : null;
@@ -3598,7 +3599,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (pr.some(q => q.val > lim(q.name))) continue;
         if (HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) { win.push(x); continue; }
         const s2 = Object.assign({}, stk), n2 = {};
-        if (held > 0 && x.k === 'r' && x.n === 'apocripha') s2.gold += held;
+        if (held > 0 && TIERS.has(x.n)) s2.gold += held;
         let ok = true;
         for (const q of pr) ok = expand(q.name, q.val, s2, n2) && ok;
         if (!ok) continue;
@@ -3659,7 +3660,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       let first = true;
       const later = {};
       for (const x of win) {
-        if (held > 0 && x.k === 'r' && x.n === 'apocripha') stk.gold += Math.min(held, R('gold').value);
+        if (held > 0 && TIERS.has(x.n)) stk.gold += held;
         const n2 = {};
         for (const q of prices(x)) expand(q.name, q.val, stk, n2);
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
