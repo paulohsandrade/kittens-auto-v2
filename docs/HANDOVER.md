@@ -18,17 +18,17 @@ Passo 14: travamento em 62 gatinhos (save g00_y100). Ticket `docs/tickets/14-tra
 
 ## Now
 - Passos 1 a 12 feitos; passo 13 parcial. Script 3.18.1 (guarda o ouro ao trocar só por especiarias). Planner segue a meta da partida (130/170/220/320).
-- Placar (`campaign.py`): `--moon-at` = meta (antes o modelo trava nesse número de gatinhos); rota da Lua mantém Satélites e Geodésia; `--perk-years 600`. Partida 4 falha em 246/320 (passo 28).
-- Chaves do painel, todas desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon` (queima no fim da partida 4; não queima se faltar Metaphysics das partidas 2-4).
-- Não conferido no navegador/jogo real: avisos do painel, a queima, o planner com meta nova. Save do dono passou de 130: ligar `Reset` reseta em 60 s.
+- Placar (`campaign.py`): `--moon-at` = meta; `--perk-years 600`. Partida 4 falha em 246/320 (passo 28).
+- Chaves do painel desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`.
+- Não conferido no jogo real: avisos do painel, a queima, o planner com meta nova. Save do dono passou de 130: ligar `Reset` reseta em 60 s.
 - M1 com 3.18.1: PASS 3/3 (partida 1 = 394 anos medianos; partida 2 a 170 = 782 anos medianos; 0 mortes). Pendentes do ticket: 0.2 (nota vazia no resumo.json), 0.3, 1.3 (harbors).
 
 ## Gotchas
 - Em teste: Adore/Transcend do script só valem com `tap: 1`; `reset` com `autoReset: 1`; `metaphysics` com `perks: 1`. Corerun só reseta com `--script-reset` + `--reset-out`.
 - Corerun sem replanejamento: `same_game` não prova o planner (`goaltest` prova).
 - Trava `so_quick.py`: chat principal não lê nem roda runner; use `quick`. Runner só aceita `python tools/harness/<script>.py`; `campaign.js` roda por `campaign.py`.
-- `planrun` não compra perks no meio da partida. `runplan.js` não insere a rota da Lua (stopAtTarget); é do passo 13.
-- Partida 1 acaba sem Apocrypha nem Transcendence; o worship se perde. Decidir quando comprar: passo 13.
+- `planrun` não compra perks no meio da partida.
+- Partida 1 acaba sem Apocrypha nem Transcendence; o worship se perde.
 - Presente de dezembro (15-31/12) fica desligado nos testes; `KA_ELDERMASS=1` liga no corerun (`tools/harness/datecheck.py`).
 - Modelo troca em fluxo médio e não vê o ouro acabar no motor real: validar plano novo com `jornada.py`.
 
