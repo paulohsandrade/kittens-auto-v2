@@ -92,6 +92,17 @@ const religion = {
     return { steps, tt, epiphany, worship };
   },
 };
+// The score of a game (ticket 11), lower is better: the years, cheaper by 10% for each TT gained at the reset.
+const TT_WORTH = 1.10;   // owner, 2026-12-31: up to 10% more years for 1 TT
+const ttProgress = (tt, epiphany) => tt + Math.min(.99, Math.max(0, epiphany) / religion.transcendPrice(tt));
+// end: {tt, epiphany} after closing(); start: the same at the beginning of the game
+const runScore = (years, end, start) => years / Math.pow(TT_WORTH, ttProgress(end.tt, end.epiphany) - ttProgress(start.tt, start.epiphany));
+// what a reset of this simulation would leave; only reads the sim
+function endOf(sim) {
+  const tr = sim.c[Rl.transcendence] > 0;
+  const x = religion.closing({ worship: sim.worship, faith: sim.r[R.faith], epiphany: sim.epiphany, tt: sim.tt, praise: true, adore: sim.c[Rl.apocripha] > 0, transcend: tr, transcendence: tr });
+  return { tt: x.tt, epiphany: x.epiphany };
+}
 
 // Storage and housing as the game adds them up (core.js updateEffectCached, resources.js updateMaxValue):
 // static effects from the game's tables, plus the ones the game computes (buildings.js calculateEffects).
@@ -1534,6 +1545,6 @@ function avaliar(snap, plano, meta, o) {
   return { atingiu: res.reached, ticks: res.reached ? sim.t - t0 : null, ano: sim.t / 4000, k: sim.k, sobra: res.left, passos: sim.steps, desconhecidos, sim };
 }
 
-const M = { religion, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr, energiaSegura };
+const M = { religion, ttProgress, runScore, endOf, criar, avancar, avaliar, adaptar, parsePlan, Sim, RES, R, IT, I, J, Cr, energiaSegura };
 if (typeof module !== 'undefined') module.exports = M; else g.KAModel = M;
 })(this);

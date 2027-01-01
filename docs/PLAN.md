@@ -1,19 +1,20 @@
 # Plano atual (única fonte; 2026-12-29)
 
-Fatos: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consulta; vale este. Versão anterior: `archive/PLAN-2026-12.md`.
+Fatos: `GAME_KNOWLEDGE.md`. Fila: `BACKLOG.md`. `archive/` é só consulta; vale este. Anterior: `archive/PLAN-2026-12.md`.
 
 ## Meta da campanha
 - Menor **tempo total de jogo, somando as partidas**, até comprar as Metaphysics iniciais com Renaissance (~1.375 paragon), com **0 mortes**.
 - ~~**TT total ≥ número de resets**~~ (adiantado conta): **suspenso (2026-12-31)**. Nova regra: chegar a X gatinhos no menor tempo e maximizar worship para virar TT no fim (ideal ~1 TT por partida, não fixo; aceita até 10% de tempo a mais por partida). Se ficar ruim demais, o dono recalibra.
 - A 1ª partida pode passar de 130 se render mais paragon ou TT depois. Da 2ª em diante: ir ao menos até a Lua, pesquisar Metaphysics e gastar o paragon.
+- Nota: anos ÷ 1,10^(progresso de TT ganho no fecho); progresso = TT + epiphany/preço do próximo (máx. 0,99).
 - T(130) é só marco e teste de regressão (378,5 anos, 24 seeds).
 
-## Como o script funciona hoje (3.10.0)
-- `kittens-auto.js` é o userscript; segue lista embutida (`champion.plan`) e replaneja em Web Worker. Começa desligado; "Observe only" no primeiro uso real.
+## Script hoje (3.10.0)
+- `kittens-auto.js` é o userscript; segue lista embutida (`champion.plan`) e replaneja em Web Worker. Começa desligado; "Observe only" no 1º uso real.
 - Evita falta de energia depois dos 130 e promove o líder. Não compra Lua, perks nem Apocrypha.
 
-## Ordem de trabalho: modelar tudo antes de otimizar
-Primeira leva (~12 PRs; o script do dono não muda até o bloco 7). Listas de itens: `archive/PLAN-2026-12.md`.
+## Ordem: modelar tudo antes de otimizar
+Primeira leva (~12 PRs; script do dono intacto até o bloco 7). Listas de itens: `archive/PLAN-2026-12.md`.
 1. **Motor geral e régua da foto** (2 PRs): erro ≤ 0,1%, sem autocorreção; relatório do que falta.
 2. **Energia e indústria** (1): foto ≤ 0,1% com e sem falta de energia; filme sem combustível bate.
 3. **Resto da Terra** (2): cada item em ≥ 1 foto dupla, ≤ 0,1%.
@@ -22,12 +23,12 @@ Primeira leva (~12 PRs; o script do dono não muda até o bloco 7). Listas de it
 6. **Comércio e embaixadas**, raças do início (1): preços exatos; ganho médio ≤ 2%.
 7. **Ligar tudo** (2): planner escolhe entre todos os itens e o script executa. Velocidade no limite; gate PASS; 0 mortes.
 
-**Substituído (2026-12-31):** ordem em `docs/BACKLOG.md` (passos 8 a 12 e 21 a 27; aqui é só referência). Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra do TT; detalhes no archive). (9) **Experimento do otimizador**. (10) **Campanha completa**. (11) **Segunda leva** (~6-8 PRs): F5, F6, F7.
+**Substituído (2026-12-31):** ordem em `docs/BACKLOG.md` (passos 8 a 12 e 21 a 27; só referência). Depois: (8) **Placar da campanha** (valor de +10 paragon, +1 TT e custo da regra do TT; detalhes no archive). (9) **Experimento do otimizador**. (10) **Campanha completa**. (11) **Segunda leva** (~6-8 PRs): F5, F6, F7.
 
 ## Como conferir a paridade
 - **Foto:** um save, jogo x modelo. **Filme:** 1-10 anos, jogo de teste.
 - Sem autocorreção (`criar(snap, { calibrar: false })`); molde `tools/model/religiontest.js`. Copiar a fórmula geral, não item por item.
-- Saves editados só em cópias descartáveis; nunca o save do dono.
+- Saves editados só em cópias descartáveis; nunca o do dono.
 - Sem T(130) por mecânica nos blocos 1-6. Sem paridade em 2 rodadas: marcar "não modelado" (o planner não rejeita por isso) e seguir.
 
 **Lacunas** (confirmar no bloco 1): 256 itens com preço, muitos sem efeito: 6/33 prédios, 55/98 upgrades, 42/61 políticas. Resto no archive.
@@ -53,22 +54,22 @@ Primeira leva (~12 PRs; o script do dono não muda até o bloco 7). Listas de it
 - Antes de ação sem volta (menos Praise), copiar o save. Testes ligam chaves de fora, sem mudar o padrão.
 
 ## Reset, religião e Metaphysics
-- Reset dá `gatinhos - 70` de paragon (130 → 60; 170 → 100; 220 → 150), gastável só na partida seguinte.
+- Reset dá `gatinhos - 70` de paragon (130→60; 170→100; 220→150), gastável só na partida seguinte.
 - Metaphysics exige a tecnologia na partida (55 mil de science, 5 unobtainium do Lunar Outpost). Renaissance 750 (obrigatória); demais custos no archive.
 - Adore: Worship/1e6 × (TT+1)² × 1,01. Regra atual: no meio da partida, só se a fé recuperar ≥ 90% do bônus solar em 1 ano; máximo 1/ano. Transcend só com epiphany ≥ 1,5x o custo ou no fim. Antes do reset (2026-12-31; `docs/BACKLOG.md` passo 3): Praise, Transcend se já der, Adore, Transcend de novo. Sem Apocrypha o reset leva 0 de worship.
 - Conselho de reset só sugere; usa "Adore quando pagar o próximo TT" (meta TT 5).
 
-## Energia e Lua (medidas)
+## Energia e Lua
 - Falta de energia não mata, mas corta produção (piso 25%). Consumo ≤ 95% da produção de inverno.
 - Cadeia até a Lua (~36 poços; Moon Mission com 45 mil de óleo) no archive. Aço é o gargalo provável.
 - Saves de 130 não têm óleo nem Rocketry. Até a Lua: 1.235 anos sem mexer, 236 com geólogos, brocas e calcinadoras. Electronics em 98,5 anos (mediana). Teto do dono: 350 anos após os 130.
 
-## Bloco 6: o que falta (2026-12-29)
+## Bloco 6: pendências (2026-12-29)
 Já há: troca com zebras, entreposto, parte das políticas. Falta: raças, outras trocas, standing por raça, embaixadas, embaixador, `ambassadors`, `treaties`, leviatãs (diplomacy.js, village.js:163, prestige.js:191).
 
 Depois da Lua: F5.
 
-## Fases posteriores
+## Fases
 - **F5 (espaço):** foguetes com preço, viagem, requisito; óleo +5% por unidade. Pronto: Helios em 20/20 seeds, p90 ≤ 8%.
 - **F6 (desafios):** 9 desafios (lista no archive; Post-Apocalypse por último). Começar um reseta o jogo; medir retorno em 10 e 20 partidas. Pronto: cada um vencido em 10/10 seeds.
 - **F7:** detalhar com saves reais; contas em `archive/ARCHITECTURE_V4_ENDGAME.md`.
@@ -85,7 +86,7 @@ Depois da Lua: F5.
 ## Não tentar de novo (sem motivo novo)
 Pesos do script guloso antigo; ordem fixa à mão; motor em C++/Rust/WASM ou GPU/RL; pular ticks (wake); filas por material; variantes de líder e comércio além da promoção. Motivos no archive.
 
-## Bloco 4: o que falta de religião e perks (4.1a, 2026-12-29)
+## Bloco 4: falta de religião e perks (4.1a, 2026-12-29)
 PR 1 = campanha até as Metaphysics iniciais. PR 2 = resto (nada descartado). Caminhos: jogo em `js/`, salvo `game.js`. Efeitos completos: `archive/PLAN-2026-12.md`.
 
 PR 1:

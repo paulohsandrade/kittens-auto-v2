@@ -2,23 +2,22 @@
 Updated: 2027-01-01
 
 ## Next step (read ONLY this section when /next runs)
-Goal: passo 11, worship e TT na nota: aceitar até 10% de tempo a mais por 1 TT, contando o progresso até o próximo.
+Goal: passo 12, placar com as regras novas: reset assim que gatinhos e Metaphysics estiverem prontos; Lua cedo; perks só as marcadas `end`; sem "TT ≥ resets".
 Route: sonnet + `quick`.
-Read first: ticket `docs/tickets/11-worship-e-tt-na-nota.md` (seções 2-4 e testes); `evaluation` em `tools/model/planner.js`.
+Read first: ticket `docs/tickets/12-placar-regras-novas.md` (seções 2-4); `tools/harness/campaign.js` (linhas citadas no ticket).
 Do:
-1) Implementar a seção 4 do ticket e regenerar com `node tools/embed_model.js`.
-2) Criar os testes da seção de testes do ticket.
-3) `quick`: rodar pelo runner os comandos do ticket (inclui `same_game` e `gate`).
-Done when: entre dois planos, a escolha muda no ponto dos 10%, em teste; critérios de aceite do ticket passam.
-Do NOT: mexer no save do dono; editar à mão o bloco embutido; mudar momentos ou ordem de Metaphysics.
+1) Foto do antes: job `t12_old` (ticket 4.1), antes de editar.
+2) Aplicar ticket 4.2 a 4.10 em `campaign.js`; escolher `--moon-at` (4.7).
+3) `quick`: rodar pelo runner os jobs da seção 5 do ticket.
+Done when: critérios da seção 6 do ticket passam; tabela antes/depois no CHANGELOG.
+Do NOT: mexer no save do dono; mexer em `kittens-auto.js`; mudar o modelo (é do passo 13).
 Ask me before: adicionar dependências; mudar o padrão de alguma chave no jogo real.
 
 ## After that
-Passo 12: placar com as regras novas. Ticket `docs/tickets/12-placar-regras-novas.md`.
+Passo 13: buscador com as regras novas (`runplan.js`). Ticket `docs/tickets/13-buscador-regras-novas.md`.
 
 ## Now
-- Passos 1 a 10 feitos (M1 fechado). Script 3.17.0.
-- O planner segue a meta da partida (130/170/220/320); atingida, mostra `goal reached`.
+- Passos 1 a 11 feitos. Script 3.18.0. O planner segue a meta da partida (130/170/220/320); atingida, mostra `goal reached`.
 - Quatro chaves do painel, todas desligadas por padrão: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`.
 - `Burn your paragon` queima o paragon em mãos no fim da partida 4, antes do reset; não queima se faltar Metaphysics das partidas 2-4.
 - Ainda não conferido no navegador/jogo real: avisos do painel, a queima e o planner com meta nova. Save do dono já passou de 130: ligar `Reset` reseta em 60 s.

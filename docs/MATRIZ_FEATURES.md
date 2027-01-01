@@ -19,7 +19,7 @@ Feita por leitura do código no commit `191ae98`; nenhum teste foi rodado. `S:` 
 | Foguete, missões, Moon Outpost, ciência Metaphysics | SIM (M:379-388) | PARCIAL, com `fullPlan` | SIM até Moon Mission com a chave Moon (3.13.0; ciência Metaphysics ainda fora) | SIM, job t05b_moon 3/3, 0 mortes; SIM, job t09_m1 (Lua) |
 | Botão Moon (preparo de óleo, brocas, calcinadoras) | SIM | lista fixa | PARCIAL (S:709-734): para antes do foguete | 97 anos (mediana) só do preparo |
 | Decidir depois de 130 gatinhos | SIM | **NÃO**: meta fixa `gatinhos: 130` (PL:146-162); acima disso o custo é ~0 | NÃO | NÃO |
-| Dar valor a worship e TT | calcula | **NÃO**: nem PL nem `runplan.js` pontuam | NÃO | NÃO |
+| Dar valor a worship e TT | SIM (`runScore`, `tools/model/model.js`) | SIM (`evaluation`, `tools/model/planner.js`, 3.18.0) | NÃO | NÃO |
 | Trocas com zebras (titânio) | SIM (M:1276-1298) | regra fixa | SIM (S:3368-3407) | SIM |
 | Outras trocas e exploradores | SIM | só com `fullPlan` | PARCIAL (S:3229-3247, só com `params.races`) | NÃO |
 | Embaixadas | SIM (M:836-884) | só com `fullPlan` | SIM (`em`, S:208-261) | só em "Observe only" |
