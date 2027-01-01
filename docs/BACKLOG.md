@@ -17,6 +17,7 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 ## Fase A: features em todos os lugares
 
 - [ ] **9. MARCO M1: partidas 1 e 2 sem ajuda.** Base: `docs/plans/camp/g2.plan`, com a Lua. Pronto: 3 sementes com ≥170 gatinhos e os 3 perks. **REVISÃO 1.** Ticket: `09-marco-m1`.
+  - corrida PASS 3/3 (t09_m1); falta tabela da seção 4 passo 6, matriz, repetir semente e REVISÃO 1.
 - [ ] **10. Meta livre no planner.** Tirar o 130 fixo (`tools/model/planner.js:146-162`) e rever "late = 130" (S:423, 620). Pronto: de um save com 130, propõe plano para 170. Ticket: `10-meta-livre-no-planner`.
 - [ ] **11. Worship e TT na nota.** Aceitar até 10% de tempo a mais por 1 TT; contar o progresso até o próximo. Pronto: entre dois planos, a escolha muda no ponto dos 10%, em teste. Ticket: `11-worship-e-tt-na-nota`.
 - [ ] **12. Placar com as regras novas.** `campaign.js`: Lua desde cedo (hoje só ao atingir a meta) e fim de partida sem "TT ≥ resets". Pronto: na partida 2, os perks saem antes do fim, e a regra velha sumiu do código. Ticket: `12-placar-regras-novas`.
