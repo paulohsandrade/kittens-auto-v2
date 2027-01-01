@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.16.1';
+  const VERSION = '3.16.2';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -950,7 +950,14 @@
       tally('moon on');
     }
     const o = game.space.getBuilding('moonOutpost');
-    if (o.val > o.on + (mem.shed.moonOutpost || 0) && R('uranium').value >= 1 && powered(o.effects.energyConsumption || 0)) {
+    // Metaphysics paid for: the Outpost only burns the uranium the other purchases wait for
+    if (T.metaphysics.researched) {
+      if (o.on > 0) {
+        const C = new classes.ui.space.PlanetBuildingBtnController(game);
+        C.off(C.fetchModel({ id: 'moonOutpost' }), o.on);
+        tally('moon off');
+      }
+    } else if (o.val > o.on + (mem.shed.moonOutpost || 0) && R('uranium').value >= 1 && powered(o.effects.energyConsumption || 0)) {
       const C = new classes.ui.space.PlanetBuildingBtnController(game);
       C.on(C.fetchModel({ id: 'moonOutpost' }), 1);
       tally('moon on');
@@ -3576,6 +3583,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (!extra.includes(x) && !moon.includes(x)) planSeen = true;
         // no ship and no navigation: titanium has no source, so the entry holds nothing back
         if (n2.titanium && R('ship').value < 1 && !ws.getCraft('ship').unlocked && !(game.getResourcePerTick('titanium', true) > 0)) continue;
+        if (n2.uranium && !moon.includes(x)) continue;   // waits for uranium without holding the rest
         if (!Object.keys(n2).length) {
           for (const q of pr) craftFor(q.name, q.val);
           if (guard.canBuy(x) && buy(x)) {
