@@ -5,6 +5,17 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-01 — Passo 12 (placar final; regra nova, totais não comparáveis com o placar antigo): a partida acaba ao chegar à meta de gatinhos com todo perk de Metaphysics previsto comprado, ou 600 anos depois da meta (PERK<); placar = `M.runScore`. `campaign.py --plans docs/plans/camp --resets 4` (t12_final, exit 1 só pela partida 4); `runplan.py --minutes 0.1` (t12_rpf, 157 gatinhos, não chegou a 170); REPETICAO igual.
+
+| Partida | Antes (t12_old): fim / TT / acumulado | Depois (t12_final): fim / TT / nota / acumulado |
+|---|---|---|
+| 1 (130) | 860,0 / 2 / 860,0 | 425,6 / 0 / 425,6 / 425,6 |
+| 2 (170) | 1089,0 / 5 / 1949,0 | 1104,0 / 5 / 684,7 / 1529,6 |
+| 3 (220) | 410,8 / 5 / 2359,8 | 438,3 / 5 / 437,9 / 1967,9 |
+| 4 (320) | falhou 258/320 (+3000) | falhou 246/320 (+3000) |
+| Total | 5359,8 (paragon 156, TT 5) | nota 1548,3 (paragon 150, TT 5); anos 4967,9 |
+
+Achados: rota da Lua empurrada antes da meta trava o modelo nessa contagem de gatinhos (130/145/155 e 100/120), então `--moon-at` padrão = meta. O ticket pedia tirar Satellites e Orbital Geodesy e usar 300 anos, mas sem Satellites a partida 2 nunca pegou Metaphysics (nem com 1000 anos); rota original mantida e `--perk-years` padrão = 600 (com 300: PERK<). Metaphysics no ano: partida 2 1103,8 (energia 81/150), partida 3 401,0 (antes 1089,0 e 380,0). Jogo 4 segue falhando (246/320): passo 28. `runplan.js` não empurra a rota (passo 13).
 - 2027-01-01 — v3.18.0 passo 11: o placar e o planner dão valor a worship e TT no reset; nota = anos ÷ 1,10^(progresso). Testes: `scoretest` PASS (flip670 609,1; apo 2,09; plans limit 732,4 anos), `goaltest` PASS (7/7), `plannertime` PASS (1º plano p95 422 ms), `gate` PASS (0 mortes, y50 38,25, +50 anos 61,5). Não conferido no jogo real.
 - 2027-01-01 — v3.17.0 passo 10: o planner continua depois dos 130, com a meta da partida (130/170/220/320); meta atingida mostra `goal reached`. `goaltest` PASS, `same_game` 3/3, `gate` PASS (0 mortes), 1º plano p95 413 ms. Não conferido no jogo real.
 - 2027-01-01 — Causa da diferença de data (ticket 09/13, Parte 0): é o presente de 15 a 31 de dezembro (`isEldermass`, `game.js:6379`: caixa de elder grátis, +10 felicidade). Semente 1 até 130: com presente 373 anos (`dc_on`), sem presente 400 (`dc_off`). Testes agora fixam fora do presente (`corerun.js`, `node_game.js`; browser via `NO_XMAS_JS`); `KA_ELDERMASS=1` liga no corerun. `gate.py` PASS (`dc_gate`: y50 38,25, +50 anos 61,5, 0 mortes). Números medidos com data do PC em 15 a 31/12 ficam ~7% otimistas; os de 1/01 a 14/12 (ex.: M1 400/782) seguem válidos. Ferramenta: `tools/harness/datecheck.py`.
