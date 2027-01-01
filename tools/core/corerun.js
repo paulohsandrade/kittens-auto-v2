@@ -27,7 +27,7 @@ const STOP = {
 };
 
 function parse(argv) {
-  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '', 'reset-out': '' };
+  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '', 'reset-out': '', 'script-reset': false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !(k in a)) throw new Error('unknown argument ' + argv[i]);
@@ -84,11 +84,13 @@ function carry(game) {
 }
 
 // the game's own reset; the next game must be loaded by a new process (this one stays paused)
-function resetGame(game, file) {
+function resetGame(game, file, byScript) {
   delete game.save;            // the no-op of main(): _resetInternal saves first and reads that save back
   const before = { paragonBefore: game.resPool.get('paragon').value, paragonGain: game.getResetPrestige().paragonPoints };
-  game.challenges.onRunReset();
-  for (const c of game.challenges.challenges) c.pending = false;
+  if (!byScript) {             // the script's game.reset() already did this
+    game.challenges.onRunReset();
+    for (const c of game.challenges.challenges) c.pending = false;
+  }
   game._resetInternal();
   fs.writeFileSync(file, global.LCstorage[KEY]);
   return before;
@@ -96,7 +98,8 @@ function resetGame(game, file) {
 
 async function main() {
   const a = parse(process.argv.slice(2));
-  if (a['reset-out'] && !a['stop-kittens'] && !a['stop-when']) throw new Error('--reset-out needs --stop-kittens or --stop-when');
+  if (a['script-reset'] && !a['reset-out']) throw new Error('--script-reset needs --reset-out');
+  if (a['reset-out'] && !a['script-reset'] && !a['stop-kittens'] && !a['stop-when']) throw new Error('--reset-out needs --stop-kittens or --stop-when');
   const t0 = Date.now();
   const errors = [];
   console.log = console.info = console.warn = () => {};
@@ -147,12 +150,15 @@ async function main() {
   let done = 0;
   const snapAt = a['snap-years'].split(',').filter(Boolean).map(Number), snaps = [];
   const snapFn = a.snap ? new Function('game', 'return (' + a.snap + ')') : null;
+  let asked = false;           // --script-reset: there is no page to reload, the script's request ends the run
+  if (a['script-reset']) game.resetAutomatic = () => { asked = true; };
   for (let i = 0; i < a.ticks;) {
     const step = Math.min(every - (i % every), a.ticks - i);
     if (integ) integ.run(step); else for (let n = 0; n < step; n++) game.tick();
     i += step;
     done = i;
     if (ka && i % every === 0 && (!waker || waker.wake(i))) { const c = process.hrtime.bigint(); inCycle = true; ka.cycle(); inCycle = false; cycleMs += Number(process.hrtime.bigint() - c) / 1e6; cycles++; if (waker) waker.done(); }
+    if (asked) { goal = true; break; }
     if (i % 2000 < every) prog(i, game.calendar.year);
     while (snapFn && snapAt.length && game.calendar.year >= snapAt[0]) { snapAt.shift(); snaps.push(snapFn(game)); }
     if (stopAt && game.village.getKittens() >= stopAt) { goal = true; break; }
@@ -167,7 +173,7 @@ async function main() {
   if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); const p = localStorage.getItem('kgAuto.progress'); if (p) fs.writeFileSync(a['save-out'] + '.ls', p); else fs.rmSync(a['save-out'] + '.ls', { force: true }); }
   if (snapFn) snaps.push(snapFn(game));   // and once at the end
   // the script's closing, only when the reset below really happens
-  if (a['reset-out'] && goal && ka && ka.closeRun) {
+  if (a['reset-out'] && !a['script-reset'] && goal && ka && ka.closeRun) {
     const c = ka.closeRun(true);
     out.closing = { steps: c.steps, ttBefore: c.ttBefore, ttAfter: c.ttAfter };
   }
@@ -177,11 +183,11 @@ async function main() {
     const f = a['reset-out'];
     if (goal) {
       const p = localStorage.getItem('kgAuto.progress');
-      out.reset = Object.assign({ done: true, why: null }, resetGame(game, f));
+      out.reset = Object.assign({ done: true, why: null, by: a['script-reset'] ? 'script' : 'corerun' }, resetGame(game, f, a['script-reset']));
       if (p) fs.writeFileSync(f + '.ls', p); else fs.rmSync(f + '.ls', { force: true });
     } else {
       fs.rmSync(f, { force: true }); fs.rmSync(f + '.ls', { force: true });
-      out.reset = { done: false, why: 'meta não atingida', paragonBefore: out.carry.paragon, paragonGain: 0 };
+      out.reset = { done: false, why: a['script-reset'] ? 'script did not ask' : 'meta não atingida',paragonBefore: out.carry.paragon, paragonGain: 0 };
     }
   }
   Object.assign(out, {

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.11.0';
+  const VERSION = '3.12.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -29,7 +29,7 @@
   const TOGGLES = [['praise', 'Praise the sun!', true, true], ['adore', 'Adore the galaxy', false, true], ['transcend', 'Transcend', false, true], ['metaphysics', 'Metaphysics'],
     ['burnParagon', 'Burn your paragon'], ['shatter', 'Combust TC'], ['refineTC', 'Refine TCs'], ['sacrifice', 'Sacrifice Unicorns / Alicorns'],
     ['crypto', 'Cryptotheology'], ['pacts', 'Pacts'], ['feedElders', 'Feed elders (Leviathans)'], ['policies', 'Policies outside the approved plan'],
-    ['reclaim', 'Reclaim reserves'], ['reset', 'Reset'], ['startChallenge', 'Start Challenge']];
+    ['reclaim', 'Reclaim reserves'], ['reset', 'Reset', false, true], ['startChallenge', 'Start Challenge']];
 
   const STORAGE_KEY = 'kgAuto.settings.v2';
   const DEFAULTS = { enabled: false, observeOnly: false, replan: true, resetAdvice: true, resetTT: 5, intervalMs: 4000, modules: { observe: true }, params: {} };
@@ -41,8 +41,14 @@
   // Adore and Transcend ticked while they did nothing do not count: they start off until ticked again
   if (!stored.tap) settings.toggles.adore = settings.toggles.transcend = false;
   settings.tap = 1;
+  // same for Reset
+  if (!stored.autoReset) settings.toggles.reset = false;
+  settings.autoReset = 1;
+  const RESET_AT = [130, 170, 220, 320];   // kittens to reset at, by game number (the last one repeats)
+  const goalOk = v => Number.isInteger(v) && v >= 70 && v <= 1000;
+  settings.resetAt = Array.isArray(stored.resetAt) && stored.resetAt.length === 4 && stored.resetAt.every(goalOk) ? stored.resetAt.slice() : RESET_AT.slice();
 
-  const state = { target: null, spent: {}, msYears: {}, count: {}, hint: '' };
+  const state = { target: null, spent: {}, msYears: {}, count: {}, hint: '', resetHint: '' };
   const logLines = [];
   const mem = {};
   // background replanning: the worker link, the pending request and what was seen after the last cycle
@@ -57,7 +63,7 @@
     'smelter', 'observatory', 'temple', 'hut', 'logHouse', 'mansion', 'amphitheatre', 'tradepost', 'harbor', 'quarry'];
 
   function reset() {
-    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0, shed: {}, moved: {}, short: false, added: 0 });
+    Object.assign(mem, { plan: parsePlan(PLAN), head: 0, anchored: false, credit: {}, t: 0, lastJobs: 0, idle: 0, lastNow: 0, trades: 0, resume: false, foreign: false, houses: 0, houseT: 0, shed: {}, moved: {}, short: false, added: 0, resetFrom: 0, holdFrom: 0, resetting: false });
     if (pl.req && pl.link) pl.link.send({ type: 'cancel', id: pl.req.id });
     Object.assign(pl, { req: null, seen: null, custom: false, pending: null, age: 0, stray: [], hold: {}, policy: null });
   }
@@ -488,6 +494,48 @@
     return { steps, ttBefore, ttAfter: rel.transcendenceTier, tt: rel.transcendenceTier, epiphany: rel.faithRatio, worship: rel.faith };
   }
 
+  // ---- auto reset: goal reached -> closing -> the game's own reset
+  const runNo = () => game.stats.getStat('totalResets').val + 1;
+  const goalNow = () => settings.resetAt[Math.min(runNo(), 4) - 1];
+  function endHold() { return ''; }   // why the end waits ('' = nothing); Metaphysics and the paragon burn fill it
+  // the reset button's own path, its question answered here
+  function requestReset() {
+    const ask = game.ui.confirm;
+    game.ui.confirm = (title, msg, yes) => yes();
+    try { game.reset(); } finally { game.ui.confirm = ask; }
+  }
+  // once per cycle; true when it reset
+  function autoReset() {
+    state.resetHint = '';
+    const goal = goalNow(), kittens = vil.getKittens();
+    if (kittens < goal) { mem.resetFrom = mem.holdFrom = 0; return false; }
+    const reached = 'Goal reached (' + goal + ' kittens). ';
+    if (!settings.toggles.reset || settings.observeOnly) {
+      mem.resetFrom = 0;
+      state.resetHint = reached + 'Auto reset is off.';
+      return false;
+    }
+    if (!guard.canReset()) {
+      mem.resetFrom = 0;
+      state.resetHint = reached + 'No reset: ' + (gameChanged() ? 'unknown game version.' : otherScript() ? 'another script is active.' : 'a challenge is active.');
+      return false;
+    }
+    mem.resetFrom = mem.resetFrom || now();
+    const left = 300 - (now() - mem.resetFrom);   // 300 ticks = 60 s
+    if (left > 0) {
+      state.resetHint = 'Resetting in ' + Math.ceil(left / 5) + ' s. Untick "Auto: Reset" to stop.';
+      return false;
+    }
+    const why = endHold();
+    if (why && now() - (mem.holdFrom = mem.holdFrom || now()) < 20000) { state.resetHint = why; return false; }
+    if (!backup('reset')) { state.resetHint = reached + 'No reset: the save backup failed.'; return false; }
+    closeRun(true);
+    log('reset ' + kittens);
+    mem.resetting = true;   // nothing else is bought until the page reloads
+    requestReset();
+    return true;
+  }
+
   // plan used up (or nothing in it can be opened): every unlocked tech and upgrade, and cheap buildings
   function fallback() {
     const out = [];
@@ -790,6 +838,9 @@
       return true;
     },
     canPraise: () => !settings.observeOnly && !!settings.toggles.praise,
+    // no backup here: asked every cycle
+    canReset: () => !settings.observeOnly && !!settings.toggles.reset && !gameChanged() && !otherScript()
+      && !game.challenges.challenges.some(c => c.active),
     // without return: its switch on (Adore also needs Praise, to get the bonus back) and a copy of the save first
     canTranscend: () => !settings.observeOnly && !!settings.toggles.transcend && !gameChanged() && backup('transcend'),
     canAdore: () => !!settings.toggles.adore && guard.canPraise() && !gameChanged() && backup('adore'),
@@ -3615,7 +3666,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   function cycle() {
     try {
       bind();
-      if (game.isPaused) return;
+      if (mem.resetting || game.isPaused) return;
       const time = now();
       state.paused = otherScript();
       if (state.paused) return;
@@ -3625,6 +3676,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         tap(false, state.queue.some(id => id[0] === 'r'));
         const n = state.queue[0];
         state.target = n ? { name: split(n)[1], kind: split(n)[0] } : null;
+        autoReset();   // only the notice
         return;
       }
       // a new game or an older save was loaded, or time jumped (game closed, time skip)
@@ -3642,6 +3694,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         mem.anchored = true;
       }
       mem.t += STEP;
+      if (autoReset()) return;
       if (plannerOn()) watch(jumped);
       mem.added = 0;
       follow();
@@ -3699,7 +3752,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const next = el('div', box, '', 'margin:4px 0');
     const hint = el('div', box, '', 'margin:4px 0');
     const resetBox = el('div', box, '', 'margin:4px 0;white-space:pre-line');
-    check(box, 'Reset advice (never resets)', settings.resetAdvice, v => { settings.resetAdvice = v; if (!v) resetStop(); });
+    check(box, 'Reset advice',settings.resetAdvice, v => { settings.resetAdvice = v; if (!v) resetStop(); });
     const ttRow = el('label', box, 'TT target ', 'display:block');
     const ttInput = el('input', ttRow, '', 'width:4em');
     Object.assign(ttInput, { type: 'number', min: 1, max: 15, value: settings.resetTT });
@@ -3709,6 +3762,17 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       save();
       paint();
     };
+    const goalRow = el('div', box, 'Reset at (kittens), games 1 / 2 / 3 / 4+', 'display:block');
+    settings.resetAt.forEach((goal, i) => {
+      const input = el('input', goalRow, '', 'width:4em');
+      Object.assign(input, { type: 'number', min: 70, max: 1000, value: goal });
+      input.onchange = () => {
+        settings.resetAt[i] = Math.min(1000, Math.max(70, Math.round(Number(input.value)) || RESET_AT[i]));
+        input.value = settings.resetAt[i];
+        save();
+        paint();
+      };
+    });
     const order = el('details', box);
     el('summary', order, 'Buy order', 'cursor:pointer');
     const list = el('ol', order, '', 'margin:2px 0;padding-left:22px');
@@ -3730,7 +3794,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         bind();
         if (gameChanged()) warnings.push('The game version differs from the one this script was made for. Policies are on hold.');
         next.textContent = settings.enabled && !other ? advice() : '';
-        hint.textContent = settings.enabled && !other ? state.hint : '';
+        hint.textContent = settings.enabled && !other ? [state.resetHint, state.hint].filter(Boolean).join(' ') : '';
         resetBox.textContent = settings.enabled && !other ? resetText() : '';
         list.textContent = '';
         const rows = [];   // repeats in a row become one line with a count
@@ -3759,7 +3823,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     return paint;
   }
 
-  const api = { VERSION, closeRun, resetAdvice: { state: rs, text: () => { bind(); return resetText(); } }, cycle, planejar, snapshot, guard, state, settings, logLines, mem, planner: pl, planText, adopt: (text, snap) => { bind(); return adopt(text, keyVals()); } };
+  const api = { VERSION, closeRun, autoReset, goalNow,resetAdvice: { state: rs, text: () => { bind(); return resetText(); } }, cycle, planejar, snapshot, guard, state, settings, logLines, mem, planner: pl, planText, adopt: (text, snap) => { bind(); return adopt(text, keyVals()); } };
   window.kgAuto = api;
   if (!window.KGA_MANUAL) {
     const paint = panel();
