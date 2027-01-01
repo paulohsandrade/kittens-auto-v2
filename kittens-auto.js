@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.18.0';
+  const VERSION = '3.18.1';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -3716,7 +3716,10 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       // short of one trade with nothing 'missing', so the smelters stay off for good
       const paid = goldFix() ? Math.ceil(tradesWanted) : tradesWanted;
       need.gold = (need.gold || 0) + Math.max(0, paid * goldCost - R('gold').value);
-      let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(R('gold').value / goldCost));
+      // trading only for spice leaves the window's gold alone, or a brewery waiting for spice starves mints and temples
+      const reserve = need.titanium > 0 ? 0 : Math.min(.9 * lim('gold'),
+        win.reduce((a, x) => a + prices(x).reduce((b, q) => b + (q.name === 'gold' ? q.val : 0), 0), 0));
+      let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(Math.max(0, R('gold').value - reserve) / goldCost));
       if (n > 0) {
         craftFor('slab', 50 * n);
         n = Math.min(n, Math.floor(R('slab').value / 50));
