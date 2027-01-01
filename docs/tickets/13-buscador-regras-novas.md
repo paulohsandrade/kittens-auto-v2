@@ -84,3 +84,9 @@ Commit: `feat: order search with moon, perks and TT score`, mais o plano em `doc
 - runplan.js: itens `sp:` não passam mais à frente do 1º `r:apocripha`/`r:transcendence` (commit 6c852b6). Busca t13_s2b: modelo TT 4, nota 542.0. Jornada t13rs3: partida 2 com TT 0 nas 3 sementes (anos 850/966/888, 0 mortes).
 - Causa provável (não confirmada): `r:apocripha` só abre com worship >= 100000 (preço 5000 ouro + 5000 fé). No fim da rs3 worship ~110k e ouro 13 (rm1: ouro 12094, comprado). O script não reserva ouro para item `r` fora da janela (kittens-auto.js:3589-3693).
 - Proposta pendente de aprovação do dono: reservar 5000 ouro quando Apocrypha está no plano e ainda não comprado.
+
+## Encerrado 2027-01-01
+- Fica o plano oficial `docs/plans/camp/g2.plan`. O plano da busca (s2b, modelo nota 542/TT 4) deu TT 0 no motor real.
+- Causa: a reserva de ouro (3.18.2/3.18.3) bloqueava Praise e templos; corrigida na 3.18.4 (commit `d9153bb`).
+- Validação t13_rm4: TT 3 nas 3 seeds, 0 mortes, P2 1061/786/787 anos (mediana 787; antes 807). Seed 1 (1061) mais lenta que 821, não investigado. Gate PASS.
+- Para o passo 20: pôr no modelo o gasto de ouro nas trocas, a reserva de ouro e a regra do Praise.
