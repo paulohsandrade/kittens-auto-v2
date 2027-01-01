@@ -30,7 +30,7 @@ Como dono, quero que o buscador ache a melhor ordem de compras da partida 2 **co
 **Fora do escopo:** partidas 3 e 4 (mesmo comando depois; o 21 e o 28 cuidam); planner no script.
 
 ## 3b. Parte 0: o que a REVISÃO 1 deixou em aberto
-1. **Data do PC:** ler `game.js:6203` e `:6379`. Repetir a partida 1 (semente 1, até 130) com a data fixa em 20/12 e em 10/01, só no simulador. Se der ~373 e ~400, fixar no `corerun.js` uma data fora de 15 a 31/12 e refazer as referências de dezembro antes de comparar. Se não der, anotar e procurar outra causa.
+1. [x] **Data do PC (FEITO 2027-01-01):** causa confirmada = presente de 15 a 31/12 (`game.js:6379`); testes fixados fora dele (`tools/harness/datecheck.py`, job `dc_on`/`dc_off`). Passo original: ler `game.js:6203` e `:6379`. Repetir a partida 1 (semente 1, até 130) com a data fixa em 20/12 e em 10/01, só no simulador. Se der ~373 e ~400, fixar no `corerun.js` uma data fora de 15 a 31/12 e refazer as referências de dezembro antes de comparar. Se não der, anotar e procurar outra causa.
 2. **Anos por etapa:** a `jornada.py` passa a pedir `--eval` ao `corerun` e gravar `kgAuto.state.msYears` no `resumo.json` (o script já anota ciências, melhorias, Moon Mission e k130). Faltam 155 gatinhos e o ano de cada perk: acrescentar só leitura. Conferir se o valor ainda existe depois do reset do script.
 3. Repetir o M1 (3 sementes, ~8 min) e responder qual etapa come mais anos entre 130 e 170. Urânio ou óleo: pôr a Lua mais cedo como ponto de partida extra da busca. Outra etapa: deixar a busca decidir.
 
@@ -60,7 +60,8 @@ Se a semente 2 vencer, copiar o arquivo dela para `camp5` antes da Jornada. Copi
 ## 7. Critérios de aceite
 - [ ] Plano da partida 2: ≥170 gatinhos e as 3 perks, no modelo e em **3 sementes do motor real**, 0 mortes.
 - [ ] Motor real: mediana da **nota do 11** na partida 2 menor que a do M1 (~581: 782 anos com 3 TT), refeita se a Parte 0 mudar a base. Só anos não serve: um plano sem TT poderia vencer.
-- [ ] Parte 0: causa da diferença de data e tabela de anos por etapa.
+- [x] Parte 0: causa da diferença de data (presente de dezembro, 2027-01-01).
+- [ ] Parte 0: tabela de anos por etapa (ainda aberta).
 - [ ] Os dois achados (casas e harbors) com causa escrita.
 - [ ] As duas sementes de busca diferem em menos de 10% (senão, 30 min é pouco: anotar para o 21).
 

@@ -76,7 +76,7 @@ O planner completa ou corrige os tickets 10 a 20 com o que apareceu.
 3. **+23%** (mediana 782 x 636; faixa +21% a +23%). Abaixo de 25%: o 20 não sobe. Ressalva: os 636 são sem compra de Metaphysics.
 4. **Ordem mantida.** O M1 não traz motivo para trocar. O 17 parte de 3 TT com 1 padre; o 16 precisa medir a base de novo.
 
-**Alerta: a data do PC pode mudar o resultado.** Partida 1, sementes 1 a 3: 373/373/374 anos em 31/12 (`t02_j170`) e 400/393/394 em 01/01. O `same_game` da semente 1 também foi de 1.493.040 (`t05b_same`) a 1.602.040 ticks (`t06_same`), com saves iguais ao script de referência em cada dia. Suspeito: `isEldermass()` (`game.js:6379`, 15 a 31 de dezembro, usado em `game.js:6203`). Causa não confirmada: ver Parte 0 do 13.
+**Data do PC: causa confirmada (2027-01-01).** A diferença de 31/12 (373/373/374 anos, `t02_j170`) para 01/01 (400/393/394) vem do presente de 15 a 31 de dezembro (`isEldermass()`, `game.js:6379`: caixa de elder grátis, +10 felicidade). Os testes agora fixam fora desse período; `KA_ELDERMASS=1` liga no corerun. Números medidos em 15 a 31/12 ficam ~7% otimistas; os demais seguem válidos. Detalhe no CHANGELOG e no ticket 13, Parte 0.
 
 ## 7. Se falhar
 - Duas rodadas de conserto do mesmo sintoma sem avanço: parar. Entregar o save, a tabela e a hipótese; é caso de `planner`, não de mais tentativas.

@@ -149,6 +149,7 @@ def one(game, a):
         page.route('**/__kga/kittens-auto.js', lambda route: route.fulfill(
             status=200, body=source.encode('utf-8'), headers={'Content-Type': 'text/javascript; charset=utf-8'}))
         page.add_init_script('(() => { let a = %d >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()' % a.seed)
+        page.add_init_script(kg.NO_XMAS_JS)
         # bonuses go in before the script starts: boot without it, then add it
         kg.boot(page, None, False, {})
         applied = page.evaluate(CARRY_JS, spec['carried'])
