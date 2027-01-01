@@ -8,7 +8,7 @@ from pathlib import Path
 import progress
 
 ROOT = Path(__file__).resolve().parents[2]
-SETTINGS = '{"tap":1,"burn":1,"toggles":{"praise":true,"adore":true,"transcend":true,"burnParagon":true}}'   # without tap: no Adore, no Transcend
+SETTINGS = str(ROOT / 'docs/plans/settings-campanha.json')   # what the owner switches on; without tap: no Adore, no Transcend
 COLS = ('sem', 'partida', 'meta', 'anos', 'acum', 'gatinhos', 'paragon+', 'paragon', 'queimado', 'TT', 'worship',
         'epifania', 'perks', 'mortes', 'quem', 'fim')
 

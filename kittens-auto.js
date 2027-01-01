@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.16.0';
+  const VERSION = '3.16.1';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -3679,6 +3679,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         c.buyItem(c.fetchModel({ name: 'explore', prices: [{ name: 'manpower', val: 1000 }] }), {});
       }
     }
+    // dragons first: a zebra trade takes every 15 gold as it arrives, and the uranium would never come
+    tradeUranium(catCost, goldCost);
     let tradesWanted = 0;
     if (zeb.unlocked && (need.titanium > 0 || need.spice > 0)) {
       const sh = R('ship').value;
@@ -3700,7 +3702,6 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     if (settings.params.races) otherTrades(need, catCost, goldCost, tradesWanted > 0);
     // catpower is held while the dragons are wanted
     if (uraniumWanted() && man.value < man.maxValue * .9 && man.maxValue >= 1000) holdMan = true;
-    tradeUranium(catCost, goldCost);
     let manNeed = (need.manpower || 0) + tradesWanted * catCost;
     let huntNeed = 0;
     if (need.furs > 0) huntNeed = need.furs / furU * 100;
