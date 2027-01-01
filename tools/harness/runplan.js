@@ -115,10 +115,23 @@ function mutator(seed) {
     } else if (how < .9) p.splice(a, 1);
     else p[a][1] = Math.max(1, Math.round(p[a][1] * (rnd() < .5 ? .7 : 1.4)) + (rnd() < .5 ? 0 : 1));
   };
+  // no candidate may put more space items ahead of the first Apocrypha / Transcendence: the real game stalls on
+  // the expensive Moon items, never buys them and the worship is lost (TT 0), which the model does not see
+  const key = i => (typeof i === 'string' ? i : M.IT[i].key);
+  const ahead = (p, want) => {
+    let n = 0;
+    for (const [i] of p) { const k = key(i); if (k === want) return n; if (k.startsWith('sp:')) n++; }
+    return Infinity;
+  };
+  const late = (p, order) => ['r:apocripha', 'r:transcendence'].some(k => ahead(p, k) > ahead(order, k));
   return { rnd, next: (order, pool) => {
-    const p = order.map(x => x.slice());
-    for (let k = rnd() < .6 ? 1 : 2 + int(3); k > 0 && p.length; k--) change(p, pool);
-    return merge(p);
+    for (let tries = 0; tries < 20; tries++) {
+      const p = order.map(x => x.slice());
+      for (let k = rnd() < .6 ? 1 : 2 + int(3); k > 0 && p.length; k--) change(p, pool);
+      const out = merge(p);
+      if (!late(out, order)) return out;
+    }
+    return order.map(x => x.slice());
   } };
 }
 
