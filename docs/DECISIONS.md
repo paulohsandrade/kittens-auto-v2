@@ -1,6 +1,6 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
-- 2027-01-01 - Dono aprovou mudar no script a regra de troca por especiarias, para não gastar todo o ouro (3.18.1).
+- 2027-01-01 - Dono aprovou no script: troca por especiarias não gasta todo o ouro (3.18.1); reserva de ouro para Apocrypha e Transcendence (3.18.2-3); correção D (3.18.4). Passo 13 encerrado com `docs/plans/camp/g2.plan`.
 - 2026-12-31 - Modelo de ticket aprovado (um .md por passo em docs/tickets; 1-20 completos, 21-34 curtos, completados nas revisões). Na partida 2 o script espera ter comida antes de comprar Golden Ratio. Se o planner parar no limite de rodadas, o chat principal o retoma até terminar.
 - 2026-12-29 - No passo 5.3 o modelo compra só os 11 perks iniciais (engeneering a renaissance, soma 1.375); os outros ficam para depois.
 - 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
@@ -16,6 +16,7 @@
 - Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
 
 ## Log
+- 2027-01-01 - Dono: aprovou reservar ouro para Apocrypha e Transcendence no script (3.18.2 e 3.18.3); aprovou a correção D (3.18.4); encerrou o passo 13 com o plano oficial `docs/plans/camp/g2.plan`.
 - 2026-12-31 - Decisões do dono — Primeira quest = plano de compra de Metaphysics da campanha:
   - Run 1: 130 gatinhos.
   - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
