@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.18.3';
+  const VERSION = '3.18.4';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -3584,6 +3584,9 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         ? RU[n].prices.find(q => q.name === 'gold').val : 0;
       held = Math.min(R('gold').value, Math.max(near('apocripha'), near('transcendence')));
       if (held > 0) stk.gold = R('gold').value - held;
+      // while one of them does not fit in the storage yet, the temples (which raise it) may use the held gold
+      const unfit = held > 0 && [...TIERS].some(n => near(n) > 0 && RU[n].prices.some(q => q.val > lim(q.name)));
+      const feeds = x => unfit && x.k === 'b' && x.n === 'temple';
       while (mem.head < plan.length && (plan[mem.head].c <= 0 || done(plan[mem.head]))) mem.head++;
       const seq = mem.resume ? resumeOrder(F, k, mk, extra, []) : null;
       const total = seq ? seq.length : plan.length + extra.length;
@@ -3599,7 +3602,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (pr.some(q => q.val > lim(q.name))) continue;
         if (HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) { win.push(x); continue; }
         const s2 = Object.assign({}, stk), n2 = {};
-        if (held > 0 && TIERS.has(x.n)) s2.gold += held;
+        if (held > 0 && (TIERS.has(x.n) || feeds(x))) s2.gold += held;
         let ok = true;
         for (const q of pr) ok = expand(q.name, q.val, s2, n2) && ok;
         if (!ok) continue;
@@ -3620,7 +3623,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           continue;
         }
         release(stk, s2, n2);
-        Object.assign(stk, s2);
+        const g0 = stk.gold; Object.assign(stk, s2); if (feeds(x)) stk.gold = g0;   // a waiting temple leaves the hold as it was
         const w = target ? .25 : 1;
         for (const z in n2) need[z] = (need[z] || 0) + n2[z] * w;
         if (!target) target = x;
@@ -3697,7 +3700,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       }
     }
     // religion
-    const saving = win.some(x => x.k === 'r');
+    // with gold held, only Apocrypha / Transcendence stop Praise: another religion entry waiting for that gold would freeze the worship
+    const saving = win.some(x => x.k === 'r' && (!(held > 0) || TIERS.has(x.n)));
     tap(true, saving);
     const fa = R('faith');
     if (fa.maxValue && T.theology.researched && fa.value >= .98 * fa.maxValue && !saving && guard.canPraise()) game.religion.praise();
