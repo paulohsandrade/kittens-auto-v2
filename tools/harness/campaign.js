@@ -98,7 +98,7 @@ function play(n, carried, cfg = {}) {
   const queued = new Set();
   const can = (sim, i) => !sim.c[i] && sim.open(i) && sim.feasible(i);
   const due = sim => pending.filter(e => !e.end && !queued.has(e.perk) && sim.k >= (e.k || 0) && can(sim, item(e.perk)));
-  const moon = n >= a['moon-from'] && !a['no-buy'] && !a['no-moon'] && !cfg.stopAtTarget;   // runplan.js: no route (ticket 13)
+  const moon = n >= a['moon-from'] && !a['no-buy'] && !a['no-moon'] && !cfg.stopAtTarget;
   const target = cfg.target || targets[Math.min(n, targets.length) - 1];
   const moonAt = Math.min(a['moon-at'], target);
   const missing = sim => pending.filter(e => !e.end && !sim.c[item(e.perk)]).map(e => e.perk);
@@ -222,5 +222,5 @@ console.log(`PLACAR partidas=${done_}/${a.resets} anos=${total.toFixed(1)} parag
 process.exitCode = failed ? 1 : 0;
 }
 
-module.exports = { play, diag, HOUSING, HOUSING_AT, plan, args: a, targets, readPlans };
+module.exports = { play, diag, MOON, HOUSING,HOUSING_AT, plan, args: a, targets, readPlans };
 if (require.main === module) main();
