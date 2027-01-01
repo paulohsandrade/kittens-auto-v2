@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.18.1';
+  const VERSION = '3.18.2';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -3569,7 +3569,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     buyPastures();
     const F = food();
     if (settings.params.resume) mem.resume = true;
-    let need, target, win, planSeen = false;
+    let need, target, win, planSeen = false, held = 0;
     const foodRes = mk ? Math.min(cat.maxValue * .95, reserve(F, mk) * foodMargin()) : 0;
     const extra = mem.head >= mem.plan.length || mem.idle >= STUCK ? fallback() : [];
     for (let pass = 0; pass < 200; pass++) {
@@ -3577,6 +3577,12 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const moon = moonList();
       const stk = {}; stk.catnip = Math.max(0, cat.value - foodRes); target = null; win = [];
       const plan = mem.plan;
+      // Apocrypha only opens at 100000 worship and turns it into Transcendence tiers: from 80% of the way
+      // its gold is set aside, or the entries before it have spent everything by then
+      const gate = RU.apocripha;
+      held = !gate.val &&game.religion.faith >= .8 * gate.faith && plan.some(x => x.k === 'r' && x.n === 'apocripha' && x.c > 0)
+        ? Math.min(R('gold').value, gate.prices.find(q => q.name === 'gold').val) : 0;
+      if (held > 0) stk.gold = R('gold').value - held;
       while (mem.head < plan.length && (plan[mem.head].c <= 0 || done(plan[mem.head]))) mem.head++;
       const seq = mem.resume ? resumeOrder(F, k, mk, extra, []) : null;
       const total = seq ? seq.length : plan.length + extra.length;
@@ -3592,6 +3598,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
         if (pr.some(q => q.val > lim(q.name))) continue;
         if (HOUSES.has(x.n) && houseUnsafe(F, x, k, mk)) { win.push(x); continue; }
         const s2 = Object.assign({}, stk), n2 = {};
+        if (held > 0 && x.k === 'r' && x.n === 'apocripha') s2.gold += held;
         let ok = true;
         for (const q of pr) ok = expand(q.name, q.val, s2, n2) && ok;
         if (!ok) continue;
@@ -3648,9 +3655,11 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     let leadFaith = 0;
     {
       const stk = { catnip: Math.max(0, cat.value - foodRes) };
+      if (held > 0) stk.gold = Math.max(0, R('gold').value - held);
       let first = true;
       const later = {};
       for (const x of win) {
+        if (held > 0 && x.k === 'r' && x.n === 'apocripha') stk.gold += Math.min(held, R('gold').value);
         const n2 = {};
         for (const q of prices(x)) expand(q.name, q.val, stk, n2);
         if (n2.titanium && R('ship').value < 1 && ws.getCraft('ship').unlocked) expand('ship', 1, stk, n2);
@@ -3717,8 +3726,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const paid = goldFix() ? Math.ceil(tradesWanted) : tradesWanted;
       need.gold = (need.gold || 0) + Math.max(0, paid * goldCost - R('gold').value);
       // trading only for spice leaves the window's gold alone, or a brewery waiting for spice starves mints and temples
-      const reserve = need.titanium > 0 ? 0 : Math.min(.9 * lim('gold'),
-        win.reduce((a, x) => a + prices(x).reduce((b, q) => b + (q.name === 'gold' ? q.val : 0), 0), 0));
+      const reserve = Math.max(held, need.titanium > 0 ? 0 : Math.min(.9 * lim('gold'),
+        win.reduce((a, x) => a + prices(x).reduce((b, q) => b + (q.name === 'gold' ? q.val : 0), 0), 0)));
       let n = Math.min(Math.ceil(tradesWanted), Math.floor(man.value / catCost), Math.floor(Math.max(0, R('gold').value - reserve) / goldCost));
       if (n > 0) {
         craftFor('slab', 50 * n);
