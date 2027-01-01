@@ -16,7 +16,6 @@ Siglas: S = `kittens-auto.js`; Jornada = `tools/harness/jornada.py` (criada no p
 
 ## Fase A: features em todos os lugares
 
-- [ ] **7. Comprar Metaphysics.** Item `k:` em S:113-261, chave própria e agenda do dono (partida e gatinhos). Pronto: Diplomacy, Enlightenment e Golden Ratio comprados em save de teste, cada um na condição certa. Ticket: `07-comprar-metaphysics`.
 - [ ] **8. Queimar paragon.** Fim da partida 4, antes do reset, com chave. Pronto: em save de teste, todo o paragon em mãos vai para a reserva e o ganho do reset fica intacto. Ticket: `08-queimar-paragon`.
 - [ ] **9. MARCO M1: partidas 1 e 2 sem ajuda.** Base: `docs/plans/camp/g2.plan`, com a Lua. Pronto: 3 sementes com ≥170 gatinhos e os 3 perks. **REVISÃO 1.** Ticket: `09-marco-m1`.
 - [ ] **10. Meta livre no planner.** Tirar o 130 fixo (`tools/model/planner.js:146-162`) e rever "late = 130" (S:423, 620). Pronto: de um save com 130, propõe plano para 170. Ticket: `10-meta-livre-no-planner`.
@@ -58,6 +57,7 @@ Compras e mínimos: tabela na seção 3 da proposta.
 - [ ] **34. Segunda leva:** resto do espaço (F5), unicórnios, desafios, inclusive o do inverno (F6), F7. Ticket: `34-segunda-leva`.
 
 ## Done
+- 7. Comprar Metaphysics (2027-01-01, `20bf06a`): script 3.15.0 compra os perks com chave própria; t07_perks 9/9, t07_same 5/5, gate PASS. Ticket `07-comprar-metaphysics`.
 - 6. Lua II (2027-01-01, `9f775c2`): chave `Moon`, script 3.14.0; pesquisa Metaphysics 3/3 (535/541/549 anos desde 130), 0 mortes, gate PASS. Ticket `06-lua-2-metaphysics`.
 - 5. Lua I (2027-01-01, `c494edf`): chave `Moon`, script 3.13.0; Moon Mission 3/3 no motor real (332/352/353 anos desde 130), 0 mortes. Ticket `05-lua-1-ate-a-missao`.
 - 4. Auto-reset (2026-12-31): chave `Reset` desligada por padrão, script 3.12.0; autoresettest 10/10, jornada 2×130 com o script resetando. Ticket `04-auto-reset`.
