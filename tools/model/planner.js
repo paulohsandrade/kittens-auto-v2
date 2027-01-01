@@ -148,24 +148,26 @@ function mutate(plan, span, pool, ems, chains) {
 }
 
 // one evaluation that can be spread over many calls: run(deadline) -> result, or null when time ran out
-function evaluation(snap, plan, window, fullPlan) {
+// goal = kittens to reach in this run (130, 170, 220 or 320); the higher goals need a longer horizon
+const horizonOf = goal => goal > 130 ? 1000 : HORIZON;
+function evaluation(snap, plan, window, fullPlan, goal = 130) {
   const { sim, opts } = M.criar(snap, Object.assign({ window }, mode(fullPlan)));
-  const t0 = sim.t;
-  opts.tmax = t0 + HORIZON * YEAR;
+  const t0 = sim.t, horizon = horizonOf(goal);
+  opts.tmax = t0 + horizon * YEAR;
   let rest = plan;
   return deadline => {
     opts.deadline = deadline;
-    const res = M.avancar(sim, rest, opts, { gatinhos: 130 });
+    const res = M.avancar(sim, rest, opts, { gatinhos: goal });
     if (res.paused) { rest = res.rest; return null; }
     if (res.reached) return { cost: sim.t - t0, reached: true, k: sim.k };
-    return { cost: HORIZON * YEAR * (1 + Math.max(0, 130 - sim.k) / 130) - sim.mk, reached: false, k: sim.k };
+    return { cost: horizon * YEAR * (1 + Math.max(0, goal - sim.k) / goal) - sim.mk, reached: false, k: sim.k };
   };
 }
 
 // A planning job. step(budgetMs) works for about that long and returns {msg} when there is something to report,
 // {done} at the end. Stage 1 (<= 500 ms): library; stage 2 (<= 10 s): local repair near the present;
 // stage 3 (<= 2 min): annealing. The page fallback runs only stage 1 (limitMs <= 500) with a 4 ms budget.
-function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false }) {
+function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130 }) {
   const snap = adaptSnapshot(snapshot);
   const ems = fullPlan ? embassies(snap) : null;
   const chains = fullPlan ? items(snap) : null;
@@ -193,7 +195,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (stage === 1) {
         // past 500 ms, or when the next one would not fit: answer with the best so far (never with none)
         if (best && (at >= cands.length || el + el / at * 1.15 >= t1)) return toStage2();
-        if (!running) running = evaluation(snap, cands[at], window, fullPlan);
+        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal);
         const s = running(end);
         if (!s) return {};
         running = null;
@@ -212,7 +214,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
         const span = stage === 2 ? 60 : cur.length;
         candidate = mutate(cur, span, cands[cands.length - 1], ems, chains);
         if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems, chains);
-        running = evaluation(snap, candidate, window, fullPlan);
+        running = evaluation(snap, candidate, window, fullPlan, goal);
       }
       const s = running(end);
       if (!s) return {};
@@ -224,7 +226,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
     },
   };
 }
-const score = (snap, plan, window, fullPlan) => evaluation(snap, plan, window, fullPlan)(0);
+const score = (snap, plan, window, fullPlan, goal) => evaluation(snap, plan, window, fullPlan, goal)(0);
 
 // ---------------------------------------------------------------- player intervention (section 6)
 // changes: what happened outside the script, {bought:[{key, delayYears, planned}], sold:[key], off:[key]}
@@ -295,8 +297,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const m = ev.data;
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
-      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan).cost }); }
+      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal }) }; setTimeout(pump, 0); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal).cost }); }
       else if (m.type === 'cancel') active = null;
       else if (m.type === 'reset') {   // its own worker: one simulation per slice
         const j = resetJob(m);

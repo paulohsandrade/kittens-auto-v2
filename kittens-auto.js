@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '3.16.2';
+  const VERSION = '3.17.0';
   if (window.__kgAutoLoaded) {   // another copy or the older Kittens Auto is already running: stay off and say so
     if (!window.KGA_MANUAL && typeof document !== 'undefined' && document.body) {
       const d = document.createElement('div');
@@ -763,7 +763,7 @@
     } catch (e) { console.error('[KG Auto] backup failed: ' + (e && e.message)); return false; }
   }
   // ------------------------------------------------------------------ energy (V4 F4.1): all but the old purchase
-  // rule starts at 130 kittens
+  // rule starts at 130 kittens. Safety rule calibrated with the gate, NOT the run goal: stays 130 (ticket 10)
   const late = () => vil.getKittens() >= 130;
   const eRatio = () => game.resPool.getEnergyConsumptionRatio();
   // switched off in this order when consumption is above what winter gives
@@ -2725,21 +2725,22 @@ function mutate(plan, span, pool, ems, chains) {
   return merge(p);
 }
 
-function evaluation(snap, plan, window, fullPlan) {
+const horizonOf = goal => goal > 130 ? 1000 : HORIZON;
+function evaluation(snap, plan, window, fullPlan, goal = 130) {
   const { sim, opts } = M.criar(snap, Object.assign({ window }, mode(fullPlan)));
-  const t0 = sim.t;
-  opts.tmax = t0 + HORIZON * YEAR;
+  const t0 = sim.t, horizon = horizonOf(goal);
+  opts.tmax = t0 + horizon * YEAR;
   let rest = plan;
   return deadline => {
     opts.deadline = deadline;
-    const res = M.avancar(sim, rest, opts, { gatinhos: 130 });
+    const res = M.avancar(sim, rest, opts, { gatinhos: goal });
     if (res.paused) { rest = res.rest; return null; }
     if (res.reached) return { cost: sim.t - t0, reached: true, k: sim.k };
-    return { cost: HORIZON * YEAR * (1 + Math.max(0, 130 - sim.k) / 130) - sim.mk, reached: false, k: sim.k };
+    return { cost: horizon * YEAR * (1 + Math.max(0, goal - sim.k) / goal) - sim.mk, reached: false, k: sim.k };
   };
 }
 
-function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false }) {
+function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 120000, offline = false, fullPlan = false, goal = 130 }) {
   const snap = adaptSnapshot(snapshot);
   const ems = fullPlan ? embassies(snap) : null;
   const chains = fullPlan ? items(snap) : null;
@@ -2767,7 +2768,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
       if (stage === 1) {
         // past 500 ms, or when the next one would not fit: answer with the best so far (never with none)
         if (best && (at >= cands.length || el + el / at * 1.15 >= t1)) return toStage2();
-        if (!running) running = evaluation(snap, cands[at], window, fullPlan);
+        if (!running) running = evaluation(snap, cands[at], window, fullPlan, goal);
         const s = running(end);
         if (!s) return {};
         running = null;
@@ -2786,7 +2787,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
         const span = stage === 2 ? 60 : cur.length;
         candidate = mutate(cur, span, cands[cands.length - 1], ems, chains);
         if (rnd() < .5) candidate = mutate(candidate, span, best.plan, ems, chains);
-        running = evaluation(snap, candidate, window, fullPlan);
+        running = evaluation(snap, candidate, window, fullPlan, goal);
       }
       const s = running(end);
       if (!s) return {};
@@ -2798,7 +2799,7 @@ function job({ snapshot, library: lib, currentPlan, window = 25, limitMs = 12000
     },
   };
 }
-const score = (snap, plan, window, fullPlan) => evaluation(snap, plan, window, fullPlan)(0);
+const score = (snap, plan, window, fullPlan, goal) => evaluation(snap, plan, window, fullPlan, goal)(0);
 
 function classify(changes, ctx) {
   const c = ctx || {};
@@ -2863,8 +2864,8 @@ if (typeof module === 'undefined' && typeof g.postMessage === 'function' && type
     const m = ev.data;
     try {
       if (m.type === 'start') { lib = m.library; g.postMessage({ type: 'ready' }); }
-      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan }) }; setTimeout(pump, 0); }
-      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan).cost }); }
+      else if (m.type === 'plan') { active = { id: m.id, job: job({ snapshot: m.snapshot, library: lib, currentPlan: m.currentPlan, window: m.window, limitMs: m.limitMs, fullPlan: m.fullPlan, goal: m.goal }) }; setTimeout(pump, 0); }
+      else if (m.type === 'evaluate') { const snap = adaptSnapshot(m.snapshot); g.postMessage({ type: 'evaluated', id: m.id, cost: score(snap, M.parsePlan(m.plan), m.window, m.fullPlan, m.goal).cost }); }
       else if (m.type === 'cancel') active = null;
       else if (m.type === 'reset') {   // its own worker: one simulation per slice
         const j = resetJob(m);
@@ -3132,7 +3133,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
           do { r = j.step(1000); if (r.msg) receive(Object.assign({ type: 'plan', id: m.id }, r.msg)); } while (!r.done);
         } else {
           const snap = K.adaptSnapshot(m.snapshot);
-          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, model().KAModel.parsePlan(m.plan), m.window).cost });
+          receive({ type: 'evaluated', id: m.id, cost: K.score(snap, model().KAModel.parsePlan(m.plan), m.window, undefined, m.goal).cost });
         }
       },
     };
@@ -3185,11 +3186,15 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
   function send(msg) {
     msg.id = ++pl.id;
     msg.window = PLAN_WINDOW;
+    msg.goal = goalNow();
     if (msg.type === 'evaluate') pl.stats.evaluations++;
     pl.req = { id: msg.id, type: msg.type, at: Date.now(), heard: false, year: year(), base: keyVals(), best: null, gained: false };
     link().send(msg);
   }
+  // with this run's goal already reached there is nothing left to plan
+  const goalDone = () => vil.getKittens() >= goalNow();
   function request() {
+    if (goalDone()) { pl.status = 'goal reached'; return; }
     const snap = snapshot();
     pl.unsure = snap.unknown.length > 0;
     pl.stats.requests++;
@@ -3362,6 +3367,8 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
     const K = model().KAPlanner;
     let strong = null;
     if (jumped) strong = K.classify({}, { jump: true });
+    if (pl.goal !== undefined && pl.goal !== goalNow()) strong = K.classify({}, { goal: true });
+    pl.goal = goalNow();
     if (pl.seen) {
       const d = detect(pl.seen);
       if (d.ev.bought.length || d.ev.sold.length || d.ev.off.length || Object.keys(d.ctx).length) {
@@ -3375,7 +3382,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       const c = K.classify(pl.pending, Object.assign({ strangeInYear: pl.stray.length }, pl.pending.ctx));
       pl.pending = null;
       if (c.cls === 'C') strong = c;
-      else if (c.cls === 'B' && !pl.req) { pl.stray = []; send({ type: 'evaluate', snapshot: snapshot(), plan: planText() }); }
+      else if (c.cls === 'B' && !pl.req && !goalDone()) { pl.stray = []; send({ type: 'evaluate', snapshot: snapshot(), plan: planText() }); }
     }
     if (strong) { log('replanning'); request(); return; }
     if (pl.req) {
@@ -3383,6 +3390,7 @@ if (typeof module !== 'undefined') module.exports = Reset; else g.KAReset = Rese
       if ((!pl.req.heard && quiet > 5000 && pl.mode === 'worker' && !window.KGA_SYNC_PLANNER) || quiet > 180000) failed();
       return;
     }
+    if (goalDone()) { pl.status = 'goal reached'; return; }
     const pol = policyOf();
     // a game the follower did not build gets its own plan at once; after that only a periodic forecast
     if (mem.foreign && !pl.custom && pol.lastCheck === null) { pol.lastCheck = year(); request(); } else if (pol.due(year())) {
