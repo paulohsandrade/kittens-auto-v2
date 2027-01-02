@@ -8,7 +8,7 @@ Read first: `docs/tickets/README.md`, `05-ler-o-mundo.md`, `CONTRATOS.md` (seç�
 Do: 1. `data.js` com as 4 tabelas da seção 3 do ticket (coeficientes, sem função). 2. `world.js` com `read(game)` (seção 4.2). 3. `test.js` + `tools/harness/brain.py world`. 4. `quick` roda `brain.py world` e `generic.py` (python completo, ver CLAUDE.md). 5. Commit `feat: brain reads the game as uniform actions`.
 Done when: 5 testes passam nos 13 saves de `tools/brain/saves/`; `generic.py` PASS; revisão do `planner` sem `if` não genérico.
 Do NOT: chamar `village.getResProduction()` (recalcula e mexe no líder); pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
-Ask me before: mudar `baselines.json`; ampliar o escopo do ticket.
+Ask me before: mudar `baselines.json`; ampliar o escopo.
 
 ## After that
 Ticket 06: prever o efeito de uma compra (`docs/tickets/06-e-se.md`), depois 07 e 08 (ordem em `docs/BACKLOG.md`).
