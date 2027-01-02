@@ -49,7 +49,7 @@ Preparar
 - [x] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`). Feito 2027-01-02 com o plano da campanha: Run 1 400/393/394; Run 2 1061/786/787 (TT 3); Run 3 517/465/474 (TT 3); g00 trava em 84 gatinhos; 0 mortes. Régua com `--stall 0`: limite 150 e 200 cortam sementes que chegariam à meta (t04_plan150, t04_plan200). 12 saves + `g00_y100` em `tools/brain/saves/`.
 
 Conta, só leitura
-- [ ] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`): reaberto, falta o passo 4; fechar antes da onda 2
+- [x] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`): concluído 2027-01-02 (`51c2521`, test.js reforçado)
 - [ ] **06. Prever o efeito de uma compra** (`tickets/06-e-se.md`)
 - [ ] **07. Sobrevivência** (`tickets/07-sobrevivencia.md`)
 - [ ] **08. Tempo até um objetivo** (`tickets/08-tempo-ate-objetivo.md`)

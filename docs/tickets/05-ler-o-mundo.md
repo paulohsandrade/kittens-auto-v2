@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | **Reaberto** (2027-01-02): base feita (`51c2521`, 14 saves PASS); falta o passo 4 e os testes novos, antes do 06 |
+| Situação | **Concluído** em 2027-01-02: base (`51c2521`), passo 4 e testes novos; `brain.py world` PASS nos 14 saves |
 | Tamanho | 1 sessão: código, `world.js` (~200 linhas), `data.js`, `test.js`, `brain.py` |
 | Depende de | 03, 04 |
 | Libera | 06, 07 |
@@ -51,8 +51,8 @@ Como dono, quero que o cérebro veja prédio, pesquisa, troca e caça do mesmo j
 
 ## 6. Critérios de aceite
 - [x] Os cinco primeiros testes passam nos saves.
-- [ ] Os seis testes novos passam nos 14 saves.
-- [ ] Critério de revisão do README, refeito com o passo 4.
+- [x] Os seis testes novos passam nos 14 saves.
+- [x] Critério de revisão do README, refeito com o passo 4.
 
 ## Destino do que tinha ficado de fora
 | Item | Dono |

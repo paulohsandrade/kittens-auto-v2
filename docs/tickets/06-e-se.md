@@ -67,6 +67,7 @@ Para cada um dos 13 saves, **em cópia descartável na memória** (exceção per
 - Casa nova aumenta `maxKittens`, não a produção: o ganho vem depois. Tratado no 08.
 - Retorno decrescente (`getLimitedDR`): alguns efeitos já chegam reduzidos ao cache. Se um efeito errar por isso, aplicar a mesma função do jogo, nunca um fator escrito à mão.
 - Não usar `updateResourceProduction` no objeto derivado: mexe no líder.
+- Os efeitos do estágio novo do anfiteatro não trazem o bônus de energia/satélite; tratar no 06.
 
 ## 8. Se falhar
 Abaixo de 95%: aceitar a partir de 85% se as exceções não forem casas, tetos nem produção básica. Abaixo disso, parar e levar a lista ao `planner`; ele decide no mesmo chat se basta somar o efeito direto.

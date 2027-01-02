@@ -7,6 +7,12 @@ const DATA = {
   // 1. trade drops computed in code, not in race.sells: js/diplomacy.js (tradeImpl, zebra block)
   trade: {
     cost: { catpower: 'manpower', money: 'gold' },
+    // every race also gives these (js/diplomacy.js, tradeImpl L936-959): chance from the game's own method;
+    // amount = base + perRatio * tradeRatio on average; past 100% chance the amount is multiplied if `overflow`
+    always: [
+      { name: 'spice', chance: 'getSpiceTradeChance', amount: { base: 25, perRatio: 25 }, overflow: true },
+      { name: 'blueprint', chance: 'getBlueprintTradeChance', amount: { base: 1, perRatio: 0 }, overflow: false }
+    ],
     extra: [{ race: 'zebras', name: 'titanium', chance: { base: 0.15, per: 0.0035, of: 'ship' }, amount: { base: 1.5, per: 0.03, of: 'ship' },
       boost: { effect: 'zebraRelationModifier', building: 'tradepost', of: 'tradeRatio' } }]
   },
@@ -30,11 +36,14 @@ const DATA = {
     }
   },
   // 4. actions that open by a condition instead of `unlocks`
-  needs: { em: ['t:writing'] },
+  // tu: the panel only shows after this research (js/religion.js L3264); `unlocked` survives a reset
+  needs: { em: ['t:writing'], tu: ['t:cryptotheology'] },
+  // kinds that only show while this building is on: js/religion.js (getHasUnlockedUnicornSacrifice, ziggurat tab)
+  needsBuilding: { zu: 'ziggurat' },
   // path of the embassy button class under `classes`
   embassyButton: ['diplomacy', 'ui', 'EmbassyButtonController'],
   // field of `unlocks` -> action kind
-  unlockKinds: { buildings: 'b', tech: 't', upgrades: 'u', policies: 'p', crafts: 'x', spaceMission: 'sm', spaceBuilding: 'sp', perks: 'k' }
+  unlockKinds: { buildings: 'b', tech: 't', upgrades: 'u', policies: 'p', crafts: 'x', spaceMission: 'sm', spaceBuilding: 'sp', perks: 'k', zigguratUpgrades: 'zu' }
 };
 if (typeof module !== 'undefined') module.exports = DATA; else g.DATA = DATA;
 })(this);
