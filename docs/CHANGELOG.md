@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-02 — Ticket 03 (commit `1072783`): `tools/brain/generic.js` + `tools/harness/generic.py` barram nomes de itens e números de run/gatinhos no cérebro; `gate.py` checa 'generic'. Revisão do planner: brechas fechadas (fixtures ruins 7, brechas 10, boas 0). Gate PASS, 0 mortes, +50 anos média 61,5.
 - 2027-01-02 — Ticket 02: `jornada.py` aceita `--script`, `--contracts` (`contracts-mvp.json`), `--stall` (150 anos) e `--save-years`; `--check` igual a antes (101 anos, 0 mortes).
 - 2027-01-02 — Ticket 01: pivô para o cérebro generalizável (`docs/PROPOSTA_V4.md`); era da lista arquivada em `docs/archive/era-lista/`; backlog em 26 tickets, um .md e uma sessão cada (`docs/tickets/`). Ferramenta de diagnóstico `tools/harness/stall.py`. Script segue 3.18.4; nenhuma medição nova.
 - 2027-01-01 — Passo 13 fechado. Script 3.18.2 e 3.18.3: ouro reservado para Apocrypha e Transcendence; 3.18.4 (`d9153bb`): o ouro preso não trava mais Praise nem templos. Plano oficial `docs/plans/camp/g2.plan` (t13_rm4): TT 3 nas 3 seeds, 0 mortes; partida 2 (170) = 1061/786/787 anos, mediana 787 (antes 807; seed 1 era 821); gate PASS (t13_gate3).

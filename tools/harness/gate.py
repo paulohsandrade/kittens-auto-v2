@@ -7,6 +7,7 @@
 Checks (all games run in parallel):
   load    the script loads in the real game and logs no errors
   fresh   fresh game, 200k ticks (~year 50), seeds 1-4: no deaths, avg kittens >= baseline - tolerance
+  generic the brain names no game item and no run/kitten number (generic.py and its selftest)
   late    from saves/y200.txt, +200k ticks (~50 years), seeds 1-2: kittens grew (no stall), avg >= baseline - tol
 """
 import argparse, json, subprocess, sys
@@ -67,5 +68,10 @@ check('fresh', not base or now['fresh'] >= b['fresh'] - TOL,
 check('late', not base or now['late'] >= b['late'] - TOL,
       f"+50y avg {now['late']} (baseline {b.get('late')}) per seed {[r['kittens'] for r in late]}")
 check('stall', min(r['kittens'] for r in late) > now['lateStart'], f"start {now['lateStart']} -> {[r['kittens'] for r in late]}")
+gen = [subprocess.run([sys.executable, str(H / 'generic.py')] + x, capture_output=True, text=True, timeout=600)
+       for x in (['--selftest'], [])]
+bad = [l for g in gen if g.returncode for l in (g.stdout + g.stderr).strip().splitlines() if l != 'FAIL' and not l.startswith('aviso')]
+ok = all(g.returncode == 0 for g in gen)
+check('generic', ok, '; '.join(bad[:3]) if not ok else 'selftest ok, no item names or run numbers in the brain')
 print('\n'.join(lines)); print('FAIL' if fails else 'PASS' + ('' if base else ' (no baseline yet: run --update)'))
 sys.exit(1 if fails else 0)
