@@ -638,7 +638,7 @@ async function reachOne(file) {
   const world = require('./world'), brain = require('./brain');
   game.village.updateResourceProduction();
   game.updateResources();
-  const W = world.read(game), goal = { effect: 'maxKittens', value: GOALS[file.split('_')[0]] };
+  const W = world.lift(game, world.read(game)), goal = { effect: 'maxKittens', value: GOALS[file.split('_')[0]] };
   let r = brain.reach(W, goal);
   const t0 = process.hrtime.bigint();
   for (let i = 0; i < 5; i++) r = brain.reach(W, goal);

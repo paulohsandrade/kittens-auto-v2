@@ -385,6 +385,44 @@ function applySignals(game, acts, signals) {
   }
 }
 
+// what an item does to the storage and the prices of others: factors by which they change once it is bought
+// Apart from `read`, which stays cheap: only who plans far ahead pays for it
+function lift(game, W) {
+  const { acts, res } = W;
+  const base = view(game, {}), caps = {};
+  for (const name of Object.keys(res)) if (res[name].cap < Infinity && res[name].cap > 0) caps[name] = capOf(base, name);
+  const grown = (v, n) => growing(v.bld.getPrices(n), v.bld.getPrices(n, 1));
+  for (const a of Object.values(acts)) {
+    const keys = Object.keys(a.effects);
+    const widens = keys.some(k => DATA.liftRatios.test(k));
+    const holds = keys.filter(k => k.endsWith('Max') && caps[k.slice(0, -3)] && a.effects[k] > 0).map(k => k.slice(0, -3));
+    if (a.done || (!widens && !holds.length)) continue;
+    const meta = metaOf(game, a.kind, a.n), change = { effects: {}, own: { [a.id]: { have: a.have + 1 } } };
+    const add = more => { for (const [k, x] of Object.entries(more)) change.effects[k] = (change.effects[k] || 0) + x; };
+    add(a.effects);
+    add(induced(game, base, view(game, change), meta));
+    const v = view(game, change), lifts = { gains: {}, caps: {}, prices: {} };
+    // a holder adds real room (with the ratios in force); a ratio item multiplies the room there is
+    if (widens) {
+      for (const name of Object.keys(caps)) {
+        const factor = capOf(v, name) / caps[name];
+        if (factor > 1 + 1e-9) lifts.caps[name] = factor;
+      }
+    } else {
+      for (const name of holds) lifts.gains[name] = Math.max(0, capOf(v, name) - caps[name]);
+    }
+    if (keys.some(k => DATA.priceRatio.test(k))) {
+      for (const b of Object.values(acts).filter(x => x.kind === 'b')) {
+        const was = grown(base, b.n), is = grown(v, b.n);
+        const changed = is.findIndex((p, i) => p.val < was[i].val * (1 - 1e-9) || p.grow < was[i].grow - 1e-9);
+        if (changed >= 0) lifts.prices[b.id] = { val: is[changed].val / was[changed].val, grow: is[changed].grow / was[changed].grow };
+      }
+    }
+    a.lifts = lifts;
+  }
+  return W;
+}
+
 function read(game) {
   // getResProduction() would rebuild this cache and move the leader: wait for the game's own cycle
   if (!game.village.resourceProduction) return null;
@@ -660,6 +698,6 @@ function after(W, game, id) {
   return Object.assign({}, W, { res, acts, maxKittens, change });
 }
 
-const WORLD = { read, whatIf, after };
+const WORLD = { read, lift, whatIf, after };
 if (typeof module !== 'undefined') module.exports = WORLD; else g.WORLD = WORLD;
 })(this);

@@ -151,12 +151,13 @@ function timeTo(W, needs, keep) {
 }
 
 // A plan is the ordered list of steps, with running totals: time, units bought, cap gains and stock spent.
-const empty = () => ({ list: [], keys: new Set(), t: 0, units: {}, caps: {}, used: {} });
+const empty = () => ({ list: [], keys: new Set(), t: 0, units: {}, caps: {}, mult: {}, cheap: {}, used: {} });
 
 function extend(plan, steps) {
   if (!steps.length) return plan;
   const out = { list: plan.list.slice(), keys: new Set(plan.keys), t: plan.t, units: Object.assign({}, plan.units),
-    caps: Object.assign({}, plan.caps), used: Object.assign({}, plan.used) };
+    caps: Object.assign({}, plan.caps), mult: Object.assign({}, plan.mult), cheap: Object.assign({}, plan.cheap),
+    used: Object.assign({}, plan.used) };
   for (const x of steps) {
     // another branch may already hold these units
     if (x.buys ? (out.units[x.id] || 0) >= x.from + x.buys : out.keys.has(x.key)) continue;
@@ -166,6 +167,12 @@ function extend(plan, steps) {
     if (x.buys) {
       out.units[x.id] = (out.units[x.id] || 0) + x.buys;
       for (const [name, v] of x.raises) out.caps[name] = (out.caps[name] || 0) + v * x.buys;
+      const lifts = x.lifts || {};
+      for (const [name, f] of Object.entries(lifts.caps || {})) out.mult[name] = (out.mult[name] || 1) * f;
+      for (const [id, f] of Object.entries(lifts.prices || {})) {
+        const was = out.cheap[id] || { val: 1, grow: 1 };
+        out.cheap[id] = { val: was.val * f.val, grow: was.grow * f.grow };
+      }
     }
     for (const [name, q] of Object.entries(x.used || {})) out.used[name] = (out.used[name] || 0) + q;
   }
@@ -195,11 +202,17 @@ function solver(W) {
     return out;
   }
 
-  const cap = (plan, name) => (W.res[name] ? W.res[name].cap : 0) + (plan.caps[name] || 0);
+  const cap = (plan, name) => ((W.res[name] ? W.res[name].cap : 0) + (plan.caps[name] || 0)) * (plan.mult[name] || 1);
+  const multiplies = (a, name) => (a.lifts && a.lifts.caps[name]) || 1;
 
   function capsOf(a) {
     if (!raises.has(a.id)) {
-      raises.set(a.id, Object.entries(a.effects).filter(e => e[0].endsWith(CAP)).map(e => [e[0].slice(0, -CAP.length), e[1]]));
+      // the real room each unit adds, when the world measured it; a multiplier is not added twice
+      const real = (a.lifts && a.lifts.gains) || {};
+      raises.set(a.id, Object.entries(a.effects).filter(e => e[0].endsWith(CAP)).map(e => {
+        const name = e[0].slice(0, -CAP.length);
+        return [name, name in real ? real[name] : e[1]];
+      }));
     }
     return raises.get(a.id);
   }
@@ -224,13 +237,15 @@ function solver(W) {
   }
 
   function raise(plan, name, over, depth) {
-    const list = raisers[name] || (raisers[name] = acts.filter(x => x.effects[name + CAP] > 0));
+    const list = raisers[name] || (raisers[name] = acts.filter(x => x.effects[name + CAP] > 0 || multiplies(x, name) > 1));
     for (let i = 0; cap(plan, name) < over; i++) {
       if (depth > 2 || i >= MAX_ROUNDS) return null;
       let pick = null, score = Infinity;
       for (const a of list) {
         if (a.done || (!a.repeat && plan.units[a.id])) continue;
-        const gain = a.effects[name + CAP];
+        const added = capsOf(a).find(c => c[0] === name);
+        const gain = (added && added[1]) || cap(plan, name) * (multiplies(a, name) - 1);
+        if (!(gain > 0)) continue;
         const chunk = a.repeat ? Math.max(1, Math.floor((over - cap(plan, name)) / gain / CHUNKS)) : 1;
         const next = buy(plan, a.id, depth + 1, chunk) || (chunk > 1 ? buy(plan, a.id, depth + 1, 1) : null);
         if (!next) continue;
@@ -253,9 +268,10 @@ function solver(W) {
     if (from && !a.repeat) return plan;
     const needs = {}, peak = {};
     for (const p of a.prices) {
-      const first = p.val * Math.pow(p.grow, from);
-      const last = first * Math.pow(p.grow, n - 1);
-      const total = p.grow === 1 ? first * n : first * (Math.pow(p.grow, n) - 1) / (p.grow - 1);
+      const off = plan.cheap[id] || { val: 1, grow: 1 }, grow = p.grow === 1 ? 1 : p.grow * off.grow;
+      const first = p.val * off.val * Math.pow(grow, from);
+      const last = first * Math.pow(grow, n - 1);
+      const total = grow === 1 ? first * n : first * (Math.pow(grow, n) - 1) / (grow - 1);
       needs[p.name] = (needs[p.name] || 0) + total;
       peak[p.name] = Math.max(peak[p.name] || 0, last);
     }
@@ -265,7 +281,7 @@ function solver(W) {
       plan = depth > 0 ? null : raise(plan, name, val, depth);
       if (!plan) return null;
     }
-    return pay(plan, needs, { id, buys: n, raises: capsOf(a) });
+    return pay(plan, needs, { id, buys: n, raises: capsOf(a), lifts: a.lifts });
   }
 
   const done = id => memo('bought', id, () => (W.acts[id].done ? empty() : buy(empty(), id, 0, 1)));
@@ -349,9 +365,22 @@ function reach(W, goal) {
   const s = solver(W);
   if (goal.act) return answer(W, s.done(goal.act));
   const makers = Object.values(W.acts).filter(a => !a.done && a.effects[goal.effect] > 0);
-  let plan = empty(), have = W[goal.effect] || 0;
+  let best = climb(s, W, goal, makers, empty());
+  // an item that cheapens a maker stays only when buying it first shortens the whole way
+  for (const a of Object.values(W.acts)) {
+    if (a.done || !a.lifts || !makers.some(m => a.lifts.prices[m.id])) continue;
+    const first = s.buy(empty(), a.id, 0, 1);
+    const plan = first && climb(s, W, goal, makers, first);
+    if (plan && (!best || plan.t < best.t)) best = plan;
+  }
+  return answer(W, best);
+}
+
+// buys makers, the cheapest in time per unit of the effect first, until the goal is met
+function climb(s, W, goal, makers, plan) {
+  let have = W[goal.effect] || 0;
   for (let i = 0; have < goal.value; i++) {
-    if (i >= MAX_ROUNDS) return answer(W, null);
+    if (i >= MAX_ROUNDS) return null;
     let pick = null, score = Infinity, gained = 0;
     for (const a of makers) {
       if (!a.repeat && plan.units[a.id]) continue;
@@ -363,11 +392,11 @@ function reach(W, goal) {
       const rate = (next.t - plan.t) / (gain * n);
       if (rate < score) { pick = next; score = rate; gained = gain * n; }
     }
-    if (!pick) return answer(W, null);
+    if (!pick) return null;
     plan = pick;
     have += gained;
   }
-  return answer(W, plan);
+  return plan;
 }
 
 const BRAIN = { timeTo, reach };
