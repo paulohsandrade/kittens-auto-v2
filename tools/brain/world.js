@@ -19,6 +19,36 @@ function perOne(game, name, modifier) {
   return perTick(game, name, { [name]: modifier * happy }) - perTick(game, name, {});
 }
 
+// production without jobs and of one worker (job: the village's job object, if any)
+function rates(game, name, job) {
+  const idle = perTick(game, name, {});
+  const out = { base: idle + game.getResourcePerTickConvertion(name), perWorker: 0 };
+  if (job) {
+    out.perWorker = job.value > 0
+      ? (game.calcResourcePerTick(name) - idle) / job.value
+      : perOne(game, name, job.modifiers[name]);
+  }
+  return out;
+}
+
+// the same averaged over the seasons in normal weather; null when the season does not change the resource
+function yearRates(game, name, job) {
+  const seasons = game.calendar.seasons;
+  if (!seasons.some(s => s.modifiers[name])) return null;
+  const out = { base: 0, perWorker: 0 };
+  seasons.forEach((s, i) => {
+    const calendar = Object.create(game.calendar);
+    calendar.season = i;
+    calendar.weather = null;
+    const view = Object.create(game);
+    view[DATA.clock] = calendar;
+    const r = rates(view, name, job);
+    out.base += r.base / seasons.length;
+    out.perWorker += r.perWorker / seasons.length;
+  });
+  return out;
+}
+
 function readRes(game) {
   const v = game.village, res = {};
   for (const r of game.resPool.resources) {
@@ -27,12 +57,8 @@ function readRes(game) {
     const job = v.jobs.find(j => j.unlocked && j.modifiers && j.modifiers[name] > 0);
     if (job) out.job = job.name;
     if (!r.calculatePerTick) continue;
-    const idle = perTick(game, name, {});
-    out.base = idle + game.getResourcePerTickConvertion(name);
-    if (!job) continue;
-    out.perWorker = job.value > 0
-      ? (game.calcResourcePerTick(name) - idle) / job.value
-      : perOne(game, name, job.modifiers[name]);
+    Object.assign(out, rates(game, name, job));
+    out.year = yearRates(game, name, job);
   }
   return res;
 }
@@ -359,6 +385,44 @@ function applySignals(game, acts, signals) {
   }
 }
 
+// what an item does to the storage and the prices of others: factors by which they change once it is bought
+// Apart from `read`, which stays cheap: only who plans far ahead pays for it
+function lift(game, W) {
+  const { acts, res } = W;
+  const base = view(game, {}), caps = {};
+  for (const name of Object.keys(res)) if (res[name].cap < Infinity && res[name].cap > 0) caps[name] = capOf(base, name);
+  const grown = (v, n) => growing(v.bld.getPrices(n), v.bld.getPrices(n, 1));
+  for (const a of Object.values(acts)) {
+    const keys = Object.keys(a.effects);
+    const widens = keys.some(k => DATA.liftRatios.test(k));
+    const holds = keys.filter(k => k.endsWith('Max') && caps[k.slice(0, -3)] && a.effects[k] > 0).map(k => k.slice(0, -3));
+    if (a.done || (!widens && !holds.length)) continue;
+    const meta = metaOf(game, a.kind, a.n), change = { effects: {}, own: { [a.id]: { have: a.have + 1 } } };
+    const add = more => { for (const [k, x] of Object.entries(more)) change.effects[k] = (change.effects[k] || 0) + x; };
+    add(a.effects);
+    add(induced(game, base, view(game, change), meta));
+    const v = view(game, change), lifts = { gains: {}, caps: {}, prices: {} };
+    // a holder adds real room (with the ratios in force); a ratio item multiplies the room there is
+    if (widens) {
+      for (const name of Object.keys(caps)) {
+        const factor = capOf(v, name) / caps[name];
+        if (factor > 1 + 1e-9) lifts.caps[name] = factor;
+      }
+    } else {
+      for (const name of holds) lifts.gains[name] = Math.max(0, capOf(v, name) - caps[name]);
+    }
+    if (keys.some(k => DATA.priceRatio.test(k))) {
+      for (const b of Object.values(acts).filter(x => x.kind === 'b')) {
+        const was = grown(base, b.n), is = grown(v, b.n);
+        const changed = is.findIndex((p, i) => p.val < was[i].val * (1 - 1e-9) || p.grow < was[i].grow - 1e-9);
+        if (changed >= 0) lifts.prices[b.id] = { val: is[changed].val / was[changed].val, grow: is[changed].grow / was[changed].grow };
+      }
+    }
+    a.lifts = lifts;
+  }
+  return W;
+}
+
 function read(game) {
   // getResProduction() would rebuild this cache and move the leader: wait for the game's own cycle
   if (!game.village.resourceProduction) return null;
@@ -606,14 +670,9 @@ function after(W, game, id) {
     const out = Object.assign({}, res[name]);
     out.cap = capOf(v, name);
     if (v.resPool.get(name).calculatePerTick) {
-      const idle = perTick(v, name, {});
-      out.base = idle + v.getResourcePerTickConvertion(name);
-      if (out.job) {
-        const job = v.village.getJob(out.job);
-        out.perWorker = job.value > 0
-          ? (v.calcResourcePerTick(name) - idle) / job.value
-          : perOne(v, name, job.modifiers[name]);
-      }
+      const job = out.job && v.village.getJob(out.job);
+      Object.assign(out, rates(v, name, job));
+      out.year = yearRates(v, name, job);
     }
     res[name] = out;
   }
@@ -639,6 +698,6 @@ function after(W, game, id) {
   return Object.assign({}, W, { res, acts, maxKittens, change });
 }
 
-const WORLD = { read, whatIf, after };
+const WORLD = { read, lift, whatIf, after };
 if (typeof module !== 'undefined') module.exports = WORLD; else g.WORLD = WORLD;
 })(this);

@@ -54,6 +54,7 @@ Conta, só leitura
 - [x] **07. Sobrevivência** (2027-01-02, `3474529`) (`tickets/07-sobrevivencia.md`)
   Nota: `brain.py world` às vezes passa do limite de 3 ms (0 a 2 de 14 saves, até 3,1–3,3 ms). Só tempo, não é erro de conta; limite em `tools/brain/test.js:212`.
 - [ ] **08. Tempo até um objetivo** (`tickets/08-tempo-ate-objetivo.md`)
+  - Plano do `reach`: `docs/plans/08-reach-tetos-e-crescimento.md`
 - [ ] **09. A decisão, ainda sem comprar** (`tickets/09-decisao.md`)
 
 Agir

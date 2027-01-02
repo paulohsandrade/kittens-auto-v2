@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-02 ticket 08 (tempo até um objetivo) em andamento, NÃO concluído: `timeTo`, `reach`, `WORLD.lift` em `tools/brain`; `reach` acha caminho em 8 de 13 saves (antes 5), ~809 ms por save (limite 10), alguns tempos absurdos (bilhões de anos); `time`, `predict`, `generic` PASS; `world` FAIL 3/14 (~3 ms, limite 3); sem revisão do planner. Commits `ed943a1`, `856bd73`.
 - 2027-01-02 ticket 07: survival.js (comida, moradia, energia, mesmas fórmulas do script), brain.py food PASS 14/14, generic PASS; commit 3474529.
 - 2027-01-02 ticket 06: world.whatIf/after/needs preveem compras sem tocar no jogo (predict PASS: produção 100% de 464, teto 100% de 594); commit 13f5c16.
 - 2027-01-02 — Ticket 05 concluído (`59f1290`): o cérebro lê estágios, religião, empregos e exploradores; `brain.py world` PASS 14 saves (2,14–2,44 ms, limite 3), `generic.py` PASS, `planner` aprovou na 2ª revisão.

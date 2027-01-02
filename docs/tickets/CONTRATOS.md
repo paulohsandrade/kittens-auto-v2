@@ -53,6 +53,7 @@ A = {
 }
 // cond = { any: [id] } (basta um feito) | { res, min } | { cap, over } | null (só evaluateLocks sabe)
 ```
+Campo opcional `lifts` = { gains: {recurso: teto real por unidade}, caps: {recurso: fator}, prices: {idPrédio: {val, grow}} }, preenchido só por `WORLD.lift(game, W)`, fora do `read`.
 `st` vende os prédios do estágio atual: `prices` = 1ª unidade nova; `effects` = 1 nova menos todas as atuais; devolução não conta. Depois dele, o `b` passa ao estágio novo com `have` 1.
 `maxKittens` é nome de **efeito**, não de item: pode aparecer no código.
 

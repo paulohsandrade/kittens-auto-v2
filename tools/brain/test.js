@@ -573,8 +573,113 @@ function food() {
   process.exit(failed ? 1 : 0);
 }
 
+// time (ticket 08): invented worlds, answers worked out by hand
+function time() {
+  const brain = require('./brain');
+  const res = (base, o) => Object.assign({ stock: 0, cap: Infinity, base, perWorker: 0, job: null }, o);
+  const act = (id, o) => [id, Object.assign({ id, kind: id.split(':')[0], n: id.split(':')[1], have: 0, done: false,
+    open: true, repeat: false, prices: [], effects: {}, makes: null, gives: {}, needs: [] }, o)];
+  const price = (name, val, grow) => ({ name, val, grow: grow || 1 });
+  const world = (r, acts, free) => ({ free: free || 0, res: r, acts: Object.fromEntries(acts || []) });
+  let failed = 0;
+  const check = (name, got, want) => {
+    const ok = got === want || Math.abs(got - want) <= 1e-6 * Math.max(1, Math.abs(want));
+    if (!ok) { failed++; out(`FAIL time ${name}: ${got}, esperado ${want}`); }
+  };
+  const ticks = y => y * 4000;
+
+  check('um recurso', ticks(brain.timeTo(world({ aa: res(0.5) }), { aa: 2000 }).years), 4000);
+  // 400/(0.01 t) + 800/(0.02 t) = 80000/t workers; 10 kittens: t = 8000
+  const two = world({ aa: res(0, { job: 'j', perWorker: 0.01 }), bb: res(0, { job: 'k', perWorker: 0.02 }) }, [], 10);
+  const t2 = brain.timeTo(two, { aa: 400, bb: 800 });
+  check('dois recursos', ticks(t2.years), 8000);
+  check('dois recursos alloc', t2.alloc.j, 5);
+  const craft = (id, made) => act(id, { repeat: true, prices: [price('aa', 60)], makes: { [made]: 1 } });
+  const shared = world({ aa: res(1, { stock: 100 }), cc: res(0), dd: res(0) }, [craft('x:cc', 'cc'), craft('x:dd', 'dd')]);
+  check('insumo uma vez', brain.timeTo(shared, { cc: 1, dd: 1 }).missing.aa, 20);
+  const ring = world({ aa: res(0), bb: res(0) }, [
+    act('x:aa', { repeat: true, prices: [price('bb', 1)], makes: { aa: 1 } }),
+    act('x:bb', { repeat: true, prices: [price('aa', 1)], makes: { bb: 1 } }),
+    act('b:ring', { prices: [price('aa', 5)] })]);
+  check('circulo', brain.timeTo(ring, { aa: 5 }).years, Infinity);
+  check('circulo reach', brain.reach(ring, { act: 'b:ring' }).years, Infinity);
+
+  const low = world({ aa: res(1, { cap: 100 }) }, [act('b:big', { prices: [price('aa', 250)] }),
+    act('b:barn', { repeat: true, prices: [price('aa', 50)], effects: { aaMax: 100 } })]);
+  const l = brain.reach(low, { act: 'b:big' });
+  check('teto baixo', ticks(l.years), 350);
+  check('teto baixo path', l.path.join(' ') === 'b:barn b:barn b:big' ? 1 : 0, 1);
+
+  const both = world({ aa: res(1) }, [
+    act('t:z', { open: false, prices: [price('aa', 100)], needs: [{ any: ['t:a'] }, { any: ['t:b'] }] }),
+    act('t:a', { prices: [price('aa', 300)] }), act('t:b', { prices: [price('aa', 200)] })]);
+  check('dois needs', ticks(brain.reach(both, { act: 't:z' }).years), 600);
+
+  const gift = world({ aa: res(1), bb: res(0) }, [act('t:g', { prices: [price('aa', 100)], gives: { bb: { job: 'j', perWorker: 0.01 } } }),
+    act('b:want', { prices: [price('bb', 50)] })], 10);
+  const gv = brain.reach(gift, { act: 'b:want' });
+  check('emprego fechado', ticks(gv.years), 600);
+  check('emprego fechado path', gv.path.join(' ') === 't:g b:want' ? 1 : 0, 1);
+
+  // units: max(100, 100 / 0.5) = 200, then max(200, 200) = 200, then max(400, 200) = 400
+  const grow = world({ aa: res(1), bb: res(0.5) }, [
+    act('b:h', { repeat: true, prices: [price('aa', 100, 2), price('bb', 100)], effects: { kk: 1 } })]);
+  check('grow por preco', ticks(brain.reach(grow, { effect: 'kk', value: 3 }).years), 800);
+
+  out(failed ? `FAIL time: ${failed} casos` : 'PASS time');
+  process.exit(failed ? 1 : 0);
+}
+
+// reach (ticket 08): every .txt save must get to its run's kittens
+const GOALS = { g00: 130, r1: 130, r2: 170, r3: 220 };
+
+async function reachOne(file) {
+  const { game } = await start({ load: path.join(DIR, file) });
+  const world = require('./world'), brain = require('./brain');
+  game.village.updateResourceProduction();
+  game.updateResources();
+  const W = world.lift(game, world.read(game)), goal = { effect: 'maxKittens', value: GOALS[file.split('_')[0]] };
+  let r = brain.reach(W, goal);
+  const t0 = process.hrtime.bigint();
+  for (let i = 0; i < 5; i++) r = brain.reach(W, goal);
+  const ms = Number(process.hrtime.bigint() - t0) / 5e6;
+  const fails = [];
+  if (!(r.years < Infinity) || !r.path.length) fails.push('sem caminho');
+  if (file.startsWith('g00_y100')) {
+    const res = 'titanium';
+    const asks = r.path.findIndex(id => W.acts[id].prices.some(p => p.name === res));
+    const brings = r.path.findIndex(id => {
+      const a = W.acts[id];
+      return (a.makes && a.makes[res] > 0) || id === 'x:ship' || Object.keys(a.effects).some(k => k.startsWith(res + 'PerTick'));
+    });
+    if (asks >= 0 && W.res[res].stock < W.acts[r.path[asks]].prices.find(p => p.name === res).val &&
+      !(brings >= 0 && brings < asks)) fails.push(`titanio: pede ${r.path[asks]} (${asks}), fonte ${brings}`);
+    out(`  ${file} path: ${[...new Set(r.path)].join(' ').slice(0, 600)}`);
+  }
+  out(`${fails.length ? 'FAIL' : 'ok'} ${file}: ${r.years.toFixed(1)} anos, ${r.path.length} passos, limite ${r.limit}, ${ms.toFixed(1)} ms${fails.length ? ' - ' + fails.join('; ') : ''}`);
+  out(`MS ${ms}`);
+  return fails.length;
+}
+
+function reach() {
+  const files = saves().filter(f => f.endsWith('.txt'));
+  let failed = 0;
+  const times = [];
+  for (const f of files) {
+    const r = cp.spawnSync(process.execPath, [__filename, 'reach', f], { encoding: 'utf8', timeout: 60000 });
+    for (const line of (r.stdout || '').split('\n').filter(Boolean)) {
+      if (line.startsWith('MS ')) times.push(+line.slice(3)); else out(line);
+    }
+    if (r.status !== 0) { failed++; if (r.status !== 1) out(`ERRO ${f}: ${(r.stderr || r.error || '').toString().slice(0, 800)}`); }
+  }
+  const mean = times.reduce((s, x) => s + x, 0) / (times.length || 1);
+  if (mean > 10) failed++;
+  out(failed ? `FAIL reach: ${failed} falhas, media ${mean.toFixed(1)} ms` : `PASS reach: ${files.length} saves, media ${mean.toFixed(1)} ms`);
+  process.exit(failed ? 1 : 0);
+}
+
 const [sub, file] = process.argv.slice(2);
-const SUBS = { world: [world, one], predict: [predict, predictOne], food: [food, foodOne] };
-if (!SUBS[sub]) { out('uso: node tools/brain/test.js world|predict|food'); process.exit(2); }
+const SUBS = { world: [world, one], predict: [predict, predictOne], food: [food, foodOne], time: [time], reach: [reach, reachOne] };
+if (!SUBS[sub]) { out('uso: node tools/brain/test.js world|predict|food|time|reach'); process.exit(2); }
 if (!file) SUBS[sub][0]();
 else SUBS[sub][1](file).then(n => process.exit(n ? 1 : 0), e => { process.stderr.write(String(e.stack || e)); process.exit(2); });
