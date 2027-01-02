@@ -28,7 +28,7 @@ const STOP = {
 };
 
 function parse(argv) {
-  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '', 'reset-out': '', 'script-reset': false };
+  const a = { ticks: 10000, seed: 1, load: '', 'save-out': '', settings: '{}', eval: '', log: 15, 'cycle-every': 20, 'no-script': false, engine: 'fast', scenario: '', wake: 0, 'stop-kittens': 0, 'stop-when': '', 'fast-core': false, 'snap-years': '', snap: '', script: '', 'reset-out': '', 'script-reset': false, 'stall-years': 0, 'stall-until': 0, 'save-years': '', 'save-years-out': '' };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || !(k in a)) throw new Error('unknown argument ' + argv[i]);
@@ -155,6 +155,18 @@ async function main() {
   const snapFn = a.snap ? new Function('game', 'return (' + a.snap + ')') : null;
   let asked = false;           // --script-reset: there is no page to reload, the script's request ends the run
   if (a['script-reset']) game.resetAutomatic = () => { asked = true; };
+  // the game's own save (stubbed during the run) plus the script's progress next to it
+  const writeSave = file => {
+    const stub = game.save;
+    delete game.save; game.save(); game.save = stub;
+    fs.writeFileSync(file, global.LCstorage[KEY]);
+    const p = localStorage.getItem('kgAuto.progress');
+    if (p) fs.writeFileSync(file + '.ls', p); else fs.rmSync(file + '.ls', { force: true });
+  };
+  if (a['save-years'] && !a['save-years-out']) throw new Error('--save-years needs --save-years-out');
+  const saveAt = a['save-years'].split(',').filter(Boolean).map(Number).sort((x, y) => x - y);
+  // stall: N years without a new maximum of kittens, while the maximum is still below K
+  let best = game.village.getKittens(), since = game.calendar.year, stall = null;
   for (let i = 0; i < a.ticks;) {
     const step = Math.min(every - (i % every), a.ticks - i);
     if (integ) integ.run(step); else for (let n = 0; n < step; n++) game.tick();
@@ -166,6 +178,12 @@ async function main() {
     while (snapFn && snapAt.length && game.calendar.year >= snapAt[0]) { snapAt.shift(); snaps.push(snapFn(game)); }
     if (stopAt && game.village.getKittens() >= stopAt) { goal = true; break; }
     if (stops.length && i % every === 0 && stops.every(f => f(game))) { stopped = goal = true; break; }
+    while (saveAt.length && game.calendar.year >= saveAt[0]) writeSave(`${a['save-years-out']}_y${saveAt.shift()}.txt`);
+    if (a['stall-years']) {
+      const k = game.village.getKittens(), year = game.calendar.year;
+      if (k > best) { best = k; since = year; }
+      else if (best < a['stall-until'] && year - since >= a['stall-years']) { stopped = 'stall'; stall = { year, kittens: k, best, since }; break; }
+    }
   }
   prog(a.ticks, game.calendar.year, true);
   const ticksMs = Date.now() - start;
@@ -173,7 +191,7 @@ async function main() {
   const out = snapshot(game, ka);
   const evald = a.eval ? JSON.stringify(new Function('game', 'return (' + a.eval + ')')(game)) : null;
   const log = ka ? ka.logLines.slice(0, a.log) : [];
-  if (a['save-out']) { delete game.save; game.save(); fs.writeFileSync(a['save-out'], global.LCstorage[KEY]); const p = localStorage.getItem('kgAuto.progress'); if (p) fs.writeFileSync(a['save-out'] + '.ls', p); else fs.rmSync(a['save-out'] + '.ls', { force: true }); }
+  if (a['save-out']) writeSave(a['save-out']);
   if (snapFn) snaps.push(snapFn(game));   // and once at the end
   // the script's closing, only when the reset below really happens
   if (a['reset-out'] && !a['script-reset'] && goal && ka && ka.closeRun) {
@@ -197,7 +215,7 @@ async function main() {
     snaps,
     scriptVersion: ka ? ka.VERSION : null, startDeaths, errors: errors.slice(0, 5), log, eval: evald,
     timing: { ticksMs, cycleMs: Math.round(cycleMs - recalcMs), recalcMs: Math.round(recalcMs),totalMs: Date.now() - t0, ticksPerS: Math.round(done * 1000 / Math.max(1, ticksMs)) },
-    ticksRun: done, stopped,
+    ticksRun: done, stopped, stall,
   });
   if (waker) Object.assign(out, { wake: { max: a.wake, cycles, why: waker.why, deadKittens: game.deadKittens } });
   write(JSON.stringify(out) + '\n', () => process.exit(0));

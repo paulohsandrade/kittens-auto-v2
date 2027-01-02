@@ -1,0 +1,5 @@
+[
+  {"minKittens": 130, "targetPerks": [], "burnBeforeReset": false, "ttTradeoff": 0.10},
+  {"minKittens": 170, "targetPerks": ["diplomacy", "engeneering", "goldenRatio"], "burnBeforeReset": false, "ttTradeoff": 0.10},
+  {"minKittens": 220, "targetPerks": ["divineProportion"], "burnBeforeReset": false, "ttTradeoff": 0.10}
+]
