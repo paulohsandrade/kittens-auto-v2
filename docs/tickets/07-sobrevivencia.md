@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito |
 | Tamanho | 1 sessão: código, `survival.js` (~120 linhas) e `test.js` |
 | Depende de | 05 |
 | Libera | 09 |
@@ -37,8 +37,8 @@ O script já faz isso e não tem mortes. Em `kittens-auto.js`: `catnipMult` L328
 | só leitura | save idêntico antes e depois |
 
 ## 6. Critérios de aceite
-- [ ] Os seis testes passam.
-- [ ] Critério de revisão do README (o `planner` confere também que só há os três nomes).
+- [x] Os seis testes passam.
+- [x] Critério de revisão do README (o `planner` confere também que só há os três nomes).
 
 ## 7. Armadilhas
 - `farmers` é chamado no script com consumo aumentado por gatinhos a caminho (`kittens-auto.js` L3788): portar também essa conta, ou faltará comida quando nascerem.
