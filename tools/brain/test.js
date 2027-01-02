@@ -232,6 +232,211 @@ async function one(file) {
   return bad.length;
 }
 
+// ticket 06: world.after against a real purchase, on a disposable copy that is reloaded after every item
+const KINDS = ['b', 'st', 't', 'u', 'r', 'zu', 'tu'];
+const OPENS = ['b', 'st', 't', 'u', 'p', 'x', 'sm', 'sp'];
+const KEY = 'com.nuclearunicorn.kittengame.savedata';
+
+// the game's own cycle for caches
+function refresh(game) {
+  game.village.updateHappines();
+  game.updateCaches();
+  game.village.updateResourceProduction();
+  game.resPool.updateMaxValueAll();
+  game.updateCaches();
+}
+
+function buy(game, a) {
+  const ui = com.nuclearunicorn.game.ui;
+  const press = (C, o) => { const c = new C(game); return c.buyItem(c.fetchModel(o), {}).itemBought; };
+  const building = n => {
+    const meta = game.bld.getBuildingExt(n).meta;
+    const C = meta.stages ? classes.ui.btn.StagingBldBtnController : classes.ui.btn.BuildingBtnModernController;
+    return press(C, { key: n, name: meta.label || n, building: n });
+  };
+  const give = prices => { for (const p of prices) { const r = game.resPool.get(p.name); r.value = Math.max(r.value, p.val * 1.000001); } };
+  if (a.kind === 'st') {
+    const c = new classes.ui.btn.StagingBldBtnController(game);
+    c.deltagrade(c.fetchModel({ key: a.n, name: a.n, building: a.n }), 1);
+    refresh(game);
+    give(a.prices);
+    return building(a.n);
+  }
+  give(a.prices);
+  if (a.kind === 'b') return building(a.n);
+  const C = { t: ui.TechButtonController, u: ui.UpgradeButtonController, r: ui.ReligionBtnController,
+    zu: ui.ZigguratBtnController, tu: classes.ui.TranscendenceBtnController }[a.kind];
+  return press(C, { id: a.n });
+}
+
+const rates = (game, names) => Object.fromEntries(names.map(n => [n, game.getResourcePerTick(n, true)]));
+const predicted = (game, r) => {
+  const job = r.job && game.village.getJob(r.job);
+  return r.base + (job ? job.value * r.perWorker : 0);
+};
+const opened = W => new Set([
+  ...Object.values(W.acts).filter(a => OPENS.includes(a.kind) && a.open).map(a => a.id),
+  ...Object.values(W.res).filter(r => r.job).map(r => 'job:' + r.job)]);
+
+// an item with two signals stays closed with one and opens with both
+function signals(game, world, reload, fail) {
+  let n = 0;
+  // space building: planet and building closed
+  reload();
+  for (const planet of game.space.planets) { planet.unlocked = false; for (const m of planet.buildings) m.unlocked = false; }
+  let W = world.read(game);
+  const two = Object.values(W.acts).find(a => a.kind === 'sp' && a.needs.length === 2 && a.needs.every(c => c && c.any)
+    && !a.needs[0].any.some(x => a.needs[1].any.includes(x)));
+  if (two) {
+    n++;
+    const [first, second] = two.needs.map(c => c.any[0]);
+    const one = world.after(W, game, first);
+    if (one.acts[two.id].open) fail.sinais.push(two.id + ' abriu com um sinal');
+    if (!world.after(one, game, second).acts[two.id].open) fail.sinais.push(two.id + ' nao abriu com dois');
+  }
+  // policy with evaluateLocks: one signal from a building, the other condition from a policy
+  reload();
+  for (const p of game.science.policies) { p.researched = false; p.unlocked = false; p.blocked = false; }
+  for (const name of ['factory']) { game.bld.get(name).val = 0; game.bld.get(name).on = 0; }
+  W = world.read(game);
+  const id = 'p:liberalism';
+  if (W.acts[id] && W.acts['b:factory'].opens.includes(id)) {
+    n++;
+    if (world.after(W, game, 'b:factory').acts[id].open) fail.sinais.push(id + ' abriu so com o sinal');
+    game.science.getPolicy('republic').researched = true;
+    if (!world.after(world.read(game), game, 'b:factory').acts[id].open) fail.sinais.push(id + ' nao abriu com os dois');
+  }
+  return n;
+}
+
+// read only in the two paths where the game's own methods write: a chain that blocks a policy, a wrong leader
+function writes(game, world, reload, fail, snapshot) {
+  reload();
+  const factory = game.bld.get('factory');
+  factory.val = 0;
+  factory.on = 0;
+  refresh(game);
+  // the policy the factory blocks must start open, or nothing is tested
+  const policy = game.science.getPolicy('scientificCommunism');
+  policy.researched = false;
+  policy.blocked = false;
+  let before = snapshot(), W = world.read(game);
+  if (!W.acts['b:factory'] || !W.acts['u:factoryLogistics']) fail.leitura.push('fabrica sem ato');
+  else {
+    world.after(world.after(W, game, 'b:factory'), game, 'u:factoryLogistics');
+    if (policy.blocked || snapshot() !== before) fail.leitura.push('save mudou na cadeia da fabrica');
+  }
+  reload();
+  const kitten = game.village.sim.kittens.find(k => k.job && k.job !== 'priest');
+  if (!kitten) return;
+  game.science.getPolicy('theocracy').researched = true;
+  kitten.isLeader = true;
+  game.village.leader = kitten;
+  W = world.read(game);
+  before = snapshot();
+  const id = Object.keys(W.acts).find(k => W.acts[k].open && W.acts[k].kind === 'b');
+  if (id) world.after(W, game, id);
+  if (game.village.leader !== kitten || !kitten.isLeader || snapshot() !== before) fail.leitura.push('lider mudou');
+}
+
+async function predictOne(file) {
+  const { game } = await start({ load: path.join(DIR, file) });
+  const world = require('./world'), cap = require('../core/l5cap');
+  const saveText = () => { delete game.save; game.save(); game.save = () => {}; return global.LCstorage[KEY]; };
+  const strip = s => { try { const j = JSON.parse(s); if (j.server) delete j.server.saveTimestamp; if (j.time) delete j.time.timestamp; return JSON.stringify(j); } catch (e) { return s; } };
+  refresh(game);
+  const original = saveText();
+  const reload = () => {
+    global.LCstorage[KEY] = original;
+
+    game.load();
+    cap.settleLoad(game);
+    refresh(game);
+  };
+  reload();
+
+  const fail = { leitura: [], sinais: [], erro: [] };
+  const before = strip(saveText());
+  const W0 = world.read(game);
+  for (const a of Object.values(W0.acts)) {
+    world.whatIf(game, { effects: a.effects }).rate(Object.keys(W0.res)[0]);
+    if (a.open && KINDS.includes(a.kind)) world.after(W0, game, a.id);
+  }
+  if (strip(saveText()) !== before) fail.leitura.push('save mudou');
+
+  const data = { prod: [], cap: [], abre: [], itens: 0, naoComprou: [] };
+  const ids = Object.values(W0.acts).filter(a => a.open && KINDS.includes(a.kind)).map(a => a.id);
+  for (const id of ids) {
+    reload();
+    try {
+      const W = world.read(game), a = W.acts[id];
+      if (!a || !a.open) continue;
+      const names = Object.keys(W.res).filter(n => game.resPool.get(n).calculatePerTick);
+      const p0 = rates(game, names), c0 = Object.fromEntries(Object.entries(W.res).map(([n, r]) => [n, r.cap]));
+      const W2 = world.after(W, game, id);
+      const pred = Object.fromEntries(names.map(n => [n, predicted(game, W2.res[n])]));
+      const stock = game.resPool.resources.map(r => r.value);
+      if (!buy(game, a)) { data.naoComprou.push(id); continue; }
+      game.resPool.resources.forEach((r, i) => { r.value = stock[i]; });
+      refresh(game);
+      data.itens++;
+      const real = world.read(game), p1 = rates(game, names);
+      for (const n of names) {
+        const moved = !near(p1[n], p0[n]) || Math.abs(pred[n] - p0[n]) > 0.01 * Math.abs(p0[n]) + 1e-9;
+        if (moved) data.prod.push({ id, n, ok: Math.abs(pred[n] - p1[n]) <= 0.05 * Math.abs(p1[n]) + 1e-9, txt: `${pred[n].toPrecision(4)} != ${p1[n].toPrecision(4)}` });
+      }
+      for (const [n, r] of Object.entries(real.res)) {
+        const got = W2.res[n].cap;
+        if (r.cap === c0[n] && got === c0[n]) continue;
+        data.cap.push({ id, n, ok: got === r.cap || near(got, r.cap), txt: `${got.toPrecision(5)} != ${r.cap.toPrecision(5)}` });
+      }
+      const was = opened(W), is = opened(real), said = opened(W2);
+      for (const x of new Set([...is, ...said])) {
+        if (x === id || was.has(x)) continue;
+        if (is.has(x) !== said.has(x)) data.abre.push(`${id} -> ${x} ${is.has(x) ? 'faltou' : 'sobrou'}`);
+      }
+    } catch (e) { fail.erro.push(id + ' ' + String(e.stack || e).split('\n').slice(0, 3).join(' ')); }
+  }
+  data.sinais = signals(game, world, reload, fail);
+  writes(game, world, reload, fail, () => strip(saveText()));
+  process.stdout.write(JSON.stringify(Object.assign(data, { fail })) + '\n');
+  return 0;
+}
+
+function predict() {
+  const total = { prod: [], cap: [], abre: [], other: [] };
+  let items = 0, cases = 0;
+  const skipped = [];
+  for (const f of saves()) {
+    const r = cp.spawnSync(process.execPath, [__filename, 'predict', f], { encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 26 });
+    if (r.status !== 0) { total.other.push(`ERRO ${f}: ${(r.stderr || String(r.error)).slice(0, 800)}`); continue; }
+    const d = JSON.parse(r.stdout.trim().split('\n').pop());
+    items += d.itens;
+    cases += d.sinais;
+    for (const k of ['prod', 'cap']) total[k].push(...d[k].map(x => Object.assign(x, { f })));
+    total.abre.push(...d.abre.map(x => f + ' ' + x));
+    skipped.push(...d.naoComprou);
+    for (const [k, v] of Object.entries(d.fail)) for (const x of v) total.other.push(`${f} ${k}: ${x}`);
+    out(`     ${f}: ${d.itens} itens, prod ${d.prod.filter(x => x.ok).length}/${d.prod.length}, teto ${d.cap.filter(x => x.ok).length}/${d.cap.length}, abre erros ${d.abre.length}`);
+  }
+  const share = list => list.filter(x => x.ok).length / (list.length || 1);
+  // one line per item with errors, with the worst example
+  for (const k of ['prod', 'cap']) {
+    const by = {};
+    for (const x of total[k]) if (!x.ok) (by[x.id] = by[x.id] || []).push(x);
+    for (const [id, list] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) {
+      out(`  excecao ${k} ${id} (${list.length}): ${[...new Set(list.map(x => x.n))].join(',')}  ex. ${list[0].n} ${list[0].txt} [${list[0].f}]`);
+    }
+  }
+  for (const x of total.abre.slice(0, 30)) out('  abre ' + x);
+  for (const x of total.other.slice(0, 15)) out('  ' + x);
+  if (skipped.length) out(`  nao comprados (${skipped.length}): ${[...new Set(skipped)].slice(0, 10).join(' ')}`);
+  const ok = share(total.prod) >= 0.95 && share(total.cap) >= 0.95 && !total.abre.length && !total.other.length && cases > 0;
+  out(`${ok ? 'PASS' : 'FAIL'} predict: ${saves().length} saves, ${items} itens, producao ${(100 * share(total.prod)).toFixed(1)}% de ${total.prod.length}, ` +
+    `teto ${(100 * share(total.cap)).toFixed(1)}% de ${total.cap.length}, abre erros ${total.abre.length}, sinais ${cases} casos, outros ${total.other.length}`);
+  process.exit(ok ? 0 : 1);
+}
+
 function world() {
   let failed = 0;
   for (const f of saves()) {
@@ -244,6 +449,7 @@ function world() {
 }
 
 const [sub, file] = process.argv.slice(2);
-if (sub !== 'world') { out('uso: node tools/brain/test.js world'); process.exit(2); }
-if (!file) world();
-else one(file).then(n => process.exit(n ? 1 : 0), e => { process.stderr.write(String(e.stack || e)); process.exit(2); });
+const SUBS = { world: [world, one], predict: [predict, predictOne] };
+if (!SUBS[sub]) { out('uso: node tools/brain/test.js world|predict'); process.exit(2); }
+if (!file) SUBS[sub][0]();
+else SUBS[sub][1](file).then(n => process.exit(n ? 1 : 0), e => { process.stderr.write(String(e.stack || e)); process.exit(2); });
