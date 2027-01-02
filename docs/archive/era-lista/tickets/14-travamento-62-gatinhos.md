@@ -63,3 +63,5 @@ Passou de 60 minutos sem causa: escrever o que foi descartado, deixar o save com
 
 ## 8. Entrega
 Commit: `fix: stall at 62 kittens` ou `docs: cause of the stall at 62 kittens`.
+
+Causa (2027-01-01): dois achados. (a) Modelo com regras antigas (relGame false) para em 62/62 em 600 anos; com regras do jogo chega a 130 no ano 326. (b) Motor real (corerun, seed 1): não trava de vez mas rasteja, 80 gatinhos no ano 700. u:titaniumBarns, esperando titânio (25), segura o scaffold; x:ship nunca é fabricado (8,73 navios parados), então falta titânio para a mansion. Correção testada só em cópia: após a linha do uranium (kittens-auto.js ~3614), `if (n2.titanium && !moon.includes(x)) continue;` -> 130 gatinhos no ano 564, 0 mortes. Falta: outras seeds, gate, espelhar em model.js, aprovação do dono.
