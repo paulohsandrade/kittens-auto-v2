@@ -448,8 +448,133 @@ function world() {
   process.exit(failed ? 1 : 0);
 }
 
+// ---- food (ticket 07): survival against the script's own functions, on disposable test copies
+function scriptSurvival() {
+  const src = fs.readFileSync(path.join(ROOT, 'kittens-auto.js'), 'utf8').replace(/\r/g, '');
+  global.KGA_MANUAL = true;
+  new Function(src.replace(/\}\)\(\);\s*$/, 'globalThis.__t = { bind, food, farmers, reserve, houseUnsafe, energySafe };\n})();'))();
+  const t = global.__t;
+  t.bind();
+  return t;
+}
+
+async function foodOne(file) {
+  const { game } = await start({ load: path.join(DIR, file) });
+  const world = require('./world'), survival = require('./survival');
+  // test copy only: fill the caches the running game would have
+  game.village.updateResourceProduction();
+  game.updateResources();
+  const t = scriptSurvival();
+  const saveText = () => { delete game.save; game.save(); game.save = () => {}; return global.LCstorage['com.nuclearunicorn.kittengame.savedata']; };
+  const strip = s => { try { const j = JSON.parse(s); if (j.server) delete j.server.saveTimestamp; if (j.time) delete j.time.timestamp; return JSON.stringify(j); } catch (e) { return s; } };
+  const fail = { fazendeiros: [], reserva: [], casas: [], energia: [], faminto: [], leitura: [] };
+  const village = game.village, catnip = game.resPool.get('catnip'), k = village.getKittens(), late = k >= 130;
+  const count = { casas: 0, energia: 0 }, notes = [];
+
+  const before = strip(saveText());
+  let W = world.read(game);
+  const verdicts = Object.keys(W.acts).map(id => [id, survival.check(game, W, id)]);
+  const got = { farmers: survival.minFarmers(game, W), reserve: survival.reserve(game, W) };
+  if (before !== strip(saveText())) fail.leitura.push('save mudou');
+
+  // the same numbers and verdicts as the script
+  const numbers = label => {
+    const F = t.food(), mk = village.maxKittens, kk = village.getKittens();
+    const want = kk ? t.farmers(F, kk, F.cons * Math.max(1, Math.min(mk, kk + 2) / kk)) : 0;
+    const res = mk ? Math.min(catnip.maxValue * .95, t.reserve(F, mk)) : 0;
+    const f = survival.minFarmers(game, W), r = survival.reserve(game, W);
+    if (f !== want) fail.fazendeiros.push(`${label} ${f} != ${want}`);
+    if (Math.abs(r - res) > 0.001 * Math.abs(res) + 1e-9) fail.reserva.push(`${label} ${r} != ${res}`);
+  };
+  const houses = () => Object.values(W.acts).filter(a => a.effects.maxKittens > 0);
+  const houseCheck = label => {
+    const F = t.food();
+    for (const a of houses()) {
+      count.casas++;
+      const real = t.houseUnsafe(F, { n: a.n }, village.getKittens(), village.maxKittens);
+      const mine = survival.check(game, W, a.id).why.includes('food');
+      if (mine !== !!real) fail.casas.push(`${label} ${a.id} (+${a.effects.maxKittens}) ${mine} != ${!!real}`);
+    }
+  };
+  const energyCheck = label => {
+    const diff = [];
+    for (const a of Object.values(W.acts)) {
+      if (!['b', 'sp', 'u'].includes(a.kind) || a.done) continue;
+      const v = survival.check(game, W, a.id);
+      if (v.why.includes('food')) continue;
+      count.energia++;
+      const real = t.energySafe({ k: a.kind, n: a.n });
+      if (v.ok !== real) diff.push(`${a.id} cerebro ${v.ok ? 'libera' : 'veta'}`);
+    }
+    if (!diff.length) return;
+    if (late) fail.energia.push(`${label} ${diff.join(', ')}`);
+    else notes.push(`${label} (${diff.length}): ${diff.join(', ')}`);
+  };
+  numbers('save'); houseCheck('save'); energyCheck('save');
+
+  // disposable copy: no winter power, and the consumers built with their automation still to be researched
+  const pool = game.resPool, power = { cons: pool.energyCons, winter: pool.energyWinterProd };
+  const autos = ['pumpjack', 'biofuel', 'carbonSequestration'].map(n => game.workshop.get(n));
+  const was = autos.map(u => u.researched);
+  const built = ['oilWell', 'biolab', 'factory'].map(n => game.bld.get(n)), had = built.map(m => [m.val, m.on]);
+  for (const u of autos) u.researched = false;
+  for (const m of built) { m.val = m.val || 5; m.on = m.val; }
+  pool.energyCons = 0; pool.energyWinterProd = 0;
+  W = world.read(game);
+  energyCheck('sem energia');
+  autos.forEach((u, i) => { u.researched = was[i]; });
+  built.forEach((m, i) => { [m.val, m.on] = had[i]; });
+  pool.energyCons = power.cons; pool.energyWinterProd = power.winter;
+
+  // disposable copy: nothing of the game's caches or flags may change, with satellites built
+  const sat = game.space.getBuilding('sattelite'), sat0 = [sat.val, sat.on];
+  sat.val = sat.on = 3;
+  const state = () => JSON.stringify([game.globalEffectsCached, game.bld.meta.concat(game.space.meta).map(g => g.meta.map(m => [m.effects, m.totalEffectsCached])),
+    game.science.policies.map(p => p.blocked), game.time.queue.queueSources]);
+  W = world.read(game);
+  const s1 = state();
+  for (const id of Object.keys(W.acts)) survival.check(game, W, id);
+  if (s1 !== state()) fail.leitura.push('cache ou bloqueio do jogo mudou');
+  [sat.val, sat.on] = sat0;
+
+  // disposable copy: the black liquid bonus, which the saves do not have
+  const ge = game.getEffect, sorrow = game.resPool.get('sorrow'), s0 = sorrow.value;
+  sorrow.value = 20;
+  game.getEffect = function (n) { return n === 'blsProductionBonus' ? 0.01 : ge.call(this, n); };
+  W = world.read(game);
+  numbers('bls'); houseCheck('bls');
+  sorrow.value = s0; game.getEffect = ge;
+
+  // disposable copy: starving in autumn
+  game.calendar.season = 2; game.calendar.day = 100; catnip.value = 0;   // autumn ending with nothing stored: no time left to rebuild
+  W = world.read(game);
+  numbers('faminto'); houseCheck('faminto');
+  const fed = houses().filter(a => survival.check(game, W, a.id).ok);
+  if (fed.length) fail.faminto.push('casas liberadas ' + fed.map(a => a.id).join(', '));
+  if (!(survival.minFarmers(game, W) > 0)) fail.faminto.push('minFarmers 0');
+
+  for (const [name, n] of Object.entries(count)) if (!n) fail[name].push('sem caso');
+  const bad = Object.entries(fail).filter(([, v]) => v.length);
+  const vetoed = verdicts.filter(v => !v[1].ok).length;
+  out(`${bad.length ? 'FAIL' : 'ok  '} ${file}  ${k} gatinhos, fazendeiros ${got.farmers}, reserva ${got.reserve.toFixed(0)}, vetos ${vetoed}, casas ${count.casas}, energia ${count.energia}`);
+  for (const [key, v] of bad) out(`     ${key} (${v.length}): ${v.slice(0, 4).join(' | ')}`);
+  for (const n of notes) out(`     dif energia (menos de 130) ${n}`);
+  return bad.length;
+}
+
+function food() {
+  let failed = 0;
+  for (const f of saves()) {
+    const r = cp.spawnSync(process.execPath, [__filename, 'food', f], { encoding: 'utf8', timeout: 60000 });
+    process.stdout.write(r.stdout || '');
+    if (r.status !== 0) { failed++; if (r.status !== 1) out(`ERRO ${f}: ${(r.stderr || '').slice(0, 800)}`); }
+  }
+  out(failed ? `FAIL food: ${failed}/${saves().length} saves` : `PASS food: ${saves().length} saves`);
+  process.exit(failed ? 1 : 0);
+}
+
 const [sub, file] = process.argv.slice(2);
-const SUBS = { world: [world, one], predict: [predict, predictOne] };
-if (!SUBS[sub]) { out('uso: node tools/brain/test.js world|predict'); process.exit(2); }
+const SUBS = { world: [world, one], predict: [predict, predictOne], food: [food, foodOne] };
+if (!SUBS[sub]) { out('uso: node tools/brain/test.js world|predict|food'); process.exit(2); }
 if (!file) SUBS[sub][0]();
 else SUBS[sub][1](file).then(n => process.exit(n ? 1 : 0), e => { process.stderr.write(String(e.stack || e)); process.exit(2); });
