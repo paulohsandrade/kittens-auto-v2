@@ -2,19 +2,20 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: ticket 03, um teste que reprova sozinho regra feita para um item ou uma run.
-Route: sonnet + `quick`; revisão final pelo `planner`.
-Read first: `docs/tickets/README.md` (regras comuns) e `docs/tickets/03-teste-generalizacao.md` (o ticket inteiro).
-Do: os passos do ticket, na ordem (`tools/brain/generic.js`, fixtures `bad.js`/`good.js`, `tools/harness/generic.py`, check no `gate.py`), e os testes dele pelo runner.
-Done when: `generic.py --selftest` PASS (7 violações em `bad.js`, 0 em `good.js`) e `gate.py` PASS com a linha `generic`.
-Do NOT: mudar `kittens-auto.js`; abrir subetapas; usar o `docs/archive/era-lista/` como premissa.
-Ask me before: adicionar dependências; mudar `baselines.json`.
+Goal: ticket 04, medir a régua (script 3.18.4, Runs 1 a 3) e guardar os saves do meio.
+Route: sonnet + `quick` (só medição, sem mudar código do script).
+Read first: `docs/tickets/README.md` (regras comuns) e `docs/tickets/04-medir-regua.md` (o ticket inteiro).
+Do: os passos do ticket, na ordem (pasta `tools/brain/saves/start-g00/`, conferir que começa no ano 100, enfileirar `t04_regua` e `t04_g00`, escolher 12 saves, README e tabela na PROPOSTA_V4 seção 6).
+Done when: tabela de anos/TT/mortes/situação por run e semente; 12 saves + `g00_y100` em `tools/brain/saves/` no git; limite de travamento (150) confirmado ou trocado.
+Do NOT: mudar `kittens-auto.js`; investigar por que trava; insistir em run que travou.
+Ask me before: mudar `baselines.json`.
 
 ## After that
-Ticket 04: medir a régua e guardar saves (`docs/tickets/04-medir-regua.md`).
+Ticket 05: próximo do cérebro (ordem em `docs/BACKLOG.md`).
 
 ## Now
-- Pivô aprovado em 2027-01-02: cérebro generalizável no lugar da lista. Tickets 01 (documentos) e 02 (`jornada.py` com `--script`, `--contracts`, `--stall`, `--save-years`) feitos. Plano em 26 tickets, um arquivo e uma sessão cada.
+- Pivô de 2027-01-02: cérebro generalizável no lugar da lista. Tickets 01, 02 e 03 feitos. Plano em 26 tickets, um por sessão.
+- Ticket 03: `tools/brain/generic.js` + `tools/harness/generic.py` barram nome de item e número de run/gatinhos; check `generic` no `gate.py` (PASS, 0 mortes). `switch` fica só com a revisão do `planner`.
 - Script 3.18.4 congelado como régua: Run 2 (170) = 1061/786/787 anos, TT 3 nas 3 sementes, 0 mortes. Trava ou rasteja no save `g00_y100`.
 - Chaves do painel desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`. Save do dono passou de 130: ligar `Reset` reseta em 60 s.
 
@@ -28,4 +29,4 @@ Ticket 04: medir a régua e guardar saves (`docs/tickets/04-medir-regua.md`).
 - Presente de dezembro (15-31/12) fica desligado nos testes; `KA_ELDERMASS=1` liga no corerun.
 
 ## Open questions
-- Nenhuma.
+- BACKLOG (linha ~49) aposenta `docs/plans/` no ticket 26; o CLAUDE.md diz que a pasta fica. Decidir antes do ticket 26.
