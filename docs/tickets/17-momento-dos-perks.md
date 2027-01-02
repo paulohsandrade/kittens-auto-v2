@@ -29,7 +29,7 @@ Como dono, quero que o cérebro calcule quando comprar cada perk do contrato, pe
 **Fora do escopo:** escolher perks fora do contrato; queimar (22).
 
 ## 4. Implementação, em ordem
-1. `whatIf`: confirmar que `prices(id)` responde a efeitos de preço (o `bld` derivado usa `this.game`) e que `stock` de Paragon muda a produção. Dois testes.
+1. `whatIf`: confirmar que `prices(id)` responde a efeitos de preço (o `bld` derivado usa `this.game`) e que `stock` de Paragon muda a produção. Dois testes. Conferir também `open`, preço e `opens` de todo `k` contra o jogo.
 2. `survival.check` com a regra de comida.
 3. `decide`: perks como candidatos, com a comparação "agora ou depois do próximo".
 4. Trecho do cérebro: `backup` antes (ação sem volta) e respeitar a chave `metaphysics`.
@@ -42,6 +42,7 @@ Como dono, quero que o cérebro calcule quando comprar cada perk do contrato, pe
 | mundo pequeno, perk de desconto | compra antes dos prédios caros |
 | mundo pequeno, perk sem efeito | compra só no fim |
 | comida curta | vetado |
+| todo `k`, em cópia | `open` e preço iguais aos do jogo; comprar um abre os seus `opens` |
 
 Corrida: `jornada.py --runs 2 --seeds 1 --stall 150`, settings e contratos do cérebro, saída `t17_r2`.
 Revisão do README.

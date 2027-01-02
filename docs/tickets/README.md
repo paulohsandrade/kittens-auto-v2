@@ -15,6 +15,7 @@ Cada ticket foi dimensionado para abrir e fechar em um chat. Limites de projeto:
 Medição que não atinge o número **não** é ticket aberto: o ticket fecha com a tabela, e o resultado manda para o ticket condicional já escrito.
 
 ## O executor não decide desenho
+- Nada é adiado sem dono: o que ficar de fora (inclusive pela versão mínima) entra nos passos e no aceite de um ticket existente, no mesmo commit. Sem ticket que sirva, perguntar ao dono; "Ideias" não conta como dono.
 - Seguir os nomes de arquivo, função e campo de `CONTRATOS.md`. Mudar um formato só se ele for impossível; então corrigir `CONTRATOS.md` no mesmo commit e dizer ao dono.
 - Não acrescentar função, opção, peso ou exceção que o ticket não peça. Ideia nova: uma linha em "Ideias" no BACKLOG.
 - Caso travado se resolve na conta geral, nunca com regra para um item.

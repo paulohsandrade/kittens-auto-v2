@@ -22,7 +22,7 @@ Entre um chat e outro: `/finish` e `/clear`.
 
 ### Travas da onda 2 (para o assistente)
 1. Só começar com o 05 fechado: testes, `generic.py` e revisão do `planner`.
-2. Worker A (06): `world.js` e `test.js`. Worker B (07): só `survival.js`.
+2. Worker A (06): `world.js`, `data.js` e `test.js`. Worker B (07): só `survival.js`.
 3. `test.js` é dos dois: B só acrescenta o teste `food` depois do commit de A.
 4. Mesma pasta, sem worktree (o runner só testa a pasta principal). Commits um de cada vez, só com os arquivos do ticket (`git commit -- arquivos`). Proibido `git add -A`, `stash`, `reset` e trocar de branch.
 5. Runner: 1 job por vez. `generic.py` só com os dois prontos, pois ele lê a pasta inteira.
@@ -49,7 +49,7 @@ Preparar
 - [x] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`). Feito 2027-01-02 com o plano da campanha: Run 1 400/393/394; Run 2 1061/786/787 (TT 3); Run 3 517/465/474 (TT 3); g00 trava em 84 gatinhos; 0 mortes. Régua com `--stall 0`: limite 150 e 200 cortam sementes que chegariam à meta (t04_plan150, t04_plan200). 12 saves + `g00_y100` em `tools/brain/saves/`.
 
 Conta, só leitura
-- [x] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`) - 14 saves PASS
+- [ ] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`): reaberto, falta o passo 4; fechar antes da onda 2
 - [ ] **06. Prever o efeito de uma compra** (`tickets/06-e-se.md`)
 - [ ] **07. Sobrevivência** (`tickets/07-sobrevivencia.md`)
 - [ ] **08. Tempo até um objetivo** (`tickets/08-tempo-ate-objetivo.md`)
@@ -85,4 +85,4 @@ Aposentar o código da lista (`PLAN`, planner antigo, `docs/plans/`, `docs/proto
 - (vazio)
 
 ## Open questions for the user
-- (nenhuma)
+- Unicórnios: nenhum ticket tem a ação de sacrificá-los (lágrimas). Sem ela o cérebro lê os itens do zigurate, mas nunca os alcança. Incluir no 16 ou deixar fora do MVP?

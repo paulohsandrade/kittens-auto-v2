@@ -35,6 +35,7 @@ Como dono, quero que o cérebro compre de verdade no simulador, com uma chave de
    5. para o `target`: fabricar só o que não gasta o `limit`;
    6. `assignJobs` com o `missing`;
    7. `state.target`, `state.queue` (de `D.top`) e `state.why`.
+   8. `st` em `purchase`: `StagingBldBtnController.deltagrade(model, +1)` (sem a janela de confirmação) e comprar a 1ª unidade. Só com o preço dela no estoque; `backup` antes, pois vende os atuais.
 4. `cycle()`: `brainOn() ? brainCycle() : follow();`, e pular `watch` e `moonRestart` com a chave ligada.
 5. `goalNow()` (L566): com a chave ligada, `minKittens` do contrato.
 6. Subir `VERSION` e `@version`.
@@ -48,6 +49,7 @@ mais os comandos de revisão do README. Criar `tools/brain/settings-brain.json` 
 ## 6. Critérios de aceite
 - [ ] 60 anos com a chave ligada: 0 erros, 0 mortes, mais de 20 gatinhos.
 - [ ] Todo registro de compra traz o motivo.
+- [ ] Em cópia com estágio liberado, `st` troca o estágio e deixa 1 unidade; sem estoque, não faz nada.
 - [ ] `same_game.py` OK com a chave desligada; `embed_brain.js --check` OK.
 - [ ] Critério de revisão do README.
 

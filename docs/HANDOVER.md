@@ -2,11 +2,11 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Ticket 05 (ler o mundo) está feito: 14 saves PASS, `generic.py` 0 violações, revisão do `planner` com 4 correções aplicadas.
-Goal: `/next auto` com os tickets 06 e 07 juntos (plano de onda 2 no topo de `docs/BACKLOG.md`).
-Route: `/next auto`; cada ticket em worker próprio, máximo 2 em paralelo.
-Done when: 06 e 07 fechados, com testes, `generic.py` PASS e revisão do `planner` quando mexer no cérebro.
-Avisar o dono de que o próximo passo é `/next auto`.
+Ticket 05 (ler o mundo) está reaberto: base feita (`51c2521`, 14 saves PASS), falta o passo 4 e os testes novos.
+Goal: fazer o ticket 05, passo 4; depois `/next auto` com os tickets 06 e 07 juntos (plano de onda 2 no topo de `docs/BACKLOG.md`).
+Route: passo 4 com `sonnet` + `quick` (`brain.py world`, `generic.py`); revisão do `planner` no fim. Depois, `/next auto`: cada ticket em worker próprio, máximo 2 em paralelo.
+Done when: todos os critérios do ticket 05 marcados (antes do 06). Depois, 06 e 07 fechados, com testes, `generic.py` PASS e revisão do `planner` quando mexer no cérebro.
+Ler antes: `docs/tickets/05-ler-o-mundo.md` e a seção 'Mundo' de `docs/tickets/CONTRATOS.md`.
 Do NOT: chamar `village.getResProduction()` (recalcula e mexe no líder); pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
 
 ## After that
@@ -31,3 +31,4 @@ Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do pl
 
 ## Open questions
 - BACKLOG (linha ~49) aposenta `docs/plans/` no ticket 26; o CLAUDE.md diz que a pasta fica. Decidir antes do ticket 26.
+- Sacrificar unicórnios para lágrimas não tem ticket (ver BACKLOG, linha ~88). Incluir no 16 ou deixar fora do MVP?

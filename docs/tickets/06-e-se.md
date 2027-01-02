@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Situação | A fazer |
-| Tamanho | 1 sessão: código, `world.js` (+~100 linhas) e `test.js` |
+| Tamanho | 1 sessão: código, `world.js` (+~150 linhas), `data.js` se preciso, e `test.js` |
 | Depende de | 05 |
 | Libera | 08 |
 | Rota | sonnet + `quick`; revisão do `planner` |
@@ -34,13 +34,17 @@ rate = n => g.calcResourcePerTick(n);
 
 ## 4. Implementação, em ordem
 1. `whatIf(game, change)` como acima, com `rate`, `cap`, `prices` e `effect`.
-2. `after(W, game, id)`: copia o `W` (raso, só o que muda), desconta o preço, soma `effects`, `have + 1`, preço seguinte por `grow`, e abre os `opens` cujas outras condições já valem.
+2. `needs` no `read` (`CONTRATOS.md`): `opens` é só um **sinal**.
+   - Inverter `opens`; prédio espacial: dois itens (planeta e prédio); embaixada: raça e `data.needs`; raça oculta: `ex` mais a condição de `data.explore.races`; item com `evaluateLocks`: acrescentar `null`.
+3. `after(W, game, id)`: copia o `W` (raso, só o que muda), desconta o preço, soma `effects`, `have + 1`, cada preço vezes o seu `grow`, e abre os `opens` cujos `needs` já valem todos.
+   - `null`: chamar o `evaluateLocks` do jogo com um `game` derivado em que `bld`, `science` e `workshop` respondem `val`/`researched` a partir do W2 (assim vale também em `after` de `after`).
+   - `gives`: preenche `job` e `perWorker` do recurso. `swap`: o `b` passa ao estágio novo.
    - Recalcular só os recursos tocados pelos efeitos. Efeito sem nome de recurso (por exemplo um bônus geral): recalcular todos.
    - Nomes de recurso vêm de `W.res`; separar `recurso + sufixo` pelo nome mais longo que casa.
-3. Teste de paridade `predict`.
+4. Teste de paridade `predict`.
 
 ## 5. Testes (`python tools/harness/brain.py predict`)
-Para cada um dos 13 saves, **em cópia descartável na memória** (exceção permitida pelo CLAUDE.md, só para paridade): para cada item aberto de tipo b, t, u, r:
+Para cada um dos 13 saves, **em cópia descartável na memória** (exceção permitida pelo CLAUDE.md, só para paridade): para cada item aberto de tipo b, st, t, u, r, zu, tu:
 1. prever produção e teto com `after`;
 2. na cópia, dar os recursos, comprar pelo controlador do jogo, atualizar os caches como o jogo faz e ler o real;
 3. comparar; recarregar o save antes do próximo item.
@@ -49,6 +53,8 @@ Para cada um dos 13 saves, **em cópia descartável na memória** (exceção per
 |---|---|
 | produção | erro até 5% em pelo menos 95% dos pares (item, recurso) que mudaram |
 | teto | erro até 1% em 95% |
+| destravados | o que abriu no `W2` = o que abriu na cópia, sem falta nem sobra (b, st, t, u, p, x, sm, sp, empregos) |
+| dois sinais | em cópia: prédio espacial com só um sinal fica fechado; com os dois, abre. Idem política com `evaluateLocks` |
 | exceções | lista impressa dos itens com erro maior, com o efeito culpado |
 | só leitura | save original idêntico depois de `whatIf` e `after` |
 

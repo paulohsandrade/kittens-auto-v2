@@ -22,7 +22,7 @@ Como dono, quero o máximo de TT por run, aceitando até 10% a mais de tempo por
 
 **Valor do TT em anos.** `ttTradeoff x duração da run`, por TT. Duração = ano atual + `reach`. TT de um Worship: a mesma conta do `closeRun(false)`; para fração de TT, proporcional ao caminho até o próximo.
 
-**Itens de religião.** Entram na nota comum, somando à produção o valor em TT do Worship que rendem.
+**Itens de religião** (`r`, `zu`, `tu`). Entram na nota comum, somando à produção o valor em TT do Worship que rendem.
 
 **Hora de resetar.** Cumprido o contrato (gatinhos e perks):
 - calcular o próximo TT: anos que faltam, na produção de fé atual;
@@ -33,8 +33,9 @@ Como dono, quero o máximo de TT por run, aceitando até 10% a mais de tempo por
 
 ## 4. Implementação, em ordem
 1. `world.js`: estado de fé, Worship, TT e função `ttAfter(worship)` usando o modelo que o script já tem. Como o `closeRun(false)` obtém isso: o `quick` traz L535-565.
+   - `r` repetível (`noStackable` falso): `repeat`, nunca `done`, e `open` pela fé acumulada mesmo com `val > 0`; `grow` = `priceRatio`. O 3.18.4 só compra a primeira: no teste `world`, comparar com o jogo, não com o script.
 2. `brain.js`: `praise` como ação, valor do TT, e `D.close = true` quando for hora.
-3. Trecho do cérebro: executar Praise; `D.close` chama o fechamento e o `autoReset` existente. Respeitar as chaves `praise`, `adore`, `transcend` e `reset`.
+3. Trecho do cérebro: comprar `zu` e `tu` (`ZigguratBtnController`, `TranscendenceBtnController`); executar Praise; `D.close` chama o fechamento e o `autoReset` existente. Respeitar as chaves `praise`, `adore`, `transcend` e `reset`.
 
 ## 5. Testes
 - `python tools/harness/brain.py faith`: mundos pequenos: TT a 5% de distância, espera; a 15%, fecha; fé no teto, Praise; fé no `missing`, não.
@@ -43,6 +44,7 @@ Como dono, quero o máximo de TT por run, aceitando até 10% a mais de tempo por
 
 ## 6. Critérios de aceite
 - [ ] Teste `faith` passa.
+- [ ] Em cópia: melhoria repetível abre para a 2ª unidade com o preço do jogo; 1 `zu` e 1 `tu` comprados.
 - [ ] Run 1: 3 de 3 chegam, resetam sozinhas, 0 mortes. Worship final maior que o do 13.
 - [ ] Anos até o reset: no máximo 10% a mais que o 13 por TT ganho.
 - [ ] Critério de revisão do README.

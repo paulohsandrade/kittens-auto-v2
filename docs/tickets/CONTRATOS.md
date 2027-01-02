@@ -1,6 +1,6 @@
 # Contratos de código do cérebro
 
-Nomes e formatos fixos, para todos os tickets. Tempo em **anos** (1 ano = 4000 ticks); produção **por tick**. Nada aqui altera o jogo.
+Nomes e formatos fixos. Tempo em **anos** (1 ano = 4000 ticks); produção **por tick**. Nada aqui altera o jogo.
 
 ## Arquivos (`tools/brain/`)
 | Arquivo | Ticket | Papel | Cita nomes de itens? |
@@ -12,8 +12,7 @@ Nomes e formatos fixos, para todos os tickets. Tempo em **anos** (1 ano = 4000 t
 | `campaign.js` | 09 | contrato por run | sim, só dados |
 | `test.js` | 05 | testes (`node tools/brain/test.js <sub>`) | sim |
 
-Runner: `python tools/harness/brain.py <sub> ...` (só repassa ao `test.js`, como `stall.py` faz).
-Formato de módulo: o mesmo de `tools/model/reset.js` (funciona no Node e embutido). Embute: `tools/embed_brain.js`, marcas `// BRAIN-BEGIN` e `// BRAIN-END`.
+Runner: `python tools/harness/brain.py <sub> ...` (só repassa ao `test.js`, como `stall.py` faz). Formato de módulo: o mesmo de `tools/model/reset.js` (funciona no Node e embutido). Embute: `tools/embed_brain.js`, marcas `// BRAIN-BEGIN` e `// BRAIN-END`.
 
 ## Quando o código precisa de um nome
 `world.js`, `brain.js` e o trecho do cérebro nunca escrevem o nome de um item, nem para ler o jogo ou uma chave do painel. O nome vem de `data.js`, por papel, sem prioridade:
@@ -22,8 +21,7 @@ roles: { praiseSpends: 'faith', worship: 'faith' },    // recurso gasto; campo d
 toggles: { k: 'metaphysics', sm: 'Moon', sp: 'Moon' }, // chave do painel por tipo de ação
 manualJobs: ['engineer']                               // empregos que o jogador controla
 ```
-Estas três tabelas são as únicas exceções já previstas. O `quick` confere no script os ids exatos das chaves. Papel novo só com justificativa na revisão do `planner`.
-data.js também guarda `embassyButton` (caminho de classe do jogo, sem escolha de item).
+Estas três tabelas são as únicas exceções já previstas. O `quick` confere no script os ids exatos das chaves. Papel novo só com justificativa na revisão do `planner`. `data.js` também guarda `embassyButton` (caminho de classe do jogo, sem escolha de item).
 
 ## Contrato da run
 ```js
@@ -42,16 +40,20 @@ W = {
   acts: { [id]: A }
 }
 A = {
-  id, kind, n,                // id = kind + ':' + n, os mesmos kinds do script (b t u p r x sm sp em tr ex k) + 'h' caça
-  have, done, open,           // quantos há; já feito; pode ser comprado agora
-  repeat,                     // pode repetir
-  prices: [{ name, val }],    // do próximo
-  grow,                       // quanto o preço cresce por unidade (1 = fixo)
+  id, kind, n,                // id = kind + ':' + n, os mesmos kinds do script (b t u p r x sm sp em tr ex k) + h caça, st próximo estágio, zu, tu
+  have, done, open, repeat,   // quantos há; já feito; pode ser comprado agora; pode repetir
+  prices: [{ name, val, grow }], // do próximo; grow: quanto ESTE preço cresce por unidade (1 = fixo)
   effects: { nome: valor },   // de mais 1 unidade
   makes: { recurso: qtd },    // média por uso, só para x, tr e h; senão null
-  opens: [id]                 // o que ele destrava
+  opens: [id],                // a quem ele dá o SINAL de destravar (pode não bastar: ver needs)
+  gives: { recurso: { job, perWorker } }, // recursos que ganham emprego; {} se nenhum (05)
+  swap: { id, effects },      // só st: prédio trocado e efeito de 1 unidade nova; senão null (05)
+  needs: [cond],              // o que falta para abrir, TODAS; [] se aberto (06)
+  blocks: [id]                // só p: o que ela fecha (21)
 }
+// cond = { any: [id] } (basta um feito) | { res, min } | { cap, over } | null (só evaluateLocks sabe)
 ```
+`st` vende os prédios do estágio atual: `prices` = 1ª unidade nova; `effects` = 1 nova menos todas as atuais; devolução não conta. Depois dele, o `b` passa ao estágio novo com `have` 1.
 `maxKittens` é nome de **efeito**, não de item: pode aparecer no código.
 
 ## E se: `world.whatIf(game, change) -> { rate, cap, prices, effect }`
