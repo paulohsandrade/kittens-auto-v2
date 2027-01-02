@@ -12,18 +12,18 @@ Userscript de automação do Kittens Game, via Tampermonkey. Reescrita do zero. 
 ## Cérebro generalizável (dono, 2027-01-02)
 - O módulo de decisão recebe só o estado atual + o contrato da run. Sem lista de compras e sem reservas rígidas.
 - **Proibido nele:** nomes de prédios, pesquisas, raças, recursos ou outros itens, e números de run/gatinhos. Exceções: tabelas de dados (sem lógica nem prioridade) e sobrevivência básica (comida, energia).
-- **Teste automático:** o `gate.py` barra isso via `tools/harness/generic.py` (criado no ticket 2). Sem PASS, o ticket não fecha.
-- **Revisão pelo `planner`** em todo ticket de 3 a 7 (exceção à regra global): audita o `git diff` do módulo e lista cada `if` novo, confirmando que é 100% genérico. Um não genérico reprova.
+- **Teste automático:** o `gate.py` barra isso via `tools/harness/generic.py` (criado no ticket 03). Sem PASS, o ticket não fecha.
+- **Revisão pelo `planner`** em todo ticket que mexe no cérebro (exceção à regra global): audita o `git diff` do módulo e lista cada `if` novo, confirmando que é 100% genérico. Um não genérico reprova.
 - Caso travado se resolve na conta geral, nunca com regra para um item.
 
 ## Economia de tokens (dono, 2026-12-29)
 - Ler e buscar em arquivos: **sempre** pelo subagente `quick`. No chat principal só o trecho que vai editar (até 80 linhas). A trava `.claude/hooks/so_quick.py` bloqueia o resto; não contorne por nenhum meio, e só a mude se o dono pedir.
-- Um passo do `docs/BACKLOG.md` por chat; passo grande demais: quebrar antes de começar.
+- Um ticket (`docs/tickets/NN-*.md`) por chat, sem subetapas nem desenho novo; regras em `docs/tickets/README.md`.
 
 ## Mapa
 - Leia primeiro: `docs/GAME_KNOWLEDGE.md` (mecânicas, achados, contrato com o simulador).
 - Plano atual: `docs/PROPOSTA_V4.md`. Era da lista (`g2.plan`, Proposta V3, tickets 01-34): `docs/archive/era-lista/`, só consulta, nunca premissa.
-- O script 3.18.4 segue a lista e é a régua: não consertar. `docs/plans/` fica até o ticket 7 (as ferramentas leem).
+- O script 3.18.4 segue a lista e é a régua: não consertar. `docs/plans/` fica (as ferramentas leem).
 - Código: `kittens-auto.js` (o userscript). `loader.user.js`: baixa o v2 da `main` (`kittens-auto-v2`).
 - Fonte do jogo: `../nuclear-unicorn/kittensgame` (confirme mecânicas nela).
 - `tools/core/`: simulador rápido em Node. `tools/harness/`: testes (`python tools/harness/ka.py <sub>`).
@@ -52,7 +52,7 @@ Fila de testes numa janela do PC, **1 job por vez**, a partir da raiz. Uso compl
 ## Docs workflow (claude-kit)
 - Current state: `docs/HANDOVER.md` (/next reads only its "Next step", written by /finish). Backlog: `docs/BACKLOG.md`.
 - Never read whole: docs/CHANGELOG.md, docs/DECISIONS.md, kittens-auto.js and tools/harness/*.py (grep first). Use grep or the summary at the top.
-- Verification before /finish: the quick test in "Como rodar"; `python tools/harness/gate.py` must pass before releasing a script for real play. Tickets 3 a 7: também `generic.py` PASS e a revisão do `planner`.
+- Verification before /finish: the quick test in "Como rodar"; `python tools/harness/gate.py` must pass before releasing a script for real play. Tickets do cérebro: também `generic.py` PASS e a revisão do `planner`.
 - Security review: none.
 - Finish checklist (what /finish updates): DECISIONS (new user decisions, dated), CHANGELOG (finished items, benchmark numbers), BACKLOG, HANDOVER 'Now'.
 

@@ -19,8 +19,9 @@ Paragon ganho no reset = gatinhos - 70.
 | 2 | 170 | Diplomacy, Enlightenment (`engeneering`), Golden Ratio | 5 + 5 + 50 | rende 100 |
 | 3 | 220 | Divine Proportion | 100 | rende 150 |
 | 4 | 320 | Chronomancy, Astromancy | 25 + 50 | rende 250; queima os 75 restantes antes do reset |
-| 5 | a definir | Vitruvian Feline | 250 | ver "Em aberto" |
-| 6+ | 2 x ~445 ou 3 x ~320 | Renaissance | 750 | medir qual é mais rápido |
+| 5 | 320 a 445 | Vitruvian Feline | 250 | primeira das 2 ou 3 runs que juntam 750 |
+| 6 e 7 | 2 x ~445 ou 3 x ~320, contando a 5 | nenhum | 0 | ticket 23 mede qual é mais rápido |
+| seguinte | - | Renaissance | 750 | fim da Quest |
 
 Em todas as runs: 0 mortes, chegar ao mínimo de gatinhos e maximizar o Worship, que vira TT no fim. Worship/TT é prioridade, com limite: até 10% de tempo a mais por TT.
 
@@ -51,16 +52,17 @@ O cérebro funciona igual do zero ou em um save aberto no meio: nenhuma decisão
 
 **Lotes.** Navios têm efeito não monotônico (`GAME_KNOWLEDGE.md`, B): avaliar o lote inteiro, não só a próxima unidade.
 
-**Velocidade.** Conta analítica, sem simular ticks futuros. Se faltar visão (ponto de parada do ticket 4), busca curta só entre as 3 a 5 melhores ações.
+**Velocidade.** Conta analítica, sem simular ticks futuros. Se faltar visão (ponto de parada do ticket 13), busca curta só entre as 3 a 5 melhores ações.
 
 **Sem sondas.** Como em todo o projeto: nada de alterar o jogo para medir. Os efeitos vêm das tabelas do próprio jogo, lidas em tempo real.
 
 ## 4. Generalização: regra e controle
 
-Arquivos previstos (criados no ticket 3) e embutidos no `kittens-auto.js`, como já se faz com o modelo:
+Arquivos previstos (tickets 5 a 9; formatos em `docs/tickets/CONTRATOS.md`), embutidos no `kittens-auto.js`, como já se faz com o modelo:
 
 | Arquivo | Conteúdo | Pode citar nomes? |
 |---|---|---|
+| `tools/brain/world.js` | leitura uniforme do jogo | não |
 | `tools/brain/brain.js` | módulo de decisão | não |
 | `tools/brain/survival.js` | comida, inverno e energia, e só isso | sim, o mínimo |
 | `tools/brain/data.js` | tabelas de dados, sem lógica; só fatos do jogo que não dá para ler dele | sim |
@@ -68,7 +70,7 @@ Arquivos previstos (criados no ticket 3) e embutidos no `kittens-auto.js`, como 
 
 `data.js` não pode ter prioridade, peso, ordem ou limite por item: isso seria a lista de volta com outro nome.
 
-**Controle 1, teste automático** (`tools/harness/generic.py`, criado no ticket 2 e chamado pelo `gate.py`). Reprova se `brain.js` tiver:
+**Controle 1, teste automático** (`tools/harness/generic.py`, criado no ticket 3 e chamado pelo `gate.py`). Reprova se `brain.js` ou `world.js` tiver:
 - nome de prédio, pesquisa, upgrade, política, raça, perk, item religioso ou espacial. A lista é extraída do código do jogo, não escrita à mão;
 - nome de recurso, ofício ou emprego (mesmo motivo: as travas antigas eram do tipo "se falta ouro");
 - número de run, ou comparação de gatinhos, ano ou run com número escrito no código;
@@ -76,11 +78,11 @@ Arquivos previstos (criados no ticket 3) e embutidos no `kittens-auto.js`, como 
 
 Comentários não contam. O teste precisa provar que funciona: reprovar um arquivo com violações plantadas e aprovar um limpo.
 
-**Controle 2, revisão pelo `planner`** em todo ticket de 3 a 7: lê o `git diff` do módulo de decisão e lista **cada `if` novo** (também `?:`, `switch`, filtros e tabelas consultadas), dizendo por que é genérico. Um único não genérico reprova o ticket. Pega o que o teste não vê: nomes montados por partes, índices fixos, números que imitam um item.
+**Controle 2, revisão pelo `planner`** em todo ticket que mexe no cérebro: lê o `git diff` do módulo de decisão e lista **cada `if` novo** (também `?:`, `switch`, filtros e tabelas consultadas), dizendo por que é genérico. Um único não genérico reprova o ticket. Pega o que o teste não vê: nomes montados por partes, índices fixos, números que imitam um item.
 
 ## 5. Travas antigas
 
-O cérebro novo entra por uma chave, desligada por padrão, e não passa pelo `follow()`. O código antigo fica intacto até o ticket 7, porque é a régua.
+O cérebro novo entra por uma chave, desligada por padrão, e não passa pelo `follow()`. O código antigo fica intacto até o aceite no jogo real (ticket 26), porque é a régua.
 
 | Continua | Não entra no cérebro novo |
 |---|---|
@@ -102,17 +104,16 @@ Régua: script 3.18.4 **sem** o conserto do ticket 14 antigo. Como ela trava em 
 | Save `g00_y100` até 130 | até o ano 564 | 1 semente, com o conserto em cópia |
 | Run 2 até 170 | até 787 anos | mediana de 3 sementes, passo 13 |
 | TT ao fim da Run 2 | 3 ou mais | passo 13, 3 sementes |
-| Run 3 até 220 | a medir no ticket 2 | - |
+| Run 3 até 220 | a medir no ticket 4 | - |
 | Mortes | 0 | regra do projeto |
 
-Travamento: 150 anos sem aumentar o máximo de gatinhos antes de cumprir o contrato. O valor é inicial; o ticket 2 confere com a régua.
+Travamento: 150 anos sem aumentar o máximo de gatinhos antes de cumprir o contrato. O valor é inicial; o ticket 4 confere com a régua.
 
 ## 7. Riscos
 - **Visão curta:** a nota não enxerga um ganho distante. Resposta: cadeia inteira na conta; depois, busca curta.
 - **Perder do zero:** a lista foi muito ajustada para a Run 1. Aceita-se até 10%.
-- **Previsão errada:** a produção estimada não bate com a real. O ticket 3 mede isso antes de qualquer compra.
+- **Previsão errada:** a produção estimada não bate com a real. O ticket 6 mede isso antes de qualquer compra.
 - **Lua:** fora do MVP, a não ser que a cadeia de dependências a peça.
 
-## 8. Em aberto (não bloqueia o MVP)
-- **Run 5 sem mínimo de gatinhos.** Hipótese de trabalho: ela é a primeira das 2 ou 3 runs que juntam os 750 do Renaissance.
-- **Queimar na Run 4.** Decisão do dono: queimar. Medir também a opção de guardar os 75: pela conta, faltariam 675, ou 2 runs de ~408, contra ~24% a mais de produção no começo da Run 5.
+## 8. A medir depois do MVP (ticket 23)
+- **Queimar na Run 4.** Decisão do dono: queimar. Medir também guardar os 75: faltariam 675, ou 2 runs de ~408, contra ~24% a mais de produção no começo da Run 5.

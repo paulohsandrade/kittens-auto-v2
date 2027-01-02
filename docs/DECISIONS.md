@@ -7,8 +7,11 @@
 - Auto-reset desligado por padrão no jogo real, ligado nas simulações. Jogo real só após a Quest fechar no Node.
 - Zero sondas; saves editados só em cópias descartáveis, nunca o do dono.
 - PR: merge sempre na `main`.
+- Cada ticket tem seu .md em `docs/tickets/` e cabe em uma única sessão; nada de subetapas.
 
 ## Log
+- 2027-01-02 - Dono: todo ticket do backlog tem um .md próprio em `docs/tickets/`, no modelo dos antigos, e cabe em uma única sessão. Precisar quebrar um ticket na hora é falha de planejamento. Com a nova divisão (01 a 26), a revisão do `planner` vale para todo ticket que mexe no cérebro; substitui "de 3 a 7".
+- 2027-01-02 - Dono: a Run 5 (Vitruvian) é a primeira das 2 ou 3 runs de 320 a 445 que juntam os 750 do Renaissance. Substitui "Runs 6+" na decisão da Quest.
 - 2027-01-02 - Dono: o `gate.py` (ou teste próprio) barra nomes de prédios, pesquisas e raças e números de run/gatinhos no módulo de decisão, fora das tabelas de dados e da sobrevivência básica. Todo ticket de 3 a 7 passa por revisão do `planner`, que audita o `git diff` e lista cada `if` novo.
 - 2027-01-02 - Dono: pivô de arquitetura. Encerrados os passos 14 a 20 e a era `g2.plan`; o conserto do ticket 14 não será aplicado. Régua = script 3.18.4 sem o conserto. Substitui a ordem A -> B -> C (2026-12-31), o `g2.plan` como plano oficial (2027-01-01) e "uma ordem de compra por partida" (2026-12-30).
 - 2027-01-02 - Dono: Quest. Run 1: 130. Run 2: 170, com Diplomacy, Enlightenment e Golden Ratio. Run 3: 220, com Divine Proportion. Run 4: 320, com Chronomancy e Astromancy, e queimar o Paragon restante antes do reset. Run 5: Vitruvian. Runs 6+: Renaissance, medindo 2 x ~445 contra 3 x ~320.
