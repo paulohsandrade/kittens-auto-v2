@@ -2,19 +2,19 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: terminar o ticket 05 (passo 4 e testes novos); a base está em `51c2521`.
+Goal: ticket 06, prever o efeito de uma compra sem comprar.
 Route: sonnet+quick, revisão do `planner` no fim.
-Read first: `docs/tickets/05-ler-o-mundo.md`; seção 'Mundo' de `docs/tickets/CONTRATOS.md`.
-Do: 1) implementar o passo 4 em `tools/brain/` (world.js, data.js, test.js); 2) pelo runner: `python tools/harness/brain.py world` e `python tools/harness/generic.py`; 3) revisão do `planner`.
-Done when: todos os critérios do ticket 05 marcados, testes PASS.
-Do NOT: chamar `village.getResProduction()`; pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
+Read first: `docs/tickets/06-e-se.md`; seção correspondente de `docs/tickets/CONTRATOS.md`.
+Do: 1) seguir os passos do ticket em `tools/brain/`; 2) testes pelo runner (os do ticket e `python tools/harness/generic.py`); 3) revisão do `planner`.
+Done when: todos os critérios do ticket 06 marcados, testes PASS.
+Do NOT: mutar o estado do jogo; pôr nome de item no módulo genérico; mudar `kittens-auto.js`, `baselines.json` ou saves.
 Ask me before: adiar ou cortar qualquer item do ticket.
 
 ## After that
-Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do plano no topo de `docs/BACKLOG.md`); depois 08 e os demais, um por chat.
+Ticket 07 (`docs/tickets/07-sobrevivencia.md`); 06 e 07 podem sair juntos com `/next auto` (onda 2 no topo de `docs/BACKLOG.md`). Depois 08 e os demais, um por chat.
 
 ## Now
-- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04; 05 com a base pronta, passo 4 aberto.
+- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 05. Teste de tempo do `world` aquece antes de medir (limite 3 ms; medido até 2,44).
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
 - Plano de `/next auto` no BACKLOG: só 06+07 em paralelo.
 - Ticket 04: régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.
