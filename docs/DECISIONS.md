@@ -10,6 +10,7 @@
 - Cada ticket tem seu .md em `docs/tickets/` e cabe em uma única sessão; nada de subetapas.
 
 ## Log
+- 2027-01-02 - Dono: redesenhar o cálculo do ticket 08 (`reach`) em chat novo.
 - 2027-01-02 - Dono: nada é adiado sem ticket dono escrito nele; senão é cancelamento e precisa da permissão do dono.
 - 2027-01-02 - Dono: sacrificar unicórnios por lágrimas fica fora da primeira versão (MVP). Rever ao reler os tickets 21 a 26.
 - 2027-01-02 - Dono aceita exceção: tickets 06 e 07 no mesmo chat (`/next auto`), com um PR; demais, um ticket por chat.
