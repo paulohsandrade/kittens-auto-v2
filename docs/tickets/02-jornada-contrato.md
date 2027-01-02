@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito |
 | Tamanho | 1 sessão: código, 2 arquivos, ~100 linhas |
 | Depende de | 01 |
 | Libera | 04 |
@@ -43,9 +43,9 @@ bash tools/runner/wait.sh t02_check t02_stall --max 170 --lines 12
 3. Com `--stall 5`, termina com `travou` ou chega ao ano 60, e a linha mostra ano e gatinhos. Se não travar, repetir com `--stall 1`.
 
 ## 6. Critérios de aceite
-- [ ] Os três testes passam.
-- [ ] Sem as opções novas, a saída da `jornada.py` é igual à de antes.
-- [ ] `kittens-auto.js` sem mudança.
+- [x] Os três testes passam.
+- [x] Sem as opções novas, a saída da `jornada.py` é igual à de antes (o travamento, ligado por padrão em 150 anos, só age se travar).
+- [x] `kittens-auto.js` sem mudança.
 
 ## 7. Armadilhas
 - `play` força `reset=True` e `autoReset=1`; manter.

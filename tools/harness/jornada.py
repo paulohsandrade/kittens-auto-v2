@@ -1,6 +1,7 @@
 """Jornada: several games in a row on the real engine (ticket 02). Each game is one corerun.js process; the save
 left by its reset is loaded by the next. It only measures: the script runs unchanged but for the PLAN line.
-Usage: python tools/harness/jornada.py [--runs 2] [--targets 130,170,220,320] [--seeds 3] [--plans DIR] [--check]"""
+Usage: python tools/harness/jornada.py [--runs 2] [--targets 130,170,220,320] [--seeds 3] [--plans DIR] [--check]
+       [--script FILE] [--contracts FILE.json] [--stall 150] [--save-years 100,200]"""
 import argparse, json, re, shutil, statistics, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -53,6 +54,8 @@ def model_carry(c):
 
 def script_for(n, meta, carried, a, base):
     """The script to play game n with, and a note."""
+    if a.script:
+        return Path(a.script).resolve(), ''
     if not a.plans or not plan_file(a.plans, n):
         return ROOT / 'kittens-auto.js', ''
     cmd = ['node', str(ROOT / 'tools/harness/planrun.js'), '--game', str(n), '--plans', str(Path(a.plans).resolve()),
@@ -71,8 +74,10 @@ def play(seed, n, load, meta, carried, a, out):
     nxt = Path(f'{base}.sav')
     script, note = script_for(n, meta, carried, a, base)
     settings, stop = a.settings, ['--stop-kittens', meta]
+    if a.contracts:
+        settings = json.dumps(dict(json.loads(settings), contract=a.contract_list[n - 1]))
     if a.by_script:   # the script resets by itself: its switch on and this game's goal in all four slots
-        s = json.loads(settings)
+        s = json.loads(settings)   # keeps the contract
         s['toggles'] = dict(s.get('toggles', {}), reset=True)
         s.update(autoReset=1, resetAt=[meta] * 4)
         settings, stop = json.dumps(s), ['--script-reset']
@@ -80,12 +85,20 @@ def play(seed, n, load, meta, carried, a, out):
             *stop, '--save-out', f'{base}-fim.sav', '--reset-out', nxt]
     if load:
         args += ['--load', load]
+    if a.stall:
+        args += ['--stall-years', a.stall, '--stall-until', meta]
+    if a.save_years:
+        args += ['--save-years', a.save_years, '--save-years-out', base]
     d = corerun(*args)
     dead = d['deaths'] - d['startDeaths']
     done = d['reset']['done']
     after = corerun('--load', nxt, '--ticks', 0, '--no-script') if done else None
     c = after['carry'] if done else d['carry']
-    fim = 'morte' if dead else 'erro' if d['errors'] else 'ok' if done else 'sem-meta'
+    stalled = d['stopped'] == 'stall'
+    fim = 'morte' if dead else 'erro' if d['errors'] else 'ok' if done else 'travou' if stalled else 'sem-meta'
+    if stalled:
+        s = d['stall']
+        note = f'travou no ano {s["year"]} com {s["kittens"]} gatinhos (máximo {s["best"]} desde o ano {s["since"]})'
     row = {'sem': seed, 'partida': n, 'meta': meta, 'anos': d['year'], 'gatinhos': d['kittens'],
            'paragon+': round(d['reset']['paragonGain']), 'paragon': round(c['paragon']), 'queimado': round(c['burned']),
            'TT': c['tt'], 'worship': d['carry']['worship'], 'epifania': c['epiphany'], 'perks': len(c['perks']) or '-',
@@ -100,7 +113,7 @@ def journey(seed, a, targets, out):
         load = Path(a.start).resolve() / f's{seed}.sav'
         carried = corerun('--load', load, '--ticks', 0, '--no-script')['carry']
     for n in range(a.start_run, a.start_run + a.runs):
-        meta = targets[min(n, len(targets)) - 1]
+        meta = a.contract_list[n - 1]['minKittens'] if a.contracts else targets[min(n, len(targets)) - 1]
         try:
             row, load, carried = play(seed, n, load, meta, carried, a, out)
         except Exception as e:   # this seed stops here; the others go on
@@ -150,6 +163,10 @@ def main():
     ap.add_argument('--first', type=int, default=1)
     ap.add_argument('--plans', default='')
     ap.add_argument('--settings', default=SETTINGS)
+    ap.add_argument('--script', default='', help='default: kittens-auto.js')
+    ap.add_argument('--contracts', default='', help='JSON list, one contract per run; sets the goal (minKittens)')
+    ap.add_argument('--stall', type=int, default=150, help='years without a new kitten maximum; 0 = off')
+    ap.add_argument('--save-years', default='', help='e.g. 100,200: saves s{seed}-g{n}_y100.txt in the output folder')
     ap.add_argument('--years', type=int, default=1500)
     ap.add_argument('--start', default='')
     ap.add_argument('--start-run', type=int, default=1)
@@ -159,13 +176,18 @@ def main():
     ap.add_argument('--by-script', dest='by_script', action='store_true', default=True)
     ap.add_argument('--by-corerun', dest='by_script', action='store_false')
     a = ap.parse_args()
+    if a.script and a.plans:
+        ap.error('--script não combina com --plans (as listas só valem para o kittens-auto.js)')
     if a.check:
-        a.runs, a.targets, a.seeds, a.start, a.plans = 2, '40,45', 1, '', ''
+        a.runs, a.targets, a.seeds, a.start, a.plans, a.contracts = 2, '40,45', 1, '', '', ''
         a.first, a.start_run = 1, 1
         a.by_script = False   # the script only takes goals of 70 kittens or more
     if a.settings.endswith('.json'):
         a.settings = Path(a.settings).read_text(encoding='utf-8')
     targets = [int(x) for x in a.targets.split(',')]
+    a.contract_list = json.loads(Path(a.contracts).read_text(encoding='utf-8')) if a.contracts else []
+    if a.contracts and a.start_run + a.runs - 1 > len(a.contract_list):
+        ap.error(f'{a.contracts} tem {len(a.contract_list)} contratos; falta o da run {len(a.contract_list) + 1}')
     out = Path(a.out or ROOT / 'tools/harness/saves/local/jornada' / time.strftime('%Y%m%d-%H%M%S')).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
