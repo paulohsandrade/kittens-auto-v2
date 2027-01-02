@@ -2,18 +2,19 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Ticket 05 (ler o mundo) está reaberto: base feita (`51c2521`, 14 saves PASS), falta o passo 4 e os testes novos.
-Goal: fazer o ticket 05, passo 4; depois `/next auto` com os tickets 06 e 07 juntos (plano de onda 2 no topo de `docs/BACKLOG.md`).
-Route: passo 4 com `sonnet` + `quick` (`brain.py world`, `generic.py`); revisão do `planner` no fim. Depois, `/next auto`: cada ticket em worker próprio, máximo 2 em paralelo.
-Done when: todos os critérios do ticket 05 marcados (antes do 06). Depois, 06 e 07 fechados, com testes, `generic.py` PASS e revisão do `planner` quando mexer no cérebro.
-Ler antes: `docs/tickets/05-ler-o-mundo.md` e a seção 'Mundo' de `docs/tickets/CONTRATOS.md`.
-Do NOT: chamar `village.getResProduction()` (recalcula e mexe no líder); pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
+Goal: terminar o ticket 05 (passo 4 e testes novos); a base está em `51c2521`.
+Route: sonnet+quick, revisão do `planner` no fim.
+Read first: `docs/tickets/05-ler-o-mundo.md`; seção 'Mundo' de `docs/tickets/CONTRATOS.md`.
+Do: 1) implementar o passo 4 em `tools/brain/` (world.js, data.js, test.js); 2) pelo runner: `python tools/harness/brain.py world` e `python tools/harness/generic.py`; 3) revisão do `planner`.
+Done when: todos os critérios do ticket 05 marcados, testes PASS.
+Do NOT: chamar `village.getResProduction()`; pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
+Ask me before: adiar ou cortar qualquer item do ticket.
 
 ## After that
 Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do plano no topo de `docs/BACKLOG.md`); depois 08 e os demais, um por chat.
 
 ## Now
-- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04.
+- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04; 05 com a base pronta, passo 4 aberto.
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
 - Plano de `/next auto` no BACKLOG: só 06+07 em paralelo.
 - Ticket 04: régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.

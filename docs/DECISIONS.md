@@ -10,6 +10,7 @@
 - Cada ticket tem seu .md em `docs/tickets/` e cabe em uma única sessão; nada de subetapas.
 
 ## Log
+- 2027-01-02 - Dono: nada é adiado sem ticket dono escrito nele; senão é cancelamento e precisa da permissão do dono.
 - 2027-01-02 - Dono: sacrificar unicórnios por lágrimas fica fora da primeira versão (MVP). Rever ao reler os tickets 21 a 26.
 - 2027-01-02 - Dono aceita exceção: tickets 06 e 07 no mesmo chat (`/next auto`), com um PR; demais, um ticket por chat.
 - 2027-01-02 - Dono: todo ticket do backlog tem um .md próprio em `docs/tickets/`, no modelo dos antigos, e cabe em uma única sessão. Precisar quebrar um ticket na hora é falha de planejamento. Com a nova divisão (01 a 26), a revisão do `planner` vale para todo ticket que mexe no cérebro; substitui "de 3 a 7".
