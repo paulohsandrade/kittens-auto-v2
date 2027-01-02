@@ -13,7 +13,7 @@ Nunca abrir subetapas: se não couber, entregar a versão mínima escrita no tic
 Preparar
 - [x] **02. Jornada aceita script, contrato e acusa travamento** (2027-01-02)
 - [x] **03. Teste automático de generalização** (2027-01-02, `1072783`) (`tickets/03-teste-generalizacao.md`)
-- [ ] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`)
+- [x] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`). Feito 2027-01-02: Run 1 400/393/394 anos; Run 2 sem-meta em 1500 anos (135 gatinhos), limite 150 confirmado; g00 trava em 84 gatinhos (1300 anos); 0 mortes.
 
 Conta, só leitura
 - [ ] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito (2027-01-02) |
 | Tamanho | 1 sessão: só medição, 2 corridas longas (~30 min de máquina cada, estimativa) |
 | Depende de | 02 |
 | Libera | 05, 13, 18, 20 |
@@ -37,11 +37,12 @@ bash tools/runner/wait.sh t04_regua t04_g00 --max 170 --lines 20
 
 ## 5. Conferência
 - O limite de 150 anos acusa alguma semente que depois chegaria à meta? Comparar com os 1061 anos da semente 1 da Run 2. Se sim, usar 200 e anotar em `02-jornada-contrato.md` e na proposta.
+- **Resultado:** não. Com `--stall 0` (teto 1500 anos por jogo), nenhuma semente da Run 2 chega à meta 170 (as 3 ficam em 135 gatinhos). Limite 150 mantido. Os 1061 anos do passo 13 não foram reproduzidos pela `jornada.py` (ferramenta e plano diferentes).
 
 ## 6. Critérios de aceite
-- [ ] Tabela com anos, TT, mortes e situação por run e semente.
-- [ ] 12 saves + `g00_y100` em `tools/brain/saves/`, no git (conferir que não estão ignorados e quanto pesam; se passar de 5 MB no total, ficar com 6).
-- [ ] Limite de travamento confirmado ou trocado.
+- [x] Tabela com anos, TT, mortes e situação por run e semente (`PROPOSTA_V4.md` seção 6).
+- [x] 12 saves + `g00_y100` em `tools/brain/saves/`, no git (não ignorados; ~0,75 MB no total).
+- [x] Limite de travamento confirmado ou trocado (confirmado: 150).
 
 ## 7. Armadilhas
 - Corrida longa: enfileirar com `0` e esperar com `wait.sh`; não ficar em laço de consulta.

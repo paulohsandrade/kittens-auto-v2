@@ -109,6 +109,18 @@ Régua: script 3.18.4 **sem** o conserto do ticket 14 antigo. Como ela trava em 
 
 Travamento: 150 anos sem aumentar o máximo de gatinhos antes de cumprir o contrato. O valor é inicial; o ticket 4 confere com a régua.
 
+Resultado medido no ticket 4 (2027-01-02, script 3.18.4, `jornada.py`):
+
+| Partida / save | Sementes | Anos | Gatinhos | TT | Mortes | Status |
+|---|---|---|---|---|---|---|
+| Run 1 (meta 130) | 1 / 2 / 3 | 400 / 393 / 394 | 130 | 0 | 0 | ok |
+| Run 2 (meta 170) | 1 / 2 / 3 | não chegou em 1500 (com `--stall 0`) | 135 | 0 | 0 | sem-meta |
+| Run 2 com travamento 150 | 1 / 2 / 3 | cortada nos anos 587 / 594 / 599 | 135 | 0 | 0 | travou |
+| Run 3 (meta 220) | - | não medida | - | - | 0 | não medida |
+| Save `g00_y100` (meta 130) | 1 | 1300 (teto) | 84 | 0 | 0 | travou |
+
+Limite de 150 anos confirmado: com `--stall 0` nenhuma semente da Run 2 chega à meta em 1500 anos; o corte de 150 não tirou nenhuma semente que daria certo.
+
 ## 7. Riscos
 - **Visão curta:** a nota não enxerga um ganho distante. Resposta: cadeia inteira na conta; depois, busca curta.
 - **Perder do zero:** a lista foi muito ajustada para a Run 1. Aceita-se até 10%.
