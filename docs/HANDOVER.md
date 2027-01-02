@@ -16,10 +16,8 @@ Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do pl
 ## Now
 - Pivô de 2027-01-02: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04.
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
-- Plano opcional de `/next auto` no topo do BACKLOG (2027-01-02): só 06+07 em paralelo; o resto é `/next`, um por chat.
-- Ticket 04 (2027-01-02): régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes. Limite 150 e 200 cortavam sementes boas. Saves: 12 em `tools/brain/saves/` + `g00_y100`.
-- `g00_y100` trava em 84 gatinhos até o ano 1300. Não é tarefa do ticket 05.
-- Script 3.18.4 segue como régua, sem conserto.
+- Plano de `/next auto` no topo do BACKLOG: só 06+07 em paralelo.
+- Ticket 04 (2027-01-02): régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.
 - Chaves do painel desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`. Save do dono (>130): `Reset` ligado reseta em 60 s.
 
 ## Gotchas
