@@ -2,13 +2,15 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: ticket 06, prever o efeito de uma compra sem comprar.
+Goal: ticket 08, tempo até um objetivo.
 Route: sonnet+quick, revisão do `planner` no fim.
-Read first: `docs/tickets/06-e-se.md`; seção correspondente de `docs/tickets/CONTRATOS.md`.
+Read first: `docs/tickets/08-tempo-ate-objetivo.md`; seção correspondente de `docs/tickets/CONTRATOS.md`.
 Do: 1) seguir os passos do ticket em `tools/brain/`; 2) testes pelo runner (os do ticket e `python tools/harness/generic.py`); 3) revisão do `planner`.
-Done when: todos os critérios do ticket 06 marcados, testes PASS.
+Done when: todos os critérios do ticket 08 marcados, testes PASS.
 Do NOT: mutar o estado do jogo; pôr nome de item no módulo genérico; mudar `kittens-auto.js`, `baselines.json` ou saves.
 Ask me before: adiar ou cortar qualquer item do ticket.
+Herdado do 06: um `ex` abre no W2 toda raça elegível; o jogo revela uma por viagem; contar uma viagem por raça.
+para 09/10: reler o estado após cada compra; limitar minFarmers (pode voltar k+1) e conferir se farmer está liberado.
 
 ## After that
 Ticket 07 (`docs/tickets/07-sobrevivencia.md`); 06 e 07 podem sair juntos com `/next auto` (onda 2 no topo de `docs/BACKLOG.md`). Depois 08 e os demais, um por chat.
