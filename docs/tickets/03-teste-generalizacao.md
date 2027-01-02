@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito (2027-01-02) |
 | Tamanho | 1 sessão: código, 3 arquivos pequenos + 2 de exemplo |
 | Depende de | 01 |
 | Libera | 05 |
@@ -49,9 +49,11 @@ bash tools/runner/wait.sh t03_gate --max 170 --lines 14
 ```
 
 ## 6. Critérios de aceite
-- [ ] `--selftest` PASS: 7 violações em `bad.js`, 0 em `good.js`.
-- [ ] `gate.py` PASS, com a linha `generic`.
-- [ ] Revisão do `planner` sobre as regras acima: aponta brechas; corrigir só as que caibam em uma regra existente.
+- [x] `--selftest` PASS: 7 violações em `bad.js`, 0 em `good.js`.
+- [x] `gate.py` PASS, com a linha `generic`.
+- [x] Revisão do `planner` sobre as regras acima: aponta brechas; corrigir só as que caibam em uma regra existente.
+
+Feito além do texto: brechas da revisão fechadas (fixtures/loopholes.js, 10 violações); `W.kittens` permitido; `run` conta a partir de 1; só `game.<gerenciador>` é isento. `switch` fica com a revisão.
 
 ## 7. Armadilhas
 - Há nomes que são palavras comuns (`field`, `mint`, `calendar`, `time`): por isso só contam textos, propriedades e chaves, nunca variáveis soltas.

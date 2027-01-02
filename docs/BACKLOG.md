@@ -12,7 +12,7 @@ Nunca abrir subetapas: se não couber, entregar a versão mínima escrita no tic
 
 Preparar
 - [x] **02. Jornada aceita script, contrato e acusa travamento** (2027-01-02)
-- [ ] **03. Teste automático de generalização** (`tickets/03-teste-generalizacao.md`)
+- [x] **03. Teste automático de generalização** (`tickets/03-teste-generalizacao.md`)
 - [ ] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`)
 
 Conta, só leitura
