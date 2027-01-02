@@ -2,23 +2,27 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: ticket 08, tempo até um objetivo.
-Route: sonnet+quick, revisão do `planner` no fim.
-Read first: `docs/tickets/08-tempo-ate-objetivo.md`; seção correspondente de `docs/tickets/CONTRATOS.md`.
-Do: 1) seguir os passos do ticket em `tools/brain/`; 2) testes pelo runner (os do ticket e `python tools/harness/generic.py`); 3) revisão do `planner`.
-Done when: todos os critérios do ticket 08 marcados, testes PASS.
-Do NOT: mutar o estado do jogo; pôr nome de item no módulo genérico; mudar `kittens-auto.js`, `baselines.json` ou saves.
+Goal: ticket 08, tempo até um objetivo (`docs/tickets/08-tempo-ate-objetivo.md`).
+Route: sonnet + quick; revisão do `planner` no fim (o ticket mexe no cérebro).
+Read first: `docs/tickets/08-tempo-ate-objetivo.md`; seção "Cérebro" de `docs/tickets/CONTRATOS.md`.
+Do:
+1. Implementar em `tools/brain/` na ordem do ticket: `timeTo`, teste `time`, `reach`, teste `reach`.
+2. Pelo runner (delegar ao `quick`): `bash tools/runner/run.sh t08_time "python tools/harness/brain.py time"`; depois `bash tools/runner/run.sh t08_reach "python tools/harness/brain.py reach"`; depois `bash tools/runner/run.sh t08_generic "python tools/harness/generic.py"`. Esperar com `bash tools/runner/wait.sh t08_time t08_reach t08_generic --max 170 --lines 12`.
+3. Revisão do `planner` no `git diff` do módulo: cada `if` novo tem que ser genérico.
+Done when: critérios do ticket 08 marcados; `time`, `reach` e `generic.py` PASS; `planner` sem reprovação.
+Do NOT: mutar o estado do jogo; nome de item no módulo genérico; mudar `kittens-auto.js`, `baselines.json` ou saves.
 Ask me before: adiar ou cortar qualquer item do ticket.
 Herdado do 06: um `ex` abre no W2 toda raça elegível; o jogo revela uma por viagem; contar uma viagem por raça.
-para 09/10: reler o estado após cada compra; limitar minFarmers (pode voltar k+1) e conferir se farmer está liberado.
+Para 09/10: reler o estado após cada compra; limitar minFarmers (pode voltar k+1) e conferir se farmer está liberado.
 
 ## After that
-Ticket 07 (`docs/tickets/07-sobrevivencia.md`); 06 e 07 podem sair juntos com `/next auto` (onda 2 no topo de `docs/BACKLOG.md`). Depois 08 e os demais, um por chat.
+Ticket 08 e depois 09 (usa 06 e 08) e 10, um por chat, com `/next`. Onda 2 (06 + 07) já feita. Planos longos: `docs/BACKLOG.md`.
 
 ## Now
-- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 05. Teste de tempo do `world` aquece antes de medir (limite 3 ms; medido até 2,44).
+- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 07. 06 (`13f5c16`) e 07 (`3474529`) fechados.
+- Checagens após 06 e 07: predict PASS; food PASS 14/14; `generic.py` PASS.
+- Instável: teste de tempo do `world` (`brain.py`) às vezes passa de 3 ms; medido até 2,44. Aquece antes de medir; ver se volta a falhar no 08.
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
-- Plano de `/next auto` no BACKLOG: só 06+07 em paralelo.
 - Ticket 04: régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.
 - Chaves do painel desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`. Save do dono (>130): `Reset` ligado reseta em 60 s.
 
