@@ -5,10 +5,21 @@ const path = require('path');
 const M = require('./model.js');
 const root = path.join(__dirname, '..', '..');
 const champ = M.parsePlan(fs.readFileSync(path.join(root, 'docs/prototipo-plano-rapido/fase2/champion.plan'), 'utf8'));
-for (const f of ['g48_y25.txt.json', 'g48_y200.txt.json']) {
+const ai = process.argv.indexOf('--saves');
+const saves = ai > 0 ? process.argv.slice(ai + 1) : ['g48_y25', 'g48_y200'];
+const YEARS = [25, 50, 100, 200, 400, 600];
+for (const f of saves.map(n => n + '.txt.json')) {
   const raw = JSON.parse(fs.readFileSync(path.join(__dirname, 'corpus', f), 'utf8'));
   const snap = raw.snap || raw;
   for (const rel of [false, true]) {
+    // kittens by year: a fresh run per horizon, to see when it stops growing
+    const curve = YEARS.map(y => {
+      const c = M.criar(snap, Object.assign({ window: 25 }, rel ? {} : { relGame: false }));
+      c.opts.tmax = c.sim.t + y * 4000;
+      M.avancar(c.sim, { q: M.adaptar(c.sim, champ).map(g => ({ item: g[0], n: g[1] })), head: 0 }, c.opts, { gatinhos: 130 });
+      return y + ':' + c.sim.k + '/' + c.sim.mk;
+    });
+    console.log(f, 'relGame=' + rel, 'years:k/mk', curve.join(' '));
     const { sim, opts } = M.criar(snap, Object.assign({ window: 25 }, rel ? {} : { relGame: false }));
     const t0 = sim.t;
     opts.tmax = t0 + 600 * 4000;
