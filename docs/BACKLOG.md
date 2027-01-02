@@ -1,5 +1,38 @@
 # BACKLOG
 
+## Opcional: quando usar `/next auto` (plano de 2027-01-02)
+
+**Resumo:** quase tudo é uma fila, porque cada ticket usa o anterior. Só há um par seguro em paralelo: **06 + 07**. No resto, `/next`.
+
+| Onda | Tickets | O dono digita |
+|---|---|---|
+| 1 | 05 | `/next` |
+| 2 | **06 + 07 juntos** | `/next auto`; quando a tabela aparecer: `Tickets 06 e 07 em paralelo, pelas travas do topo do BACKLOG` |
+| 3 | 08, 09, 10, 11, 12 | `/next`, um por chat |
+| 4 | 13 (medição; 14 e 15 só se falhar) | `/next` |
+| 5 | 16, 17, 18 (19 só se falhar), 20 | `/next` |
+| 6 | `planner` relê 21 a 26 | `Chame o planner para reler os tickets 21 a 26` |
+| 7 | 21 a 26 | `/next`; o dono escolhe no 23 e participa do 26 |
+
+Entre um chat e outro: `/finish` e `/clear`.
+
+**Por que não mais paralelo:** do 10 em diante quase todo ticket de código mexe no `kittens-auto.js` ou no cérebro, e as medições leem esses arquivos. Editar durante uma medição estraga o resultado.
+
+**Onde ganhar tempo:** deixar as medições longas (13, 18, 20, 22, 23, 24) na fila do runner quando o PC ficar livre, por exemplo à noite. Pular 14, 15 e 19 se a medição passar (`[-]`).
+
+### Travas da onda 2 (para o assistente)
+1. Só começar com o 05 fechado: testes, `generic.py` e revisão do `planner`.
+2. Worker A (06): `world.js` e `test.js`. Worker B (07): só `survival.js`.
+3. `test.js` é dos dois: B só acrescenta o teste `food` depois do commit de A.
+4. Mesma pasta, sem worktree (o runner só testa a pasta principal). Commits um de cada vez, só com os arquivos do ticket (`git commit -- arquivos`). Proibido `git add -A`, `stash`, `reset` e trocar de branch.
+5. Runner: 1 job por vez. `generic.py` só com os dois prontos, pois ele lê a pasta inteira.
+6. Uma revisão do `planner` por ticket. Um reprovado não segura o outro, mas o 08 exige o 06 e o 09 exige os dois.
+7. Workers não editam docs; o chat principal marca os `[x]`, sem renumerar tickets.
+
+**Lembrete:** ao fechar o 05, avisar o dono de que o próximo passo pode ser `/next auto` e anotar isso no "Next step" do HANDOVER.
+
+**Decisão do dono (2027-01-02):** aceita a exceção. Na onda 2, os tickets 06 e 07 vão juntos no mesmo chat, com um PR para os dois. Nos demais vale um ticket por chat.
+
 Plano: `docs/PROPOSTA_V4.md`. Um ticket = uma sessão, na ordem. Cada um tem seu arquivo em `docs/tickets/`, com passos, testes, aceite e o que fazer se falhar.
 Regras comuns e critério de revisão: `docs/tickets/README.md`. Formatos de código: `docs/tickets/CONTRATOS.md`.
 Nunca abrir subetapas: se não couber, entregar a versão mínima escrita no ticket.

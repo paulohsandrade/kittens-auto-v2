@@ -10,6 +10,7 @@
 - Cada ticket tem seu .md em `docs/tickets/` e cabe em uma única sessão; nada de subetapas.
 
 ## Log
+- 2027-01-02 - Dono aceita exceção: tickets 06 e 07 no mesmo chat (`/next auto`), com um PR; demais, um ticket por chat.
 - 2027-01-02 - Dono: todo ticket do backlog tem um .md próprio em `docs/tickets/`, no modelo dos antigos, e cabe em uma única sessão. Precisar quebrar um ticket na hora é falha de planejamento. Com a nova divisão (01 a 26), a revisão do `planner` vale para todo ticket que mexe no cérebro; substitui "de 3 a 7".
 - 2027-01-02 - Dono: a Run 5 (Vitruvian) é a primeira das 2 ou 3 runs de 320 a 445 que juntam os 750 do Renaissance. Substitui "Runs 6+" na decisão da Quest.
 - 2027-01-02 - Dono: o `gate.py` (ou teste próprio) barra nomes de prédios, pesquisas e raças e números de run/gatinhos no módulo de decisão, fora das tabelas de dados e da sobrevivência básica. Todo ticket de 3 a 7 passa por revisão do `planner`, que audita o `git diff` e lista cada `if` novo.
