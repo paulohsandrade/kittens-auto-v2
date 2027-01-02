@@ -59,6 +59,7 @@ A = {
 ## E se: `world.whatIf(game, change) -> { rate, cap, prices, effect }`
 `change = { effects: {nome: soma}, stock: {recurso: soma} }`. Devolve funções:
 `rate(recurso)`, `cap(recurso)`, `prices(id)`, `effect(nome)`, como ficariam. Usa objetos derivados (`Object.create`), nunca escreve no jogo.
+`W2.change` (interno, acumula para `after` de `after`): também `bld` (parte dos efeitos vinda de prédios, para o retorno decrescente) e `own` (`{id: {have, stage}}`, itens comprados).
 `world.after(W, game, id) -> W2`: o mundo depois de comprar `id` (estoque menos preço, mais efeitos e destravados).
 
 ## Sobrevivência: `survival`

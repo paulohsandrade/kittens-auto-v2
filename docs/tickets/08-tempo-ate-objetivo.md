@@ -70,6 +70,7 @@ Nada de cache entre chamadas; dentro de um `reach`, guardar `timeTo` por ação.
 - Troca e caça pedem catpower, que é produzido por emprego: entram na mesma repartição, sem conta à parte.
 - Estação: usar `base` média do ano para recurso com clima, não a do dia.
 - `free` já sem os fazendeiros mínimos.
+- Herdado do 06: um `ex` abre no W2 toda raça elegível; o jogo revela uma por viagem; contar uma viagem por raça.
 
 ## 8. Se não couber
 Versão mínima: `limit` = recurso de maior `falta/produção`, sem o teste dos 10%. O resto é indispensável ao 09.

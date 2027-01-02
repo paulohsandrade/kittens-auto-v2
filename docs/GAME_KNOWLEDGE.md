@@ -229,6 +229,14 @@ Agir como um jogador, pelos mesmos caminhos da interface:
 - Motor com script vazio (2026-12-23): 159 mil ticks/s com 46 gatinhos, 117 mil com 73, 104 mil com 117.
 - Leituras: todos os recursos direto ~1 µs; `getResourcePerTick` de todos ~8 µs; preços de todos os prédios 1-2 µs com fórmula própria contra 18-29 µs com `bld.getPrices`.
 
+## Não modelado (cérebro novo, `world.after`, ticket 06)
+Paridade (`brain.py predict`, b st t u r zu tu): produção 100% de 464 pares, teto 100% de 594; nenhuma exceção medida. Fora da conta:
+- Energia: o saldo (`resPool.energyProd/energyCons`) não é recalculado; falta de energia nova não reduz a produção prevista.
+- `upgrades` de um item para não-prédios (desafios, outras melhorias): não recalculados; só prédios e empregos.
+- Ações por tick de prédios (automação, conversões que gastam estoque) não são simuladas.
+- Exploradores: um `ex` abre no `W2` toda raça elegível; o jogo revela uma por viagem (o ticket 08 precisa contar uma viagem por raça).
+- `after` encadeado: a troca de estágio e os itens que um `upgrades` recalcula usam a quantidade real, sem as unidades compradas antes na cadeia.
+
 ## Não modelado (planner, fullPlan)
 - Todo item de `tables.js` (b,t,p,u,r,x,c,z,a,sm,sp,k) é candidato; perks, zigurate e obelisco só quando já abertos no save; itens de vez única já comprados nunca.
 - Fora: líder/promoção e empregos como ação do plano; o que os exploradores zebra liberam (caravançarai, políticas); criação (craft) não é item do plano (o modelo faz sozinho).

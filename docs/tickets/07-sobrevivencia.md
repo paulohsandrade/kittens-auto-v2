@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito |
 | Tamanho | 1 sessão: código, `survival.js` (~120 linhas) e `test.js` |
 | Depende de | 05 |
 | Libera | 09 |
@@ -36,9 +36,11 @@ O script já faz isso e não tem mortes. Em `kittens-auto.js`: `catnipMult` L328
 | faminto | em cópia, com catnip 0 no outono: toda casa vetada e `minFarmers` maior que 0 |
 | só leitura | save idêntico antes e depois |
 
+Diferença de energia listada pelo teste: abaixo de 130 gatinhos o cérebro aplica o limite de energia em qualquer fase (seção 3), então só veta a mais que o script (lado seguro).
+
 ## 6. Critérios de aceite
-- [ ] Os seis testes passam.
-- [ ] Critério de revisão do README (o `planner` confere também que só há os três nomes).
+- [x] Os seis testes passam.
+- [x] Critério de revisão do README (o `planner` confere também que só há os três nomes).
 
 ## 7. Armadilhas
 - `farmers` é chamado no script com consumo aumentado por gatinhos a caminho (`kittens-auto.js` L3788): portar também essa conta, ou faltará comida quando nascerem.

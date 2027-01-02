@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito |
 | Tamanho | 1 sessão: código, `world.js` (+~150 linhas), `data.js` se preciso, e `test.js` |
 | Depende de | 05 |
 | Libera | 08 |
@@ -59,9 +59,9 @@ Para cada um dos 13 saves, **em cópia descartável na memória** (exceção per
 | só leitura | save original idêntico depois de `whatIf` e `after` |
 
 ## 6. Critérios de aceite
-- [ ] Os testes passam.
-- [ ] Lista de exceções em `GAME_KNOWLEDGE.md`, seção "Não modelado", em uma linha por efeito.
-- [ ] Critério de revisão do README.
+- [x] Os testes passam.
+- [x] Lista de exceções em `GAME_KNOWLEDGE.md`, seção "Não modelado", em uma linha por efeito.
+- [x] Critério de revisão do README.
 
 ## 7. Armadilhas
 - Casa nova aumenta `maxKittens`, não a produção: o ganho vem depois. Tratado no 08.

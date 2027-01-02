@@ -3,7 +3,21 @@
 const DATA = {
   roles: { praiseSpends: 'faith', worship: 'faith' },
   toggles: { k: 'metaphysics', sm: 'Moon', sp: 'Moon' },
+  // where the game keeps each kind of item, and which managers a "what if" derives (ticket 06)
+  getters: {
+    b: ['bld', 'get'], st: ['bld', 'get'], t: ['science', 'get'], p: ['science', 'getPolicy'], u: ['workshop', 'get'],
+    k: ['prestige', 'getPerk'], r: ['religion', 'getRU'], zu: ['religion', 'getZU'], tu: ['religion', 'getTU'],
+    sm: ['space', 'getProgram'], sp: ['space', 'getBuilding'], x: ['workshop', 'getCraft'],
+    em: ['diplomacy', 'get'], tr: ['diplomacy', 'get']
+  },
+  managers: ['resPool', 'workshop', 'bld', 'calendar', 'village', 'religion', 'prestige', 'challenges',
+    'diplomacy', 'science', 'space'],
+  recalculated: ['buildings', 'spaceBuilding'],
   manualJobs: ['engineer'],
+  // food rule: later seasons count a cold winter only after this year (the game rolls weather past year 3)
+  coldAfterYear: 2,
+  // challenges the game's catnip formulas read: one drops paragon, one makes idle kittens eat as workers
+  foodChallenges: { noParagon: 'winterIsComing', noIdleDiscount: 'anarchy' },
   // 1. trade drops computed in code, not in race.sells: js/diplomacy.js (tradeImpl, zebra block)
   trade: {
     cost: { catpower: 'manpower', money: 'gold' },

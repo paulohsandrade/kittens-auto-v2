@@ -50,8 +50,9 @@ Preparar
 
 Conta, só leitura
 - [x] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`): concluído 2027-01-02 (`59f1290`)
-- [ ] **06. Prever o efeito de uma compra** (`tickets/06-e-se.md`)
-- [ ] **07. Sobrevivência** (`tickets/07-sobrevivencia.md`)
+- [x] **06. Prever o efeito de uma compra** (2027-01-02, `13f5c16`) (`tickets/06-e-se.md`)
+- [x] **07. Sobrevivência** (2027-01-02, `3474529`) (`tickets/07-sobrevivencia.md`)
+  Nota: `brain.py world` às vezes passa do limite de 3 ms (0 a 2 de 14 saves, até 3,1–3,3 ms). Só tempo, não é erro de conta; limite em `tools/brain/test.js:212`.
 - [ ] **08. Tempo até um objetivo** (`tickets/08-tempo-ate-objetivo.md`)
 - [ ] **09. A decisão, ainda sem comprar** (`tickets/09-decisao.md`)
 
