@@ -19,6 +19,36 @@ function perOne(game, name, modifier) {
   return perTick(game, name, { [name]: modifier * happy }) - perTick(game, name, {});
 }
 
+// production without jobs and of one worker (job: the village's job object, if any)
+function rates(game, name, job) {
+  const idle = perTick(game, name, {});
+  const out = { base: idle + game.getResourcePerTickConvertion(name), perWorker: 0 };
+  if (job) {
+    out.perWorker = job.value > 0
+      ? (game.calcResourcePerTick(name) - idle) / job.value
+      : perOne(game, name, job.modifiers[name]);
+  }
+  return out;
+}
+
+// the same averaged over the seasons in normal weather; null when the season does not change the resource
+function yearRates(game, name, job) {
+  const seasons = game.calendar.seasons;
+  if (!seasons.some(s => s.modifiers[name])) return null;
+  const out = { base: 0, perWorker: 0 };
+  seasons.forEach((s, i) => {
+    const calendar = Object.create(game.calendar);
+    calendar.season = i;
+    calendar.weather = null;
+    const view = Object.create(game);
+    view[DATA.clock] = calendar;
+    const r = rates(view, name, job);
+    out.base += r.base / seasons.length;
+    out.perWorker += r.perWorker / seasons.length;
+  });
+  return out;
+}
+
 function readRes(game) {
   const v = game.village, res = {};
   for (const r of game.resPool.resources) {
@@ -27,12 +57,8 @@ function readRes(game) {
     const job = v.jobs.find(j => j.unlocked && j.modifiers && j.modifiers[name] > 0);
     if (job) out.job = job.name;
     if (!r.calculatePerTick) continue;
-    const idle = perTick(game, name, {});
-    out.base = idle + game.getResourcePerTickConvertion(name);
-    if (!job) continue;
-    out.perWorker = job.value > 0
-      ? (game.calcResourcePerTick(name) - idle) / job.value
-      : perOne(game, name, job.modifiers[name]);
+    Object.assign(out, rates(game, name, job));
+    out.year = yearRates(game, name, job);
   }
   return res;
 }
@@ -606,14 +632,9 @@ function after(W, game, id) {
     const out = Object.assign({}, res[name]);
     out.cap = capOf(v, name);
     if (v.resPool.get(name).calculatePerTick) {
-      const idle = perTick(v, name, {});
-      out.base = idle + v.getResourcePerTickConvertion(name);
-      if (out.job) {
-        const job = v.village.getJob(out.job);
-        out.perWorker = job.value > 0
-          ? (v.calcResourcePerTick(name) - idle) / job.value
-          : perOne(v, name, job.modifiers[name]);
-      }
+      const job = out.job && v.village.getJob(out.job);
+      Object.assign(out, rates(v, name, job));
+      out.year = yearRates(v, name, job);
     }
     res[name] = out;
   }

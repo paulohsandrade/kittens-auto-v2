@@ -16,6 +16,10 @@ const DATA = {
   manualJobs: ['engineer'],
   // food rule: later seasons count a cold winter only after this year (the game rolls weather past year 3)
   coldAfterYear: 2,
+  // js/calendar.js: ticksPerDay 10, daysPerSeason 100, 4 seasons
+  ticksPerYear: 4000,
+  // where the game keeps season and weather
+  clock: 'calendar',
   // challenges the game's catnip formulas read: one drops paragon, one makes idle kittens eat as workers
   foodChallenges: { noParagon: 'winterIsComing', noIdleDiscount: 'anarchy' },
   // 1. trade drops computed in code, not in race.sells: js/diplomacy.js (tradeImpl, zebra block)
