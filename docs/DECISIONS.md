@@ -1,117 +1,37 @@
 # DECISIONS (binding user decisions, newest first; never edit old entries, add a new one that replaces them)
 ## Summary (max 12 lines: the decisions in force right now)
-- 2027-01-01 - Dono aprovou no script: troca por especiarias não gasta todo o ouro (3.18.1); reserva de ouro para Apocrypha e Transcendence (3.18.2-3); correção D (3.18.4). Passo 13 encerrado com `docs/plans/camp/g2.plan`.
-- 2026-12-31 - Modelo de ticket aprovado (um .md por passo em docs/tickets; 1-20 completos, 21-34 curtos, completados nas revisões). Na partida 2 o script espera ter comida antes de comprar Golden Ratio. Se o planner parar no limite de rodadas, o chat principal o retoma até terminar.
-- 2026-12-29 - No passo 5.3 o modelo compra só os 11 perks iniciais (engeneering a renaissance, soma 1.375); os outros ficam para depois.
-- 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
-- 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
-- 2026-12-29 - Meta: menor tempo total somando partidas até as Metaphysics com Renaissance; TT total ≥ resets suspenso (2026-12-31); 0 mortes; 1ª partida pode passar de 130; da 2ª em diante ir até a Lua. Plano: `docs/PLAN.md`.
-- 2026-12-29 - Modelar tudo antes de otimizar; paridade por foto do save, sem T(130) por mecânica; saves editados só em cópias descartáveis, nunca o save do dono.
-- 2026-12-29 - Lua atrás do botão "Moon" (desligado), teto de 350 anos após os 130; só a promoção do líder fica ligada entre as variantes medidas.
-- 2026-12-25 - Chaves por ação sem volta (só Auto-Praise ligada); o script não troca de meta sozinho; reset antes de 130 só se sugere; Renaissance obrigatória; UI em inglês.
-- 2026-12-25 - Loader baixa o v2 da `main`; replanejamento ligado por padrão; save real começa em "Observe only".
-- 2026-12-24 - Porte do motor para C++/Rust/WASM segue descartado.
-- 2026-12-23 - PR: sempre fazer o merge na `main`, a não ser que o dono diga o contrário.
-- 2026-12-23 - Medições usam `--stop-when <marco>`; `--years` é só teto. `GAME_KNOWLEDGE.md` é referência: não encurtar.
-- Ainda valem, de antes: script ≤ 0,15 ms em média por ciclo; descontar o bônus dos compendiums no teto de science.
+- Arquitetura: cérebro generalizável, sem lista nem reservas rígidas (`docs/PROPOSTA_V4.md`).
+- Generalização: nada de nomes de itens ou números de run/gatinhos no módulo de decisão; teste automático + revisão do `planner`.
+- Objetivo: a Quest de Metaphysics (Runs 1 a 7+), com 0 mortes, no menor tempo somado.
+- Worship/TT é prioridade: até 10% de tempo a mais por TT.
+- Auto-reset desligado por padrão no jogo real, ligado nas simulações. Jogo real só após a Quest fechar no Node.
+- Zero sondas; saves editados só em cópias descartáveis, nunca o do dono.
+- PR: merge sempre na `main`.
 
 ## Log
-- 2027-01-01 - Dono: aprovou reservar ouro para Apocrypha e Transcendence no script (3.18.2 e 3.18.3); aprovou a correção D (3.18.4); encerrou o passo 13 com o plano oficial `docs/plans/camp/g2.plan`.
-- 2026-12-31 - Decisões do dono — Primeira quest = plano de compra de Metaphysics da campanha:
-  - Run 1: 130 gatinhos.
-  - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
-  - Run 3: Divine Proportion por volta de 200 gatinhos.
-  - Run 4: Chronomancy e Astromancy (star charts em dobro, ships e titanium mais cedo, até a lua); antes do fim, gastar o restante do paragon.
-  - Run 5: Vitruvian Feline no fim da run (validar o momento).
-  - Run 6+: simular; objetivo principal Renaissance (750), provavelmente 2-3 runs; pode comprar outros da lista no meio; menos rígido.
-  - Prioridade: maximizar gatinhos totais e worship da run; worship vira TT no fim de cada run quando possível. Paragon tem mínimos por run; worship/TT é prioridade. O restante fica a critério do Claude (sugestão).
-  - Mínimo de gatinhos por run: 1ª >=130, 2ª >=170, 3ª >=220, 4ª >=320.
-  - Fim da run 4: queimar (burn paragon) o restante, não guardar (a run 4 >=320 já garante o Vitruvian na run 5). Queimar cria reserva separada de bônus de produção/armazenamento, sem a mesma retração do paragon normal (daí em diante sempre se acumula >150 por run).
-  - Renaissance: no fim da run em que juntar 750, mas simular o ponto exato de compra (o desconto nas construções pode permitir mais gatinhos e um reset maior).
-  - Anachronomancy: por último, salvo se a simulação mostrar que antes compensa.
-  - 'TT >= resets' suspenso. Regra nova: otimizar a chegada a X gatinhos e ao mesmo tempo maximizar worship para converter em TT no fim da partida (ideal ~1 TT por partida, não é regra fixa).
-  - Auto-reset: opção ligável no script live, desligada por padrão; nas simulações o script reseta sozinho.
-  - Testes em jogo real só depois de confiança de que a primeira quest fecha; até lá só simulação em JS. A versão que chega a 130 já está ligada no save do dono, chegou lá e está aprovada para a 1ª partida.
-- Aprovado (2026-12-31): plano docs/PROPOSTA_V3.md + docs/MATRIZ_FEATURES.md, ordem A (features em todos os lugares, começando por A1) -> B (otimizador) -> C (campanha); ninguém muda a ordem sem o dono; aceita até 10% de tempo a mais por partida para ganhar 1 TT.
-  - Ordem de trabalho: features completas em todos os lugares relevantes -> otimizador (lista x puro x híbrido) -> campanha das Metaphysics.
-- 2026-12-30 - Dono aceitou que as partidas com ida à Lua (pesquisa Metaphysics) passem de 350 anos após os 130 gatinhos (medida: 6 partidas 3645 anos vs 3304 sem compras).
-- 2026-12-30 - Plano de compra de Metaphysics da campanha (dono):
-  - Run 2 (após 1º reset): Diplomacy e Enlightenment (Engeneering) assim que possível; esperar para aproveitar o bônus de paragon e comprar Golden Ratio por volta de 155-160 gatinhos.
-  - Run 3: Divine Proportion por volta de 200 gatinhos.
-  - Run 4: Chronomancy e Astromancy (star charts em dobro, ships e titanium mais cedo, até a lua); antes do fim, gastar o restante do paragon.
-  - Run 5: Vitruvian Feline no fim da run (validar o momento).
-  - Run 6+: simular; objetivo principal Renaissance (750), provavelmente 2-3 runs; pode comprar outros da lista no meio; menos rígido.
-  - Prioridade: maximizar gatinhos totais e worship da run; worship vira TT no fim de cada run quando possível. Paragon tem mínimos por run; worship/TT é prioridade.
-  - O restante fica a critério do Claude (sugestão).
-  - Mínimo de gatinhos por run: 1ª >=130, 2ª >=170, 3ª >=220, 4ª >=320.
-  - Fim da run 4: queimar (burn paragon) o restante, não guardar. A run 4 (>=320) já garante o Vitruvian na run 5. Queimar cria reserva separada de bônus de produção/armazenamento, sem a mesma retração do paragon normal (a partir daqui sempre se acumula >150 por run).
-  - Renaissance: no fim da run em que juntar 750, mas simular o ponto exato de compra (o desconto nas construções pode permitir mais gatinhos e um reset maior).
-  - Anachronomancy: por último, salvo se a simulação mostrar que antes compensa.
-- 2026-12-30 - Dono: cálculos de campanha DEVEM considerar as Metaphysics compradas a cada partida, o bônus de produção do paragon, Solar Revolution e todos os outros bônus. Progressão normal de reset: 1ª partida ~130 gatinhos, 2ª ~170, 3ª ~220, 4ª ou 5ª ~320.
-- 2026-12-30 - Dono: TT vale muito mais que as Metaphysics no late game. A decisão provisória do planner (não esperar pelo TT, valor 0) não vale; a regra do TT continua. Antes de aceitar um teto (TT até 6 custa ~12% de tempo), medir como conseguir mais TT.
-- 2026-12-30 - Dono (mapa, pergunta 1): se TT ≥ resets for inviável, a escolha (menos resets ou aceitar menos TT) fica para depois de medir no passo 5 do `DECISIONS_MAP.md`.
-- 2026-12-30 - Dono (mapa, pergunta 2): depois de aprovado nos testes, o follower pode gastar cultura, catpower e gold sozinho em trocas e embaixadas; a chave começa desligada.
-- 2026-12-30 - Dono (mapa, pergunta 3): o experimento do otimizador (BACKLOG 2) fica adiado para depois dos passos 1 a 8.
-- 2026-12-30 - Dono (mapa, pergunta 4): aceita chegar até 3% mais tarde aos 130 na 1ª partida, se o tempo total da campanha cair.
-- 2026-12-30 - Dono: no passo 7.5 o script pode converter prédios para o segundo estágio sozinho, com as travas (sem conversão sem comida e armazenamento suficientes).
-- 2026-12-30 - Dono: uma ordem de compra por partida (não uma ordem única para 0→130). O plano único, otimizado para 0→130 sem bônus, é o que trava as partidas. Ordens por partida saem do otimizador (traz parte do BACKLOG item 2 para o bloco 10c): 10c.A a 10c.F.
-- 2026-12-29 - Dono aprovou deixar fora do modelo (4.2d): refino de lágrimas em cristais do tempo; regras dos desafios de unicórnio e pacifismo; ciclos sobre produção no espaço, entangler e elevador; carnavais mais longos; ciclo mudando com o tempo (fica no do save).
-- 2026-12-29 (dono): ler e buscar em arquivos sempre pelo subagente `quick`; quebrar tarefas do backlog em passos menores.
-- 2026-12-29 - Compra de data center novo (pede microchip) e conversão para o segundo estágio ficam fora do modelo até o bloco 7; os data centers já construídos contam.
-- 2026-12-29 - Dono: encerradas as regras da versão anterior que saíram do resumo (ouro para o 1º templo, traços do líder, metas e réguas das fases antigas, campeã da Fase 4 sem merge). Cópia: `docs/archive/DECISIONS-summary-2026-12.md`. Continuam as que estão no resumo.
-- 2026-12-29 - Dono: reorganizar o backlog para modelar tudo do jogo antes de otimizar (em duas levas: primeiro o que os 7-10 primeiros resets usam), conferindo paridade por foto do save, sem rodar T(130) por mecânica. Substitui a F4.2b2 a F4.3 como listas feitas à mão.
-- 2026-12-29 - Dono: permitidos saves de teste editados, só em cópias descartáveis, para conferir paridade; nunca o save do dono.
-- 2026-12-29 - Dono: TT adiantado conta (TT total ≥ número de resets).
-- 2026-12-29 - Dono (substitui "menor tempo até 130"): sim para as Metaphysics como linha de chegada; ganhar um TT por reset, mesmo pondo todos os gatinhos disponíveis como priests (se os resultados forem ruins demais, o dono avisa e recalibra com menos TT); a 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos até a Lua para comprar Metaphysics com paragon.
-- 2026-12-29 - Dono: seguir com a F4.2, teto de 350 anos de jogo depois dos 130; a Lua fica atrás de um botão próprio no painel, desligado por padrão.
-- 2026-12-29 - Dono: ligar a promoção do líder por padrão no script (3.7.0).
-- 2026-12-28 - Dono (F3.3): o conselho de reset pode supor que ele faz o Adore à mão quando o painel indicar (regra de TT).
-- 2026-12-28 - Dono (F3.2): o modelo novo entra no script só para o Adore; o replanejamento continua calculando como antes.
-- 2026-12-26 - Dono: a F3 não visa reduzir o tempo até 130; visa criar recursos de longo prazo (principalmente TT). Medir a F3 por esse ganho.
-- 2026-12-26 - Dono: planejamento começa pela F3 (religião e conselho de reset).
-- 2026-12-26 - Dono: F1 "já deu trabalho demais", otimização impossível; marcar como concluída e seguir para o planejamento de F3 a F7.
-- 2026-12-25 - V4 (dono, saindo por 2h): arquitetura V4 aprovada sem alterações. Claude deixou "Replan in the background" desligado por padrão até o ganho ser demonstrado.
-- 2026-12-25 - V4 (dono confirmou): loop "Hoggla" = refazer todas as Chronospheres logo após o reset, sem esperar produção.
-- 2026-12-25 - V4 (dono): Auto-Reset e Auto-Start Challenge como chaves desligadas, só com a meta cumprida; Renaissance é obrigatória para fechar a campanha do early game; o planejador nunca troca de ciclo sozinho: mostra lista ranqueada (em inglês) e o dono escolhe.
-- 2026-12-25 - V3.5/V4 (dono): UI 100% em inglês com nomes do jogo; campanha de Metaphysics em ~7-10 runs, compra permitida no meio da run; desafios avaliados em 10-20 runs; chave própria para cada ação sem volta (só Auto-Praise ligada); reset < 130 só sugerido; após a F2 nas métricas, ligar no save real e seguir para a F3. Detalhes em `ARCHITECTURE_V4.md`.
-- 2026-12-24 - Seguidor do V3 (decidido pelo planner/Opus, execução autônoma): progresso do seguidor salvo em localStorage `kgAuto.progress` e validado contra o jogo; modo de retomada só liga após 5 anos de jogo sem casa em save estranho.
-- 2026-12-24 - Retomada de save no V3 (decidido pelo planner/Opus, execução autônoma): modo de retomada só se o jogo já tem moradia; um lugar na janela por construção, faixa de moradia segura, resgate de armazém/ciência; sem replanejar. Gate: load/deaths/stall nunca relaxam; se late/fresh (números do script antigo) falharem, reportar e não mexer em `baselines.json` (decisão é do dono).
-- 2026-12-23 - 3c-4: harbor entra como armazém; fundição por ouro liberada após navigation quando falta blueprint ou titânio; blueprints por troca; Concrete Huts só entra se o ganho de tempo compensar (do zero não é comprado até o ano 800; comprado no ano 613 a partir de um save antigo y600).
-- 2026-12-23 - 3c-3: cadeia fixa até Ironwood Huts depois de astronomy e antes de navigation; stoneBarns e reinforcedBarns entram porque sem eles 15k wood e 3k iron não cabem; sem parâmetro novo.
-- 2026-12-23 - Toda corrida de medição (seeds.py/corerun.js) usa `--stop-when <critério>` e encerra ao atingir o marco da fase; `--years` é só o teto de segurança. Vale para todas as próximas sessões (dono). Mortes após o marco: medir também uma rodada curta sem parada.
-- 2026-12-23 - Concrete Huts volta à meta da 3c-4 ("cadeia até Concrete Huts", pedido do dono; substitui a saída dele da 3c).
-- 2026-12-23 - 3c-2: fundição por ouro para trocas não ligada (ouro do ferro basta: mínimo 47-75 em 20 seeds); meta atual tem prioridade, navio usa a sobra.
-- 2026-12-23 - Fase 3b-4: limite de Navigation fixado em até o ano 380 (medido: 20/20 seeds, anos 364 a 372, 0 mortes, 0 erros).
-<!-- - YYYY-MM-DD - <decision> - <why / what was rejected> -->
-- 2026-12-23 - Aceito o início mais lento da 3b-1 (24,25 gatinhos no ano 50 vs 32,5; theology em 20/20, ano mediano 99) - recusado começar theology mais tarde (regra nova).
-- 2026-12-23 - O requisito de Gold Ore e 1+ troca em 18/20 passa da Fase 3a para a 3c - sem as Zebras, manter a fundição por ouro custa mais do que rende (31,4 vs 34,3).
-- 2026-12-23 `gate.py` reprovar `late` (55 vs 62,5) é esperado enquanto a Fase 3 (trocas, titânio, Fascism) não existe no v2: a Fase 2c fecha assim.
-- 2026-12-23 - No ano 50 só reprovam mortes ou erros; pequena variação de população intermediária não trava melhoria de médio/longo prazo - aceito: 35,9 contra 36,2 no líder.
-- 2026-12-23 - Traço do líder é uma lista de prioridade no genoma (`leaderTraits`: engineer ("Artisan"), scientist, merchant, wise) - substitui o wise fixo: craft e ciência pesam a corrida toda.
-- 2026-12-23 - Sempre fazer o merge do PR na `main`, a não ser quando o dono especificar o contrário.
-- 2026-12-23 - Fase 3b-3: meta fixada em Astronomy em 18/20 seeds até o ano 160 - 1ª medição (20 seeds): anos 153 a 157.
-- 2026-12-23 - Arquitetura do v2 e genoma inicial de 20 parâmetros aprovados - alternativas descartadas na seção 9 de ARCHITECTURE.
-- 2026-12-23 - ≤ 0,15 ms vale como média por ciclo do script, com o recálculo do jogo medido à parte - cada compra faz o jogo gastar ~0,25 ms sozinho.
-- 2026-12-23 - Descontar o bônus dos compendiums no teto de science nas Fases 2 e 3.
-- 2026-12-23 - GAME_KNOWLEDGE.md classificado como referência em vez de encurtado.
-- 2026-12-23 - Só o teste rápido de 1 seed roda direto no chat; todos os demais (gate, bench, várias seeds) vão pelo runner.
-- 2026-12-23 - Fase 3c dividida em 3c-1 (produção), 3c-2 (navio e Zebras), 3c-3 (Ironwood Huts) e 3c-4 (lotes de Ship) - não cabe num chat.
-- 2026-12-23 - A meta da 3c troca Concrete Huts por Ironwood Huts - Concrete é inviável até o ano 500 e Ironwood reduz mais o preço das casas.
-- 2026-12-23 - Na 3c-2, se o ouro da fundição de ferro não bastar para as trocas com as Zebras, a fundição pode rodar também por ouro - medir antes.
-- 2026-12-24 - Fase 3d não aprovada após 2 correções do `fresh`: trabalho guardado em `wip/fase-3d`, `dev` fica na 3c-4 (regra do dono: reverter e parar). Na branch, Fascism só é comprado se compensar.
-- 2026-12-24 - Dono: 3d entra na `dev` com o `fresh` do `gate.py` (28,0 no ano 50) como falha conhecida temporária; `main` intacta.
-- 2026-12-24 - Dono: próximo alvo é a demora de ferro e carvão, checando se o excesso de navios tira ferro dos Harbors.
-- 2026-12-24 - Dono: descartar a reescrita em C++/Rust/WASM. Próximos passos, nesta ordem: corrigir o `wake.js` e validar o `wake 200`; eliminar os ticks lentos por estoque baixo no `fastcore.js`; conectar os 4 parâmetros desligados e rodar a Rodada 2 (antes dela vinha a Rodada 2 direto).
-- 2026-12-24 - Dono: continuar com Sonnet seguindo `docs/CAMINHO_RAPIDO.md`, começando pela Fase 0. Substitui a ordem "ticks lentos, depois Rodada 2". O modelo em C++ é aproximação para planejar, não porte do motor.
-- 2026-12-25 - Dono: antes da Fase 4, melhorar a retomada de saves avançados do V3; as referências do `gate.py` não mudam por enquanto.
-- 2026-12-25 - Dono: fazer o merge do PR 16 na `main` mesmo com o gate `late` reprovado (52 vs 62,5); o loader não muda.
-- 2026-12-25 - Dono: ligar o replanejamento por padrão (18/20 saves, 0 mortes).
-- 2026-12-26 - Dono: filas por material e regra de sobras ficam desligadas; parar a investigação das sobras.
-- 2026-12-29 - Dono: depois de medir os defeitos do ano 109, não ligar nenhuma variante por padrão ainda (inclusive o líder `engineer`).
-- 2026-12-29 - Dono: V4 F4, fazer só a F4.1 agora (a F4 não reduz o tempo até 130); F4.2 e F4.3 decididas depois, com o custo da Lua em anos.
-- 2026-12-29 - Dono: o ganho de XP (skill) um pouco mais rápido com Holy Genocide fica fora do modelo (o ganho de skill já é uma aproximação fixa).
-- 2026-12-29 - Dono: modelar também a anachronomancy, mesmo o modelo não usando cristais de tempo nem cronofísica.
-- 2026-12-29 - Dono: embaixadores e tratados (perks `ambassadors`, `treaties`) ficam para o bloco 6, junto com o emprego de embaixador.
-- 2026-12-30 - Dono: chegada aleatória dos anciões (leviatãs) fica fora do bloco 6 e será modelada depois.
-- 2026-12-30 - Dono: não mudar os momentos nem a ordem das compras de Metaphysics (SCHEDULE em tools/harness/campaign.js) antes de descobrir por que a 2ª partida para em 137 gatinhos com meta 170 (BACKLOG 10c.1).
-- 2027-01-01 - Dono: checar o efeito da data do PC agora (antes do passo 10); resultado: os testes nunca usam o presente de dezembro.
+- 2027-01-02 - Dono: o `gate.py` (ou teste próprio) barra nomes de prédios, pesquisas e raças e números de run/gatinhos no módulo de decisão, fora das tabelas de dados e da sobrevivência básica. Todo ticket de 3 a 7 passa por revisão do `planner`, que audita o `git diff` e lista cada `if` novo.
+- 2027-01-02 - Dono: pivô de arquitetura. Encerrados os passos 14 a 20 e a era `g2.plan`; o conserto do ticket 14 não será aplicado. Régua = script 3.18.4 sem o conserto. Substitui a ordem A -> B -> C (2026-12-31), o `g2.plan` como plano oficial (2027-01-01) e "uma ordem de compra por partida" (2026-12-30).
+- 2027-01-02 - Dono: Quest. Run 1: 130. Run 2: 170, com Diplomacy, Enlightenment e Golden Ratio. Run 3: 220, com Divine Proportion. Run 4: 320, com Chronomancy e Astromancy, e queimar o Paragon restante antes do reset. Run 5: Vitruvian. Runs 6+: Renaissance, medindo 2 x ~445 contra 3 x ~320.
+- 2027-01-02 - Dono: o momento de comprar cada perk é calculado pelo cérebro. Substitui os pontos fixos de 2026-12-31 (Golden Ratio ~155-160, Divine Proportion ~200, Vitruvian no fim da Run 5).
+- 2027-01-02 - Dono: o MVP cobre as Runs 1 -> 2 -> 3 encadeadas e saves do meio do jogo.
+
+## Ainda valem (trazidas do arquivo, com a data original)
+- 2027-01-01 - Testes nunca usam o presente de dezembro (data do PC).
+- 2026-12-31 - Aceita até 10% a mais de tempo por partida para 1 TT; cerca de 1 TT por partida é ideal, não fixo. "TT >= resets" suspenso.
+- 2026-12-31 - Anachronomancy por último.
+- 2026-12-30 - O script pode gastar cultura, catpower e ouro sozinho em trocas e embaixadas; a chave começa desligada.
+- 2026-12-30 - O script converte prédios para o 2º estágio sozinho, com travas de comida e armazenamento.
+- 2026-12-29 - Saves de teste editados só em cópias descartáveis, para conferir paridade; nunca o save do dono.
+- 2026-12-29 - Ler e buscar em arquivos pelo subagente `quick`; quebrar tarefas grandes em passos menores.
+- 2026-12-29 - Lua atrás do botão `Moon`, desligado. Promoção do líder ligada.
+- 2026-12-25 - Chave própria para cada ação sem volta; só Auto-Praise começa ligada. Interface em inglês.
+- 2026-12-25 - O script não troca de ciclo nem de meta sozinho; reset abaixo de 130 é só sugerido. Auto-Start Challenge desligado.
+- 2026-12-25 - O loader baixa o v2 da `main`. Save real começa em "Observe only".
+- 2026-12-24 - Porte para C++/Rust/WASM descartado.
+- 2026-12-24 - Regras do gate (load, deaths, stall) nunca relaxam; `baselines.json` só muda pelo dono.
+- 2026-12-23 - PR: merge sempre na `main`.
+- 2026-12-23 - Medições com `--stop-when`; `--years` é só o teto. Só o teste rápido de 1 seed roda no chat; o resto, pelo runner.
+- 2026-12-23 - Script até 0,15 ms médio por ciclo. Descontar o bônus de compendiums no teto de science.
+- 2026-12-23 - `GAME_KNOWLEDGE.md` é referência e não é encurtado.
+
+Histórico completo até 2027-01-01: `docs/archive/era-lista/DECISIONS.md`. Se algo de lá não está aqui, não vale como regra; na dúvida, perguntar ao dono.

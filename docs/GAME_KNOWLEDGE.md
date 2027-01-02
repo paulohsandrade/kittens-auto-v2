@@ -1,6 +1,6 @@
 # Conhecimento do Kittens Game
 
-Fatos do jogo, achados empíricos e o contrato externo. O plano atual está em `docs/PLAN.md`.
+Fatos do jogo, achados empíricos e o contrato externo. O plano atual está em `docs/PROPOSTA_V4.md`.
 Partes: **A** mecânicas (A2 = números conferidos no código em 2026-12-23), **B** achados de estratégia, **C** contrato externo, testes e pegadinhas da API.
 Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira lá antes de confiar neste texto ou no wiki.
 
@@ -14,9 +14,9 @@ Código do jogo (fonte da verdade): `../nuclear-unicorn/kittensgame`. Confira l�
 - Antes de programar: C, "Contrato externo" e "Pegadinhas da API".
 
 ## Objetivo (decisão do dono)
-- Meta da campanha (2026-12-29, detalhes em `docs/PLAN.md`): menor tempo total, somando as partidas, até as Metaphysics iniciais, com TT total ≥ número de resets e **0 mortes**. A 1ª partida pode passar de 130; da 2ª em diante, chegar pelo menos à Lua.
+- Meta da campanha (2027-01-02): a Quest de Metaphysics, Runs 1 a 7+, com **0 mortes**. Detalhes em `docs/PROPOSTA_V4.md`.
 - **T(130)** é marco e teste de regressão. Gatinhos ou tecnologias em anos intermediários são só sinais.
-- Run 1 (130 gatinhos, >= 60 paragon). Reset automático: nenhum (padrão) / só religião / completo. Stained Glass é pulado por padrão (opção para comprar). Basilica: permitida quando serve à cultura.
+- Run 1 (130 gatinhos, >= 60 paragon). Auto-reset desligado por padrão no jogo real, ligado nas simulações. Stained Glass é pulado por padrão (opção para comprar). Basilica: permitida quando serve à cultura.
 - Poluição ligada e desligada devem funcionar.
 
 ## A. Mecânicas
