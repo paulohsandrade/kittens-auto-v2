@@ -14,10 +14,10 @@ Ask me before: mudar `baselines.json`; ampliar o escopo.
 Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do plano no topo de `docs/BACKLOG.md`); depois 08 e os demais, um por chat.
 
 ## Now
-- Pivô de 2027-01-02: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04.
+- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04.
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
-- Plano de `/next auto` no topo do BACKLOG: só 06+07 em paralelo.
-- Ticket 04 (2027-01-02): régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.
+- Plano de `/next auto` no BACKLOG: só 06+07 em paralelo.
+- Ticket 04: régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.
 - Chaves do painel desligadas: `Reset`, `Moon`, `Metaphysics`, `Burn your paragon`. Save do dono (>130): `Reset` ligado reseta em 60 s.
 
 ## Gotchas
