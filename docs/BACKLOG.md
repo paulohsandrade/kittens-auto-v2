@@ -85,4 +85,4 @@ Aposentar o código da lista (`PLAN`, planner antigo, `docs/plans/`, `docs/proto
 - (vazio)
 
 ## Open questions for the user
-- Unicórnios: nenhum ticket tem a ação de sacrificá-los (lágrimas). Sem ela o cérebro lê os itens do zigurate, mas nunca os alcança. Incluir no 16 ou deixar fora do MVP?
+- Decidido (2027-01-02, dono): sacrificar unicórnios por lágrimas fica fora do MVP. Rever ao reler os tickets 21 a 26.

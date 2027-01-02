@@ -31,4 +31,3 @@ Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do pl
 
 ## Open questions
 - BACKLOG (linha ~49) aposenta `docs/plans/` no ticket 26; o CLAUDE.md diz que a pasta fica. Decidir antes do ticket 26.
-- Sacrificar unicórnios para lágrimas não tem ticket (ver BACKLOG, linha ~88). Incluir no 16 ou deixar fora do MVP?
