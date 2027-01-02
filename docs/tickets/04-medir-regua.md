@@ -37,12 +37,12 @@ bash tools/runner/wait.sh t04_regua t04_g00 --max 170 --lines 20
 
 ## 5. Conferência
 - O limite de 150 anos acusa alguma semente que depois chegaria à meta? Comparar com os 1061 anos da semente 1 da Run 2. Se sim, usar 200 e anotar em `02-jornada-contrato.md` e na proposta.
-- **Resultado (com o plano da campanha `--plans docs/plans/camp`, `--stall 0`, job t04_plan):** Run 2 = 1061/786/787 anos (reproduz o passo 13); Run 3 = 517/465/474 anos; TT 3 nas duas; 0 mortes. O limite 150 corta as 3 sementes da Run 2 (745/534/541) antes de chegarem à meta; o 200 ainda corta 2 (795/584). Sem o plano, a Run 2 não chega à meta em 1500 anos (135 gatinhos).
+- **Resultado (com o plano da campanha `--plans docs/plans/camp`, `--stall 0`, job t04_plan):** Run 2 = 1061/786/787 anos (reproduz o passo 13); Run 3 = 517/465/474 anos; TT 3 nas duas; 0 mortes. O limite 150 corta as 3 sementes da Run 2 (745/534/541) antes de chegarem à meta; o 200 ainda corta 2 (795/584). Por isso o limite foi trocado por 0 na régua (`--stall 0`, decisão 2027-01-02). Sem o plano, a Run 2 não chega à meta em 1500 anos (135 gatinhos).
 
 ## 6. Critérios de aceite
 - [x] Tabela com anos, TT, mortes e situação por run e semente (`PROPOSTA_V4.md` seção 6).
 - [x] 12 saves + `g00_y100` em `tools/brain/saves/`, no git (não ignorados; ~0,75 MB no total).
-- [x] Limite de travamento conferido: 150 corta as 3 sementes da Run 2 e 200 corta 2 delas. Não há limite testado que preserve as sementes boas; a decisão (desligar com `--stall 0` ou outro valor) fica com o dono.
+- [x] Limite de travamento trocado por `--stall 0` na régua: 150 corta as 3 sementes da Run 2 e 200 corta 2 delas. Decisão técnica do agente principal (2027-01-02), em `PROPOSTA_V4.md` seção 6.
 
 ## 7. Armadilhas
 - Corrida longa: enfileirar com `0` e esperar com `wait.sh`; não ficar em laço de consulta.

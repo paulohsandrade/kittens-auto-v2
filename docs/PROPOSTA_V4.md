@@ -1,13 +1,12 @@
 # PROPOSTA V4: cérebro generalizável
 
-Aprovada pelo dono em 2027-01-02. É o plano atual; os passos estão em `docs/BACKLOG.md`.
-Não confundir com `docs/archive/ARCHITECTURE_V4.md`, que é de um desenho mais antigo. A era da lista (`g2.plan`, Proposta V3, tickets 01-34) está em `docs/archive/era-lista/`, só para consulta.
+Aprovada pelo dono em 2027-01-02. Plano atual; passos em `docs/BACKLOG.md`. Não confundir com `docs/archive/ARCHITECTURE_V4.md` (desenho antigo). Era da lista (`g2.plan`, Proposta V3, tickets 01-34): `docs/archive/era-lista/`, só consulta.
 
 ## Resumo
-- Sai a lista de compras pré-calculada com reservas rígidas. Entra um cérebro que lê o estado atual e um contrato de objetivo e devolve a próxima ação.
+- Sai a lista pré-calculada com reservas rígidas. Entra um cérebro que lê o estado atual e um contrato de objetivo e devolve a próxima ação.
 - Motivo: no save `g00_y100`, `titaniumBarns` esperava titânio, segurava o andaime e impedia o navio que traria o titânio.
-- MVP: Runs 1 -> 2 -> 3 encadeadas e saves abertos no meio do jogo, com o mesmo código e 0 mortes.
-- Regra de ouro: o cérebro não conhece números de run nem nomes de itens. Um teste automático e uma revisão garantem isso.
+- MVP: Runs 1 -> 2 -> 3 encadeadas e saves no meio do jogo, mesmo código, 0 mortes.
+- Regra de ouro: o cérebro não conhece números de run nem nomes de itens. Teste automático e revisão garantem isso.
 
 ## 1. Objetivo: a primeira Quest
 
@@ -27,62 +26,62 @@ Em todas as runs: 0 mortes, chegar ao mínimo de gatinhos e maximizar o Worship,
 
 ## 2. Duas camadas
 
-**Campanha** (fora do cérebro): sabe qual é a run e monta o contrato. É só uma tabela de dados.
+**Campanha** (fora do cérebro): monta o contrato por run; tabela de dados.
 
-**Cérebro**: recebe estado + contrato e devolve ação, motivo e tempo estimado.
+**Cérebro**: recebe estado + contrato; devolve ação, motivo e tempo estimado.
 
 | Campo do contrato | Significado |
 |---|---|
-| `minKittens` | mínimo de gatinhos para poder resetar |
-| `targetPerks` | perks que precisam estar comprados antes do reset |
+| `minKittens` | mínimo de gatinhos para resetar |
+| `targetPerks` | perks comprados antes do reset |
 | `burnBeforeReset` | queimar o Paragon restante antes do reset |
 | `ttTradeoff` | tempo a mais aceito por TT (0,10) |
 
-O cérebro funciona igual do zero ou em um save aberto no meio: nenhuma decisão depende de memória de passos anteriores, exceto a histerese (seção 3.5).
+Funciona igual do zero ou em save aberto: nenhuma decisão depende de passos anteriores, exceto a histerese (seção 3.5).
 
 ## 3. Como decide
 
-1. **Sobrevivência.** Saldo líquido de catnip no pior inverno. Se houver déficit, comida vence. Energia negativa também é vetada. Vale antes de qualquer conta econômica.
-2. **Cadeia de dependências.** Do objetivo até a matéria-prima: teto de estoque baixo -> o que aumenta o teto; recurso sem fonte -> o que abre a fonte; item fechado -> o que o desbloqueia. Calcula a partir do que é possível hoje para a frente, para que um círculo (A precisa de B, que precisa de A) não trave a conta.
-3. **Folga.** O tempo de um objetivo é o do recurso mais lento. Só esse recurso fica reservado; dos outros, o que sobra até lá está livre. As receitas são abertas até a matéria-prima e somadas juntas, sem contar a mesma madeira duas vezes.
-4. **Custo-benefício em anos.** Nota = anos que a ação economiza no objetivo menos anos que ela atrasa ao gastar o gargalo. Vale para prédios, tecnologias, trocas, caça, Praise e perks. Worship/TT entra convertido por `ttTradeoff`.
-5. **Histerese.** Só troca de alvo ou de empregos se o ganho passar de ~10%. Trocas e caça usam a média esperada; uma sequência de azar não muda a decisão.
+1. **Sobrevivência.** Saldo líquido de catnip no pior inverno; déficit de comida vence. Energia negativa também é vetada. Vem antes da conta econômica.
+2. **Cadeia de dependências.** Do objetivo até a matéria-prima: teto baixo -> o que aumenta o teto; recurso sem fonte -> o que abre a fonte; item fechado -> o que o desbloqueia. Conta a partir do possível hoje, para que um círculo (A precisa de B, B de A) não trave.
+3. **Folga.** Tempo do objetivo = o do recurso mais lento. Só esse fica reservado; dos outros, o que sobra é livre. Receitas abertas até a matéria-prima e somadas, sem contar a mesma madeira duas vezes.
+4. **Custo-benefício em anos.** Nota = anos que a ação economiza no objetivo menos anos que atrasa ao gastar o gargalo. Vale para prédios, tecnologias, trocas, caça, Praise e perks. Worship/TT entra convertido por `ttTradeoff`.
+5. **Histerese.** Só troca de alvo ou de empregos se o ganho passar de ~10%. Trocas e caça usam a média esperada; azar sequencial não muda a decisão.
 
-**Perks.** Com desconto de preço: comprar quando o tempo até o objetivo comprando agora for menor que comprando depois, já contando a produção perdida com o Paragon gasto e o inverno seguinte. Sem desconto: a mesma conta; se não houver ganho, comprar logo antes do reset.
+**Perks.** Com desconto: comprar quando o tempo até o objetivo comprando agora for menor que comprando depois, contando a produção perdida com o Paragon gasto e o inverno seguinte. Sem desconto: a mesma conta; sem ganho, comprar logo antes do reset.
 
-**Lotes.** Navios têm efeito não monotônico (`GAME_KNOWLEDGE.md`, B): avaliar o lote inteiro, não só a próxima unidade.
+**Lotes.** Navios têm efeito não monotônico (`GAME_KNOWLEDGE.md`, B): avaliar o lote inteiro.
 
 **Velocidade.** Conta analítica, sem simular ticks futuros. Se faltar visão (ponto de parada do ticket 13), busca curta só entre as 3 a 5 melhores ações.
 
-**Sem sondas.** Como em todo o projeto: nada de alterar o jogo para medir. Os efeitos vêm das tabelas do próprio jogo, lidas em tempo real.
+**Sem sondas.** Nada de alterar o jogo para medir; efeitos vêm das tabelas do jogo, lidas em tempo real.
 
 ## 4. Generalização: regra e controle
 
-Arquivos previstos (tickets 5 a 9; formatos em `docs/tickets/CONTRATOS.md`), embutidos no `kittens-auto.js`, como já se faz com o modelo:
+Arquivos previstos (tickets 5 a 9; formatos em `docs/tickets/CONTRATOS.md`), embutidos no `kittens-auto.js`, como o modelo:
 
 | Arquivo | Conteúdo | Pode citar nomes? |
 |---|---|---|
 | `tools/brain/world.js` | leitura uniforme do jogo | não |
 | `tools/brain/brain.js` | módulo de decisão | não |
-| `tools/brain/survival.js` | comida, inverno e energia, e só isso | sim, o mínimo |
-| `tools/brain/data.js` | tabelas de dados, sem lógica; só fatos do jogo que não dá para ler dele | sim |
+| `tools/brain/survival.js` | comida, inverno e energia | sim, o mínimo |
+| `tools/brain/data.js` | tabelas de dados sem lógica; fatos do jogo que não dá para ler | sim |
 | `tools/brain/campaign.js` | tabela de contratos por run | sim |
 
-`data.js` não pode ter prioridade, peso, ordem ou limite por item: isso seria a lista de volta com outro nome.
+`data.js` não pode ter prioridade, peso, ordem ou limite por item: seria a lista de volta com outro nome.
 
-**Controle 1, teste automático** (`tools/harness/generic.py`, criado no ticket 3 e chamado pelo `gate.py`). Reprova se `brain.js` ou `world.js` tiver:
-- nome de prédio, pesquisa, upgrade, política, raça, perk, item religioso ou espacial. A lista é extraída do código do jogo, não escrita à mão;
-- nome de recurso, ofício ou emprego (mesmo motivo: as travas antigas eram do tipo "se falta ouro");
+**Controle 1, teste automático** (`tools/harness/generic.py`, ticket 3, chamado pelo `gate.py`). Reprova se `brain.js` ou `world.js` tiver:
+- nome de prédio, pesquisa, upgrade, política, raça, perk, item religioso ou espacial (lista extraída do código do jogo);
+- nome de recurso, ofício ou emprego (as travas antigas eram do tipo "se falta ouro");
 - número de run, ou comparação de gatinhos, ano ou run com número escrito no código;
-- e se `data.js` ou `campaign.js` tiverem lógica.
+- lógica em `data.js` ou `campaign.js`.
 
-Comentários não contam. O teste precisa provar que funciona: reprovar um arquivo com violações plantadas e aprovar um limpo.
+Comentários não contam. O teste precisa provar que funciona: reprova arquivo com violações plantadas e aprova um limpo.
 
-**Controle 2, revisão pelo `planner`** em todo ticket que mexe no cérebro: lê o `git diff` do módulo de decisão e lista **cada `if` novo** (também `?:`, `switch`, filtros e tabelas consultadas), dizendo por que é genérico. Um único não genérico reprova o ticket. Pega o que o teste não vê: nomes montados por partes, índices fixos, números que imitam um item.
+**Controle 2, revisão pelo `planner`** em todo ticket que mexe no cérebro: lê o `git diff` do módulo de decisão e lista **cada `if` novo** (também `?:`, `switch`, filtros e tabelas consultadas), dizendo por que é genérico. Um não genérico reprova. Pega nomes montados por partes, índices fixos e números que imitam item.
 
 ## 5. Travas antigas
 
-O cérebro novo entra por uma chave, desligada por padrão, e não passa pelo `follow()`. O código antigo fica intacto até o aceite no jogo real (ticket 26), porque é a régua.
+O cérebro novo entra por chave desligada por padrão e não passa pelo `follow()`. O código antigo fica intacto até o aceite no jogo real (ticket 26), porque é a régua.
 
 | Continua | Não entra no cérebro novo |
 |---|---|
@@ -96,7 +95,7 @@ Auto-reset desligado por padrão no jogo real (chave no painel), ligado nas simu
 
 ## 6. Como se mede
 
-Régua: script 3.18.4 **sem** o conserto do ticket 14 antigo. Como ela trava em alguns casos, há também números fixos:
+Régua: script 3.18.4 **sem** o conserto do ticket 14 antigo. Ela trava em alguns casos, então há números fixos:
 
 | Medida | Número a bater | Origem |
 |---|---|---|
@@ -107,9 +106,11 @@ Régua: script 3.18.4 **sem** o conserto do ticket 14 antigo. Como ela trava em 
 | Run 3 até 220 | a medir no ticket 4 | - |
 | Mortes | 0 | regra do projeto |
 
-Travamento: 150 anos sem aumentar o máximo de gatinhos antes de cumprir o contrato. O valor é inicial; o ticket 4 confere com a régua.
+Travamento: 150 anos sem aumentar o máximo de gatinhos antes de cumprir o contrato (valor inicial).
 
-Resultado medido no ticket 4 (2027-01-02, script 3.18.4 com o plano da campanha `docs/plans/camp`, `jornada.py --stall 0`, anos por partida):
+**Decisão técnica (agente principal, 2027-01-02): a régua roda com `--stall 0`, sem limite de travamento.** 150 e 200 cortam sementes boas da Run 2 (ticket 4).
+
+Resultado no ticket 4 (2027-01-02, script 3.18.4, plano `docs/plans/camp`, `--stall 0`, anos por partida):
 
 | Partida (meta) | Sementes 1 / 2 / 3 | Anos | Gatinhos | TT | Mortes | Status |
 |---|---|---|---|---|---|---|
@@ -118,14 +119,11 @@ Resultado medido no ticket 4 (2027-01-02, script 3.18.4 com o plano da campanha 
 | Run 3 (220) | 1 / 2 / 3 | 517 / 465 / 474 | 220 | 3 | 0 | ok |
 | Save `g00_y100` (130) | 1 | 1300 (teto, sem o plano) | 84 | 0 | 0 | travou |
 
-Travamento: com `--stall 150` as 3 sementes da Run 2 são cortadas (anos 745 / 534 / 541) antes de chegar à meta; com `--stall 200` ainda são cortadas as sementes 1 e 2 (795 / 584); só a semente 3 chega (787). O limite de 150 não serve à régua; ver o ticket 4.
-Sem o plano da campanha (só o PLAN do arquivo), a Run 2 não chega à meta em 1500 anos (135 gatinhos nas 3 sementes).
+Com `--stall 150` as sementes da Run 2 são cortadas (745 / 534 / 541); com `--stall 200`, as sementes 1 e 2 (795 / 584); só a 3 chega (787).
+Sem o plano da campanha, a Run 2 não chega à meta em 1500 anos (135 gatinhos, 3 sementes).
 
 ## 7. Riscos
-- **Visão curta:** a nota não enxerga um ganho distante. Resposta: cadeia inteira na conta; depois, busca curta.
-- **Perder do zero:** a lista foi muito ajustada para a Run 1. Aceita-se até 10%.
-- **Previsão errada:** a produção estimada não bate com a real. O ticket 6 mede isso antes de qualquer compra.
-- **Lua:** fora do MVP, a não ser que a cadeia de dependências a peça.
+Visão curta, perder do zero, previsão errada e lua: texto completo na seção 7 de `docs/archive/PROPOSTA_V4-2027-01.md`.
 
 ## 8. A medir depois do MVP (ticket 23)
 - **Queimar na Run 4.** Decisão do dono: queimar. Medir também guardar os 75: faltariam 675, ou 2 runs de ~408, contra ~24% a mais de produção no começo da Run 5.
