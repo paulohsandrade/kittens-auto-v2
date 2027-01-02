@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Situação | A fazer |
+| Situação | Feito (2027-01-02): 5 testes + livres/trocas/destrava PASS em 14 saves; generic.py 0 violacoes; revisão do planner feita e 4 correções aplicadas |
 | Tamanho | 1 sessão: código, `world.js` (~200 linhas), `data.js`, `test.js`, `brain.py` |
 | Depende de | 03, 04 |
 | Libera | 06, 07 |
@@ -50,8 +50,17 @@ Como dono, quero que o cérebro veja prédio, pesquisa, troca e caça do mesmo j
 | tempo | média de `read` até 3 ms |
 
 ## 6. Critérios de aceite
-- [ ] Os cinco testes passam nos 13 saves.
-- [ ] Critério de revisão do README.
+- [x] Os cinco testes passam nos 13 saves.
+- [x] Critério de revisão do README.
+
+## Adiado
+- Próximo estágio de prédio e `unlocks.stages` não emitidos (o 3.18.4 também não sobe estágio).
+- `zu`/`tu` fora (sem `kind` no contrato).
+- `ex` sem `opens` (ticket 11 liga a `tr:` de raças travadas).
+- `unlocks.jobs` sem lugar no contrato (regra 4 do 08 vai precisar).
+- Petróleo de prédio espacial cresce 1,05 e não `priceRatio`.
+- Especiarias e blueprint fora das trocas.
+- Melhorias religiosas repetíveis ficam `open=false` depois da primeira (paridade com o script).
 
 ## 7. Armadilhas
 - `village.getResProduction()` recalcula se o cache estiver vazio, e esse recálculo **mexe no líder**. Ler `village.resourceProduction`; se for nulo, devolver `null` em `read` e esperar o próximo ciclo.

@@ -23,6 +23,7 @@ toggles: { k: 'metaphysics', sm: 'Moon', sp: 'Moon' }, // chave do painel por ti
 manualJobs: ['engineer']                               // empregos que o jogador controla
 ```
 Estas três tabelas são as únicas exceções já previstas. O `quick` confere no script os ids exatos das chaves. Papel novo só com justificativa na revisão do `planner`.
+data.js também guarda `embassyButton` (caminho de classe do jogo, sem escolha de item).
 
 ## Contrato da run
 ```js

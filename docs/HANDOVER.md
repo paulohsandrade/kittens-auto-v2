@@ -2,13 +2,12 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: ticket 05, `world.js` lê prédios, pesquisas, trocas e caças por tipo, sem nomes.
-Route: sonnet + `quick`; revisão do `planner` no fim (mexe no cérebro).
-Read first: `docs/tickets/README.md`, `05-ler-o-mundo.md`, `CONTRATOS.md` (seção "Mundo").
-Do: 1. `data.js` com as 4 tabelas da seção 3 do ticket (coeficientes, sem função). 2. `world.js` com `read(game)` (seção 4.2). 3. `test.js` + `tools/harness/brain.py world`. 4. `quick` roda `brain.py world` e `generic.py` (python completo, ver CLAUDE.md). 5. Commit `feat: brain reads the game as uniform actions`. 6. Ao fechar, avisar o dono de que o próximo pode ser `/next auto` (06+07 juntos, plano no topo do BACKLOG) e anotar isso aqui.
-Done when: 5 testes passam nos 13 saves de `tools/brain/saves/`; `generic.py` PASS; revisão do `planner` sem `if` não genérico.
+Ticket 05 (ler o mundo) está feito: 14 saves PASS, `generic.py` 0 violações, revisão do `planner` com 4 correções aplicadas.
+Goal: `/next auto` com os tickets 06 e 07 juntos (plano de onda 2 no topo de `docs/BACKLOG.md`).
+Route: `/next auto`; cada ticket em worker próprio, máximo 2 em paralelo.
+Done when: 06 e 07 fechados, com testes, `generic.py` PASS e revisão do `planner` quando mexer no cérebro.
+Avisar o dono de que o próximo passo é `/next auto`.
 Do NOT: chamar `village.getResProduction()` (recalcula e mexe no líder); pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
-Ask me before: mudar `baselines.json`; ampliar o escopo.
 
 ## After that
 Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do plano no topo de `docs/BACKLOG.md`); depois 08 e os demais, um por chat.
