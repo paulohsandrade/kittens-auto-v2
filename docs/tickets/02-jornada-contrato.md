@@ -28,7 +28,7 @@ Como dono, quero comparar o script antigo e o novo na mesma prova, com a mesma m
 2. `corerun.js --save-years 100,200,300 --save-years-out PREFIXO`: no começo de cada ano da lista grava `PREFIXO_y100.txt`, com a mesma função do `--save-out`. Gravar o save não pode mudar o jogo (conferir no teste 5.2).
 3. `jornada.py --script CAMINHO` (padrão `kittens-auto.js`): usado em `script_for` no lugar do nome fixo. Com `--plans`, recusar junto de `--script`, com mensagem.
 4. `jornada.py --contracts ARQ.json`: por run, `s['contract'] = lista[n-1]` e `meta = minKittens`. Com `--start-run`, a posição continua sendo o número da run. Run sem contrato na lista: erro claro, sem repetir o último. Sem a opção, tudo como hoje.
-5. `jornada.py --stall 150` repassa ao corerun. `fim = 'travou'` quando `stopped == 'stall'`; conta como falha. Mostrar o ano e os gatinhos em que parou.
+5. `jornada.py --stall 150` repassa ao corerun. `fim = 'travou'` quando `stopped == 'stall'`; conta como falha. Mostrar o ano e os gatinhos em que parou. **Decisão 2027-01-02: a régua usa `--stall 0` (sem limite), porque 150 e 200 cortam sementes boas da Run 2; ver `PROPOSTA_V4.md` seção 6 e ticket 04.**
 6. `jornada.py --save-years LISTA` repassa, com prefixo `s{seed}-g{n}` na pasta de saída.
 7. Criar `tools/harness/contracts-mvp.json`: run 1 `{minKittens:130, targetPerks:[]}`; run 2 `{170, ['diplomacy','engeneering','goldenRatio']}`; run 3 `{220, ['divineProportion']}`; todas com `burnBeforeReset:false, ttTradeoff:0.10`.
 

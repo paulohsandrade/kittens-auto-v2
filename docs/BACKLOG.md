@@ -13,7 +13,7 @@ Nunca abrir subetapas: se não couber, entregar a versão mínima escrita no tic
 Preparar
 - [x] **02. Jornada aceita script, contrato e acusa travamento** (2027-01-02)
 - [x] **03. Teste automático de generalização** (2027-01-02, `1072783`) (`tickets/03-teste-generalizacao.md`)
-- [ ] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`)
+- [x] **04. Medir a régua e guardar saves** (`tickets/04-medir-regua.md`). Feito 2027-01-02 com o plano da campanha: Run 1 400/393/394; Run 2 1061/786/787 (TT 3); Run 3 517/465/474 (TT 3); g00 trava em 84 gatinhos; 0 mortes. Régua com `--stall 0`: limite 150 e 200 cortam sementes que chegariam à meta (t04_plan150, t04_plan200). 12 saves + `g00_y100` em `tools/brain/saves/`.
 
 Conta, só leitura
 - [ ] **05. Ler o jogo de forma uniforme** (`tickets/05-ler-o-mundo.md`)

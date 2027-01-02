@@ -1,0 +1,1 @@
+{"hash":1359529673,"time":200000,"blds":261,"known":21,"credit":{"manuscript":0.8399999999999999},"t":200000,"lastJobs":199960,"idle":0,"trades":0,"resume":false,"foreign":false,"houses":30,"houseT":197080,"shed":{},"moved":{},"custom":false,"used":[436,545]}
