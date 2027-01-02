@@ -31,7 +31,7 @@ Entre um chat e outro: `/finish` e `/clear`.
 
 **Lembrete:** ao fechar o 05, avisar o dono de que o próximo passo pode ser `/next auto` e anotar isso no "Next step" do HANDOVER.
 
-**Decisão do dono:** a regra atual é um ticket por chat. A onda 2 é uma exceção, com um PR para os dois. Sem o seu sim, fazer 06 e depois 07 com `/next`.
+**Decisão do dono (2027-01-02):** aceita a exceção. Na onda 2, os tickets 06 e 07 vão juntos no mesmo chat, com um PR para os dois. Nos demais vale um ticket por chat.
 
 Plano: `docs/PROPOSTA_V4.md`. Um ticket = uma sessão, na ordem. Cada um tem seu arquivo em `docs/tickets/`, com passos, testes, aceite e o que fazer se falhar.
 Regras comuns e critério de revisão: `docs/tickets/README.md`. Formatos de código: `docs/tickets/CONTRATOS.md`.
