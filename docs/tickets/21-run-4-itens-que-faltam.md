@@ -17,7 +17,8 @@ Como dono, quero que o cérebro enxergue tudo o que o jogo oferece até 320 gati
 
 ## 3. Regras
 - Completar só a **leitura** (tipos `p`, `sm`, `sp` e recursos que faltarem). Nenhuma regra de decisão nova.
-- Política exclui outras: ler do jogo (`blocks`) e tratar na cadeia como "fecha", o contrário de `opens`. Uma política só é candidata se o que ela fecha não estiver no `path`.
+- Política exclui outras: emitir `blocks` no `read` (hoje falta) e tratar na cadeia como "fecha", o contrário de `opens`. Uma política só é candidata se o que ela fecha não estiver no `path`.
+- Política tem `evaluateLocks` (`needs` com `null`), que o 08 deixa infinito: trocar por condições em `data.js` (exemplo: uma de duas políticas **e** um prédio).
 - Ações espaciais respeitam a chave `Moon` do painel (por `data.toggles`); nos testes do cérebro ela fica ligada.
 
 **Fora do escopo:** queima e perks da Run 4 (22); Time, Void e desafios.
@@ -32,6 +33,8 @@ Uma corrida: Run 4 com 1 semente, a partir do reset da Run 3 (`t20_r123`), meta 
 
 ## 6. Critérios de aceite
 - [ ] `world`, `predict` e `reach` passam nos saves novos.
+- [ ] Em cópia: política comprada fecha os seus `blocks`; política fechada tem `needs` sem `null` e tempo finito no `reach`.
+- [ ] `sm` e `sp`: preço, `grow` e `opens` iguais aos do jogo; prédio só abre com planeta e prédio liberados.
 - [ ] `t21_r4` termina; chegou a 320 ou a causa está anotada na seção 2 do 22.
 - [ ] As Runs 1 a 3 não mudaram para pior: teste `decide` nos 13 saves com tabela antes e depois.
 - [ ] Critério de revisão do README.

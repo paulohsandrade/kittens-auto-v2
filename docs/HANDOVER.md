@@ -2,19 +2,19 @@
 Updated: 2027-01-02
 
 ## Next step (read ONLY this section when /next runs)
-Goal: ticket 05, `world.js` lê prédios, pesquisas, trocas e caças por tipo, sem nomes.
-Route: sonnet + `quick`; revisão do `planner` no fim (mexe no cérebro).
-Read first: `docs/tickets/README.md`, `05-ler-o-mundo.md`, `CONTRATOS.md` (seção "Mundo").
-Do: 1. `data.js` com as 4 tabelas da seção 3 do ticket (coeficientes, sem função). 2. `world.js` com `read(game)` (seção 4.2). 3. `test.js` + `tools/harness/brain.py world`. 4. `quick` roda `brain.py world` e `generic.py` (python completo, ver CLAUDE.md). 5. Commit `feat: brain reads the game as uniform actions`. 6. Ao fechar, avisar o dono de que o próximo pode ser `/next auto` (06+07 juntos, plano no topo do BACKLOG) e anotar isso aqui.
-Done when: 5 testes passam nos 13 saves de `tools/brain/saves/`; `generic.py` PASS; revisão do `planner` sem `if` não genérico.
-Do NOT: chamar `village.getResProduction()` (recalcula e mexe no líder); pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
-Ask me before: mudar `baselines.json`; ampliar o escopo.
+Goal: terminar o ticket 05 (passo 4 e testes novos); a base está em `51c2521`.
+Route: sonnet+quick, revisão do `planner` no fim.
+Read first: `docs/tickets/05-ler-o-mundo.md`; seção 'Mundo' de `docs/tickets/CONTRATOS.md`.
+Do: 1) implementar o passo 4 em `tools/brain/` (world.js, data.js, test.js); 2) pelo runner: `python tools/harness/brain.py world` e `python tools/harness/generic.py`; 3) revisão do `planner`.
+Done when: todos os critérios do ticket 05 marcados, testes PASS.
+Do NOT: chamar `village.getResProduction()`; pôr nome de item em `world.js`; mudar `kittens-auto.js`, `baselines.json` ou saves.
+Ask me before: adiar ou cortar qualquer item do ticket.
 
 ## After that
 Tickets 06 (`docs/tickets/06-e-se.md`) e 07 juntos em `/next auto` (onda 2 do plano no topo de `docs/BACKLOG.md`); depois 08 e os demais, um por chat.
 
 ## Now
-- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04.
+- Pivô: cérebro generalizável, 26 tickets, um por sessão. Feitos: 01 a 04; 05 com a base pronta, passo 4 aberto.
 - Ticket 03: `generic.py` barra nomes de itens e números de run no cérebro (check `generic` no `gate.py`).
 - Plano de `/next auto` no BACKLOG: só 06+07 em paralelo.
 - Ticket 04: régua = script 3.18.4 com plano da campanha, `--stall 0`: medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3 nas Runs 2 e 3; 0 mortes.

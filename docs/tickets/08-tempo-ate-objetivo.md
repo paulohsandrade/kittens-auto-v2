@@ -28,11 +28,11 @@ O script antigo segura recursos para o primeiro item da lista. No `g00_y100` ele
 
 **`reach`: cadeia até o objetivo.** Ponto fixo, do possível para a frente:
 1. Todo item começa em `Infinity`; item aberto, com preço que cabe no teto e fonte para tudo: `timeTo`.
-2. Item fechado: menor tempo entre os que o abrem + o próprio `timeTo`.
+2. Item fechado: cumprir **todos** os `needs` (em `any`, o de menor tempo; `res` e `cap` como cesta e teto) + o próprio `timeTo`. Com `null`, fica infinito até abrir (políticas: 21).
 3. Preço acima do teto: repetir a ação que mais barato sobe aquele teto até caber; somar o tempo dela.
-4. Recurso sem fonte: menor tempo entre as ações que criam uma fonte.
+4. Recurso sem fonte: menor tempo entre as ações que criam uma fonte (`makes`, efeito ou `gives`, este com o `perWorker` dele).
 5. Repetir até nada mudar mais de 1%, no máximo 30 voltas. Como começa do infinito e só diminui, um círculo sem saída fica no infinito, e não trava.
-6. Objetivo `{effect, value}` (por exemplo `maxKittens`): juntar unidades, sempre a de menor tempo por ponto do efeito, com o preço crescendo por `grow`.
+6. Objetivo `{effect, value}` (por exemplo `maxKittens`): juntar unidades, sempre a de menor tempo por ponto do efeito, com cada preço crescendo pelo seu `grow`. `st` entra como qualquer ação.
 `path` = a ordem usada; `path[0]` já é possível hoje.
 
 **Fora do escopo:** escolher a compra (09); comida (entra por `keep` e `free`); ganho de produção no meio do caminho.
@@ -50,6 +50,9 @@ Nada de cache entre chamadas; dentro de um `reach`, guardar `timeTo` por ação.
 | dois ofícios que usam o mesmo insumo | insumo contado uma vez |
 | círculo A pede B, B pede A | infinito, sem laço |
 | teto baixo | soma do que sobe o teto |
+| item com dois `needs` | espera os dois, não o mais rápido |
+| recurso cujo emprego está fechado | finito: passa pela ação com `gives` |
+| dois preços com `grow` diferente | cada um cresce pelo seu |
 
 `python tools/harness/brain.py reach`, nos 13 saves, objetivo = `maxKittens` da run:
 | Caso | Esperado |
