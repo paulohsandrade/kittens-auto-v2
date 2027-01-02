@@ -54,6 +54,7 @@ Como dono, quero o máximo de TT por run, aceitando até 10% a mais de tempo por
 - `faith` é nome de recurso: usar `data.roles` (`CONTRATOS.md`), ou o `generic.py` reprova.
 - Praise zera a fé, mas o limite de fé também é usado em itens: ver `missing`.
 - No corerun, reset só com `--script-reset` (a `jornada.py` já passa). Adore e Transcend exigem `tap: 1` nas settings do cérebro; reset, `autoReset: 1`.
+- Destravamentos avançados de `tu` (ex.: blazar, TT 15) não entram em `opens`, pois `tu` não está no link; tratar no 16.
 
 ## 8. Se não couber
 Versão mínima: Praise pela regra do teto (98%) mais a hora de resetar. A nota do Praise antecipado vai para "Ideias".

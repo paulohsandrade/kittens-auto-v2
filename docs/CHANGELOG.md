@@ -5,6 +5,7 @@
 - No script de teste (jogo descartável), compra e converte o estágio 2 de pasto, aqueduto e anfiteatro (passo 7.5); o script do dono não mudou.
 
 ## Log
+- 2027-01-02 — Ticket 05 concluído (`59f1290`): o cérebro lê estágios, religião, empregos e exploradores; `brain.py world` PASS 14 saves (2,14–2,44 ms, limite 3), `generic.py` PASS, `planner` aprovou na 2ª revisão.
 - 2027-01-02 — Ticket 05, base (`51c2521`): `tools/brain/world.js` + `data.js` leem o jogo em ações uniformes; `brain.py world` PASS 14 saves, `generic.py` PASS. Ticket segue aberto (passo 4): itens adiados ganharam ticket dono.
 - 2027-01-02 — Plano opcional de `/next auto` no topo do BACKLOG: só 06 e 07 em paralelo (onda 2); o resto é fila. Só docs.
 - 2027-01-02 — Ticket 04: régua = script 3.18.4 com plano da campanha e `--stall 0` (150 e 200 cortavam sementes boas): medianas Run 1 394, Run 2 787, Run 3 474 anos; TT 3; 0 mortes. 12 saves + `g00_y100` em `tools/brain/saves/`. Sem código novo.

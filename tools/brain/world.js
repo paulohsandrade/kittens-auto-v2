@@ -1,7 +1,7 @@
 // Reads the game by type into uniform data (CONTRATOS.md, "Mundo"). Read only; no item names here.
 (function (g) {
 const DATA = typeof module !== 'undefined' ? require('./data') : g.DATA;
-const ONE_OFF = 1;                                   // price growth of something bought once
+const FIXED = 1;                                     // price growth of something bought once
 
 // production per tick with the village replaced by one whose job output is `jobs`
 function perTick(game, name, jobs) {
@@ -12,9 +12,15 @@ function perTick(game, name, jobs) {
   return game.calcResourcePerTick.call(view, name);
 }
 
+// production of the first worker of a job that puts `modifier` of resource `name`
+function perOne(game, name, modifier) {
+  const h = game.village.happiness;
+  const happy = h + (h - 1) * game.getEffect('happinessKittenProductionRatio');
+  return perTick(game, name, { [name]: modifier * happy }) - perTick(game, name, {});
+}
+
 function readRes(game) {
   const v = game.village, res = {};
-  const happy = v.happiness + (v.happiness - 1) * game.getEffect('happinessKittenProductionRatio');
   for (const r of game.resPool.resources) {
     const name = r.name, out = { stock: r.value, cap: r.maxValue || Infinity, base: 0, perWorker: 0, job: null };
     res[name] = out;
@@ -26,7 +32,7 @@ function readRes(game) {
     if (!job) continue;
     out.perWorker = job.value > 0
       ? (game.calcResourcePerTick(name) - idle) / job.value
-      : perTick(game, name, { [name]: job.modifiers[name] * happy }) - idle;
+      : perOne(game, name, job.modifiers[name]);
   }
   return res;
 }
@@ -41,13 +47,26 @@ function controller(game, Type) {
 }
 const priced = (game, Type, meta, options) => controller(game, Type).getPrices({ metadata: meta, options });
 
+// prices of the next unit, each with how much THAT price grows when one more is bought
+const growing = (now, after) => now.map(p => {
+  const q = after.find(x => x.name === p.name);
+  return { name: p.name, val: p.val, grow: q && p.val ? q.val / p.val : FIXED };
+});
+
+// for anything priced by a button controller: ask it again about a derived copy with one more unit
+function unitPrices(game, Type, meta) {
+  const more = Object.create(meta);
+  more.val = meta.val + 1;
+  return growing(priced(game, Type, meta, { id: meta.name }), priced(game, Type, more, { id: meta.name }));
+}
+
 function action(acts, kind, n, fields) {
   const id = kind + ':' + n;
   acts[id] = Object.assign({
     id, kind, n, have: 0, done: false, open: false, repeat: false,
-    prices: [], grow: ONE_OFF, effects: {}, makes: null, opens: []
+    prices: [], effects: {}, makes: null, opens: [], gives: {}, swap: null
   }, fields);
-  acts[id].prices = acts[id].prices.map(p => ({ name: p.name, val: p.val }));
+  acts[id].prices = acts[id].prices.map(p => ({ name: p.name, val: p.val, grow: p.grow || FIXED }));
   acts[id].effects = Object.assign({}, acts[id].effects);
   return acts[id];
 }
@@ -76,6 +95,12 @@ function tradeYield(game, race) {
     const inSeason = 1 + (s.seasons ? s.seasons[season] : 0);
     makes[s.name] = (makes[s.name] || 0) + chance * s.value * inSeason * ratio * mood * volume * success * bonus;
   }
+  for (const x of DATA.trade.always) {
+    const chance = d[x.chance](race);
+    if (chance <= 0) continue;
+    const amount = x.amount.base + x.amount.perRatio * ratio;
+    makes[x.name] = Math.min(chance, 1) * (x.overflow ? Math.max(chance, 1) : 1) * amount * success;
+  }
   const of = c => c.base + c.per * game.resPool.get(c.of).value;
   for (const x of DATA.trade.extra) {
     if (x.race !== race.name) continue;
@@ -92,18 +117,46 @@ function huntYield(game) {
   return makes;
 }
 
+// effects of one unit today, from the live stage: BuildingMeta's cached copy can hold a replaced object
+const effectsNow = meta => {
+  const s = meta.stages && meta.stages[meta.stage || 0];
+  return (s && s.effects) || meta.effects || {};
+};
+
+// selling a building to rebuild it in its next stage. Read on a derived copy: nothing is sold
+function nextStage(game, acts, name, have, open) {
+  const ext = game.bld.getBuildingExt(name), meta = ext.meta;
+  const next = (meta.stage || 0) + 1;
+  if (!meta.stages || next >= meta.stages.length) return;
+  const copy = Object.assign({}, meta, {
+    stage: next, val: 0, on: 0, effects: Object.assign({}, meta.effects),
+    stages: meta.stages.map(s => s.effects ? Object.assign({}, s, { effects: Object.assign({}, s.effects) }) : Object.assign({}, s))
+  });
+  if (copy.calculateEffects) copy.calculateEffects(copy, game);
+  const fresh = new classes.BuildingMeta(copy);
+  const one = fresh.get('effects') || {}, now = effectsNow(meta), effects = {};
+  for (const k of Object.keys(Object.assign({}, now, one))) effects[k] = (one[k] || 0) - have * (now[k] || 0);
+  action(acts, 'st', name, {
+    open: open && !!meta.stages[next].stageUnlocked,
+    prices: growing(game.bld.getPricesWithAccessor(fresh), game.bld.getPricesWithAccessor(fresh, 1)),
+    effects, swap: { id: 'b:' + name, effects: Object.assign({}, one) }
+  });
+}
+
 function readActs(game, res) {
   const ui = com.nuclearunicorn.game.ui, acts = {};
   const bld = game.bld, science = game.science, workshop = game.workshop;
   const religion = game.religion, space = game.space, diplomacy = game.diplomacy;
 
   for (const data of bld.buildingsData) {
-    const m = bld.get(data.name), meta = bld.getBuildingExt(data.name).meta;
+    const m = bld.get(data.name);
+    const open = !!(m.unlocked || m.unlockable === true || m.defaultUnlockable === true);
     action(acts, 'b', data.name, {
-      have: m.val, repeat: true,
-      open: !!(m.unlocked || m.unlockable === true || m.defaultUnlockable === true),
-      prices: bld.getPrices(data.name), grow: bld.getPriceRatio(data.name), effects: meta.effects
+      have: m.val, repeat: true, open,
+      prices: growing(bld.getPrices(data.name), bld.getPrices(data.name, 1)),
+      effects: effectsNow(bld.getBuildingExt(data.name).meta)
     });
+    nextStage(game, acts, data.name, m.val, open);
   }
   researches(game, acts, 't', science.techs, ui.TechButtonController);
   researches(game, acts, 'p', science.policies, classes.ui.PolicyBtnController);
@@ -115,8 +168,19 @@ function readActs(game, res) {
     action(acts, 'r', m.name, {
       have: m.val, done: m.val > 0, repeat: !m.noStackable,
       open: religion[worship] >= m[worship] && !m.val,
-      prices: priced(game, ui.ReligionBtnController, m, { id: m.name }), effects: m.effects
+      prices: unitPrices(game, ui.ReligionBtnController, m), effects: m.effects
     });
+  }
+
+  const tiers = { zu: [religion.zigguratUpgrades, ui.ZigguratBtnController], tu: [religion.transcendenceUpgrades, classes.ui.TranscendenceBtnController] };
+  for (const [kind, [list, Type]] of Object.entries(tiers)) {
+    const base = DATA.needsBuilding[kind];
+    for (const m of list) {
+      action(acts, kind, m.name, {
+        have: m.val, repeat: true, open: !!m.unlocked && (!base || bld.get(base).on > 0),
+        prices: unitPrices(game, Type, m), effects: m.effects
+      });
+    }
   }
 
   for (const c of workshop.crafts) {
@@ -136,8 +200,7 @@ function readActs(game, res) {
     for (const m of planet.buildings) {
       action(acts, 'sp', m.name, {
         have: m.val, repeat: true, open: !!planet.unlocked && !!m.unlocked,
-        prices: priced(game, classes.ui.space.PlanetBuildingBtnController, m, { id: m.name }),
-        grow: m.priceRatio || 1.15, effects: m.effects
+        prices: unitPrices(game, classes.ui.space.PlanetBuildingBtnController, m), effects: m.effects
       });
     }
   }
@@ -156,10 +219,13 @@ function readActs(game, res) {
       makes: tradeYield(game, race)
     });
     // the game has no embassy button for races without embassyPrices (game.js getUnlockedEmbassy)
-    if (race.embassyPrices) action(acts, 'em', race.name, {
-      have: race.embassyLevel, repeat: true, open: !!race.unlocked, grow: 1.15,
-      prices: controller(game, Embassy)
-        .fetchModel({ race, prices: race.embassyPrices }).prices
+    if (!race.embassyPrices) continue;
+    const more = Object.create(race);
+    more.embassyLevel = race.embassyLevel + 1;
+    const embassy = r => controller(game, Embassy).fetchModel({ race: r, prices: race.embassyPrices }).prices;
+    action(acts, 'em', race.name, {
+      have: race.embassyLevel, repeat: true, open: !!race.unlocked,
+      prices: growing(embassy(race), embassy(more))
     });
   }
 
@@ -169,9 +235,17 @@ function readActs(game, res) {
     repeat: true, open: res[hunt.name].cap >= huntPrice,
     prices: [{ name: hunt.name, val: huntPrice }], makes: huntYield(game)
   });
+  // explorers find any closed race that is not hidden, and a hidden one once its condition holds
+  const pool = name => game.resPool.get(name);
+  const met = c => (!c.res || pool(c.res).value >= c.min) && (!c.cap || pool(c.cap).maxValue > c.capOver) &&
+    (!c.act || acts[c.act].done);
+  const known = DATA.explore.races;
+  const closed = diplomacy.races.filter(r => !r.unlocked);
   action(acts, 'ex', 'um', {
     repeat: true, prices: DATA.explore.prices,
-    open: DATA.explore.prices.every(p => res[p.name].cap >= p.val) && diplomacy.races.some(r => !r.unlocked && !r.hidden)
+    open: DATA.explore.prices.every(p => res[p.name].cap >= p.val) &&
+      closed.some(r => !r.hidden || (!!known[r.name] && met(known[r.name]))),
+    opens: closed.filter(r => !r.hidden || known[r.name]).map(r => 'tr:' + r.name)
   });
   return acts;
 }
@@ -186,9 +260,19 @@ function applyNeeds(acts) {
   }
 }
 
-function link(game, acts) {
+function link(game, acts, res) {
   const add = (from, unlocks) => {
     if (!unlocks) return;
+    for (const s of unlocks.stages || []) {
+      const id = 'st:' + s.bld;
+      if (acts[id] && !from.opens.includes(id)) from.opens.push(id);
+    }
+    for (const name of unlocks.jobs || []) {
+      for (const [r, modifier] of Object.entries(game.village.getJob(name).modifiers || {})) {
+        if (modifier <= 0 || !res[r]) continue;
+        from.gives[r] = { job: name, perWorker: res[r].job === name ? res[r].perWorker : perOne(game, r, modifier) };
+      }
+    }
     for (const [field, kind] of Object.entries(DATA.unlockKinds)) {
       for (const n of unlocks[field] || []) {
         const id = kind + ':' + n;
@@ -202,12 +286,12 @@ function link(game, acts) {
   const lists = {
     t: game.science.techs, p: game.science.policies, u: game.workshop.upgrades, k: game.prestige.perks,
     r: game.religion.religionUpgrades, sm: game.space.programs, tr: game.diplomacy.races,
-    sp: game.space.planets.flatMap(p => p.buildings)
+    sp: game.space.planets.flatMap(p => p.buildings), zu: game.religion.zigguratUpgrades
   };
   for (const [kind, list] of Object.entries(lists)) {
     for (const m of list) if (acts[kind + ':' + m.name]) add(acts[kind + ':' + m.name], m.unlocks);
   }
-  for (const data of game.bld.buildingsData) add(acts['b:' + data.name], game.bld.getBuildingExt(data.name).meta.unlocks);
+  for (const data of game.bld.buildingsData) add(acts['b:' + data.name], game.bld.getBuildingExt(data.name).get('unlocks'));
 }
 
 function read(game) {
@@ -216,7 +300,7 @@ function read(game) {
   const res = readRes(game), acts = readActs(game, res), v = game.village;
   const movable = v.jobs.filter(j => !DATA.manualJobs.includes(j.name)).reduce((s, j) => s + j.value, 0);
   applyNeeds(acts);
-  link(game, acts);
+  link(game, acts, res);
   return {
     year: game.calendar.year, kittens: v.sim.kittens.length, maxKittens: v.sim.maxKittens,
     free: v.getFreeKittens() + movable, res, acts
